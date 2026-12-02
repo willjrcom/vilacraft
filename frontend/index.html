@@ -306,7 +306,7 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 <div id="placementHud" hidden>
  <div><strong id="buildObjectName"></strong><p id="buildStatus" role="status">Mire no chão para posicionar.</p></div>
  <div id="buildHeightRow" hidden><button id="lowerBuild" type="button" aria-label="Baixar altura">−</button><span id="buildHeightLabel">Altura 2,65 m</span><button id="raiseBuild" type="button" aria-label="Elevar altura">+</button></div>
- <button id="buildDetails" type="button" style="width:100%;margin:3px 0 7px">Acabamentos e medidas</button><button id="buildSignEdit" hidden type="button" style="width:100%;margin:3px 0 7px">Editar texto da placa</button>
+ <button id="buildSnap" type="button" aria-pressed="true" hidden style="width:100%;margin:3px 0">Encaixe automático · ligado</button><button id="buildDetails" type="button" style="width:100%;margin:3px 0 7px">Acabamentos e medidas</button><button id="buildSignEdit" hidden type="button" style="width:100%;margin:3px 0 7px">Editar texto da placa</button>
  <div class="placement-actions"><button id="buildRotate" type="button" title="Girar (R)">↻ Girar</button><button id="buildCancel" type="button">Cancelar</button><button id="buildConfirm" type="button" class="build-primary" disabled>Colocar</button></div>
 </div>
 <dialog id="objectDetails" aria-labelledby="objectDetailsTitle">
@@ -366,7 +366,7 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 <div id="crosshair" aria-hidden="true"></div>
 
 <div id="rotateNotice"><div class="rotate-card"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="12" y="17" width="28" height="47" rx="5"/><rect x="36" y="34" width="40" height="26" rx="5"/><path d="M51 12a19 19 0 0 1 18 17m-9-6 9 6 4-10"/></svg><h2>Gire o celular</h2><p>Use a tela deitada para caminhar e explorar a casa com mais espaço.</p><button id="rotateFull">Tela cheia e girar</button><p id="rotateHint" aria-live="polite">Se necessário, ative a rotação automática do aparelho.</p><button id="rotateBack">Voltar para 3D</button></div></div><div id="err">Carregando engine 3D…</div><script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script><script type="module">
-import {VIEW_DISTANCE,lotVisible} from './scene-distance.js';import {VEHICLES,roadPoint,canDriveAt,vehicleStep} from './vehicles.js';import {FINISHES,normalizeFinish,canFinish} from './finishes.js';import {drawPlotMap} from './plot-map.js';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots} from './village-layout.js';import {VillageClient} from './multiplayer.js';import {validateCredentials} from './auth-form.js';import * as T from 'three';import {OrbitControls} from 'three/addons/OrbitControls.js';
+import {historyScope,loadHistory,saveHistory,removeHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js';import {chooseSnap} from './construction-snap.js';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js';import {VEHICLES,roadPoint,canDriveAt,vehicleStep} from './vehicles.js';import {FINISHES,normalizeFinish,canFinish} from './finishes.js';import {drawPlotMap} from './plot-map.js';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots} from './village-layout.js';import {VillageClient} from './multiplayer.js';import {validateCredentials} from './auth-form.js';import * as T from 'three';import {OrbitControls} from 'three/addons/OrbitControls.js';
 const $=id=>document.getElementById(id),scene=new T.Scene();scene.background=new T.Color(0xd4e5ef);let r;try{r=new T.WebGLRenderer({antialias:true})}catch(error){$("err").textContent="O navegador não conseguiu iniciar o 3D. Abra em uma versão atual do Chrome, Edge ou Safari com WebGL habilitado.";$("startStatus").textContent=$("err").textContent;throw error;}r.setSize(innerWidth,innerHeight);const touchDevice=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&matchMedia('(max-width:1100px)').matches);r.setPixelRatio(Math.min(devicePixelRatio,touchDevice?1.25:1.75));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;r.outputColorSpace=T.SRGBColorSpace;$('view').appendChild(r.domElement);$('err').remove();const cam=new T.PerspectiveCamera(55,innerWidth/innerHeight,.05,500);const orbit=new OrbitControls(cam,r.domElement);orbit.enableDamping=true;orbit.zoomToCursor=true;const ambientLight=new T.HemisphereLight(0xf8faff,0xd2c3ad,1.65);scene.add(ambientLight);const sun=new T.DirectionalLight(0xfff1dd,2.6);sun.position.set(-12,27,14);sun.castShadow=true;sun.shadow.mapSize.set(touchDevice?1024:2048,touchDevice?1024:2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:24,bottom:-24,near:.5,far:70});sun.shadow.bias=-.0002;sun.shadow.normalBias=.025;scene.add(sun);const fill=new T.DirectionalLight(0xe5efff,.45);fill.position.set(10,12,-10);scene.add(fill);
 let originalHouse=true;const houseRoot=new T.Group();scene.add(houseRoot);const levels=[new T.Group(),new T.Group()],roof=new T.Group(),outside=new T.Group();houseRoot.add(...levels,roof,outside);const walls=[],solids=[],openingGroups=[],doorLintels=[],originalDoorItems=[],furnitureObstacles=[],structuralSurfaces=[],mountWalls=[];let furnitureVisible=true;const HOUSE_BASE=.12, LEVEL_HEIGHT=2.9, EYE_HEIGHT=1.52, PLAYER_BODY=1.38, CROUCH_BODY=1.10;const scale=.0335;const X=x=>(x-375)*scale,Z=z=>(z-510)*scale;const STAIR={lowerX:390,upperX:381,half:13,steps:16,holeLeft:381,holeRight:454,top:392,holeBottom:535};
 let solariumMode=true;
@@ -3091,7 +3091,7 @@ function serializeBuild(i){const p=i.held?(i.lastPosition||i.origin):i.animal?i.
 function captureEditor(){return {objects:movableItems.filter(i=>i.custom&&!i.editorRemoved).map(serializeBuild),original:serializeOriginal(),variant:solariumMode,lot:$('buildLot').value}}
 function saveStore(){
  if(village?.player)return true;
- try{localStorage.setItem(BUILDER_KEY,JSON.stringify(mapStore));editorStorageError=false;return true}catch(e){editorStorageError=true;$('buildStatus').textContent='Armazenamento indisponível. Exporte o mapa para não perder as alterações.';return false}
+ try{localStorage.setItem(BUILDER_KEY,JSON.stringify(mapStore));saveHistory(localStorage,historyScope(null,currentMap().id),undoStack,redoStack);editorStorageError=false;return true}catch(e){editorStorageError=true;$('buildStatus').textContent='Armazenamento indisponível. Exporte o mapa para não perder as alterações.';return false}
 }
 function editorPersist(){const m=currentMap();Object.assign(m,captureEditor());if(village?.player){saveSharedEditor();return}saveStore()}
 function cleanBuild(raw){
@@ -3184,6 +3184,7 @@ function refreshMapUI(){
  $('mapRemove').disabled=mapStore.maps.length<=1;$('mapNew').disabled=$('mapCopy').disabled=mapStore.maps.length>=MAX_MAPS;
  if(village?.player)refreshSharedHistory();else{$('buildUndo').disabled=!undoStack.length;$('buildRedo').disabled=!redoStack.length;}
 }
+function restoreLocalHistory(){let h={undo:[],redo:[]};try{h=loadHistory(localStorage,historyScope(null,currentMap().id),snapshotShape)}catch{}const clean=d=>({...d,objects:d.objects.map(cleanBuild).filter(Boolean).slice(0,MAX_OBJECTS),original:cleanOriginal(d.original),lot:lotById.has(d.lot)?d.lot:'N3',variant:true});undoStack=h.undo.map(clean);redoStack=h.redo.map(clean);refreshMapUI()}
 function initializeEditor(){
  let raw=null;try{raw=JSON.parse(localStorage.getItem(BUILDER_KEY)||'null')}catch(e){}
  if(raw?.version===1&&Array.isArray(raw.maps)&&raw.maps.length){
@@ -3192,9 +3193,9 @@ function initializeEditor(){
  }else{
   const id=genId();mapStore={version:1,active:id,maps:[{id,name:'Casa do Gazalzão',...captureEditor()}]};refreshMapUI();
  }
- editorReady=true;saveStore();
+ restoreLocalHistory();editorReady=true;saveStore();
 }
-function switchMap(id){if(id===mapStore.active)return;editorPersist();mapStore.active=id;undoStack=[];redoStack=[];applyEditorData(currentMap());saveStore();if(builderOpen)setBuilder(false)}
+function switchMap(id){if(id===mapStore.active)return;editorPersist();mapStore.active=id;undoStack=[];redoStack=[];applyEditorData(currentMap());restoreLocalHistory();saveStore();if(builderOpen)setBuilder(false)}
 function newMap(duplicate){
  if(mapStore.maps.length>=MAX_MAPS){$('mapStatus').textContent='Limite de mapas neste dispositivo.';return}
  editorPersist();const previous=currentMap(),id=genId(),m=duplicate?{...copyData(previous),id,name:(previous.name+' · cópia').slice(0,60)}:{id,name:'Novo mapa',objects:[],original:[],variant:true,lot:'N4'};
@@ -3228,6 +3229,23 @@ function renderCatalog(){
 }
 function clearGhost(){if(ghostBuild){ghostBuild.group.removeFromParent();disposeBuildGeometry(ghostBuild.group);ghostBuild.group.traverse(m=>{if(m.isInstancedMesh)m.dispose()});ghostBuild.previewMat.dispose();ghostBuild=null}}
 var buildEditSource=null;
+let snapEnabled=true;
+try{snapEnabled=localStorage.getItem('vilacraft-snap')!=='off'}catch{}
+function snapCategory(type){const c=catalog[type];return isLevelFloor(type)?'floor':c?.cat==='walls'||c?.cat==='doors'?'wall':null}
+function refreshSnapButton(){const b=$('buildSnap');b.hidden=!buildDraft||!snapCategory(buildDraft.type);b.setAttribute('aria-pressed',String(snapEnabled));b.textContent='Encaixe automático · '+(snapEnabled?'ligado':'desligado')}
+$('buildSnap').onclick=()=>{snapEnabled=!snapEnabled;try{localStorage.setItem('vilacraft-snap',snapEnabled?'on':'off')}catch{}refreshSnapButton();updateBuildAim();document.activeElement?.blur()};
+function smartBuildSnap(d){
+ const kind=snapCategory(d.type),lot=lotAt(d.x,d.z);if(!snapEnabled||!kind||!lot)return null;
+ const neighbors=[];
+ for(const i of movableItems){
+  if(!i.custom||!itemEnabled(i)||snapCategory(i.buildType)!==kind)continue;
+  const p=i.group.position;
+  const reach=(Math.max(d.w,d.d)+Math.max(i.size.x,i.size.z))*.75+.40;if(Math.abs(p.x-d.x)>reach||Math.abs(p.z-d.z)>reach)continue;
+  if(lotAt(p.x,p.z)?.id!==lot.id||Math.abs((kind==='floor'?p.y+i.size.y:p.y)-(kind==='floor'?d.y+d.h:d.y))>.05)continue;
+  neighbors.push({x:p.x,z:p.z,w:i.size.x,d:i.size.z,angle:i.yaw});
+ }
+ return chooseSnap(d,neighbors,buildPlacementValid);
+}
 function clearBuildSelection(){
  if(buildEditSource){buildEditSource.held=false;buildEditSource.group.visible=itemFilterVisible(buildEditSource);buildEditSource=null;refreshPoolMask()}
  clearGhost();buildDraft=null;buildValid=false;$('placementHud').hidden=true;
@@ -3243,7 +3261,7 @@ function startBuild(type,template=null,editSource=null){
  if(editSource){buildEditSource=editSource;editSource.lastPosition={...editSource.group.position,level:editSource.level,sol:editSource.sol,stacked:!!editSource.stacked,yaw:editSource.yaw};editSource.held=true;editSource.group.visible=false;buildDraft.id=editSource.id;refreshPoolMask()}
  buildLift=isLevelFloor(type)?floorIndex(cam.position.x,cam.position.z,feetY+jumpY):0;$('buildHeightRow').hidden=!isLevelFloor(type);$('buildSignEdit').hidden=!c.sign;if(c.sign&&!template)buildDraft.text='Minha casa';updateHeightLabel();
  ghostBuild=makeBuildModel(buildDraft,true);scene.add(ghostBuild.group);
- $('buildObjectName').textContent=(editSource?'Editando · ':'')+c.name;$('placementHud').hidden=false;updateBuildAim();document.activeElement?.blur();if(c.sign&&!template)openSignEditor('draft');
+ $('buildObjectName').textContent=(editSource?'Editando · ':'')+c.name;$('placementHud').hidden=false;refreshSnapButton();updateBuildAim();document.activeElement?.blur();if(c.sign&&!template)openSignEditor('draft');
 }
 $('duplicateAction').onclick=()=>{if(!heldItem?.custom)return;const data=serializeBuild(heldItem);returnCarried();startBuild(data.type,data)};
 $('editObjectAction').onclick=()=>{const i=heldItem;if(!i?.custom||village?.player&&!canEditItem({...i,group:{position:i.lastPosition}}))return;const data=serializeBuild(i);returnCarried();startBuild(data.type,data,i);$('buildDetails').click()};
@@ -3399,14 +3417,14 @@ function buildPlacementValid(d,ignore=null){
 }
 function updateBuildAim(){
  if(!buildDraft||!ghostBuild)return;
- const d=buildDraft,hit=aimBuildRecord(d,buildLift);
+ const d=buildDraft,hit=aimBuildRecord(d,buildLift);let snapped=false;
  if(hit){
-  Object.assign(d,hit);ghostBuild.group.visible=true;ghostBuild.group.position.set(d.x,d.y,d.z);ghostBuild.group.rotation.y=d.angle;
+  Object.assign(d,hit);const aligned=smartBuildSnap(d);if(aligned){Object.assign(d,aligned);snapped=true}ghostBuild.group.visible=true;ghostBuild.group.position.set(d.x,d.y,d.z);ghostBuild.group.rotation.y=d.angle;
   buildValid=buildPlacementValid(d);
  }else{ghostBuild.group.visible=false;buildValid=false}
  ghostBuild.previewMat.color.setHex(buildValid?0x73d9a1:0xf2766c);
  $('buildConfirm').disabled=!buildValid;
- const message=buildValid?(catalog[d.type].elevated?'Encaixado no topo da parede · E para colocar':isBuiltPool(d.type)?'Piscina no nível do solo · E para colocar':isLevelFloor(d.type)?'Piso nivelado · E para colocar':'Posição livre · E para colocar'):catalog[d.type].aquatic?'Mire na água de uma piscina com espaço para o animal.':hit?catalog[d.type].elevated?'Encaixe ocupado. Mire em outra parede ou gire.':isLevelFloor(d.type)?'Piso sobreposto ou fora do nível. Escolha outro ponto.':'Sem espaço aqui. Mire em outro ponto.':catalog[d.type].elevated?'Mire na face de uma parede livre. O teto encaixa no topo.':'Mire no chão próximo para posicionar.';
+ const message=buildValid?(snapped?'Encaixado automaticamente · E para colocar':catalog[d.type].elevated?'Encaixado no topo da parede · E para colocar':isBuiltPool(d.type)?'Piscina no nível do solo · E para colocar':isLevelFloor(d.type)?'Piso nivelado · E para colocar':'Posição livre · E para colocar'):catalog[d.type].aquatic?'Mire na água de uma piscina com espaço para o animal.':hit?catalog[d.type].elevated?'Encaixe ocupado. Mire em outra parede ou gire.':isLevelFloor(d.type)?'Piso sobreposto ou fora do nível. Escolha outro ponto.':'Sem espaço aqui. Mire em outro ponto.':catalog[d.type].elevated?'Mire na face de uma parede livre. O teto encaixa no topo.':'Mire no chão próximo para posicionar.';
  if($('buildStatus').textContent!==message)buildStatus(message);
 }
 function aimBuildRecord(d,lift=0){
@@ -3449,7 +3467,7 @@ $('manageMaps').onclick=openMaps;$('mapsClose').onclick=$('mapsDone').onclick=()
 $('mapSelect').onchange=()=>switchMap($('mapSelect').value);
 $('mapRename').onclick=()=>{const name=$('mapName').value.trim().slice(0,60);if(name){currentMap().name=name;saveStore();refreshMapUI();$('mapStatus').textContent='Nome salvo.'}};
 $('mapNew').onclick=()=>newMap(false);$('mapCopy').onclick=()=>newMap(true);
-$('mapRemove').onclick=()=>{if(mapStore.maps.length<=1||!confirm('Excluir este mapa local? Exporte uma cópia se quiser guardá-lo.'))return;const id=currentMap().id;mapStore.maps=mapStore.maps.filter(m=>m.id!==id);mapStore.active=mapStore.maps[0].id;undoStack=[];redoStack=[];applyEditorData(currentMap());saveStore();$('mapStatus').textContent='Mapa excluído.'};
+$('mapRemove').onclick=()=>{if(mapStore.maps.length<=1||!confirm('Excluir este mapa local? Exporte uma cópia se quiser guardá-lo.'))return;const id=currentMap().id;try{removeHistory(localStorage,historyScope(null,id))}catch{}mapStore.maps=mapStore.maps.filter(m=>m.id!==id);mapStore.active=mapStore.maps[0].id;undoStack=[];redoStack=[];applyEditorData(currentMap());restoreLocalHistory();saveStore();$('mapStatus').textContent='Mapa excluído.'};
 function exportJson(data,name){
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name.replace(/[^a-zA-Z0-9À-ÿ_-]+/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('mapStatus').textContent='Arquivo exportado. Envie-o para outra pessoa importar.';
 }
@@ -3611,7 +3629,10 @@ function animateAddedAnimals(dt){
 }
 // Multiplayer bridge: the existing renderer and physics remain client-side.
 const remotePlayers=new Map(),remoteRoot=new T.Group();scene.add(remoteRoot);
-let sharedUndo=[],sharedRedo=[];const snapshotLot=l=>copyData({objects:l.objects,original:l.original});
+let sharedUndo=[],sharedRedo=[],sharedHistoryScope=null;
+function restoreSharedHistory(){const scope=historyScope(village.player);if(scope===sharedHistoryScope)return;sharedHistoryScope=scope;let h={undo:[],redo:[]};try{h=loadHistory(localStorage,scope,sharedEntryShape)}catch{}sharedUndo=h.undo;sharedRedo=h.redo}
+function persistSharedHistory(){try{saveHistory(localStorage,sharedHistoryScope,sharedUndo,sharedRedo)}catch{}}
+const snapshotLot=l=>copyData({objects:l.objects,original:l.original});
 let sharedPermissions=[],onlinePlayers=[],savedWalkPosition=null,avatarDraft=null;
 let sharedRefresh=false,sharedBusy=false,sharedPending=0,sharedDirty=false,poseClock=0,worldReady=false,lastRefresh=0;
 const canonical=arr=>JSON.stringify([...arr].sort((a,b)=>a.id.localeCompare(b.id)).map(o=>Object.fromEntries(Object.entries(o).sort(([a],[b])=>a.localeCompare(b)))));
@@ -3721,7 +3742,7 @@ function applySharedWorld(world){
  if(originalHouse)loadHousePortraits();
  const original=originalHouse?(world.lots.find(l=>l.id==='N3')?.original||[]):[];
  const own=world.lots.find(l=>l.owner===world.player.id);
- undoStack=[];redoStack=[];
+ undoStack=[];redoStack=[];restoreSharedHistory();
  applyEditorData({objects,original,variant:true,lot:own?.id||'N3'});
  renderVillage();
  return true;
@@ -3748,8 +3769,9 @@ async function saveSharedEditor(){
     }
    }
    for(const change of changes){
-    const previous=snapshotLot(village.lots.get(change.id));await village.save(change.id,change.objects,change.original);
-    sharedUndo.push({id:change.id,from:previous,to:snapshotLot(village.lots.get(change.id))});if(sharedUndo.length>MAX_HISTORY)sharedUndo.shift();sharedRedo=[];
+    const lot=village.lots.get(change.id),previous=snapshotLot(lot),revision=lot.revision;await village.save(change.id,change.objects,change.original);
+    protectBeforeEdit(sharedUndo,sharedRedo,change.id,revision);
+    const saved=village.lots.get(change.id);sharedUndo.push({id:change.id,from:previous,to:snapshotLot(saved),revision:saved.revision});if(sharedUndo.length>MAX_HISTORY)sharedUndo.shift();sharedRedo=[];persistSharedHistory();
    }
    if(changes.length)$('networkStatus').textContent='Salvo na vila';
   }
@@ -3765,12 +3787,14 @@ function refreshSharedHistory(){
 async function sharedHistoryStep(from,to){
  if(sharedBusy||sharedPending||heldItem||buildDraft||village.refreshNeeded||!from.length)return;
  const entry=from.at(-1),lot=village.lots.get(entry.id);
- if(!lot?.editable||!historyMatches(snapshotLot(lot),entry.to)){
-  $('networkStatus').textContent='O terreno foi alterado por outra pessoa; histórico protegido.';from.pop();refreshSharedHistory();return;
+ if(!lot?.editable||lot.revision!==entry.revision||!historyMatches(snapshotLot(lot),entry.to)){
+  $('networkStatus').textContent='O terreno foi alterado por outra pessoa; histórico protegido.';forgetLot(sharedUndo,entry.id);forgetLot(sharedRedo,entry.id);persistSharedHistory();refreshSharedHistory();return;
  }
  sharedBusy=true;refreshSharedHistory();
  try{
-  await village.save(entry.id,entry.from.objects,entry.from.original);from.pop();to.push({id:entry.id,from:entry.to,to:entry.from});
+  await village.save(entry.id,entry.from.objects,entry.from.original);from.pop();const saved=village.lots.get(entry.id);
+  to.push({id:entry.id,from:entry.to,to:entry.from,revision:saved.revision});if(to.length>MAX_HISTORY)to.shift();
+  rebaseHistory(from,entry.id,saved.revision,snapshotLot(saved),historyMatches);persistSharedHistory();
   await village.enter();$('networkStatus').textContent=from===sharedUndo?'Alteração desfeita':'Alteração refeita';
  }catch(e){$('networkStatus').textContent=e.message;sharedRefresh=true}
  finally{sharedBusy=false;refreshSharedHistory()}

@@ -23,7 +23,9 @@
 - [x] Casa do Gazalzão apenas na vila original.
 - [x] Cor e medidas na prévia, duplicação de objetos de catálogo, histórico de edição por lote na sessão.
 - [x] Editor avançado: materiais, texturas e revisão de objetos já colocados sem troca de ID; confirmação/cancelamento.
-- [ ] Encaixes adicionais e histórico persistente entre sessões.
+- [x] Encaixe automático opcional de paredes, portas e pisos, respeitando posição, nível, colisões e limites do lote.
+- [x] Histórico de desfazer/refazer persistente neste aparelho, separado por conta/vila e mapa local, com proteção por revisão.
+- [ ] Histórico sincronizado entre aparelhos (servidor) e encaixes adicionais de módulos complexos.
 - [x] Minimapa e iluminação dia/fim de tarde/noite, qualidade gráfica configurável.
 - [x] Modelos dos moradores e jogadores refinados; seis retratos recuperados por volume privado autenticado.
 - [x] Veículos temporários dirigíveis nas ruas, replicados por WebSocket; renderização por distância e pré-filtro de colisões.
