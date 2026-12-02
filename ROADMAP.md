@@ -30,7 +30,7 @@
 - [x] Histórico de desfazer/refazer persistente neste aparelho, separado por conta/vila e mapa local, com proteção por revisão.
 - [ ] Histórico sincronizado entre aparelhos (servidor) e encaixes adicionais de módulos complexos.
 - [x] Minimapa e iluminação dia/fim de tarde/noite, qualidade gráfica configurável.
-- [x] Modelos dos moradores e jogadores refinados; seis retratos recuperados por volume privado autenticado.
+- [x] Modelos dos moradores e jogadores refinados; seis recortes autorizados embarcados no backend; acesso no jogo autenticado e restrito à vila original.
 - [x] Veículos temporários dirigíveis nas ruas, replicados por WebSocket; renderização por distância e pré-filtro de colisões.
 - [ ] Validação de desempenho de veículos e terrenos densos em aparelhos físicos.
 - [ ] Segurança, desempenho gráfico e testes em dispositivos reais.

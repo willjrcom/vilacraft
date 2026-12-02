@@ -49,7 +49,7 @@ os testes (incluindo integração com PostgreSQL descartável e 40 WebSockets), 
 ## Nova etapa — personagens, PWA e editor
 
 - A Casa do Gazalzão permanece somente na primeira vila (migração escolhe a vila mais antiga). Outras vilas recebem N3 vazio, sem remover os objetos de jogadores.
-- Moradores e avatares com geometria refinada; os seis recortes originais são opcionais e privados.
+- Moradores e avatares com geometria refinada; os seis recortes originais autorizados pelo dono acompanham o backend. O acesso dentro do jogo fica restrito à vila original.
 - Sincronização efêmera de posições dos animais e NPCs por um líder eleito por vila, com interpolação; portas reagem aos jogadores próximos. Objetos carregados são transmitidos somente com permissão no terreno. O servidor continua a validar edições persistentes por revisão.
 - PWA com ícones, manifesto fullscreen/standalone e recursos Three.js locais. Cada build Docker gera uma versão do cache para manter HTML e módulos compatíveis. No menu inicial, use **Atualizar VilaCraft** quando houver uma nova versão pronta; fechar todas as janelas do app também libera a atualização. O modo local funciona offline após o primeiro carregamento completo; o multiplayer continua a exigir rede. Atualizar o app não apaga o armazenamento local.
 - Minimapa, qualidade gráfica, iluminação dia/fim de tarde/noite, cor e dimensões na prévia, duplicação de objetos de catálogo e histórico de edições da sessão por terreno com proteção contra concorrência.
@@ -72,21 +72,17 @@ os testes (incluindo integração com PostgreSQL descartável e 40 WebSockets), 
 
 No fim de tarde e à noite, os postes emitem luz quente e projetam um brilho suave nas vias. O efeito no chão usa uma única geometria instanciada; durante a caminhada, até duas luzes locais na qualidade média ou três na alta iluminam objetos próximos, sem sombras dinâmicas adicionais. Na qualidade baixa, somente o brilho instanciado permanece. A neblina acompanha a cor do céu.
 
-### Restabelecer os rostos originais no Dokploy
+### Rostos originais no Dokploy
 
-Use o ZIP privado dos seis arquivos `rosto-*.webp` entregue ao proprietário.
-Extraia no servidor (ex.: `/srv/vilacraft/portraits`), dê leitura ao UID 10001 e
-monte o diretório em `/app/private-portraits` somente leitura. Defina
-`PORTRAIT_DIR=/app/private-portraits`. Sem esse volume, serão usadas faces genéricas.
-As imagens nunca devem ser copiadas para frontend, Git ou a imagem pública.
-A rota autenticada só permite acesso a membros da vila original e usa `no-store`.
+Os seis recortes WebP autorizados pelo proprietário estão em `backend/house-portraits/` e são embarcados no executável Go. A imagem Docker os inclui automaticamente; não é necessário configurar volume. Como o repositório é público, os recortes também podem ser visualizados diretamente no GitHub. As fotos completas não são incluídas.
+
+O acesso dentro do jogo continua autenticado, limitado aos membros da vila original, com `no-store`. Para substituir um retrato sem modificar o código, monte opcionalmente um diretório em `/app/private-portraits` somente leitura, com acesso de leitura para UID 10001 e `PORTRAIT_DIR=/app/private-portraits`. Se um arquivo não estiver disponível ou for inválido, o jogo usa o recorte embarcado.
 
 **Ainda em validação:** testes em dispositivos físicos Android/iOS, desempenho gráfico com vilas muito cheias, sincronização de todos os estados de animação e interações especiais, e encaixes de módulos complexos e histórico sincronizado entre aparelhos. O teste automatizado com 40 conexões WebSocket não mede o desempenho gráfico. Nunca use o banco de produção para testes.
 
 ## Privacidade
 
-O repositório público usa rostos genéricos em 3D. Retratos pessoais não são
-versionados nem incluídos na imagem Docker. Fotos opcionais enviadas pelo usuário
+Somente os seis recortes originais de NPCs autorizados pelo proprietário estão no repositório público e na imagem Docker. As fotos dos avatares dos jogadores não são versionadas nem incluídas na imagem. Fotos opcionais enviadas pelo usuário
 são armazenadas no banco como JPEG 128×128, sem metadados, com acesso autenticado
 restrito à vila e remoção disponível. Não solicite nome civil ou e-mail
 das crianças. Configure HTTPS no Dokploy e mantenha a URL do banco exclusivamente

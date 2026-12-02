@@ -2492,11 +2492,11 @@ $('startWalk').disabled=false;
 
 positionUpper(grayCat,280,465);positionUpper(fatCat,306,400);animateFat(fatCat,0);animateGolden(golden,0);$('startStatus').textContent='Escolha como explorar a casa.';
 // Four original, fully clothed 3D figurines. Only the extracted portraits are
-// used as face textures. The original photos are never shipped with the project.
+// used as face textures. Full original photographs are not shipped.
 const humanSphere=new T.SphereGeometry(1,touchDevice?20:28,touchDevice?14:20),humanTorsoGeo=new T.LatheGeometry([[-.95,.5],[-.82,.79],[-.5,.92],[0,.98],[.45,1],[.78,.80],[.95,.50]].map(([y,x])=>new T.Vector2(x,y)),touchDevice?20:28),portraitLoader=new T.TextureLoader();
 const portraits={};
 for(const name of ['rapaz','homem','mulher','senhora','menina','pai']){
- // The public source never contains personal photographs. Optional portraits can be mounted privately at deploy time.
+ // The authorized portraits are bundled by the backend and fetched only in the original villa.
  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const c=canvas.getContext('2d');c.clearRect(0,0,256,256);
  c.fillStyle='#d4a27f';c.beginPath();c.ellipse(128,132,90,111,0,0,Math.PI*2);c.fill();
  c.fillStyle='#5a3c2f';c.beginPath();c.ellipse(128,48,85,39,0,Math.PI,Math.PI*2);c.fill();
@@ -2506,10 +2506,19 @@ for(const name of ['rapaz','homem','mulher','senhora','menina','pai']){
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=Math.min(4,r.capabilities.getMaxAnisotropy());portraits[name]=map;
 
 }
-let portraitsRequested=false;
+const portraitsLoaded=new Set(),portraitsPending=new Set(),portraitRetries=new Map(),portraitAttempts=new Map();
 function loadHousePortraits(){
- if(portraitsRequested)return;portraitsRequested=true;
- for(const [name,map] of Object.entries(portraits)) portraitLoader.load('/api/house/portrait/'+name,loaded=>{map.image=loaded.image;map.needsUpdate=true;loaded.dispose()},undefined,()=>{});
+ for(const [name,map] of Object.entries(portraits)){
+  if(portraitsLoaded.has(name)||portraitsPending.has(name)||(portraitRetries.get(name)||0)>Date.now())continue;
+  portraitsPending.add(name);
+  portraitLoader.load('/api/house/portrait/'+name,loaded=>{
+   portraitsPending.delete(name);portraitsLoaded.add(name);map.image=loaded.image;map.needsUpdate=true;loaded.dispose()
+  },undefined,()=>{
+   portraitsPending.delete(name);portraitRetries.set(name,Date.now()+15000);
+   const attempts=(portraitAttempts.get(name)||0)+1;portraitAttempts.set(name,attempts);
+   if(attempts<=3)setTimeout(()=>{if(village?.player?.originalVilla&&originalHouse)loadHousePortraits()},15000)
+  });
+ }
 }
 function humanBall(g,c,x,y,z,sx,sy,sz){
  const m=new T.Mesh(humanSphere,material(c,null));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;

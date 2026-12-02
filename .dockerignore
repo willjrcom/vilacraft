@@ -3,4 +3,5 @@
 **/node_modules
 
 **/rosto-*.webp
+!backend/house-portraits/rosto-*.webp
 **/.env.*
