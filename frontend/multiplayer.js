@@ -62,6 +62,12 @@ export class VillageClient {
     await this.request('lots/claim', 'POST', {lot});
     await this.enter();
   }
+  async move(own, lot) {
+    await this.pending;
+    await this.request('lots/relocate', 'POST', {from:own.id, revision:own.revision, lot});
+    await this.enter();
+  }
+  async release(own) { await this.move(own, ''); }
   async respondInvite(id, accept) {
     await this.request("editor-invites/respond", "POST", {id, accept});
     await this.enter();

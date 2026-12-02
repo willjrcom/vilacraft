@@ -284,8 +284,8 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 </form>
 <div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint" style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><button id="startClaim" style="width:100%;margin-top:6px">Ver mapa de terrenos</button></div>
 <button id="appUpdate" hidden style="width:100%;margin-bottom:8px">Atualizar VilaCraft</button><button id="appRetry" hidden style="width:100%;margin-bottom:8px">Tentar novamente</button><button id="installApp" hidden style="width:100%;margin-bottom:8px">Instalar VilaCraft</button><button id="offlineStart" hidden style="width:100%;margin-bottom:9px">Jogar localmente</button>
-<div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startProfile">Meu perfil</button></div>
-<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.2</div>
+<div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startProfile">Meu perfil</button><button id="startLogout" hidden style="grid-column:1/-1">Sair da conta</button></div>
+<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.3</div>
  </div>
 </section>
 <div id="panel" aria-label="Visualização do projeto">
@@ -410,10 +410,11 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
   <div class="profile-summary"><h3>Amigos da sua vila</h3><span id="onlineCount" class="profile-badge">0 online</span></div>
   <p>Veja os moradores que jogam com você e escolha quem pode ajudar a construir.</p>
   <div id="villagePlayers"></div>
-  <div class="profile-block"><h3>Convites de construção</h3><div id="villagePermissions"></div><label class="profile-field">Nome de usuário<input id="villageEditorName" maxlength="24" placeholder="Selecione um morador ou digite"></label><div class="village-actions"><button id="allowEditor">Convidar</button><button id="revokeEditor">Revogar</button></div></div>
+
  </section>
  <section id="villaPanel" class="profile-panel" role="tabpanel" aria-labelledby="villaTab" hidden>
-  <div class="profile-block"><h3>Seu terreno</h3><p id="myPlot"></p><button id="claimPlot" class="profile-primary">Escolher terreno</button></div>
+  <div class="profile-block"><h3>Seu terreno</h3><p id="myPlot"></p><button id="claimPlot" class="profile-primary">Escolher terreno</button><button id="releasePlot" hidden style="width:100%;margin-top:8px;color:#ffb6ad">Abandonar terreno</button></div>
+  <div class="profile-block"><h3>Quem pode editar minha casa</h3><div id="villagePermissions"></div><label class="profile-field">Nome de usuário<input id="villageEditorName" maxlength="24" placeholder="Selecione um morador ou digite"></label><div class="village-actions"><button id="allowEditor">Convidar</button><button id="revokeEditor">Revogar</button></div></div>
   <div class="profile-block" style="margin-top:10px"><h3>Convide quem você conhece</h3><p>Compartilhe o link privado da sua vila para que amigos e familiares possam entrar.</p><button id="shareVillage" class="profile-primary">Compartilhar vila</button></div>
  </section>
  <section id="localProfile" class="profile-panel" hidden><h3>Modo local</h3><p>Você está jogando neste aparelho. Volte ao menu principal para continuar ou entrar em uma conta.</p></section>
@@ -3835,7 +3836,7 @@ function renderVillage(){
  const free=[...village.lots.values()].filter(l=>!l.owner).length;
  $('startClaim').disabled=$('claimPlot').disabled=!!own||!free;
  $('accountPlotHint').textContent=own?'Seu terreno: '+(lotById.get(own.id)?.name||own.id):free+' terrenos livres. Escolha no mapa ou visite a vila.';
- $('startClaim').hidden=$('claimPlot').hidden=!!own;
+ $('startClaim').hidden=true;$('claimPlot').hidden=false;$('claimPlot').disabled=!free;$('claimPlot').textContent=own?'Trocar de terreno':'Escolher terreno';$('releasePlot').hidden=!own;$('startLogout').hidden=false;
  if($('plotDialog').open)renderPlotPicker();
  $('accountReady').hidden=false;$('accountForm').hidden=true;$('offlineStart').hidden=true;$('startChoices').hidden=false;
  $('villageBtn').hidden=false;$('networkStatus').hidden=false;$('startProfile').textContent='Meu perfil';
@@ -3975,7 +3976,7 @@ $('plotVisit').onclick=()=>{$('plotDialog').close();if($('villageDialog').open)$
 for(const [id,dir] of [['plotPlus',1],['plotMinus',-1]])$(id).onclick=()=>{plotScale=Math.max(1,Math.min(3,plotScale+dir*.35));$('plotMap').style.width=(plotScale*100)+'%';$('plotMap').style.height=(plotScale*100)+'%'};
 $('confirmPlot').onclick=async()=>{
  if(plotBusy||!selectedPlot)return;plotBusy=true;$('confirmPlot').disabled=true;$('plotMessage').textContent='';
- try{await village.claim(selectedPlot);$('plotDialog').close()}
+ try{const own=[...village.lots.values()].find(l=>l.owner===village.player?.id);if(own){if(!confirm('Trocar para este terreno? Apenas terrenos sem construções personalizadas podem ser trocados.'))return;await village.move(own,selectedPlot)}else await village.claim(selectedPlot);$('plotDialog').close()}
  catch(e){$('plotMessage').textContent=e.message;try{await village.enter()}catch{}}
  finally{plotBusy=false;renderPlotPicker()}
 };
@@ -4032,6 +4033,8 @@ function openProfile(){
  $('villageDialog').showModal();
 }
 $('logoutVillage').onclick=async()=>{if(!village.player)return;$('logoutVillage').disabled=true;try{await village.logout()}catch(e){$('villageMessage').textContent=e.message;$('logoutVillage').disabled=false}};
+$('startLogout').onclick=async()=>{if(!village.player)return;$('startLogout').disabled=true;try{await village.logout()}catch(e){$('startStatus').textContent=e.message;$('startLogout').disabled=false}};
+$('releasePlot').onclick=async()=>{const own=[...village.lots.values()].find(l=>l.owner===village.player?.id);if(!own||!confirm('Abandonar o terreno? Apenas terrenos sem construções personalizadas podem ser liberados.'))return;$('releasePlot').disabled=true;try{await village.release(own);$('villageMessage').textContent='Terreno liberado.'}catch(e){$('villageMessage').textContent=e.message}finally{$('releasePlot').disabled=false}};
 $('villageBtn').onclick=$('startProfile').onclick=openProfile;
 $('villageClose').onclick=()=>$('villageDialog').close();
 $('villageDialog').addEventListener('close',()=>{keys={};resetJoystick();cameraPointer=null;drag=false;document.activeElement?.blur()});

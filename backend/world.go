@@ -98,6 +98,31 @@ func (a *app) claim(w http.ResponseWriter, r *http.Request, p player) {
 	reply(w, 200, map[string]bool{"ok": true})
 }
 
+// Relocate or release an empty lot without deleting any construction.
+func (a *app) relocate(w http.ResponseWriter, r *http.Request, p player) {
+ var in struct { From string; Lot string; Revision int64 }
+ if !read(w,r,&in) { return }
+ if _,ok:=lotBounds(in.From); !ok || in.From==in.Lot { fail(w,400,"Terreno inválido."); return }
+ if in.Lot!="" { if _,ok:=lotBounds(in.Lot); !ok { fail(w,400,"Terreno inválido."); return } }
+ if p.OriginalVilla && (in.From=="N3" || in.Lot=="N3") { fail(w,409,"A casa original está protegida."); return }
+ ctx:=r.Context()
+ tx,err:=a.db.Begin(ctx)
+ if err!=nil { fail(w,503,"Tente novamente."); return }
+ defer tx.Rollback(ctx)
+ if _,err=tx.Exec(ctx,`SELECT pg_advisory_xact_lock(672219)`);err!=nil { fail(w,503,"Tente novamente."); return }
+ result,err:=tx.Exec(ctx,`UPDATE lots SET owner_id=NULL,revision=revision+1 WHERE condo_id=$1 AND lot_id=$2 AND owner_id=$3 AND revision=$4 AND objects='[]'::jsonb AND original='[]'::jsonb`,p.Condo,in.From,p.ID,in.Revision)
+ if err!=nil || result.RowsAffected()!=1 { fail(w,409,"Terreno alterado ou com construções. Nenhum dado foi removido."); return }
+ if in.Lot!="" {
+  result,err=tx.Exec(ctx,`UPDATE lots SET owner_id=$1,revision=revision+1 WHERE condo_id=$2 AND lot_id=$3 AND owner_id IS NULL AND objects='[]'::jsonb AND original='[]'::jsonb`,p.ID,p.Condo,in.Lot)
+  if err!=nil || result.RowsAffected()!=1 { fail(w,409,"Novo terreno indisponível."); return }
+ }
+ if _,err=tx.Exec(ctx,`DELETE FROM editors WHERE condo_id=$1 AND lot_id=$2`,p.Condo,in.From);err!=nil { fail(w,503,"Tente novamente."); return }
+ if _,err=tx.Exec(ctx,`DELETE FROM editor_invites WHERE condo_id=$1 AND lot_id=$2`,p.Condo,in.From);err!=nil { fail(w,503,"Tente novamente."); return }
+ if err=tx.Commit(ctx);err!=nil { fail(w,503,"Tente novamente."); return }
+ a.hub.broadcast(p.Condo,map[string]any{"type":"world"},"")
+ reply(w,200,map[string]bool{"ok":true})
+}
+
 // List only members of the authenticated player's villa, with public-in-villa profile fields.
 type villageMember struct {
 	ID            string `json:"id"`
