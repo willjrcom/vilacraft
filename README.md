@@ -55,6 +55,13 @@ os testes (incluindo integração com PostgreSQL descartável e 40 WebSockets), 
 - Minimapa, qualidade gráfica, iluminação dia/fim de tarde/noite, cor e dimensões na prévia, duplicação de objetos de catálogo e histórico de edições da sessão por terreno com proteção contra concorrência.
 - Configure `PUBLIC_BASE_URL=https://seu-dominio` para a prévia pública nas redes sociais.
 
+### Acabamentos, edição e passeio pela vila
+
+- Na prévia do catálogo, **Acabamentos e medidas** oferece cor e textura. O acabamento opcional é salvo no JSON do objeto no PostgreSQL, sem alterar os registros antigos.
+- Ao pegar um item do catálogo, **Editar** permite revisar medidas, cor, acabamento e posição; cancelar conserva o original e confirmar mantém o ID. As permissões e a revisão do terreno continuam sendo verificadas no servidor.
+- Na rua, **Veículos** (V) abre a escolha entre bicicleta e carro temporários. WASD ou joystick para dirigir; Espaço ou botão Frear para frenagem; V ou Sair para desembarcar. O veículo não é um objeto persistente nem altera o terreno de outra pessoa. Outros jogadores recebem seu tipo por WebSocket; o servidor verifica que sua posição e área de ocupação estão nas vias.
+- Na caminhada, grupos de cada terreno são ocultados fora da distância configurada de acordo com a qualidade gráfica; a visão 2D/3D continua mostrando a vila inteira. As colisões permanecem ativas independentemente da distância de renderização.
+
 ### Restabelecer os rostos originais no Dokploy
 
 Use o ZIP privado dos seis arquivos `rosto-*.webp` entregue ao proprietário.
@@ -64,7 +71,7 @@ monte o diretório em `/app/private-portraits` somente leitura. Defina
 As imagens nunca devem ser copiadas para frontend, Git ou a imagem pública.
 A rota autenticada só permite acesso a membros da vila original e usa `no-store`.
 
-**Ainda em validação:** testes em dispositivos físicos Android/iOS, desempenho gráfico com vilas muito cheias, sincronização de todos os estados de animação e interações especiais, e edição avançada de materiais/encaixes. O teste automatizado com 40 conexões WebSocket não mede o desempenho gráfico. Nunca use o banco de produção para testes.
+**Ainda em validação:** testes em dispositivos físicos Android/iOS, desempenho gráfico com vilas muito cheias, sincronização de todos os estados de animação e interações especiais, e encaixes adicionais e histórico persistente do editor. O teste automatizado com 40 conexões WebSocket não mede o desempenho gráfico. Nunca use o banco de produção para testes.
 
 ## Privacidade
 

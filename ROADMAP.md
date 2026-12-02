@@ -18,13 +18,16 @@
 - [ ] Sincronizar estados detalhados (poses, saltos, interações especiais e animais originais carregados), testar troca de líder e reconexão visual em múltiplos dispositivos.
 - [x] Quatro fileiras de terrenos, três avenidas, duas vias laterais e portaria; expansão aditiva no PostgreSQL sem mover coordenadas existentes.
 - [x] Remover seletor de níveis e liberar filtros restritos ao próprio terreno.
-- [ ] Evoluir materiais, paisagismo e iluminação mantendo desempenho móvel.
+- [x] Acabamentos procedurais de MDF, madeira, linho, mármore, cimento e metal, com amostras de cor.
+- [ ] Evoluir paisagismo e iluminação mantendo desempenho móvel.
 - [x] Casa do Gazalzão apenas na vila original.
 - [x] Cor e medidas na prévia, duplicação de objetos de catálogo, histórico de edição por lote na sessão.
-- [ ] Editor avançado: materiais e texturas, encaixes adicionais, revisão de objetos já colocados e histórico persistente.
+- [x] Editor avançado: materiais, texturas e revisão de objetos já colocados sem troca de ID; confirmação/cancelamento.
+- [ ] Encaixes adicionais e histórico persistente entre sessões.
 - [x] Minimapa e iluminação dia/fim de tarde/noite, qualidade gráfica configurável.
 - [x] Modelos dos moradores e jogadores refinados; seis retratos recuperados por volume privado autenticado.
-- [ ] Veículos dirigíveis e otimização detalhada por distância.
+- [x] Veículos temporários dirigíveis nas ruas, replicados por WebSocket; renderização por distância e pré-filtro de colisões.
+- [ ] Validação de desempenho de veículos e terrenos densos em aparelhos físicos.
 - [ ] Segurança, desempenho gráfico e testes em dispositivos reais.
 
 Publicar somente quando Will autorizar expressamente o próximo push.

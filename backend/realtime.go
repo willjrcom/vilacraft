@@ -17,6 +17,7 @@ type pose struct {
 	Moving       bool
 	Running      bool
 	Carry        *carryPose `json:"carry,omitempty"`
+	Vehicle      string     `json:"vehicle,omitempty"`
 }
 type peer struct {
 	p   player
@@ -207,6 +208,12 @@ func (a *app) socket(w http.ResponseWriter, r *http.Request, p player) {
 		if !validPose(s) {
 			continue
 		}
+		if !validVehiclePose(s) {
+			s.Vehicle = ""
+		}
+		if s.Vehicle != "" {
+			s.Carry = nil
+		}
 		if s.Carry != nil {
 			key := s.Carry.Lot + ":" + s.Carry.ID
 			if !validCarry(*s.Carry, s) {
@@ -228,7 +235,7 @@ func (a *app) socket(w http.ResponseWriter, r *http.Request, p player) {
 			a.savePosition(p, s, latestAt)
 			lastSave = latestAt
 		}
-		a.hub.broadcast(p.Condo, map[string]any{"type": "pose", "id": p.ID, "name": p.Name, "color": p.Color, "avatarVersion": p.AvatarVersion, "hasAvatar": p.HasAvatar, "x": s.X, "y": s.Y, "z": s.Z, "yaw": s.Yaw, "moving": s.Moving, "running": s.Running, "carry": s.Carry}, p.ID)
+		a.hub.broadcast(p.Condo, map[string]any{"type": "pose", "id": p.ID, "name": p.Name, "color": p.Color, "avatarVersion": p.AvatarVersion, "hasAvatar": p.HasAvatar, "x": s.X, "y": s.Y, "z": s.Z, "yaw": s.Yaw, "moving": s.Moving, "running": s.Running, "carry": s.Carry, "vehicle": s.Vehicle}, p.ID)
 	}
 }
 

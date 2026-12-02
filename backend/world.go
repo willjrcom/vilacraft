@@ -135,17 +135,18 @@ func lotBounds(id string) (box, bool) {
 }
 
 type object struct {
-	ID    string  `json:"id"`
-	Type  string  `json:"type"`
-	X     float64 `json:"x"`
-	Y     float64 `json:"y"`
-	Z     float64 `json:"z"`
-	W     float64 `json:"w"`
-	H     float64 `json:"h"`
-	D     float64 `json:"d"`
-	Angle float64 `json:"angle"`
-	Color int     `json:"color"`
-	Text  string  `json:"text"`
+	ID     string  `json:"id"`
+	Type   string  `json:"type"`
+	X      float64 `json:"x"`
+	Y      float64 `json:"y"`
+	Z      float64 `json:"z"`
+	W      float64 `json:"w"`
+	H      float64 `json:"h"`
+	D      float64 `json:"d"`
+	Angle  float64 `json:"angle"`
+	Color  int     `json:"color"`
+	Text   string  `json:"text"`
+	Finish string  `json:"finish,omitempty"`
 }
 type originalObject struct {
 	ID      string  `json:"id"`
@@ -175,7 +176,24 @@ func minimumHeight(o object) float64 {
 		return -.02
 	}
 }
+
+var finishes = map[string]bool{"": true, "matte": true, "satin": true, "oak": true, "walnut": true, "linen": true, "marble": true, "concrete": true, "steel": true}
+
+func finishable(kind string) bool {
+	if animalTypes[kind] {
+		return false
+	}
+	switch kind {
+	case "grassfloor", "pool", "poolsmall", "spa", "shower", "glasswall", "glassroof", "doorglass", "doorfrench", "sliding", "gatemetal", "gatedouble", "window", "widewindow":
+		return false
+	}
+	return true
+}
+
 func validObject(o object, b box) bool {
+	if !finishes[o.Finish] || (o.Finish != "" && !finishable(o.Type)) {
+		return false
+	}
 	if len(o.ID) == 0 || len(o.ID) > 99 || !catalogTypes[o.Type] || o.W < .15 || o.W > 12 || o.D < .15 || o.D > 12 || o.H < .05 || o.H > 5 || o.Y < minimumHeight(o) || o.Y > 10 || o.Color < 0 || o.Color > 0xffffff || len([]rune(o.Text)) > 96 {
 		return false
 	}

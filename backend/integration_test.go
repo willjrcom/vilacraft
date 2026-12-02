@@ -163,7 +163,7 @@ func TestSharedWorldIntegration(t *testing.T) {
 	call(alice, "POST", "lots/claim", map[string]string{"lot": "N3"}, 200)
 	call(bob, "POST", "lots/claim", map[string]string{"lot": "N3"}, 409)
 	call(bob, "POST", "lots/claim", map[string]string{"lot": "N4"}, 200)
-	object := map[string]any{"id": "chair-1", "type": "chair", "x": 0, "y": 0, "z": 0, "w": .5, "h": .9, "d": .5, "angle": 0, "color": 1}
+	object := map[string]any{"id": "chair-1", "type": "chair", "x": 0, "y": 0, "z": 0, "w": .5, "h": .9, "d": .5, "angle": 0, "color": 1, "finish": "oak"}
 	state := map[string]any{"revision": 0, "objects": []any{object}, "original": []any{}}
 	call(bob, "PUT", "lots/N3", state, 409)
 	call(alice, "PUT", "lots/N3", state, 200)
@@ -200,7 +200,7 @@ func TestSharedWorldIntegration(t *testing.T) {
 	for _, raw := range reloaded["lots"].([]any) {
 		l := raw.(map[string]any)
 		if l["id"] == "N3" {
-			found = l["revision"] == float64(2) && len(l["objects"].([]any)) == 1
+			found = l["revision"] == float64(2) && len(l["objects"].([]any)) == 1 && l["objects"].([]any)[0].(map[string]any)["finish"] == "oak"
 		}
 	}
 	if !found {
@@ -246,6 +246,30 @@ func TestSharedWorldIntegration(t *testing.T) {
 	position := call(alice, "GET", "world", nil, 200)["position"].(map[string]any)
 	if position["x"] != float64(2) || position["z"] != float64(1) {
 		t.Fatalf("position not saved: %v", position)
+	}
+	// Vehicles are ephemeral and accepted only on the shared public roads.
+	for _, v := range []struct {
+		z                 float64
+		vehicle, expected string
+	}{
+		{22, "car", "car"}, {22, "bike", "bike"}, {0, "car", ""},
+	} {
+		time.Sleep(90 * time.Millisecond)
+		if err := wa.WriteJSON(pose{X: 2, Z: v.z, Yaw: 1.5707963267948966, Vehicle: v.vehicle}); err != nil {
+			t.Fatal(err)
+		}
+		for {
+			msg = nil
+			if err := wb.ReadJSON(&msg); err != nil {
+				t.Fatal(err)
+			}
+			if msg["type"] == "pose" {
+				if msg["vehicle"] != v.expected {
+					t.Fatalf("unexpected vehicle pose: %v", msg)
+				}
+				break
+			}
+		}
 	}
 	// Only the elected leader may send actor transforms; authorized carries
 	// are broadcast without changing the persistent objects.
