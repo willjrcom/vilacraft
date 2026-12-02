@@ -89,6 +89,26 @@ func TestSharedWorldIntegration(t *testing.T) {
 		t.Fatal("expected 40 lots")
 	}
 	call(client(), "POST", "auth/login", map[string]string{"username": "alice", "password": "wrongpassword"}, 401)
+	// The nickname is editable while the login and the original color remain unchanged.
+	call(alice, "POST", "profile", map[string]any{"name": "<script>"}, 400)
+	call(alice, "POST", "profile", map[string]any{}, 400)
+	call(alice, "POST", "profile", map[string]any{"color": -1}, 400)
+	before := call(alice, "GET", "me", nil, 200)
+	call(alice, "POST", "profile", map[string]any{"name": "Alice da Vila"}, 200)
+	after := call(alice, "GET", "me", nil, 200)
+	if after["name"] != "Alice da Vila" || after["username"] != "alice" || after["color"] != before["color"] {
+		t.Fatal("profile rename changed login or color")
+	}
+	call(alice, "POST", "profile", map[string]any{"color": 123456}, 200)
+	if call(alice, "GET", "me", nil, 200)["name"] != "Alice da Vila" {
+		t.Fatal("color update changed display name")
+	}
+	members := call(bob, "GET", "world", nil, 200)["members"].([]any)
+	if len(members) != 2 || members[0].(map[string]any)["name"] != "Alice da Vila" {
+		t.Fatal("same-villa roster did not reflect profile")
+	}
+	// Restore original test fixture values for the rest of the integration flow.
+	call(alice, "POST", "profile", map[string]any{"name": "alice", "color": before["color"]}, 200)
 	// Profile photos are optional, bounded, stripped of metadata and private to the villa.
 	var photo bytes.Buffer
 	if err := jpeg.Encode(&photo, image.NewRGBA(image.Rect(0, 0, 128, 128)), nil); err != nil {
@@ -130,8 +150,13 @@ func TestSharedWorldIntegration(t *testing.T) {
 		t.Fatal("cross-villa photo access allowed")
 	}
 	cross.Body.Close()
-	if call(stranger, "GET", "world", nil, 200)["player"].(map[string]any)["originalVilla"] != false {
+	strangerWorld := call(stranger, "GET", "world", nil, 200)
+	if strangerWorld["player"].(map[string]any)["originalVilla"] != false {
 		t.Fatal("other village cannot be original")
+	}
+	otherMembers := strangerWorld["members"].([]any)
+	if len(otherMembers) != 1 || otherMembers[0].(map[string]any)["username"] != "stranger" {
+		t.Fatal("cross-villa roster leaked")
 	}
 	t.Setenv("PORTRAIT_DIR", t.TempDir())
 	dir := os.Getenv("PORTRAIT_DIR")

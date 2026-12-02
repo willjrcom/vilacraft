@@ -54,3 +54,18 @@ test('an acknowledged save advances the exact lot revision', async () => {
   assert.deepEqual(revisions,[4,5]);
   assert.deepEqual(c.lots.get('N3').objects,[]);
 });
+test('profile change sends only display name/color and refreshes the player', async () => {
+  const c=new VillageClient(()=>true,()=>{},()=>{},()=>{});
+  let player={id:'a',username:'will',name:'Will',color:12};
+  const writes=[];let reconnects=0;
+  c.request=async(path,method,data)=>{
+    if(path==='profile'){writes.push(data);player={...player,...data};return {ok:true}}
+    return {...world(1),player};
+  };
+  c.connect=()=>reconnects++;
+  await c.enter();await c.profile({name:'Will da Vila',color:42});
+  assert.deepEqual(writes,[{name:'Will da Vila',color:42}]);
+  assert.equal(c.player.username,'will');assert.equal(c.player.name,'Will da Vila');
+  assert.equal(c.player.color,42);assert.equal(reconnects,1);
+  await c.color(30);assert.equal(c.player.name,'Will da Vila');
+});

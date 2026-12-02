@@ -48,7 +48,8 @@ func (a *app) updateAvatar(w http.ResponseWriter, r *http.Request, p player) {
 		fail(w, 503, "Não foi possível salvar a aparência.")
 		return
 	}
-	// The active player's own client reconnects, then announces the new version.
+	// Refresh the roster as well as the in-game avatar on reconnect.
+	a.hub.broadcast(p.Condo, map[string]any{"type": "world"}, p.ID)
 	reply(w, 200, map[string]any{"version": version, "hasAvatar": len(data) > 0})
 }
 func (a *app) avatar(w http.ResponseWriter, r *http.Request, p player) {

@@ -4,6 +4,8 @@
 - [x] Seletor de terrenos em mapa 2.5D isométrico: 40 lotes, livres em verde com volume transparente, ocupados em cinza/vermelho com nome de proprietário, seleção destacada e confirmação explícita. Permitir explorar como visitante; verificar disponibilidade no servidor ao confirmar.
 - [x] HUD móvel com identidade visual consistente, joystick flutuante, botões ergonômicos de pular, agachar e correr, ações contextuais, barra superior compacta e tela cheia. Manter controles do computador.
 - [x] Validação inline do login e cadastro, sem pop-ups nativos do navegador.
+- [x] Menu de perfil com três abas, foto circular, nome de exibição editável, lista de moradores online/offline, permissões e ações de conta.
+- [ ] Permitir trocar de terreno disponível por fluxo confirmado, preservando o vínculo da conta e definindo o destino da construção anterior.
 
 ## PWA e identidade visual
 - [x] Criar logotipo e ícones próprios, incluindo tamanhos 192 e 512 e versão maskable.

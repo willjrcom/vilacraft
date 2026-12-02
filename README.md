@@ -37,7 +37,7 @@ os testes (incluindo integração com PostgreSQL descartável e 40 WebSockets), 
 
 ## Primeira etapa multiplayer
 
-- Cadastro por apelido e senha (bcrypt), sessões HTTP-only e cookies same-site.
+- Cadastro por apelido e senha (bcrypt), sessões HTTP-only e cookies same-site. Menu de conta separado em Meu perfil, Meus amigos (moradores da vila, online/offline) e Minha vila. O nome de exibição pode ser alterado sem mudar o login. Permite retornar ao menu principal ou sair da conta.
 - Condomínios privados de até 40 membros, com 40 terrenos e escolha de lote. Cadastros sem convite criam uma nova vila. O mapa 2.5D usa os mesmos 40 terrenos do jogo; três avenidas e duas vias laterais conectam os quatro quarteirões. A migração adiciona A/B preservando os lotes N/S, seus proprietários e revisões.
 - Compartilhamento por link; convites de edição com aceite/recusa, cancelamento e revogação.
 - Estado por terreno com revisão otimista e validação geométrica no servidor.

@@ -199,6 +199,7 @@ func (a *app) register(w http.ResponseWriter, r *http.Request) {
 		fail(w, 500, "Conta criada. Faça login.")
 		return
 	}
+	a.hub.broadcast(condo, map[string]any{"type": "world"}, id)
 	reply(w, 201, map[string]any{"id": id, "condo": condo, "username": c.Username, "name": c.Username, "color": 4811814})
 }
 func (a *app) login(w http.ResponseWriter, r *http.Request) {

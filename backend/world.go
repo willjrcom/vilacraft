@@ -8,6 +8,7 @@ import (
 	"math"
 	"net/http"
 	"regexp"
+	"strings"
 )
 
 type player struct {
@@ -61,7 +62,12 @@ func (a *app) world(w http.ResponseWriter, r *http.Request, p player) {
 		fail(w, 503, "Posição indisponível.")
 		return
 	}
-	reply(w, 200, map[string]any{"player": p, "lots": list, "permissions": permissions, "position": position})
+	members, err := a.members(r, p)
+	if err != nil {
+		fail(w, 503, "Moradores indisponíveis.")
+		return
+	}
+	reply(w, 200, map[string]any{"player": p, "lots": list, "permissions": permissions, "position": position, "members": members})
 }
 func (a *app) claim(w http.ResponseWriter, r *http.Request, p player) {
 	var in struct{ Lot string }
@@ -91,19 +97,65 @@ func (a *app) claim(w http.ResponseWriter, r *http.Request, p player) {
 	a.hub.broadcast(p.Condo, map[string]any{"type": "world"}, "")
 	reply(w, 200, map[string]bool{"ok": true})
 }
+
+// List only members of the authenticated player's villa, with public-in-villa profile fields.
+type villageMember struct {
+	ID            string `json:"id"`
+	Username      string `json:"username"`
+	Name          string `json:"name"`
+	Color         int    `json:"color"`
+	HasAvatar     bool   `json:"hasAvatar"`
+	AvatarVersion int64  `json:"avatarVersion"`
+}
+
+func (a *app) members(r *http.Request, p player) ([]villageMember, error) {
+	rows, err := a.db.Query(r.Context(), `SELECT u.id,u.username,u.display_name,u.color,u.avatar IS NOT NULL,u.avatar_version FROM players u JOIN memberships m ON m.player_id=u.id WHERE m.condo_id=$1 ORDER BY u.display_name,u.username`, p.Condo)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	list := []villageMember{}
+	for rows.Next() {
+		var member villageMember
+		if err := rows.Scan(&member.ID, &member.Username, &member.Name, &member.Color, &member.HasAvatar, &member.AvatarVersion); err != nil {
+			return nil, err
+		}
+		list = append(list, member)
+	}
+	return list, rows.Err()
+}
+
+var displayNamePattern = regexp.MustCompile(`^[\p{L}\p{N}_-][\p{L}\p{N} _-]{1,23}$`)
+
 func (a *app) profile(w http.ResponseWriter, r *http.Request, p player) {
-	var in struct{ Color int }
+	var in struct {
+		Color *int
+		Name  *string
+	}
 	if !read(w, r, &in) {
 		return
 	}
-	if in.Color < 0 || in.Color > 0xffffff {
+	if in.Color == nil && in.Name == nil {
+		fail(w, 400, "Escolha um nome ou uma cor.")
+		return
+	}
+	if in.Color != nil && (*in.Color < 0 || *in.Color > 0xffffff) {
 		fail(w, 400, "Cor inválida.")
 		return
 	}
-	if _, err := a.db.Exec(r.Context(), `UPDATE players SET color=$1 WHERE id=$2`, in.Color, p.ID); err != nil {
+	if in.Name != nil {
+		name := strings.TrimSpace(*in.Name)
+		if !displayNamePattern.MatchString(name) {
+			fail(w, 400, "Use um apelido de 2 a 24 caracteres: letras, números, espaços, hífen ou _.")
+			return
+		}
+		in.Name = &name
+	}
+	if _, err := a.db.Exec(r.Context(), `UPDATE players SET color=coalesce($1::integer,color),display_name=coalesce($2::text,display_name) WHERE id=$3`, in.Color, in.Name, p.ID); err != nil {
 		fail(w, 503, "Tente novamente.")
 		return
 	}
+	a.hub.broadcast(p.Condo, map[string]any{"type": "world"}, p.ID)
 	reply(w, 200, map[string]bool{"ok": true})
 }
 

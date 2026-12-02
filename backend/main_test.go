@@ -54,3 +54,16 @@ func TestUsername(t *testing.T) {
 		}
 	}
 }
+
+func TestDisplayName(t *testing.T) {
+	for _, s := range []string{"Will", "João da Vila", "Ana_2", "Maria-Luiza"} {
+		if !displayNamePattern.MatchString(s) {
+			t.Fatalf("valid display name rejected: %q", s)
+		}
+	}
+	for _, s := range []string{"x", "<script>", "a@example.com", "a\nb", "1234567890123456789012345"} {
+		if displayNamePattern.MatchString(s) {
+			t.Fatalf("invalid display name accepted: %q", s)
+		}
+	}
+}

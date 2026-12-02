@@ -75,8 +75,9 @@ export class VillageClient {
     await this.enter();
     this.connect();
   }
-  async color(color) {
-    await this.request('profile', 'POST', {color});
+  async color(color) { return this.profile({color}); }
+  async profile(data) {
+    await this.request('profile', 'POST', data);
     await this.enter();
     this.connect();
   }
