@@ -172,6 +172,12 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 #accountForm{display:grid;gap:10px;margin-top:15px}
 #accountForm label,.village-field{display:grid;gap:5px;color:#c4d4d7;font-size:12px}
 #accountForm input,#villageEditorName{width:100%;background:#20343e;border:1px solid #65767e;color:white;padding:10px;border-radius:8px;font-size:16px}
+#accountForm input[aria-invalid="true"]{border-color:#ed9692;box-shadow:0 0 0 1px #ed969244}
+.account-field-error{display:flex;align-items:flex-start;gap:6px;color:#ffc0ba;font-size:11px;line-height:1.4;font-weight:500}
+.account-field-error:not([hidden])::before{content:"!";display:inline-flex;align-items:center;justify-content:center;flex:0 0 13px;height:13px;border:1px solid currentColor;border-radius:50%;font-size:9px;font-weight:700;margin-top:1px}
+.account-field-error[hidden]{display:none}
+#accountMessage[data-error="true"]{color:#ffc0ba}
+#accountMessage:empty{min-height:0;margin:0}
 #accountForm .account-actions,.village-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 #accountForm [type=submit],#claimPlot{background:#d8e8d9;color:#1c302a;font-weight:700}
 #accountForm[hidden],#accountReady[hidden],#startChoices[hidden],#villageBtn[hidden],#offlineStart[hidden]{display:none!important}
@@ -198,11 +204,11 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 <div id="view"></div>
 <section id="startMenu" aria-label="Menu inicial">
  <div class="start-card"><div class="start-kicker">Bem-vindo à nossa casa</div><h1>VilaCraft</h1><p id="startStatus" role="status">Carregando a casa…</p>
- <form id="accountForm" hidden>
- <label>Nome de usuário<input id="accountUser" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="Seu apelido"></label>
- <label>Senha<input id="accountPassword" type="password" autocomplete="current-password" required minlength="8" maxlength="72" placeholder="No mínimo 8 caracteres"></label>
+ <form id="accountForm" novalidate hidden>
+ <label>Nome de usuário<input id="accountUser" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="Seu apelido" aria-describedby="accountUserError"><span class="account-field-error" id="accountUserError" hidden aria-live="polite"></span></label>
+ <label>Senha<input id="accountPassword" type="password" autocomplete="current-password" required minlength="8" maxlength="72" placeholder="No mínimo 8 caracteres" aria-describedby="accountPasswordError"><span class="account-field-error" id="accountPasswordError" hidden aria-live="polite"></span></label>
  <p id="joinVillaHint" style="font-size:12px;margin:0;color:#c4d4d7"></p><div class="account-actions"><button type="submit" id="accountLogin">Entrar</button><button type="submit" id="accountRegister">Criar conta</button></div><button type="button" id="newPrivateVillage" hidden>Criar uma nova vila privada</button>
- <div id="accountMessage" role="status"></div>
+ <div id="accountMessage" role="status" aria-live="polite"></div>
 </form>
 <div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint" style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><select id="startPlots" aria-label="Terreno disponível" style="width:100%"></select><button id="startClaim" style="width:100%;margin-top:6px">Escolher terreno</button></div>
 <button id="offlineStart" hidden style="width:100%;margin-bottom:9px">Jogar localmente</button>
@@ -311,7 +317,7 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 <div id="crosshair" aria-hidden="true"></div>
 
 <div id="rotateNotice"><div class="rotate-card"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="12" y="17" width="28" height="47" rx="5"/><rect x="36" y="34" width="40" height="26" rx="5"/><path d="M51 12a19 19 0 0 1 18 17m-9-6 9 6 4-10"/></svg><h2>Gire o celular</h2><p>Use a tela deitada para caminhar e explorar a casa com mais espaço.</p><button id="rotateFull">Tela cheia e girar</button><p id="rotateHint" aria-live="polite">Se necessário, ative a rotação automática do aparelho.</p><button id="rotateBack">Voltar para 3D</button></div></div><div id="err">Carregando engine 3D…</div><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script><script type="module">
-import {VillageClient} from './multiplayer.js';import * as T from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {VillageClient} from './multiplayer.js';import {validateCredentials} from './auth-form.js';import * as T from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const $=id=>document.getElementById(id),scene=new T.Scene();scene.background=new T.Color(0xd4e5ef);let r;try{r=new T.WebGLRenderer({antialias:true})}catch(error){$("err").textContent="O navegador não conseguiu iniciar o 3D. Abra em uma versão atual do Chrome, Edge ou Safari com WebGL habilitado.";$("startStatus").textContent=$("err").textContent;throw error;}r.setSize(innerWidth,innerHeight);const touchDevice=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&matchMedia('(max-width:1100px)').matches);r.setPixelRatio(Math.min(devicePixelRatio,touchDevice?1.25:1.75));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;r.outputColorSpace=T.SRGBColorSpace;$('view').appendChild(r.domElement);$('err').remove();const cam=new T.PerspectiveCamera(55,innerWidth/innerHeight,.05,340);const orbit=new OrbitControls(cam,r.domElement);orbit.enableDamping=true;orbit.zoomToCursor=true;scene.add(new T.HemisphereLight(0xf8faff,0xd2c3ad,1.65));const sun=new T.DirectionalLight(0xfff1dd,2.6);sun.position.set(-12,27,14);sun.castShadow=true;sun.shadow.mapSize.set(touchDevice?1024:2048,touchDevice?1024:2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:24,bottom:-24,near:.5,far:70});sun.shadow.bias=-.0002;sun.shadow.normalBias=.025;scene.add(sun);const fill=new T.DirectionalLight(0xe5efff,.45);fill.position.set(10,12,-10);scene.add(fill);
 const levels=[new T.Group(),new T.Group()],roof=new T.Group(),outside=new T.Group();scene.add(...levels,roof,outside);const walls=[],solids=[],openingGroups=[],doorLintels=[],originalDoorItems=[],furnitureObstacles=[],structuralSurfaces=[],mountWalls=[];let furnitureVisible=true;const HOUSE_BASE=.12, LEVEL_HEIGHT=2.9, EYE_HEIGHT=1.52, PLAYER_BODY=1.38, CROUCH_BODY=1.10;const scale=.0335;const X=x=>(x-375)*scale,Z=z=>(z-510)*scale;const STAIR={lowerX:390,upperX:381,half:13,steps:16,holeLeft:381,holeRight:454,top:392,holeBottom:535};
 let solariumMode=true;
@@ -3505,18 +3511,34 @@ async function refreshShared(){
  try{await village.enter()}catch(e){$('networkStatus').textContent=e.message;sharedRefresh=true}
  finally{sharedBusy=false}
 }
-function showAccountError(e){$('accountMessage').textContent=e.message;if(e.status===409&&e.message.includes('Condomínio cheio'))$('newPrivateVillage').hidden=false}
+function setAccountFieldError(field,message=''){
+ const input=$(field),error=$(field+'Error');error.textContent=message;error.hidden=!message;
+ if(message)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');
+}
+function setAccountMessage(message='',error=false){const el=$('accountMessage');el.textContent=message;el.dataset.error=String(error)}
+function showAccountError(e){
+ const message=e.message||'Não foi possível entrar. Tente novamente.';
+ if(e.status===401){setAccountMessage();setAccountFieldError('accountPassword',message);$('accountPassword').focus();return}
+ if(e.status===409&&message.includes('Nome de usuário')){setAccountMessage();setAccountFieldError('accountUser',message);$('accountUser').focus();return}
+ setAccountMessage(message,true);
+ if(e.status===409&&message.includes('Condomínio cheio'))$('newPrivateVillage').hidden=false;
+}
+for(const field of ['accountUser','accountPassword'])$(field).addEventListener('input',()=>{setAccountFieldError(field);setAccountMessage()});
+
 function updateJoinHint(){const invited=new URLSearchParams(location.search).has('vila');$('joinVillaHint').textContent=invited?'Você recebeu um convite para jogar nesta vila.':'Crie uma vila privada ou entre pelo link de convite de um amigo.'}
-$('newPrivateVillage').onclick=()=>{const url=new URL(location.href);url.searchParams.delete('vila');history.replaceState(null,'',url);$('newPrivateVillage').hidden=true;updateJoinHint();$('accountMessage').textContent='Agora você pode criar uma vila privada.'};
+$('newPrivateVillage').onclick=()=>{const url=new URL(location.href);url.searchParams.delete('vila');history.replaceState(null,'',url);$('newPrivateVillage').hidden=true;updateJoinHint();setAccountMessage('Agora você pode criar uma vila privada.')};
 updateJoinHint();
 $('accountForm').onsubmit=async e=>{
  e.preventDefault();const submitter=e.submitter;
- $('accountLogin').disabled=$('accountRegister').disabled=true;$('accountMessage').textContent='Conectando…';
+ setAccountMessage();setAccountFieldError('accountUser');setAccountFieldError('accountPassword');
+ const errors=validateCredentials($('accountUser').value,$('accountPassword').value);
+ if(errors.user||errors.password){setAccountFieldError('accountUser',errors.user);setAccountFieldError('accountPassword',errors.password);$(errors.user?'accountUser':'accountPassword').focus();return}
+ $('accountLogin').disabled=$('accountRegister').disabled=true;setAccountMessage('Conectando…');
  try{await village.login($('accountUser').value,$('accountPassword').value,submitter?.id==='accountRegister');$('accountPassword').value=''}
  catch(err){showAccountError(err)}
  finally{$('accountLogin').disabled=$('accountRegister').disabled=false}
 };
-async function villageAction(fn){$('villageMessage').textContent='';try{await fn();$('villageMessage').textContent='Pronto.'}catch(e){$('villageMessage').textContent=e.message;showAccountError(e)}}
+async function villageAction(fn){$('villageMessage').textContent='';try{await fn();$('villageMessage').textContent='Pronto.'}catch(e){$('villageMessage').textContent=e.message;if(!$('accountForm').hidden)showAccountError(e)}}
 $('startClaim').onclick=()=>villageAction(()=>village.claim($('startPlots').value));
 $('claimPlot').onclick=()=>villageAction(()=>village.claim($('villagePlots').value));
 $('saveColor').onclick=()=>villageAction(()=>village.color(parseInt($('playerColor').value.slice(1),16)));
