@@ -38,3 +38,15 @@ CREATE TABLE IF NOT EXISTS editors (
  PRIMARY KEY(condo_id,lot_id,player_id),
  FOREIGN KEY(condo_id,lot_id) REFERENCES lots(condo_id,lot_id) ON DELETE CASCADE
 );
+CREATE TABLE IF NOT EXISTS editor_invites (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ condo_id uuid NOT NULL,
+ lot_id text NOT NULL,
+ owner_id uuid NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+ recipient_id uuid NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+ created_at timestamptz NOT NULL DEFAULT now(),
+ UNIQUE(condo_id,lot_id,recipient_id),
+ FOREIGN KEY(condo_id,lot_id) REFERENCES lots(condo_id,lot_id) ON DELETE CASCADE,
+ CHECK(owner_id <> recipient_id)
+);
+CREATE INDEX IF NOT EXISTS editor_invites_recipient ON editor_invites(recipient_id);

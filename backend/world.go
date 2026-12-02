@@ -8,7 +8,6 @@ import (
 	"math"
 	"net/http"
 	"regexp"
-	"strings"
 )
 
 type player struct {
@@ -48,7 +47,13 @@ func (a *app) world(w http.ResponseWriter, r *http.Request, p player) {
 		fail(w, 503, "Vila indisponível.")
 		return
 	}
-	reply(w, 200, map[string]any{"player": p, "lots": list})
+	rows.Close()
+	permissions, err := a.permissions(r.Context(), p)
+	if err != nil {
+		fail(w, 503, "Permissões indisponíveis.")
+		return
+	}
+	reply(w, 200, map[string]any{"player": p, "lots": list, "permissions": permissions})
 }
 func (a *app) claim(w http.ResponseWriter, r *http.Request, p player) {
 	var in struct{ Lot string }
@@ -91,43 +96,6 @@ func (a *app) profile(w http.ResponseWriter, r *http.Request, p player) {
 		fail(w, 503, "Tente novamente.")
 		return
 	}
-	reply(w, 200, map[string]bool{"ok": true})
-}
-func (a *app) grant(w http.ResponseWriter, r *http.Request, p player) {
-	var in struct {
-		Username string
-		Allow    bool
-	}
-	if !read(w, r, &in) {
-		return
-	}
-	ctx := r.Context()
-	tx, err := a.db.Begin(ctx)
-	if err != nil {
-		fail(w, 503, "Tente novamente.")
-		return
-	}
-	defer tx.Rollback(ctx)
-	var lotID, target string
-	err = tx.QueryRow(ctx, `SELECT l.lot_id,u.id FROM lots l JOIN memberships m ON m.condo_id=l.condo_id JOIN players u ON u.id=m.player_id WHERE l.condo_id=$1 AND l.owner_id=$2 AND u.username=$3 AND u.id<>$2`, p.Condo, p.ID, strings.ToLower(strings.TrimSpace(in.Username))).Scan(&lotID, &target)
-	if err != nil {
-		fail(w, 404, "Jogador ou terreno não encontrado.")
-		return
-	}
-	if in.Allow {
-		_, err = tx.Exec(ctx, `INSERT INTO editors VALUES($1,$2,$3) ON CONFLICT DO NOTHING`, p.Condo, lotID, target)
-	} else {
-		_, err = tx.Exec(ctx, `DELETE FROM editors WHERE condo_id=$1 AND lot_id=$2 AND player_id=$3`, p.Condo, lotID, target)
-	}
-	if err != nil {
-		fail(w, 503, "Tente novamente.")
-		return
-	}
-	if err = tx.Commit(ctx); err != nil {
-		fail(w, 503, "Tente novamente.")
-		return
-	}
-	a.hub.broadcast(p.Condo, map[string]any{"type": "world"}, "")
 	reply(w, 200, map[string]bool{"ok": true})
 }
 

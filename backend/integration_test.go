@@ -92,6 +92,19 @@ func TestSharedWorldIntegration(t *testing.T) {
 	call(alice, "PUT", "lots/N3", state, 200)
 	call(alice, "PUT", "lots/N3", state, 409)
 	call(alice, "POST", "editors", map[string]any{"username": "bob", "allow": true}, 200)
+	call(bob, "PUT", "lots/N3", state, 409)
+	invites := call(bob, "GET", "world", nil, 200)["permissions"].([]any)
+	if len(invites) != 1 {
+		t.Fatalf("expected a pending invitation: %v", invites)
+	}
+	inv := invites[0].(map[string]any)
+	call(alice, "POST", "editor-invites/respond", map[string]any{"id": inv["id"], "accept": true}, 404)
+	call(bob, "POST", "editor-invites/respond", map[string]any{"id": inv["id"], "accept": false}, 200)
+	call(alice, "POST", "editors", map[string]any{"username": "bob", "allow": true}, 200)
+	inv = call(bob, "GET", "world", nil, 200)["permissions"].([]any)[0].(map[string]any)
+	call(bob, "POST", "editor-invites/respond", map[string]any{"id": inv["id"], "accept": true}, 200)
+	call(bob, "POST", "editor-invites/respond", map[string]any{"id": inv["id"], "accept": true}, 404)
+
 	state["revision"] = 1
 	call(bob, "PUT", "lots/N3", state, 200)
 	call(alice, "POST", "editors", map[string]any{"username": "bob", "allow": false}, 200)

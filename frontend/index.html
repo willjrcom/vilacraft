@@ -300,6 +300,7 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
  <label class="village-field" style="margin-top:12px">Cor do personagem<input id="playerColor" type="color" value="#496b96"></label>
  <button id="saveColor" style="width:100%;margin-top:5px">Salvar aparência</button>
  <h3>Jogadores online</h3><div id="villagePlayers"></div>
+ <h3>Convites e permissões <span id="inviteCount" aria-live="polite"></span></h3><div id="villagePermissions"></div>
  <label class="village-field">Permissão de edição por apelido<input id="villageEditorName" maxlength="24" placeholder="Nome de usuário"></label>
  <div class="village-actions" style="margin-top:6px"><button id="allowEditor">Convidar</button><button id="revokeEditor">Revogar</button></div>
  <div class="village-actions" style="margin-top:12px"><button id="shareVillage">Compartilhar vila</button><button id="logoutVillage">Sair</button></div>
@@ -3417,6 +3418,7 @@ function animateAddedAnimals(dt){
 }
 // Multiplayer bridge: the existing renderer and physics remain client-side.
 const remotePlayers=new Map(),remoteRoot=new T.Group();scene.add(remoteRoot);
+let sharedPermissions=[];
 let sharedRefresh=false,sharedBusy=false,sharedPending=0,sharedDirty=false,poseClock=0,worldReady=false,lastRefresh=0;
 const canonical=arr=>JSON.stringify([...arr].sort((a,b)=>a.id.localeCompare(b.id)).map(o=>Object.fromEntries(Object.entries(o).sort(([a],[b])=>a.localeCompare(b)))));
 var village=new VillageClient(world=>{
@@ -3447,11 +3449,19 @@ function renderVillage(){
  $('buildUndo').parentElement.hidden=true;document.querySelector('#deleteDialog .delete-note').textContent='A exclusão é salva na vila.';
  // Original architectural filters are available to the owner/editor of the house.
  $('settings').disabled=!village.editable('N3');
- refreshOnlinePlayers();
+ refreshOnlinePlayers();renderPermissions();
+}
+function renderPermissions(){
+ const root=$('villagePermissions');root.replaceChildren();const count=sharedPermissions.filter(p=>p.kind==='received').length;$('inviteCount').textContent=count?' ('+count+' pendente'+(count===1?'':'s')+')':'';$('villageBtn').textContent=count?'♧ Vila · '+count:'♧ Vila';
+ if(!sharedPermissions.length){root.textContent='Nenhum convite ou acesso.';return}
+ for(const p of sharedPermissions){const row=document.createElement('div');row.className='village-player';const label=document.createElement('span');label.textContent=p.username+' · '+({received:'Convite recebido',sent:'Aguardando aceite',granted:'Pode editar',access:'Você pode editar'}[p.kind]);row.append(label);
+ const button=(name,fn)=>{const b=document.createElement('button');b.textContent=name;b.onclick=async()=>{b.disabled=true;try{await villageAction(fn)}finally{b.disabled=false}};row.append(b)};
+ if(p.kind==='received'){button('Aceitar',()=>village.respondInvite(p.id,true));button('Recusar',()=>village.respondInvite(p.id,false))}else if(p.kind==='sent'||p.kind==='granted')button(p.kind==='sent'?'Cancelar':'Revogar',()=>village.grant(p.username,false));root.append(row);
+ }
 }
 function applySharedWorld(world){
  if(heldItem||heldPet||buildDraft||sharedPending){sharedRefresh=true;return false}
- worldReady=true;sharedRefresh=false;
+ worldReady=true;sharedRefresh=false;sharedPermissions=world.permissions||[];
  const objects=world.lots.flatMap(l=>l.objects.map(cleanBuild).filter(Boolean));
  const original=world.lots.find(l=>l.id==='N3')?.original||[];
  const own=world.lots.find(l=>l.owner===world.player.id);

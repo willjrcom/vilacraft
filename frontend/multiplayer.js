@@ -62,6 +62,10 @@ export class VillageClient {
     await this.request('lots/claim', 'POST', {lot});
     await this.enter();
   }
+  async respondInvite(id, accept) {
+    await this.request("editor-invites/respond", "POST", {id, accept});
+    await this.enter();
+  }
   async grant(username, allow) {
     await this.request('editors', 'POST', {username, allow});
     await this.enter();

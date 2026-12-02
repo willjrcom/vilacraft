@@ -98,6 +98,7 @@ func (a *app) handler(dir string) http.Handler {
 	mux.HandleFunc("PUT /api/lots/{lot}", a.protected(a.saveLot))
 	mux.HandleFunc("POST /api/profile", a.protected(a.profile))
 	mux.HandleFunc("POST /api/editors", a.protected(a.grant))
+	mux.HandleFunc("POST /api/editor-invites/respond", a.protected(a.respondInvite))
 	mux.HandleFunc("GET /api/ws", a.protected(a.socket))
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
 		if a.db.Ping(r.Context()) != nil {
