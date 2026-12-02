@@ -201,7 +201,7 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
  <form id="accountForm" hidden>
  <label>Nome de usuário<input id="accountUser" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="Seu apelido"></label>
  <label>Senha<input id="accountPassword" type="password" autocomplete="current-password" required minlength="8" maxlength="72" placeholder="No mínimo 8 caracteres"></label>
- <div class="account-actions"><button type="submit" id="accountLogin">Entrar</button><button type="submit" id="accountRegister">Criar conta</button></div>
+ <p id="joinVillaHint" style="font-size:12px;margin:0;color:#c4d4d7"></p><div class="account-actions"><button type="submit" id="accountLogin">Entrar</button><button type="submit" id="accountRegister">Criar conta</button></div><button type="button" id="newPrivateVillage" hidden>Criar uma nova vila privada</button>
  <div id="accountMessage" role="status"></div>
 </form>
 <div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint" style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><select id="startPlots" aria-label="Terreno disponível" style="width:100%"></select><button id="startClaim" style="width:100%;margin-top:6px">Escolher terreno</button></div>
@@ -3505,7 +3505,10 @@ async function refreshShared(){
  try{await village.enter()}catch(e){$('networkStatus').textContent=e.message;sharedRefresh=true}
  finally{sharedBusy=false}
 }
-function showAccountError(e){$('accountMessage').textContent=e.message}
+function showAccountError(e){$('accountMessage').textContent=e.message;if(e.status===409&&e.message.includes('Condomínio cheio'))$('newPrivateVillage').hidden=false}
+function updateJoinHint(){const invited=new URLSearchParams(location.search).has('vila');$('joinVillaHint').textContent=invited?'Você recebeu um convite para jogar nesta vila.':'Crie uma vila privada ou entre pelo link de convite de um amigo.'}
+$('newPrivateVillage').onclick=()=>{const url=new URL(location.href);url.searchParams.delete('vila');history.replaceState(null,'',url);$('newPrivateVillage').hidden=true;updateJoinHint();$('accountMessage').textContent='Agora você pode criar uma vila privada.'};
+updateJoinHint();
 $('accountForm').onsubmit=async e=>{
  e.preventDefault();const submitter=e.submitter;
  $('accountLogin').disabled=$('accountRegister').disabled=true;$('accountMessage').textContent='Conectando…';

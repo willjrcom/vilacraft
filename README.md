@@ -33,27 +33,31 @@ docker run --rm --env-file .env -p 8080:80 vilacraft
 
 No Dokploy, configure a aplicação Docker com `ghcr.io/willjrcom/vilacraft:latest`,
 porta interna 80 e `DATABASE_URL` no ambiente do container. O GitHub Actions executa
-os testes (incluindo integração com PostgreSQL descartável e dois WebSockets), publica a imagem e chama `DOKPLOY_WEBHOOK_PROD` somente após o build.
+os testes (incluindo integração com PostgreSQL descartável e 20 WebSockets), publica a imagem e chama `DOKPLOY_WEBHOOK_PROD` somente após o build.
 
 ## Primeira etapa multiplayer
 
 - Cadastro por apelido e senha (bcrypt), sessões HTTP-only e cookies same-site.
-- Condomínios separados de até 20 membros, com 20 terrenos e escolha de lote.
-- Compartilhamento da vila por link, autorização de edição por apelido e revogação.
+- Condomínios privados de até 20 membros, com 20 terrenos e escolha de lote. Cadastros sem convite criam uma nova vila.
+- Compartilhamento por link; convites de edição com aceite/recusa, cancelamento e revogação.
 - Estado por terreno com revisão otimista e validação geométrica no servidor.
-- WebSocket para presença e movimentos dos jogadores com interpolação.
+- WebSocket para presença e movimentos dos jogadores com interpolação; restauração da última posição válida ao entrar.
+- Avatar opcional com foto recortada, troca e remoção, disponível apenas aos membros da mesma vila.
 - Menu de catálogo independente da barra de controles.
 - Modo local permanece disponível quando o servidor não está acessível.
 
-**Ainda em validação:** experiência em múltiplos dispositivos reais, convite com
-aceite explícito, fotos opcionais dos avatares, restauração da posição, divisão
-de ruas em quarteirões e simulação sincronizada dos animais/NPCs. Nesta versão,
+**Ainda em validação:** experiência em múltiplos dispositivos reais e desempenho
+com 20 renderizações simultâneas. O teste automatizado verifica a comunicação
+entre 20 conexões WebSocket, não o desempenho gráfico. Pendem a divisão das
+ruas em quarteirões e a simulação sincronizada dos animais/NPCs. Nesta versão,
 a casa-modelo N3 aparece em todos os condomínios; deve ser diferenciada por vila
 antes da liberação pública definitiva. Nunca use o banco de produção para testes.
 
 ## Privacidade
 
 O repositório público usa rostos genéricos em 3D. Retratos pessoais não são
-versionados nem incluídos na imagem Docker. Não solicite nome civil ou e-mail
+versionados nem incluídos na imagem Docker. Fotos opcionais enviadas pelo usuário
+são armazenadas no banco como JPEG 128×128, sem metadados, com acesso autenticado
+restrito à vila e remoção disponível. Não solicite nome civil ou e-mail
 das crianças. Configure HTTPS no Dokploy e mantenha a URL do banco exclusivamente
 como segredo de ambiente.

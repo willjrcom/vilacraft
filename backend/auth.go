@@ -157,20 +157,18 @@ func (a *app) register(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	} else {
-		err = tx.QueryRow(ctx, `SELECT c.id FROM condominiums c WHERE (SELECT count(*) FROM memberships WHERE condo_id=c.id)<20 ORDER BY c.created_at LIMIT 1`).Scan(&condo)
-		if errors.Is(err, pgx.ErrNoRows) {
-			err = tx.QueryRow(ctx, `INSERT INTO condominiums(name) VALUES('VilaCraft') RETURNING id`).Scan(&condo)
-			if err == nil {
-				for _, row := range []string{"N", "S"} {
-					for i := 1; i <= 10; i++ {
-						_, err = tx.Exec(ctx, `INSERT INTO lots(condo_id,lot_id) VALUES($1,$2)`, condo, fmt.Sprintf("%s%d", row, i))
-						if err != nil {
-							break
-						}
-					}
+		// Without an invite, always create a private villa. Never mix strangers.
+		err = tx.QueryRow(ctx, `INSERT INTO condominiums(name) VALUES('VilaCraft') RETURNING id`).Scan(&condo)
+		if err == nil {
+			for _, row := range []string{"N", "S"} {
+				for i := 1; i <= 10; i++ {
+					_, err = tx.Exec(ctx, `INSERT INTO lots(condo_id,lot_id) VALUES($1,$2)`, condo, fmt.Sprintf("%s%d", row, i))
 					if err != nil {
 						break
 					}
+				}
+				if err != nil {
+					break
 				}
 			}
 		}

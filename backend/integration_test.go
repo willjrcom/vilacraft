@@ -219,4 +219,36 @@ func TestSharedWorldIntegration(t *testing.T) {
 	if position["x"] != float64(2) || position["z"] != float64(1) {
 		t.Fatalf("position not saved: %v", position)
 	}
+	// Register 18 more members and connect all 20 simultaneously.
+	peers := []*websocket.Conn{wa, wb}
+	for i := 0; i < 18; i++ {
+		guest := client()
+		call(guest, "POST", "auth/register", map[string]any{"username": fmt.Sprintf("guest_%02d", i), "password": "testpassword", "condo": a1["condo"]}, 201)
+		peers = append(peers, dial(guest))
+	}
+	call(client(), "POST", "auth/register", map[string]any{"username": "overflow", "password": "testpassword", "condo": a1["condo"]}, 409)
+	created := call(client(), "POST", "auth/register", map[string]any{"username": "newvilla", "password": "testpassword"}, 201)
+	if created["condo"] == a1["condo"] || created["condo"] == privateCondo {
+		t.Fatal("uninvited player joined an existing villa")
+	}
+	time.Sleep(100 * time.Millisecond)
+	if err = wa.WriteJSON(pose{X: 3, Y: 0, Z: 1, Yaw: .2}); err != nil {
+		t.Fatal(err)
+	}
+	for _, ws := range peers[1:] {
+		ws.SetReadDeadline(time.Now().Add(5 * time.Second))
+		for {
+			var received map[string]any
+			if err = ws.ReadJSON(&received); err != nil {
+				t.Fatal(err)
+			}
+			if received["type"] == "pose" && received["x"] == float64(3) {
+				break
+			}
+		}
+	}
+	for _, ws := range peers {
+		ws.Close()
+	}
+
 }
