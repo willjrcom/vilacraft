@@ -2814,7 +2814,7 @@ function makeBuildModel(rec,ghost=false){
  case 'slide':{
   buildSlideChute(g,rec,previewMat,parts);part(0,.84,-.38,.88,.045,.17,color);
   for(const x of [-.40,.40])part(x,0,-.42,.08,1,.08,metal);
-  for(let i=0;i<lotEdges.length-1;i++)part(0,.13+i*.14,-.43,.70,.045,.15,metal);break;
+  for(let i=0;i<6;i++)part(0,.13+i*.14,-.43,.70,.045,.15,metal);break;
  }
  case 'sandbox':part(0,0,0,1,.08,1,wood);part(0,.08,0,.85,.54,.85,color);for(const x of [-.46,.46])part(x,.08,0,.08,.92,1,wood);for(const z of [-.46,.46])part(0,.08,z,.84,.92,.08,wood);break;
  case 'bench':legs(.38,.36,.46,.10);part(0,.46,0,1,.09,1);for(const i of [0,1,2])part(0,.62+i*.12,-.42,1,.10,.12);break;
