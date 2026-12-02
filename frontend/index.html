@@ -191,6 +191,8 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 @media(max-width:560px){#panel{max-width:calc(100vw - 105px)}#builder{top:82px}}
 @media(max-height:440px){#accountForm{gap:4px;margin-top:6px}#accountForm input{padding:5px}#accountForm button{min-height:33px}#startMenu{padding:8px}}
 #builder{top:var(--catalog-top,64px)}
+#builder .catalog-history[hidden],#startPlots[hidden],#startClaim[hidden],#villagePlots[hidden],#claimPlot[hidden]{display:none!important}
+@media(max-height:600px){.start-card{padding:20px 25px}.start-card h1{font-size:36px;margin:9px 0}.start-card p{margin-bottom:12px}.start-actions button{height:43px;min-height:43px}.start-actions{gap:6px}#startMenu{padding:10px}}
 </style>
 <div id="view"></div>
 <section id="startMenu" aria-label="Menu inicial">
@@ -201,7 +203,7 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
  <div class="account-actions"><button type="submit" id="accountLogin">Entrar</button><button type="submit" id="accountRegister">Criar conta</button></div>
  <div id="accountMessage" role="status"></div>
 </form>
-<div id="accountReady" hidden><strong id="accountWelcome"></strong><p style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><select id="startPlots" aria-label="Terreno disponível" style="width:100%"></select><button id="startClaim" style="width:100%;margin-top:6px">Escolher terreno</button></div>
+<div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint" style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><select id="startPlots" aria-label="Terreno disponível" style="width:100%"></select><button id="startClaim" style="width:100%;margin-top:6px">Escolher terreno</button></div>
 <button id="offlineStart" hidden style="width:100%;margin-bottom:9px">Jogar localmente</button>
 <div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startOrbit" disabled>Ver 3D <span aria-hidden="true">↗</span></button><button id="startTop" disabled>Ver 2D <span aria-hidden="true">⌗</span></button></div>
  </div>
@@ -3426,6 +3428,8 @@ function renderVillage(){
   select.disabled=!!own||!select.options.length;
  }
  $('startClaim').disabled=$('claimPlot').disabled=!!own||!$('startPlots').options.length;
+ $('accountPlotHint').textContent=own?'Seu terreno: '+(lotById.get(own.id)?.name||own.id):'Escolha um terreno livre ou visite a vila.';
+ for(const id of ['startPlots','startClaim','villagePlots','claimPlot'])$(id).hidden=!!own;
  $('accountReady').hidden=false;$('accountForm').hidden=true;$('offlineStart').hidden=true;$('startChoices').hidden=false;
  $('villageBtn').hidden=false;$('networkStatus').hidden=false;
  $('playerColor').value='#'+village.player.color.toString(16).padStart(6,'0');
