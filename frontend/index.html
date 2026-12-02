@@ -146,6 +146,27 @@ body.playing #buildBtn{display:flex}#buildBtn[aria-expanded="true"]{background:#
 @media(max-width:580px) and (orientation:landscape){#buildBtn{top:43px}#builder{top:83px}#placementHud{width:240px}}
 body:has(#startMenu:not([hidden])) #buildBtn{display:none!important}
 
+
+/* Catalog: a dedicated, scrollable space below the HUD, never over the controls. */
+#variantSwitch,#reset,#resetFurniture,#manageMaps{display:none!important}
+#panel{z-index:12;right:calc(max(12px,env(safe-area-inset-right)) + 56px);flex-wrap:wrap}
+#buildBtn{z-index:13}
+#builder{top:calc(max(12px,env(safe-area-inset-top)) + 54px);right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));max-height:none;width: min(300px,calc(100vw - 24px));display:flex;flex-direction:column;overflow:hidden;padding:12px;gap:10px}
+#builder .builder-head{flex:none;min-height:34px}
+#buildHome:not([hidden]),#furnitureList:not([hidden]){display:block;overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1;scrollbar-width:thin;padding-right:3px}
+#builder .menu-entry{margin:0 0 7px;min-height:43px;font-size:14px}
+#builder .catalog-history{flex:none;margin:0}
+#builder .catalog-history button{min-height:36px}
+body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-open #deleteAction,body.catalog-open #crosshair,body.catalog-open #move,body.catalog-open #jump,body.catalog-open #crouch{visibility:hidden;pointer-events:none}
+@media(pointer:coarse),(max-width:850px){
+ #panel{right:calc(max(6px,env(safe-area-inset-right)) + 44px)}
+ #buildBtn{top:max(3px,min(8px,env(safe-area-inset-top)));right:max(6px,env(safe-area-inset-right))}
+ #builder{top:calc(max(3px,min(8px,env(safe-area-inset-top))) + 43px);right:max(6px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:min(245px,43vw);padding:8px;gap:5px}
+ #builder .menu-entry{font-size:12px;min-height:36px;margin-bottom:5px;padding:6px 8px}
+ #builder .builder-head{min-height:30px}
+ #builder .catalog-history button{min-height:30px}
+}
+@media(max-width:490px) and (orientation:portrait){#builder{top:95px;width:calc(100vw - 12px)}}
 </style>
 <div id="view"></div>
 <section id="startMenu" aria-label="Menu inicial">
@@ -2917,7 +2938,7 @@ function applyEditorData(data){
  for(const d of cleanOriginal(data.original)){const i=originalById.get(d.id);positionItem(i,d);i.editorRemoved=d.removed}
  for(const rec of data.objects)addBuildItem(rec);
  relocateAquaticAnimals();
- solariumMode=data.variant!==false;$('variantSwitch').setAttribute('aria-pressed',String(solariumMode));$('variantLabel').textContent='Cobertura: '+(solariumMode?'Solário':'Telhado');
+ solariumMode=true;$('variantSwitch').setAttribute('aria-pressed',String(solariumMode));$('variantLabel').textContent='Cobertura: '+(solariumMode?'Solário':'Telhado');
  $('buildLot').value=lotById.has(data.lot)?data.lot:'N3';updateVisibility();refreshPetMaps();refreshMapUI();
 }
 function recordChange(){undoStack.push(copyData(captureEditor()));if(undoStack.length>MAX_HISTORY)undoStack.shift();redoStack=[]}
@@ -2954,7 +2975,7 @@ function setBuilder(open){
  if(open&&mode!=='walk')return;
  if(open&&(heldItem||heldPet))returnCarried();
  if(open)clearBuildSelection();
- builderOpen=open;keys={};resetJoystick();$('builder').hidden=!open;$('buildBtn').setAttribute('aria-expanded',String(open));
+ builderOpen=open;document.body.classList.toggle('catalog-open',open);keys={};resetJoystick();$('builder').hidden=!open;$('buildBtn').setAttribute('aria-expanded',String(open));
  if(open){showCatalog(false);refreshMapUI()}
  document.activeElement?.blur();
 }
