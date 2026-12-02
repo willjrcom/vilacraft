@@ -1,0 +1,56 @@
+package main
+
+import (
+	"net/http/httptest"
+	"testing"
+)
+
+func TestLots(t *testing.T) {
+	for _, id := range []string{"N1", "N3", "N10", "S1", "S10"} {
+		b, ok := lotBounds(id)
+		if !ok || b.R <= b.L || b.B <= b.T {
+			t.Fatalf("invalid lot %s: %+v", id, b)
+		}
+		o := object{ID: "chair-1", Type: "chair", X: (b.L + b.R) / 2, Z: (b.T + b.B) / 2, W: .5, D: .5, H: .9, Color: 123}
+		if !validObject(o, b) {
+			t.Fatalf("center placement rejected: %s", id)
+		}
+		o.X = b.R - .1
+		if validObject(o, b) {
+			t.Fatalf("boundary crossing accepted: %s", id)
+		}
+		o.X = (b.L + b.R) / 2
+		o.Type = "unknown"
+		if validObject(o, b) {
+			t.Fatalf("unknown item accepted")
+		}
+	}
+	for _, id := range []string{"N0", "S11", "N01", "X3", "N-1", "N3blah", ""} {
+		if _, ok := lotBounds(id); ok {
+			t.Fatalf("unexpected valid lot %s", id)
+		}
+	}
+}
+func TestOrigin(t *testing.T) {
+	r := httptest.NewRequest("POST", "https://villa.example/api/lots/N3", nil)
+	r.Header.Set("Origin", "https://malicious.example")
+	if sameOrigin(r) {
+		t.Fatal("cross-site accepted")
+	}
+	r.Header.Set("Origin", "https://villa.example")
+	if !sameOrigin(r) {
+		t.Fatal("same origin rejected")
+	}
+}
+func TestUsername(t *testing.T) {
+	for _, s := range []string{"will", "player_12", "abc"} {
+		if !userPattern.MatchString(s) {
+			t.Fatal(s)
+		}
+	}
+	for _, s := range []string{"ab", "a b", "<script>", "a@example.com"} {
+		if userPattern.MatchString(s) {
+			t.Fatal(s)
+		}
+	}
+}

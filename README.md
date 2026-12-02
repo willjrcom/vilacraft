@@ -1,27 +1,57 @@
 # VilaCraft
 
-Jogo 3D de construção e convivência. A Casa do Gazalzão é a primeira casa da vila.
+Jogo de construção e convivência. A Casa do Gazalzão é a primeira casa da vila.
+A engine Three.js continua no frontend; Go fornece API, WebSocket e arquivos estáticos.
 
-## Estado atual
+## Desenvolvimento
 
-Base jogável importada da versão 44: exploração 3D/2D, construção, móveis, animais, escadas, piscinas e controles para computador e celular. **Ainda é uma versão local/single-player:** os mapas são salvos no navegador. PostgreSQL, autenticação, condomínios com 20 terrenos e multiplayer serão implementados em etapas posteriores.
+```sh
+cp .env.example .env
+# Aponte DATABASE_URL para um PostgreSQL de desenvolvimento.
+set -a; . ./.env; set +a
+(cd backend && go build -o ../vilacraft-server .)
+./vilacraft-server
+```
 
-## Executar
+O servidor aplica o esquema em `backend/schema.sql` ao iniciar. Use uma base isolada
+de desenvolvimento. Não execute este fluxo contra a base de produção durante testes.
+
+```sh
+cd backend
+go test ./...
+go vet ./...
+```
+
+## Docker e Dokploy
 
 ```sh
 docker build -t vilacraft .
-docker run --rm -p 8080:80 vilacraft
+docker run --rm --env-file .env -p 8080:80 vilacraft
 ```
 
-Ou sirva o diretório `frontend/` com um servidor HTTP. Abra http://localhost:8080. Three.js é carregado pelo CDN indicado no HTML.
+No Dokploy, configure a aplicação Docker com `ghcr.io/willjrcom/vilacraft:latest`,
+porta interna 80 e `DATABASE_URL` no ambiente do container. O GitHub Actions executa
+os testes, publica a imagem e chama `DOKPLOY_WEBHOOK_PROD` somente após o build.
+
+## Primeira etapa multiplayer
+
+- Cadastro por apelido e senha (bcrypt), sessões HTTP-only e cookies same-site.
+- Condomínios separados de até 20 membros, com 20 terrenos e escolha de lote.
+- Compartilhamento da vila por link, autorização de edição por apelido e revogação.
+- Estado por terreno com revisão otimista e validação geométrica no servidor.
+- WebSocket para presença e movimentos dos jogadores com interpolação.
+- Menu de catálogo independente da barra de controles.
+- Modo local permanece disponível quando o servidor não está acessível.
+
+**Ainda em validação:** experiência em múltiplos dispositivos reais, convite com
+aceite explícito, fotos opcionais dos avatares, restauração da posição, divisão
+de ruas em quarteirões e simulação sincronizada dos animais/NPCs. Nesta versão,
+a casa-modelo N3 aparece em todos os condomínios; deve ser diferenciada por vila
+antes da liberação pública definitiva. Nunca use o banco de produção para testes.
 
 ## Privacidade
 
-O repositório público usa rostos genéricos em 3D. Os retratos pessoais não são versionados. Para um ambiente privado autorizado, arquivos `rosto-*.webp` podem ser disponibilizados no caminho `frontend/assets/` sem adicioná-los ao Git.
-
-## Próximos passos
-
-- Backend autenticado com PostgreSQL e WebSocket.
-- Condomínios independentes, terrenos individuais e permissões por convite.
-- Personagens personalizados e presença em tempo real.
-- Persistência de objetos por proprietário, migrações e deploy no Dokploy.
+O repositório público usa rostos genéricos em 3D. Retratos pessoais não são
+versionados nem incluídos na imagem Docker. Não solicite nome civil ou e-mail
+das crianças. Configure HTTPS no Dokploy e mantenha a URL do banco exclusivamente
+como segredo de ambiente.

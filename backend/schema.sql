@@ -1,0 +1,40 @@
+CREATE TABLE IF NOT EXISTS players (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ username text NOT NULL UNIQUE,
+ password_hash bytea NOT NULL,
+ display_name text NOT NULL,
+ color integer NOT NULL DEFAULT 4811814 CHECK (color BETWEEN 0 AND 16777215),
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS sessions (
+ token_hash bytea PRIMARY KEY,
+ player_id uuid NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+ expires_at timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sessions_player ON sessions(player_id);
+CREATE TABLE IF NOT EXISTS condominiums (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ name text NOT NULL,
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS lots (
+ condo_id uuid NOT NULL REFERENCES condominiums(id) ON DELETE CASCADE,
+ lot_id text NOT NULL,
+ owner_id uuid REFERENCES players(id) ON DELETE SET NULL,
+ revision bigint NOT NULL DEFAULT 0,
+ objects jsonb NOT NULL DEFAULT '[]',
+ original jsonb NOT NULL DEFAULT '[]',
+ PRIMARY KEY(condo_id,lot_id),
+ UNIQUE(condo_id,owner_id)
+);
+CREATE TABLE IF NOT EXISTS memberships (
+ player_id uuid PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
+ condo_id uuid NOT NULL REFERENCES condominiums(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS editors (
+ condo_id uuid NOT NULL,
+ lot_id text NOT NULL,
+ player_id uuid NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+ PRIMARY KEY(condo_id,lot_id,player_id),
+ FOREIGN KEY(condo_id,lot_id) REFERENCES lots(condo_id,lot_id) ON DELETE CASCADE
+);
