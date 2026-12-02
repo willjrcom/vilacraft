@@ -11,11 +11,13 @@ import (
 )
 
 type player struct {
-	ID       string `json:"id"`
-	Username string `json:"username"`
-	Name     string `json:"name"`
-	Color    int    `json:"color"`
-	Condo    string `json:"condo"`
+	ID            string `json:"id"`
+	Username      string `json:"username"`
+	Name          string `json:"name"`
+	Color         int    `json:"color"`
+	Condo         string `json:"condo"`
+	AvatarVersion int64  `json:"avatarVersion"`
+	HasAvatar     bool   `json:"hasAvatar"`
 }
 type lot struct {
 	ID        string          `json:"id"`

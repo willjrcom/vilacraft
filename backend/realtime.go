@@ -163,6 +163,6 @@ func (a *app) socket(w http.ResponseWriter, r *http.Request, p player) {
 			a.savePosition(p, s, latestAt)
 			lastSave = latestAt
 		}
-		a.hub.broadcast(p.Condo, map[string]any{"type": "pose", "id": p.ID, "name": p.Name, "color": p.Color, "x": s.X, "y": s.Y, "z": s.Z, "yaw": s.Yaw, "moving": s.Moving, "running": s.Running}, p.ID)
+		a.hub.broadcast(p.Condo, map[string]any{"type": "pose", "id": p.ID, "name": p.Name, "color": p.Color, "avatarVersion": p.AvatarVersion, "hasAvatar": p.HasAvatar, "x": s.X, "y": s.Y, "z": s.Z, "yaw": s.Yaw, "moving": s.Moving, "running": s.Running}, p.ID)
 	}
 }

@@ -97,6 +97,8 @@ func (a *app) handler(dir string) http.Handler {
 	mux.HandleFunc("POST /api/lots/claim", a.protected(a.claim))
 	mux.HandleFunc("PUT /api/lots/{lot}", a.protected(a.saveLot))
 	mux.HandleFunc("POST /api/profile", a.protected(a.profile))
+	mux.HandleFunc("POST /api/avatar", a.protected(a.updateAvatar))
+	mux.HandleFunc("GET /api/avatar/{id}", a.protected(a.avatar))
 	mux.HandleFunc("POST /api/editors", a.protected(a.grant))
 	mux.HandleFunc("POST /api/editor-invites/respond", a.protected(a.respondInvite))
 	mux.HandleFunc("GET /api/ws", a.protected(a.socket))

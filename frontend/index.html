@@ -185,6 +185,7 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 .village-player{display:flex;align-items:center;justify-content:space-between;gap:5px;border-radius:8px;padding:7px;background:#20343e}
 .village-player button{min-height:30px;padding:4px 6px;font-size:11px}
 .village-field input[type=color]{width:100%;height:36px;background:#20343e;border:1px solid #65767e;border-radius:8px}
+.avatar-card{display:flex;gap:12px;padding:10px 0;align-items:flex-start}.avatar-card img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:#20343e}.avatar-card p{font-size:11px;color:#c4d4d7;line-height:1.4;margin:6px 0}.avatar-card input{width:100%;font-size:12px;margin-bottom:6px}
 #networkStatus{position:fixed;top:65px;left:12px;z-index:8;color:#dce9dd;background:#253943e8;border-radius:7px;padding:5px 9px;font-size:11px;pointer-events:none}
 #networkStatus[hidden]{display:none}
 @media(pointer:coarse),(max-width:850px){#villageBtn{top:max(3px,min(8px,env(safe-area-inset-top)));right:calc(max(6px,env(safe-area-inset-right)) + 40px);min-height:36px;height:36px;padding:4px 7px;font-size:11px}#panel{right:calc(max(6px,env(safe-area-inset-right)) + 98px)}#networkStatus{top:48px;left:6px}}
@@ -298,7 +299,8 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
  <p id="myPlot" style="color:#c4d4d7"></p>
  <select id="villagePlots" aria-label="Terrenos livres"></select><button id="claimPlot" class="build-primary">Escolher terreno</button>
  <label class="village-field" style="margin-top:12px">Cor do personagem<input id="playerColor" type="color" value="#496b96"></label>
- <button id="saveColor" style="width:100%;margin-top:5px">Salvar aparência</button>
+ <button id="saveColor" style="width:100%;margin-top:5px">Salvar cor</button>
+ <div class="avatar-card"><img id="avatarPreview" alt="Prévia do rosto" hidden><div><strong>Rosto do personagem</strong><p>Opcional. Só pessoas da sua vila podem ver a foto. Use sua própria foto ou uma imagem autorizada; crianças devem pedir autorização ao responsável.</p><input type="file" id="avatarFile" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto de rosto"><div class="village-actions"><button id="avatarSave" disabled>Salvar foto</button><button id="avatarRemove" disabled>Remover foto</button></div></div></div>
  <h3>Jogadores online</h3><div id="villagePlayers"></div>
  <h3>Convites e permissões <span id="inviteCount" aria-live="polite"></span></h3><div id="villagePermissions"></div>
  <label class="village-field">Permissão de edição por apelido<input id="villageEditorName" maxlength="24" placeholder="Nome de usuário"></label>
@@ -3418,7 +3420,7 @@ function animateAddedAnimals(dt){
 }
 // Multiplayer bridge: the existing renderer and physics remain client-side.
 const remotePlayers=new Map(),remoteRoot=new T.Group();scene.add(remoteRoot);
-let sharedPermissions=[],onlinePlayers=[],savedWalkPosition=null;
+let sharedPermissions=[],onlinePlayers=[],savedWalkPosition=null,avatarDraft=null;
 let sharedRefresh=false,sharedBusy=false,sharedPending=0,sharedDirty=false,poseClock=0,worldReady=false,lastRefresh=0;
 const canonical=arr=>JSON.stringify([...arr].sort((a,b)=>a.id.localeCompare(b.id)).map(o=>Object.fromEntries(Object.entries(o).sort(([a],[b])=>a.localeCompare(b)))));
 var village=new VillageClient(world=>{
@@ -3443,7 +3445,7 @@ function renderVillage(){
  for(const id of ['startPlots','startClaim','villagePlots','claimPlot'])$(id).hidden=!!own;
  $('accountReady').hidden=false;$('accountForm').hidden=true;$('offlineStart').hidden=true;$('startChoices').hidden=false;
  $('villageBtn').hidden=false;$('networkStatus').hidden=false;
- $('playerColor').value='#'+village.player.color.toString(16).padStart(6,'0');
+ $('playerColor').value='#'+village.player.color.toString(16).padStart(6,'0');renderAvatarPreview();
  $('startStatus').textContent=own?'Seu progresso fica salvo na vila.':'Escolha um terreno ou explore como visitante.';
  $('allowEditor').disabled=$('revokeEditor').disabled=!own;
  $('buildUndo').parentElement.hidden=true;document.querySelector('#deleteDialog .delete-note').textContent='A exclusão é salva na vila.';
@@ -3515,6 +3517,20 @@ async function villageAction(fn){$('villageMessage').textContent='';try{await fn
 $('startClaim').onclick=()=>villageAction(()=>village.claim($('startPlots').value));
 $('claimPlot').onclick=()=>villageAction(()=>village.claim($('villagePlots').value));
 $('saveColor').onclick=()=>villageAction(()=>village.color(parseInt($('playerColor').value.slice(1),16)));
+function avatarURL(id,version){return '/api/avatar/'+encodeURIComponent(id)+'?v='+version}
+function renderAvatarPreview(){
+ const preview=$('avatarPreview'),p=village.player;preview.hidden=!avatarDraft&&!p?.hasAvatar;
+ if(!preview.hidden){const src=avatarDraft?'data:image/jpeg;base64,'+avatarDraft:avatarURL(p.id,p.avatarVersion);if(preview.getAttribute('src')!==src)preview.src=src}else preview.removeAttribute('src');
+ $('avatarSave').disabled=!avatarDraft;$('avatarRemove').disabled=!avatarDraft&&!p?.hasAvatar;
+}
+$('avatarFile').onchange=async()=>{
+ const f=$('avatarFile').files[0];if(!f)return;
+ try{if(f.size>10*1024*1024)throw new Error('Escolha uma imagem de até 10 MB.');const bitmap=await createImageBitmap(f);const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const ctx=canvas.getContext('2d'),side=Math.min(bitmap.width,bitmap.height);ctx.fillStyle='white';ctx.fillRect(0,0,128,128);ctx.drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,128,128);bitmap.close();avatarDraft=canvas.toDataURL('image/jpeg',.84).split(',')[1];renderAvatarPreview();$('villageMessage').textContent='Confira o recorte antes de salvar.'}
+ catch(e){$('villageMessage').textContent=e.message||'Imagem inválida.'}
+};
+$('avatarSave').onclick=()=>villageAction(async()=>{if(!avatarDraft)return;await village.avatar(avatarDraft);avatarDraft=null;$('avatarFile').value='';renderAvatarPreview()});
+$('avatarRemove').onclick=()=>villageAction(async()=>{if(village.player?.hasAvatar)await village.avatar('');avatarDraft=null;$('avatarFile').value='';renderAvatarPreview()});
+
 $('allowEditor').onclick=()=>villageAction(()=>village.grant($('villageEditorName').value,true));
 $('revokeEditor').onclick=()=>villageAction(()=>village.grant($('villageEditorName').value,false));
 $('shareVillage').onclick=()=>villageAction(async()=>{
@@ -3544,17 +3560,27 @@ function createRemote(data){
  const shape=(geom,mat,x,y,z,parent=body)=>{const m=new T.Mesh(geom,mat);m.position.set(x,y,z);parent.add(m);return m};
  shape(new T.CapsuleGeometry(.20,.40,4,8),shirt,0,1.02,0);
  shape(new T.SphereGeometry(.185,12,10),skin,0,1.48,0);
+ const face=new T.Mesh(new T.PlaneGeometry(.32,.35),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));face.position.set(0,1.48,-.188);face.rotation.y=Math.PI;face.visible=false;body.add(face);
  // Minimal 3D face, forward is local -Z, matching the walk camera.
- for(const x of [-.065,.065])shape(new T.SphereGeometry(.022,8,6),pants,x,1.51,-.17);
+ const eyes=[];for(const x of [-.065,.065])eyes.push(shape(new T.SphereGeometry(.022,8,6),pants,x,1.51,-.17));
  const limbs=[];
  for(const side of [-1,1]){
   const leg=new T.Group();leg.position.set(side*.11,.67,0);body.add(leg);shape(new T.CapsuleGeometry(.082,.37,3,8),pants,0,-.27,0,leg);
   const arm=new T.Group();arm.position.set(side*.245,1.22,0);body.add(arm);shape(new T.CapsuleGeometry(.063,.31,3,8),skin,0,-.21,0,arm);limbs.push(leg,arm);
  }
  root.add(playerLabel(data.name));root.position.set(data.x,data.y,data.z);root.rotation.y=data.yaw;
- const remote={root,limbs,target:new T.Vector3(data.x,data.y,data.z),yaw:data.yaw,seen:performance.now(),name:data.name,color:shirt,moving:false};remotePlayers.set(data.id,remote);refreshOnlinePlayers();return remote;
+ const remote={root,limbs,face,eyes,avatarVersion:-1,target:new T.Vector3(data.x,data.y,data.z),yaw:data.yaw,seen:performance.now(),name:data.name,color:shirt,moving:false};remotePlayers.set(data.id,remote);refreshOnlinePlayers();return remote;
 }
-function receivePose(data){const p=remotePlayers.get(data.id)||createRemote(data);p.target.set(data.x,data.y,data.z);p.yaw=data.yaw;p.seen=performance.now();p.moving=data.moving;p.running=data.running;p.color.color.setHex(data.color)}
+function receivePose(data){const p=remotePlayers.get(data.id)||createRemote(data);p.target.set(data.x,data.y,data.z);p.yaw=data.yaw;p.seen=performance.now();p.moving=data.moving;p.running=data.running;p.color.color.setHex(data.color);updateRemoteFace(p,data)}
+function updateRemoteFace(p,data){
+ const version=data.avatarVersion||0;if(p.avatarVersion===version)return;p.avatarVersion=version;
+ p.face.material.map?.dispose();p.face.material.map=null;p.face.visible=false;p.eyes.forEach(e=>e.visible=true);
+ if(!data.hasAvatar)return;
+ const expected=version;new T.TextureLoader().load(avatarURL(data.id,version),texture=>{
+  if(remotePlayers.get(data.id)!==p||p.avatarVersion!==expected){texture.dispose();return}
+  texture.colorSpace=T.SRGBColorSpace;p.face.material.map=texture;p.face.material.needsUpdate=true;p.face.visible=true;p.eyes.forEach(e=>e.visible=false)
+ },undefined,()=>{});
+}
 function removeRemote(id){const p=remotePlayers.get(id);if(!p)return;remoteRoot.remove(p.root);const disposed=new Set();p.root.traverse(o=>{if(o.geometry&&!disposed.has(o.geometry)){o.geometry.dispose();disposed.add(o.geometry)}if(o.material&&!disposed.has(o.material)){o.material.map?.dispose();o.material.dispose();disposed.add(o.material)}});remotePlayers.delete(id);refreshOnlinePlayers()}
 function restoreWalkPosition(){
  const s=savedWalkPosition;savedWalkPosition=null;if(!s||![s.x,s.y,s.z,s.yaw].every(Number.isFinite))return;

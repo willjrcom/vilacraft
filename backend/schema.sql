@@ -59,3 +59,5 @@ CREATE TABLE IF NOT EXISTS player_positions (
  yaw double precision NOT NULL,
  updated_at timestamptz NOT NULL
 );
+ALTER TABLE players ADD COLUMN IF NOT EXISTS avatar bytea;
+ALTER TABLE players ADD COLUMN IF NOT EXISTS avatar_version bigint NOT NULL DEFAULT 0;

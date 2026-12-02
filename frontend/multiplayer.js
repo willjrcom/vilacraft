@@ -70,6 +70,11 @@ export class VillageClient {
     await this.request('editors', 'POST', {username, allow});
     await this.enter();
   }
+  async avatar(photo) {
+    await this.request("avatar","POST",{photo});
+    await this.enter();
+    this.connect();
+  }
   async color(color) {
     await this.request('profile', 'POST', {color});
     await this.enter();

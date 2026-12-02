@@ -3,8 +3,11 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"image"
+	"image/jpeg"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
@@ -83,6 +86,52 @@ func TestSharedWorldIntegration(t *testing.T) {
 		t.Fatal("expected 20 lots")
 	}
 	call(client(), "POST", "auth/login", map[string]string{"username": "alice", "password": "wrongpassword"}, 401)
+	// Profile photos are optional, bounded, stripped of metadata and private to the villa.
+	var photo bytes.Buffer
+	if err := jpeg.Encode(&photo, image.NewRGBA(image.Rect(0, 0, 128, 128)), nil); err != nil {
+		t.Fatal(err)
+	}
+	call(alice, "POST", "avatar", map[string]string{"photo": "invalid"}, 400)
+	call(alice, "POST", "avatar", map[string]string{"photo": base64.StdEncoding.EncodeToString(photo.Bytes())}, 200)
+	if call(alice, "GET", "me", nil, 200)["hasAvatar"] != true {
+		t.Fatal("avatar not saved")
+	}
+	path := srv.URL + "/api/avatar/" + a1["id"].(string)
+	photoResponse, err := bob.Get(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if photoResponse.StatusCode != 200 || photoResponse.Header.Get("Content-Type") != "image/jpeg" {
+		t.Fatal("same-villa photo access failed")
+	}
+	photoResponse.Body.Close()
+	anonymous, err := client().Get(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if anonymous.StatusCode != 401 {
+		t.Fatal("anonymous photo access allowed")
+	}
+	anonymous.Body.Close()
+	var privateCondo string
+	if err = db.QueryRow(ctx, `INSERT INTO condominiums(name) VALUES('Outra vila') RETURNING id`).Scan(&privateCondo); err != nil {
+		t.Fatal(err)
+	}
+	stranger := client()
+	call(stranger, "POST", "auth/register", map[string]any{"username": "stranger", "password": "testpassword", "condo": privateCondo}, 201)
+	cross, err := stranger.Get(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cross.StatusCode != 404 {
+		t.Fatal("cross-villa photo access allowed")
+	}
+	cross.Body.Close()
+	call(alice, "POST", "avatar", map[string]string{"photo": ""}, 200)
+	if call(alice, "GET", "me", nil, 200)["hasAvatar"] != false {
+		t.Fatal("avatar not removed")
+	}
+	call(bob, "GET", "avatar/"+a1["id"].(string), nil, 404)
 	call(alice, "POST", "lots/claim", map[string]string{"lot": "N3"}, 200)
 	call(bob, "POST", "lots/claim", map[string]string{"lot": "N3"}, 409)
 	call(bob, "POST", "lots/claim", map[string]string{"lot": "N4"}, 200)
@@ -155,6 +204,9 @@ func TestSharedWorldIntegration(t *testing.T) {
 	for {
 		if err := wb.ReadJSON(&msg); err != nil {
 			t.Fatal(err)
+		}
+		if msg["type"] == "presence" && len(msg["players"].([]any)) != 2 {
+			t.Fatal("incorrect presence roster")
 		}
 		if msg["type"] == "pose" {
 			break
