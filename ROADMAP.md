@@ -19,7 +19,8 @@
 - [x] Quatro fileiras de terrenos, três avenidas, duas vias laterais e portaria; expansão aditiva no PostgreSQL sem mover coordenadas existentes.
 - [x] Remover seletor de níveis e liberar filtros restritos ao próprio terreno.
 - [x] Acabamentos procedurais de MDF, madeira, linho, mármore, cimento e metal, com amostras de cor.
-- [ ] Evoluir paisagismo e iluminação mantendo desempenho móvel.
+- [x] Iluminação noturna dos postes, brilho por instâncias e iluminação próxima com orçamento por nível gráfico; ajustar neblina para noite e fim de tarde.
+- [ ] Evoluir paisagismo e iluminação interior mantendo desempenho móvel.
 - [x] Casa do Gazalzão apenas na vila original.
 - [x] Cor e medidas na prévia, duplicação de objetos de catálogo, histórico de edição por lote na sessão.
 - [x] Editor avançado: materiais, texturas e revisão de objetos já colocados sem troca de ID; confirmação/cancelamento.

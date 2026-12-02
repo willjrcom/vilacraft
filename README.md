@@ -68,6 +68,10 @@ os testes (incluindo integração com PostgreSQL descartável e 40 WebSockets), 
 - O histórico de desfazer/refazer fica salvo no navegador, com até 20 ações por pilha, separado por conta/vila ou mapa local. Não contém credenciais nem fotos. Pode perder as entradas antigas ao atingir o limite de armazenamento, limpar dados do navegador ou mudar de aparelho.
 - A mobília continua persistida no PostgreSQL; o histórico local só permite desfazer uma revisão que ainda coincida com o estado autorizado do servidor. Alterações concorrentes invalidam o histórico daquele terreno. A sincronização do histórico entre aparelhos é uma melhoria futura.
 
+### Iluminação da vila
+
+No fim de tarde e à noite, os postes emitem luz quente e projetam um brilho suave nas vias. O efeito no chão usa uma única geometria instanciada; durante a caminhada, até duas luzes locais na qualidade média ou três na alta iluminam objetos próximos, sem sombras dinâmicas adicionais. Na qualidade baixa, somente o brilho instanciado permanece. A neblina acompanha a cor do céu.
+
 ### Restabelecer os rostos originais no Dokploy
 
 Use o ZIP privado dos seis arquivos `rosto-*.webp` entregue ao proprietário.
