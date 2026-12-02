@@ -20,6 +20,8 @@ de desenvolvimento. Não execute este fluxo contra a base de produção durante 
 cd backend
 go test ./...
 go vet ./...
+# Integração (somente PostgreSQL descartável):
+TEST_DATABASE_URL=postgresql://test:test@localhost:5432/vilacraft_test?sslmode=disable go test -v ./...
 ```
 
 ## Docker e Dokploy
@@ -31,7 +33,7 @@ docker run --rm --env-file .env -p 8080:80 vilacraft
 
 No Dokploy, configure a aplicação Docker com `ghcr.io/willjrcom/vilacraft:latest`,
 porta interna 80 e `DATABASE_URL` no ambiente do container. O GitHub Actions executa
-os testes, publica a imagem e chama `DOKPLOY_WEBHOOK_PROD` somente após o build.
+os testes (incluindo integração com PostgreSQL descartável e dois WebSockets), publica a imagem e chama `DOKPLOY_WEBHOOK_PROD` somente após o build.
 
 ## Primeira etapa multiplayer
 

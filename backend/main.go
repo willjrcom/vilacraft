@@ -69,6 +69,20 @@ func main() {
 		log.Fatal("Database migration failed: ", err)
 	}
 	a := &app{db: pool, hub: &hub{rooms: map[string]map[string]*peer{}}}
+	dir := os.Getenv("FRONTEND_DIR")
+	if dir == "" {
+		dir = "./frontend"
+	}
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "80"
+	}
+	server := &http.Server{Addr: ":" + port, Handler: a.handler(dir), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second}
+	log.Print("VilaCraft listening on port ", port)
+	log.Fatal(server.ListenAndServe())
+}
+
+func (a *app) handler(dir string) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /api/auth/register", a.register)
 	mux.HandleFunc("POST /api/auth/login", a.login)
@@ -81,23 +95,13 @@ func main() {
 	mux.HandleFunc("POST /api/editors", a.protected(a.grant))
 	mux.HandleFunc("GET /api/ws", a.protected(a.socket))
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
-		if pool.Ping(r.Context()) != nil {
+		if a.db.Ping(r.Context()) != nil {
 			fail(w, 503, "Banco indisponível.")
 			return
 		}
 		reply(w, 200, map[string]string{"status": "ok"})
 	})
 	mux.Handle("/api/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fail(w, 404, "Rota não encontrada.") }))
-	dir := os.Getenv("FRONTEND_DIR")
-	if dir == "" {
-		dir = "./frontend"
-	}
 	mux.Handle("/", http.FileServer(http.Dir(dir)))
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "80"
-	}
-	server := &http.Server{Addr: ":" + port, Handler: mux, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second}
-	log.Print("VilaCraft listening on port ", port)
-	log.Fatal(server.ListenAndServe())
+	return mux
 }
