@@ -51,7 +51,7 @@ os testes (incluindo integração com PostgreSQL descartável e 40 WebSockets), 
 - A Casa do Gazalzão permanece somente na primeira vila (migração escolhe a vila mais antiga). Outras vilas recebem N3 vazio, sem remover os objetos de jogadores.
 - Moradores e avatares com geometria refinada; os seis recortes originais são opcionais e privados.
 - Sincronização efêmera de posições dos animais e NPCs por um líder eleito por vila, com interpolação; portas reagem aos jogadores próximos. Objetos carregados são transmitidos somente com permissão no terreno. O servidor continua a validar edições persistentes por revisão.
-- PWA com ícones, manifesto fullscreen/standalone, recursos Three.js locais e cache explícito dos arquivos públicos. Permite explorar localmente sem conexão. O multiplayer continua a exigir rede.
+- PWA com ícones, manifesto fullscreen/standalone e recursos Three.js locais. Cada build Docker gera uma versão do cache para manter HTML e módulos compatíveis. No menu inicial, use **Atualizar VilaCraft** quando houver uma nova versão pronta; fechar todas as janelas do app também libera a atualização. O modo local funciona offline após o primeiro carregamento completo; o multiplayer continua a exigir rede. Atualizar o app não apaga o armazenamento local.
 - Minimapa, qualidade gráfica, iluminação dia/fim de tarde/noite, cor e dimensões na prévia, duplicação de objetos de catálogo e histórico de edições da sessão por terreno com proteção contra concorrência.
 - Configure `PUBLIC_BASE_URL=https://seu-dominio` para a prévia pública nas redes sociais.
 

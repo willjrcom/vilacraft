@@ -245,7 +245,7 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
  <div id="accountMessage" role="status" aria-live="polite"></div>
 </form>
 <div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint" style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><button id="startClaim" style="width:100%;margin-top:6px">Ver mapa de terrenos</button></div>
-<button id="installApp" hidden style="width:100%;margin-bottom:8px">Instalar VilaCraft</button><button id="offlineStart" hidden style="width:100%;margin-bottom:9px">Jogar localmente</button>
+<button id="appUpdate" hidden style="width:100%;margin-bottom:8px">Atualizar VilaCraft</button><button id="appRetry" hidden style="width:100%;margin-bottom:8px">Tentar novamente</button><button id="installApp" hidden style="width:100%;margin-bottom:8px">Instalar VilaCraft</button><button id="offlineStart" hidden style="width:100%;margin-bottom:9px">Jogar localmente</button>
 <div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startOrbit" disabled>Ver 3D <span aria-hidden="true">↗</span></button><button id="startTop" disabled>Ver 2D <span aria-hidden="true">⌗</span></button></div>
  </div>
 </section>
@@ -365,7 +365,33 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 </dialog>
 <div id="crosshair" aria-hidden="true"></div>
 
-<div id="rotateNotice"><div class="rotate-card"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="12" y="17" width="28" height="47" rx="5"/><rect x="36" y="34" width="40" height="26" rx="5"/><path d="M51 12a19 19 0 0 1 18 17m-9-6 9 6 4-10"/></svg><h2>Gire o celular</h2><p>Use a tela deitada para caminhar e explorar a casa com mais espaço.</p><button id="rotateFull">Tela cheia e girar</button><p id="rotateHint" aria-live="polite">Se necessário, ative a rotação automática do aparelho.</p><button id="rotateBack">Voltar para 3D</button></div></div><div id="err">Carregando engine 3D…</div><script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script><script type="module">
+<div id="rotateNotice"><div class="rotate-card"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="12" y="17" width="28" height="47" rx="5"/><rect x="36" y="34" width="40" height="26" rx="5"/><path d="M51 12a19 19 0 0 1 18 17m-9-6 9 6 4-10"/></svg><h2>Gire o celular</h2><p>Use a tela deitada para caminhar e explorar a casa com mais espaço.</p><button id="rotateFull">Tela cheia e girar</button><p id="rotateHint" aria-live="polite">Se necessário, ative a rotação automática do aparelho.</p><button id="rotateBack">Voltar para 3D</button></div></div><div id="err">Carregando engine 3D…</div><script>
+(()=>{
+ const byId=id=>document.getElementById(id),install=byId('installApp'),update=byId('appUpdate'),retry=byId('appRetry');
+ let installEvent=null,reloading=false;
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;install.hidden=false});
+ install.onclick=async()=>{if(!installEvent)return;try{await installEvent.prompt()}finally{installEvent=null;install.hidden=true}};
+ window.addEventListener('appinstalled',()=>{install.hidden=true});
+ retry.onclick=()=>location.reload();
+ // If the engine or one of its imports fails, don't leave an endless loading screen.
+ window.addEventListener('error',e=>{
+  if((e.target===window||e.target?.tagName==='SCRIPT')&&!byId('startMenu').hidden&&(byId('err')||byId('startStatus').textContent==='Carregando a casa…')){
+   if(byId('startStatus').textContent==='Carregando a casa…')byId('startStatus').textContent='Não foi possível carregar o jogo. Verifique a conexão e tente novamente.';
+   retry.hidden=false;
+  }
+ },true);
+ if('serviceWorker' in navigator&&window.isSecureContext){
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading)location.reload()});
+  navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(reg=>{
+   const show=()=>{update.hidden=!reg.waiting||!navigator.serviceWorker.controller};
+   const watch=()=>reg.installing?.addEventListener('statechange',show);
+   reg.addEventListener('updatefound',watch);watch();
+   update.onclick=()=>{if(!reg.waiting)return;reloading=true;update.disabled=true;reg.waiting.postMessage({type:'ACTIVATE_UPDATE'})};
+   show();
+  }).catch(error=>console.warn('VilaCraft: cache offline indisponível',error));
+ }
+})();
+</script><script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script><script type="module">
 import {historyScope,loadHistory,saveHistory,removeHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js';import {chooseSnap} from './construction-snap.js';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js';import {VEHICLES,roadPoint,canDriveAt,vehicleStep} from './vehicles.js';import {FINISHES,normalizeFinish,canFinish} from './finishes.js';import {drawPlotMap} from './plot-map.js';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots} from './village-layout.js';import {VillageClient} from './multiplayer.js';import {validateCredentials} from './auth-form.js';import * as T from 'three';import {OrbitControls} from 'three/addons/OrbitControls.js';
 const $=id=>document.getElementById(id),scene=new T.Scene();scene.background=new T.Color(0xd4e5ef);let r;try{r=new T.WebGLRenderer({antialias:true})}catch(error){$("err").textContent="O navegador não conseguiu iniciar o 3D. Abra em uma versão atual do Chrome, Edge ou Safari com WebGL habilitado.";$("startStatus").textContent=$("err").textContent;throw error;}r.setSize(innerWidth,innerHeight);const touchDevice=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&matchMedia('(max-width:1100px)').matches);r.setPixelRatio(Math.min(devicePixelRatio,touchDevice?1.25:1.75));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;r.outputColorSpace=T.SRGBColorSpace;$('view').appendChild(r.domElement);$('err').remove();const cam=new T.PerspectiveCamera(55,innerWidth/innerHeight,.05,500);const orbit=new OrbitControls(cam,r.domElement);orbit.enableDamping=true;orbit.zoomToCursor=true;const ambientLight=new T.HemisphereLight(0xf8faff,0xd2c3ad,1.65);scene.add(ambientLight);const sun=new T.DirectionalLight(0xfff1dd,2.6);sun.position.set(-12,27,14);sun.castShadow=true;sun.shadow.mapSize.set(touchDevice?1024:2048,touchDevice?1024:2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:24,bottom:-24,near:.5,far:70});sun.shadow.bias=-.0002;sun.shadow.normalBias=.025;scene.add(sun);const fill=new T.DirectionalLight(0xe5efff,.45);fill.position.set(10,12,-10);scene.add(fill);
 let originalHouse=true;const houseRoot=new T.Group();scene.add(houseRoot);const levels=[new T.Group(),new T.Group()],roof=new T.Group(),outside=new T.Group();houseRoot.add(...levels,roof,outside);const walls=[],solids=[],openingGroups=[],doorLintels=[],originalDoorItems=[],furnitureObstacles=[],structuralSurfaces=[],mountWalls=[];let furnitureVisible=true;const HOUSE_BASE=.12, LEVEL_HEIGHT=2.9, EYE_HEIGHT=1.52, PLAYER_BODY=1.38, CROUCH_BODY=1.10;const scale=.0335;const X=x=>(x-375)*scale,Z=z=>(z-510)*scale;const STAIR={lowerX:390,upperX:381,half:13,steps:16,holeLeft:381,holeRight:454,top:392,holeBottom:535};
@@ -4077,9 +4103,5 @@ function resizeGameViewport(){
  const el=$('view'),w=Math.max(1,el.clientWidth||innerWidth),h=Math.max(1,el.clientHeight||innerHeight);
  resetJoystick();cameraPointer=null;drag=false;cam.aspect=w/h;cam.updateProjectionMatrix();r.setSize(w,h);
 }
-let installEvent=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;$('installApp').hidden=false});
-$('installApp').onclick=async()=>{if(!installEvent)return;await installEvent.prompt();installEvent=null;$('installApp').hidden=true};
-window.addEventListener('appinstalled',()=>{$('installApp').hidden=true});
-if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 frame();window.addEventListener('resize',resizeGameViewport);window.visualViewport?.addEventListener('resize',resizeGameViewport);window.addEventListener('orientationchange',resizeGameViewport);resizeGameViewport();
 </script></html>
