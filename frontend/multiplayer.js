@@ -1,7 +1,7 @@
 /* Same-origin client. A session is kept only in the HttpOnly cookie. */
 export class VillageClient {
-  constructor(onWorld, onPose, onLeave, onStatus, onPresence = () => {}) {
-    Object.assign(this, {onWorld, onPose, onLeave, onStatus, onPresence});
+  constructor(onWorld, onPose, onLeave, onStatus, onPresence = () => {}, onActors = () => {}) {
+    Object.assign(this, {onWorld, onPose, onLeave, onStatus, onPresence, onActors});
     this.player = null;
     this.lots = new Map();
     this.pending = Promise.resolve();
@@ -114,14 +114,15 @@ export class VillageClient {
     socket.onopen = () => { this.onStatus('Conectado'); this.onWorld(null); };
     socket.onmessage = event => {
       let data; try {data = JSON.parse(event.data);} catch {return;}
-      if (data.type === 'presence') this.onPresence(data.players);
+      if (data.type === 'presence') {this.leader = data.leader; this.onPresence(data.players);}
+      if (data.type === 'actors' && data.leader === this.leader) this.onActors(data.actors);
       if (data.type === 'pose') this.onPose(data);
       if (data.type === 'leave') this.onLeave(data.id);
       if (data.type === 'world') this.onWorld(null);
     };
     socket.onclose = event => {
       if (this.socket !== socket) return;
-      this.onPresence([]);
+      this.leader = null; this.onPresence([]);
       if (event.code === 4001) {this.onStatus('Conta aberta em outro aparelho');return;}
       this.onStatus('Reconectando…');
       this.reconnect = setTimeout(() => this.connect(), 2500);
@@ -131,6 +132,9 @@ export class VillageClient {
   send(pose) {
     if (this.socket?.readyState === WebSocket.OPEN && this.socket.bufferedAmount < 8192)
       this.socket.send(JSON.stringify(pose));
+  }
+  sendActors(actors) {
+    if (this.socket?.readyState === WebSocket.OPEN && this.socket.bufferedAmount < 8192 && actors.length) this.socket.send(JSON.stringify({type: "actors", actors}));
   }
   async logout() {
     await this.pending.catch(() => {});

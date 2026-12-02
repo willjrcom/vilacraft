@@ -7,3 +7,5 @@ frontend/assets/rosto-*.webp
 .DS_Store
 
 /vilacraft-server
+
+/private-portraits/

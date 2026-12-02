@@ -6,19 +6,25 @@
 - [x] Validação inline do login e cadastro, sem pop-ups nativos do navegador.
 
 ## PWA e identidade visual
-- [ ] Criar logotipo e ícones próprios, incluindo tamanhos 192 e 512 e versão maskable.
-- [ ] Revisar manifest, nome, tema, tela de instalação e suporte a tela cheia/standalone.
-- [ ] Service worker com cache versionado apenas de recursos públicos estáticos; nunca armazenar sessões, fotos privadas ou respostas da API no cache.
-- [ ] Metadados Open Graph (título, descrição, imagem, URL canônica) para compartilhamento no WhatsApp e outras plataformas. Imagem específica atraente para a prévia.
-- [ ] Validar instalação Android/iOS, atualização segura e comportamento offline.
+- [x] Criar logotipo e ícones próprios, incluindo tamanhos 192 e 512 e versão maskable.
+- [x] Revisar manifest, nome, tema, tela de instalação e suporte a tela cheia/standalone.
+- [x] Service worker com cache versionado apenas de recursos públicos estáticos; nunca armazenar sessões, fotos privadas ou respostas da API no cache.
+- [x] Metadados Open Graph (título, descrição, imagem, URL canônica) para compartilhamento no WhatsApp e outras plataformas. Imagem específica atraente para a prévia.
+- [x] Validar shell offline e ausência de fotos/API no cache em Chromium.
+- [ ] Validar instalação Android/iOS físicos e atualização segura.
 
 ## Evolução do jogo
-- [ ] Sincronizar animais, NPCs, portas e objetos carregados.
+- [x] Sincronizar posições de animais e NPCs, portas por proximidade e objetos carregados.
+- [ ] Sincronizar estados detalhados (poses, saltos, interações especiais e animais originais carregados), testar troca de líder e reconexão visual em múltiplos dispositivos.
 - [x] Quatro fileiras de terrenos, três avenidas, duas vias laterais e portaria; expansão aditiva no PostgreSQL sem mover coordenadas existentes.
 - [x] Remover seletor de níveis e liberar filtros restritos ao próprio terreno.
 - [ ] Evoluir materiais, paisagismo e iluminação mantendo desempenho móvel.
-- [ ] Casa do Gazalzão apenas na vila original.
-- [ ] Editor avançado (materiais, medidas, duplicação, encaixes, histórico).
+- [x] Casa do Gazalzão apenas na vila original.
+- [x] Cor e medidas na prévia, duplicação de objetos de catálogo, histórico de edição por lote na sessão.
+- [ ] Editor avançado: materiais e texturas, encaixes adicionais, revisão de objetos já colocados e histórico persistente.
+- [x] Minimapa e iluminação dia/fim de tarde/noite, qualidade gráfica configurável.
+- [x] Modelos dos moradores e jogadores refinados; seis retratos recuperados por volume privado autenticado.
+- [ ] Veículos dirigíveis e otimização detalhada por distância.
 - [ ] Segurança, desempenho gráfico e testes em dispositivos reais.
 
 Publicar somente quando Will autorizar expressamente o próximo push.

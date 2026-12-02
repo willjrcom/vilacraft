@@ -82,6 +82,9 @@ func TestSharedWorldIntegration(t *testing.T) {
 	a1 := call(alice, "POST", "auth/register", map[string]string{"username": "alice", "password": "testpassword"}, 201)
 	call(bob, "POST", "auth/register", map[string]any{"username": "bob", "password": "testpassword", "condo": a1["condo"]}, 201)
 	world := call(alice, "GET", "world", nil, 200)
+	if world["player"].(map[string]any)["originalVilla"] != true {
+		t.Fatal("first village must be original")
+	}
 	if len(world["lots"].([]any)) != 40 {
 		t.Fatal("expected 40 lots")
 	}
@@ -127,6 +130,31 @@ func TestSharedWorldIntegration(t *testing.T) {
 		t.Fatal("cross-villa photo access allowed")
 	}
 	cross.Body.Close()
+	if call(stranger, "GET", "world", nil, 200)["player"].(map[string]any)["originalVilla"] != false {
+		t.Fatal("other village cannot be original")
+	}
+	t.Setenv("PORTRAIT_DIR", t.TempDir())
+	dir := os.Getenv("PORTRAIT_DIR")
+	// Minimal fixture tests the authenticated route without committing family photos.
+	if err := os.WriteFile(dir+"/rosto-rapaz.webp", []byte("RIFF0000WEBPfixture"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		c      *http.Client
+		status int
+	}{{alice, 200}, {bob, 200}, {stranger, 404}, {client(), 401}} {
+		response, err := test.c.Get(srv.URL + "/api/house/portrait/rapaz")
+		if err != nil {
+			t.Fatal(err)
+		}
+		response.Body.Close()
+		if response.StatusCode != test.status {
+			t.Fatalf("portrait status %d != %d", response.StatusCode, test.status)
+		}
+		if test.status == 200 && (response.Header.Get("Content-Type") != "image/webp" || response.Header.Get("Cache-Control") != "private, no-store") {
+			t.Fatal("portrait privacy headers missing")
+		}
+	}
 	call(alice, "POST", "avatar", map[string]string{"photo": ""}, 200)
 	if call(alice, "GET", "me", nil, 200)["hasAvatar"] != false {
 		t.Fatal("avatar not removed")
@@ -218,6 +246,52 @@ func TestSharedWorldIntegration(t *testing.T) {
 	position := call(alice, "GET", "world", nil, 200)["position"].(map[string]any)
 	if position["x"] != float64(2) || position["z"] != float64(1) {
 		t.Fatalf("position not saved: %v", position)
+	}
+	// Only the elected leader may send actor transforms; authorized carries
+	// are broadcast without changing the persistent objects.
+	if err := wa.WriteJSON(map[string]any{"type": "actors", "actors": []actorPose{{ID: "pet-0", X: 2, Y: 0, Z: 1}}}); err != nil {
+		t.Fatal(err)
+	}
+	for {
+		if err := wb.ReadJSON(&msg); err != nil {
+			t.Fatal(err)
+		}
+		if msg["type"] == "actors" {
+			break
+		}
+	}
+	if msg["leader"] != a1["id"] {
+		t.Fatalf("unexpected simulation leader: %v", msg)
+	}
+	time.Sleep(100 * time.Millisecond)
+	if err := wa.WriteJSON(pose{X: 0, Y: 0, Z: 0, Carry: &carryPose{ID: "chair-1", Lot: "N3", X: 1, Y: 1, Z: 0}}); err != nil {
+		t.Fatal(err)
+	}
+	for {
+		if err := wb.ReadJSON(&msg); err != nil {
+			t.Fatal(err)
+		}
+		if msg["type"] == "pose" && msg["x"] == float64(0) {
+			break
+		}
+	}
+	if msg["carry"] == nil {
+		t.Fatal("authorized carry was not relayed")
+	}
+	if err := wb.WriteJSON(pose{X: 0, Y: 0, Z: 0, Carry: &carryPose{ID: "chair-1", Lot: "N3", X: 1, Y: 1, Z: 0}}); err != nil {
+		t.Fatal(err)
+	}
+	wa.SetReadDeadline(time.Now().Add(5 * time.Second))
+	for {
+		if err := wa.ReadJSON(&msg); err != nil {
+			t.Fatal(err)
+		}
+		if msg["type"] == "pose" && msg["x"] == float64(0) {
+			break
+		}
+	}
+	if msg["carry"] != nil {
+		t.Fatal("unauthorized carry was relayed")
 	}
 	// Simulate an upgrade from the old twenty-lot schema without touching occupied lots.
 	if _, err := db.Exec(ctx, `DELETE FROM lots WHERE condo_id=$1 AND left(lot_id,1) IN ('A','B')`, a1["condo"]); err != nil {

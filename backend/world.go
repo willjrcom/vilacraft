@@ -18,6 +18,7 @@ type player struct {
 	Condo         string `json:"condo"`
 	AvatarVersion int64  `json:"avatarVersion"`
 	HasAvatar     bool   `json:"hasAvatar"`
+	OriginalVilla bool   `json:"originalVilla"`
 }
 type lot struct {
 	ID        string          `json:"id"`
@@ -246,7 +247,7 @@ func (a *app) saveLot(w http.ResponseWriter, r *http.Request, p player) {
 	sanitizedObjects, _ := json.Marshal(objects)
 	sanitizedOriginal, _ := json.Marshal(originals)
 	var revision int64
-	err := a.db.QueryRow(r.Context(), `UPDATE lots l SET objects=$1::jsonb,original=$2::jsonb,revision=revision+1 WHERE l.condo_id=$3 AND l.lot_id=$4 AND l.revision=$5 AND (l.owner_id=$6 OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$6)) RETURNING revision`, string(sanitizedObjects), string(sanitizedOriginal), p.Condo, id, in.Revision, p.ID).Scan(&revision)
+	err := a.db.QueryRow(r.Context(), `UPDATE lots l SET objects=$1::jsonb,original=$2::jsonb,revision=revision+1 WHERE l.condo_id=$3 AND l.lot_id=$4 AND l.revision=$5 AND ($7 OR l.original=$2::jsonb) AND (l.owner_id=$6 OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$6)) RETURNING revision`, string(sanitizedObjects), string(sanitizedOriginal), p.Condo, id, in.Revision, p.ID, p.OriginalVilla).Scan(&revision)
 	if errors.Is(err, pgx.ErrNoRows) {
 		fail(w, 409, "Terreno sem permissão ou alterado por outro jogador. Recarregue a vila.")
 		return

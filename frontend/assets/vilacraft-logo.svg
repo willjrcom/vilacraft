@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#28463c"/><stop offset="1" stop-color="#122c34"/></linearGradient><linearGradient id="roof" x2="0" y2="1"><stop stop-color="#bdf4bb"/><stop offset="1" stop-color="#58b58c"/></linearGradient></defs>
+<rect width="512" height="512" rx="106" fill="url(#bg)"/>
+<path d="M72 326 248 235 440 321 263 432Z" fill="#081e25" opacity=".45"/>
+<path d="M77 305 254 222 435 309 257 406Z" fill="#83bb79"/>
+<path d="M77 305v22l180 101v-22Z" fill="#466d53"/><path d="M435 309v22l-178 97v-22Z" fill="#355b4f"/>
+<path d="M152 241 255 188 363 243v92l-108 55-103-55Z" fill="#e8dbc1"/>
+<path d="m255 188 108 55v92l-108 55z" fill="#b59d7e"/>
+<path d="m125 244 130-128 134 128-28 29-106-99-105 99z" fill="url(#roof)"/>
+<path d="M255 116v58l106 99 28-29z" fill="#4a9274"/>
+<path d="m180 279 45-23v47l-45 24z" fill="#3a7180"/>
+<path d="m284 265 45 24v45l-45-24z" fill="#315c69"/>
+<path d="M236 334l42-22v66l-23 12-19-10z" fill="#725c46"/>
+<path d="m387 142 9 22 24 9-24 10-9 22-9-22-23-10 23-9z" fill="#d9f9cc"/>
+</svg>

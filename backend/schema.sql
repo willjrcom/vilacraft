@@ -68,3 +68,10 @@ SELECT c.id, row_name || n::text
 FROM condominiums c CROSS JOIN (VALUES ('A'), ('B')) AS rows(row_name)
 CROSS JOIN generate_series(1,10) AS n
 ON CONFLICT (condo_id,lot_id) DO NOTHING;
+
+-- One original villa globally, selected once. Existing villages keep their data.
+ALTER TABLE condominiums ADD COLUMN IF NOT EXISTS is_original boolean NOT NULL DEFAULT false;
+CREATE UNIQUE INDEX IF NOT EXISTS condominiums_single_original ON condominiums(is_original) WHERE is_original;
+UPDATE condominiums SET is_original=true
+WHERE id=(SELECT id FROM condominiums ORDER BY created_at,id LIMIT 1)
+AND NOT EXISTS(SELECT 1 FROM condominiums WHERE is_original);

@@ -99,6 +99,7 @@ func (a *app) handler(dir string) http.Handler {
 	mux.HandleFunc("POST /api/profile", a.protected(a.profile))
 	mux.HandleFunc("POST /api/avatar", a.protected(a.updateAvatar))
 	mux.HandleFunc("GET /api/avatar/{id}", a.protected(a.avatar))
+	mux.HandleFunc("GET /api/house/portrait/{name}", a.protected(a.housePortrait))
 	mux.HandleFunc("POST /api/editors", a.protected(a.grant))
 	mux.HandleFunc("POST /api/editor-invites/respond", a.protected(a.respondInvite))
 	mux.HandleFunc("GET /api/ws", a.protected(a.socket))
@@ -110,6 +111,8 @@ func (a *app) handler(dir string) http.Handler {
 		reply(w, 200, map[string]string{"status": "ok"})
 	})
 	mux.Handle("/api/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fail(w, 404, "Rota não encontrada.") }))
+	mux.HandleFunc("GET /{$}", indexPage(dir))
+	mux.HandleFunc("GET /index.html", indexPage(dir))
 	mux.Handle("/", http.FileServer(http.Dir(dir)))
 	return mux
 }

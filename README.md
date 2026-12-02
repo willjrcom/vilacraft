@@ -46,12 +46,25 @@ os testes (incluindo integração com PostgreSQL descartável e 40 WebSockets), 
 - Menu de catálogo independente da barra de controles.
 - Modo local permanece disponível quando o servidor não está acessível.
 
-**Ainda em validação:** experiência em múltiplos dispositivos reais e desempenho
-com 40 renderizações simultâneas. O teste automatizado verifica a comunicação
-entre 40 conexões WebSocket, não o desempenho gráfico. Pendem a divisão das
-ruas em quarteirões e a simulação sincronizada dos animais/NPCs. Nesta versão,
-a casa-modelo N3 aparece em todos os condomínios; deve ser diferenciada por vila
-antes da liberação pública definitiva. Nunca use o banco de produção para testes.
+## Nova etapa — personagens, PWA e editor
+
+- A Casa do Gazalzão permanece somente na primeira vila (migração escolhe a vila mais antiga). Outras vilas recebem N3 vazio, sem remover os objetos de jogadores.
+- Moradores e avatares com geometria refinada; os seis recortes originais são opcionais e privados.
+- Sincronização efêmera de posições dos animais e NPCs por um líder eleito por vila, com interpolação; portas reagem aos jogadores próximos. Objetos carregados são transmitidos somente com permissão no terreno. O servidor continua a validar edições persistentes por revisão.
+- PWA com ícones, manifesto fullscreen/standalone, recursos Three.js locais e cache explícito dos arquivos públicos. Permite explorar localmente sem conexão. O multiplayer continua a exigir rede.
+- Minimapa, qualidade gráfica, iluminação dia/fim de tarde/noite, cor e dimensões na prévia, duplicação de objetos de catálogo e histórico de edições da sessão por terreno com proteção contra concorrência.
+- Configure `PUBLIC_BASE_URL=https://seu-dominio` para a prévia pública nas redes sociais.
+
+### Restabelecer os rostos originais no Dokploy
+
+Use o ZIP privado dos seis arquivos `rosto-*.webp` entregue ao proprietário.
+Extraia no servidor (ex.: `/srv/vilacraft/portraits`), dê leitura ao UID 10001 e
+monte o diretório em `/app/private-portraits` somente leitura. Defina
+`PORTRAIT_DIR=/app/private-portraits`. Sem esse volume, serão usadas faces genéricas.
+As imagens nunca devem ser copiadas para frontend, Git ou a imagem pública.
+A rota autenticada só permite acesso a membros da vila original e usa `no-store`.
+
+**Ainda em validação:** testes em dispositivos físicos Android/iOS, desempenho gráfico com vilas muito cheias, sincronização de todos os estados de animação e interações especiais, e edição avançada de materiais/encaixes. O teste automatizado com 40 conexões WebSocket não mede o desempenho gráfico. Nunca use o banco de produção para testes.
 
 ## Privacidade
 

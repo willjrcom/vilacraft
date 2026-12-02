@@ -79,7 +79,7 @@ func (a *app) auth(r *http.Request) (player, error) {
 		return p, err
 	}
 	hash := sha256.Sum256([]byte(c.Value))
-	err = a.db.QueryRow(r.Context(), `SELECT p.id,p.username,p.display_name,p.color,m.condo_id,p.avatar_version,p.avatar IS NOT NULL FROM sessions s JOIN players p ON p.id=s.player_id JOIN memberships m ON m.player_id=p.id WHERE s.token_hash=$1 AND s.expires_at>now()`, hash[:]).Scan(&p.ID, &p.Username, &p.Name, &p.Color, &p.Condo, &p.AvatarVersion, &p.HasAvatar)
+	err = a.db.QueryRow(r.Context(), `SELECT p.id,p.username,p.display_name,p.color,m.condo_id,p.avatar_version,p.avatar IS NOT NULL,c.is_original FROM sessions s JOIN players p ON p.id=s.player_id JOIN memberships m ON m.player_id=p.id JOIN condominiums c ON c.id=m.condo_id WHERE s.token_hash=$1 AND s.expires_at>now()`, hash[:]).Scan(&p.ID, &p.Username, &p.Name, &p.Color, &p.Condo, &p.AvatarVersion, &p.HasAvatar, &p.OriginalVilla)
 	return p, err
 }
 func (a *app) protected(fn func(http.ResponseWriter, *http.Request, player)) http.HandlerFunc {
@@ -158,7 +158,7 @@ func (a *app) register(w http.ResponseWriter, r *http.Request) {
 		}
 	} else {
 		// Without an invite, always create a private villa. Never mix strangers.
-		err = tx.QueryRow(ctx, `INSERT INTO condominiums(name) VALUES('VilaCraft') RETURNING id`).Scan(&condo)
+		err = tx.QueryRow(ctx, `INSERT INTO condominiums(name,is_original) VALUES('VilaCraft',NOT EXISTS(SELECT 1 FROM condominiums WHERE is_original)) RETURNING id`).Scan(&condo)
 		if err == nil {
 			for _, row := range []string{"N", "S", "A", "B"} {
 				for i := 1; i <= 10; i++ {
@@ -220,7 +220,7 @@ func (a *app) login(w http.ResponseWriter, r *http.Request) {
 	}
 	var p player
 	var hash []byte
-	err := a.db.QueryRow(r.Context(), `SELECT p.id,p.username,p.display_name,p.color,p.password_hash,m.condo_id,p.avatar_version,p.avatar IS NOT NULL FROM players p JOIN memberships m ON m.player_id=p.id WHERE username=$1`, strings.ToLower(strings.TrimSpace(c.Username))).Scan(&p.ID, &p.Username, &p.Name, &p.Color, &hash, &p.Condo, &p.AvatarVersion, &p.HasAvatar)
+	err := a.db.QueryRow(r.Context(), `SELECT p.id,p.username,p.display_name,p.color,p.password_hash,m.condo_id,p.avatar_version,p.avatar IS NOT NULL,c.is_original FROM players p JOIN memberships m ON m.player_id=p.id JOIN condominiums c ON c.id=m.condo_id WHERE username=$1`, strings.ToLower(strings.TrimSpace(c.Username))).Scan(&p.ID, &p.Username, &p.Name, &p.Color, &hash, &p.Condo, &p.AvatarVersion, &p.HasAvatar, &p.OriginalVilla)
 	if err != nil || bcrypt.CompareHashAndPassword(hash, []byte(c.Password)) != nil {
 		fail(w, 401, "Usuário ou senha incorretos.")
 		return
