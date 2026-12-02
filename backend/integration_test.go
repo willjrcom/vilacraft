@@ -82,8 +82,8 @@ func TestSharedWorldIntegration(t *testing.T) {
 	a1 := call(alice, "POST", "auth/register", map[string]string{"username": "alice", "password": "testpassword"}, 201)
 	call(bob, "POST", "auth/register", map[string]any{"username": "bob", "password": "testpassword", "condo": a1["condo"]}, 201)
 	world := call(alice, "GET", "world", nil, 200)
-	if len(world["lots"].([]any)) != 20 {
-		t.Fatal("expected 20 lots")
+	if len(world["lots"].([]any)) != 40 {
+		t.Fatal("expected 40 lots")
 	}
 	call(client(), "POST", "auth/login", map[string]string{"username": "alice", "password": "wrongpassword"}, 401)
 	// Profile photos are optional, bounded, stripped of metadata and private to the villa.
@@ -219,9 +219,28 @@ func TestSharedWorldIntegration(t *testing.T) {
 	if position["x"] != float64(2) || position["z"] != float64(1) {
 		t.Fatalf("position not saved: %v", position)
 	}
-	// Register 18 more members and connect all 20 simultaneously.
+	// Simulate an upgrade from the old twenty-lot schema without touching occupied lots.
+	if _, err := db.Exec(ctx, `DELETE FROM lots WHERE condo_id=$1 AND left(lot_id,1) IN ('A','B')`, a1["condo"]); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		if _, err := db.Exec(ctx, string(sql)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	upgraded := call(alice, "GET", "world", nil, 200)["lots"].([]any)
+	if len(upgraded) != 40 {
+		t.Fatal("migration must add exactly twenty plots")
+	}
+	for _, raw := range upgraded {
+		l := raw.(map[string]any)
+		if l["id"] == "N3" && (l["owner"] != a1["id"] || l["revision"] != float64(2) || len(l["objects"].([]any)) != 1) {
+			t.Fatalf("migration changed original plot: %v", l)
+		}
+	}
+	// Register 38 more members and connect all 40 simultaneously.
 	peers := []*websocket.Conn{wa, wb}
-	for i := 0; i < 18; i++ {
+	for i := 0; i < 38; i++ {
 		guest := client()
 		call(guest, "POST", "auth/register", map[string]any{"username": fmt.Sprintf("guest_%02d", i), "password": "testpassword", "condo": a1["condo"]}, 201)
 		peers = append(peers, dial(guest))

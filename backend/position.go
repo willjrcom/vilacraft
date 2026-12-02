@@ -22,7 +22,7 @@ func validPose(s pose) bool {
 			return false
 		}
 	}
-	return s.X >= -54 && s.X <= 154 && s.Z >= -19 && s.Z <= 57 && s.Y >= -5 && s.Y <= 20 && math.Abs(s.Yaw) <= 10000
+	return s.X >= -66.06 && s.X <= 166.06 && s.Z >= -56.7165 && s.Z <= 94.683 && s.Y >= -5 && s.Y <= 20 && math.Abs(s.Yaw) <= 10000
 }
 func (a *app) loadPosition(ctx context.Context, p player) (*savedPosition, error) {
 	var s savedPosition

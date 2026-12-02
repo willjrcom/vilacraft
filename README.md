@@ -33,12 +33,12 @@ docker run --rm --env-file .env -p 8080:80 vilacraft
 
 No Dokploy, configure a aplicação Docker com `ghcr.io/willjrcom/vilacraft:latest`,
 porta interna 80 e `DATABASE_URL` no ambiente do container. O GitHub Actions executa
-os testes (incluindo integração com PostgreSQL descartável e 20 WebSockets), publica a imagem e chama `DOKPLOY_WEBHOOK_PROD` somente após o build.
+os testes (incluindo integração com PostgreSQL descartável e 40 WebSockets), publica a imagem e chama `DOKPLOY_WEBHOOK_PROD` somente após o build.
 
 ## Primeira etapa multiplayer
 
 - Cadastro por apelido e senha (bcrypt), sessões HTTP-only e cookies same-site.
-- Condomínios privados de até 20 membros, com 20 terrenos e escolha de lote. Cadastros sem convite criam uma nova vila.
+- Condomínios privados de até 40 membros, com 40 terrenos e escolha de lote. Cadastros sem convite criam uma nova vila. O mapa 2.5D usa os mesmos 40 terrenos do jogo; três avenidas e duas vias laterais conectam os quatro quarteirões. A migração adiciona A/B preservando os lotes N/S, seus proprietários e revisões.
 - Compartilhamento por link; convites de edição com aceite/recusa, cancelamento e revogação.
 - Estado por terreno com revisão otimista e validação geométrica no servidor.
 - WebSocket para presença e movimentos dos jogadores com interpolação; restauração da última posição válida ao entrar.
@@ -47,8 +47,8 @@ os testes (incluindo integração com PostgreSQL descartável e 20 WebSockets), 
 - Modo local permanece disponível quando o servidor não está acessível.
 
 **Ainda em validação:** experiência em múltiplos dispositivos reais e desempenho
-com 20 renderizações simultâneas. O teste automatizado verifica a comunicação
-entre 20 conexões WebSocket, não o desempenho gráfico. Pendem a divisão das
+com 40 renderizações simultâneas. O teste automatizado verifica a comunicação
+entre 40 conexões WebSocket, não o desempenho gráfico. Pendem a divisão das
 ruas em quarteirões e a simulação sincronizada dos animais/NPCs. Nesta versão,
 a casa-modelo N3 aparece em todos os condomínios; deve ser diferenciada por vila
 antes da liberação pública definitiva. Nunca use o banco de produção para testes.

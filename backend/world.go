@@ -120,6 +120,10 @@ func lotBounds(id string) (box, bool) {
 	b := box{L: edges[n-1], R: edges[n], T: -16.7165, B: 16.683}
 	switch id[0] {
 	case 'N':
+	case 'A':
+		b.T, b.B = -54.7165, -28.7165
+	case 'B':
+		b.T, b.B = 66.683, 92.683
 	case 'S':
 		b.T = 28.683
 		b.B = 54.683

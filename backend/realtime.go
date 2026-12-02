@@ -106,7 +106,7 @@ func (a *app) socket(w http.ResponseWriter, r *http.Request, p player) {
 	if err != nil {
 		return
 	}
-	peer := &peer{p: p, c: c, out: make(chan []byte, 32)}
+	peer := &peer{p: p, c: c, out: make(chan []byte, 128)}
 	a.hub.add(peer)
 	a.hub.presence(p.Condo)
 	done := make(chan struct{})

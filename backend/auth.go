@@ -151,7 +151,7 @@ func (a *app) register(w http.ResponseWriter, r *http.Request) {
 			fail(w, 400, "Convite inválido.")
 			return
 		}
-		err = tx.QueryRow(ctx, `SELECT id FROM condominiums WHERE id=$1 AND (SELECT count(*) FROM memberships WHERE condo_id=$1)<20`, c.Condo).Scan(&condo)
+		err = tx.QueryRow(ctx, `SELECT id FROM condominiums WHERE id=$1 AND (SELECT count(*) FROM memberships WHERE condo_id=$1)<40`, c.Condo).Scan(&condo)
 		if err != nil {
 			fail(w, 409, "Condomínio cheio ou convite inválido.")
 			return
@@ -160,7 +160,7 @@ func (a *app) register(w http.ResponseWriter, r *http.Request) {
 		// Without an invite, always create a private villa. Never mix strangers.
 		err = tx.QueryRow(ctx, `INSERT INTO condominiums(name) VALUES('VilaCraft') RETURNING id`).Scan(&condo)
 		if err == nil {
-			for _, row := range []string{"N", "S"} {
+			for _, row := range []string{"N", "S", "A", "B"} {
 				for i := 1; i <= 10; i++ {
 					_, err = tx.Exec(ctx, `INSERT INTO lots(condo_id,lot_id) VALUES($1,$2)`, condo, fmt.Sprintf("%s%d", row, i))
 					if err != nil {

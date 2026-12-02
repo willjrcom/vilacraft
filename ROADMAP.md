@@ -1,8 +1,8 @@
 # VilaCraft — próximas entregas
 
-## Interface em avaliação (aguardar aprovação dos conceitos)
-- [ ] Seletor de terrenos em mapa 2.5D isométrico: 20 lotes, livres em verde com volume transparente, ocupados em cinza/vermelho com nome de proprietário, seleção destacada e confirmação explícita. Permitir explorar como visitante; verificar disponibilidade no servidor ao confirmar.
-- [ ] HUD móvel com identidade visual consistente, joystick flutuante, botões ergonômicos de pular, agachar e correr, ações contextuais, barra superior compacta e tela cheia. Manter controles do computador.
+## Interface aprovada
+- [x] Seletor de terrenos em mapa 2.5D isométrico: 40 lotes, livres em verde com volume transparente, ocupados em cinza/vermelho com nome de proprietário, seleção destacada e confirmação explícita. Permitir explorar como visitante; verificar disponibilidade no servidor ao confirmar.
+- [x] HUD móvel com identidade visual consistente, joystick flutuante, botões ergonômicos de pular, agachar e correr, ações contextuais, barra superior compacta e tela cheia. Manter controles do computador.
 - [x] Validação inline do login e cadastro, sem pop-ups nativos do navegador.
 
 ## PWA e identidade visual
@@ -14,7 +14,9 @@
 
 ## Evolução do jogo
 - [ ] Sincronizar animais, NPCs, portas e objetos carregados.
-- [ ] Planejar quarteirões e migração de coordenadas sem perder construções existentes.
+- [x] Quatro fileiras de terrenos, três avenidas, duas vias laterais e portaria; expansão aditiva no PostgreSQL sem mover coordenadas existentes.
+- [x] Remover seletor de níveis e liberar filtros restritos ao próprio terreno.
+- [ ] Evoluir materiais, paisagismo e iluminação mantendo desempenho móvel.
 - [ ] Casa do Gazalzão apenas na vila original.
 - [ ] Editor avançado (materiais, medidas, duplicação, encaixes, histórico).
 - [ ] Segurança, desempenho gráfico e testes em dispositivos reais.

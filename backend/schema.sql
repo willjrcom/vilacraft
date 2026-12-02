@@ -61,3 +61,10 @@ CREATE TABLE IF NOT EXISTS player_positions (
 );
 ALTER TABLE players ADD COLUMN IF NOT EXISTS avatar bytea;
 ALTER TABLE players ADD COLUMN IF NOT EXISTS avatar_version bigint NOT NULL DEFAULT 0;
+
+-- Expand existing villas in place; original lot IDs, owners and revisions stay intact.
+INSERT INTO lots(condo_id,lot_id)
+SELECT c.id, row_name || n::text
+FROM condominiums c CROSS JOIN (VALUES ('A'), ('B')) AS rows(row_name)
+CROSS JOIN generate_series(1,10) AS n
+ON CONFLICT (condo_id,lot_id) DO NOTHING;

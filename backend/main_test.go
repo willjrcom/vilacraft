@@ -6,7 +6,7 @@ import (
 )
 
 func TestLots(t *testing.T) {
-	for _, id := range []string{"N1", "N3", "N10", "S1", "S10"} {
+	for _, id := range []string{"N1", "N3", "N10", "S1", "S10", "A1", "A10", "B1", "B10"} {
 		b, ok := lotBounds(id)
 		if !ok || b.R <= b.L || b.B <= b.T {
 			t.Fatalf("invalid lot %s: %+v", id, b)
