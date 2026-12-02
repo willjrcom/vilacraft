@@ -29,6 +29,8 @@ func (h *hub) broadcast(room string, data any, except string) {
 	if err != nil {
 		return
 	}
+	m, _ := data.(map[string]any)
+	reliable := m["type"] == "world"
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	for id, p := range h.rooms[room] {
@@ -36,6 +38,10 @@ func (h *hub) broadcast(room string, data any, except string) {
 			select {
 			case p.out <- b:
 			default:
+				// A missed world update must trigger a reconnect and a full refresh.
+				if reliable {
+					p.c.Close()
+				}
 			}
 		}
 	}

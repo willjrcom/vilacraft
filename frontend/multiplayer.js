@@ -6,10 +6,12 @@ export class VillageClient {
     this.lots = new Map();
     this.pending = Promise.resolve();
     this.socket = null;
+    this.generation = 0;
+    this.refreshNeeded = false;
   }
   async request(path, method = 'GET', data) {
     const response = await fetch('/api/' + path, {
-      method, credentials: 'same-origin', cache: 'no-store',
+      method, credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(15000),
       ...(data ? {headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)} : {})
     });
     if (!response.ok) {
@@ -18,12 +20,36 @@ export class VillageClient {
     }
     return response.json();
   }
-  async enter() {
-    const world = await this.request('world');
-    this.player = world.player;
-    this.lots = new Map(world.lots.map(lot => [lot.id, lot]));
-    this.onWorld(world);
-    return world;
+  enqueue(run) {
+    const result = this.pending.then(run, run);
+    this.pending = result.catch(() => {});
+    return result;
+  }
+  enter() {
+    return this.enqueue(async () => {
+      const world = await this.request('world');
+      const oldPlayer = this.player, oldLots = this.lots;
+      this.player = world.player;
+      this.lots = new Map(world.lots.map(lot => [lot.id, lot]));
+      // The rendered map and its revisions must advance together. Never accept
+      // a newer base while an item is being carried or a placement is active.
+      let applied;
+      try { applied = this.onWorld(world); } catch (error) {
+        this.player = oldPlayer;
+        this.lots = oldLots;
+        this.refreshNeeded = true;
+        this.generation++;
+        throw error;
+      }
+      if (applied === false) {
+        this.player = oldPlayer;
+        this.lots = oldLots;
+        return null;
+      }
+      this.generation++;
+      this.refreshNeeded = false;
+      return world;
+    });
   }
   async login(username, password, register) {
     await this.request('auth/' + (register ? 'register' : 'login'), 'POST', {
@@ -47,14 +73,25 @@ export class VillageClient {
   }
   editable(lot) { return !!this.lots.get(lot)?.editable; }
   save(id, objects, original) {
-    const run = async () => {
+    const generation = this.generation;
+    const payload = JSON.parse(JSON.stringify({objects, original}));
+    return this.enqueue(async () => {
+      if (this.refreshNeeded || generation !== this.generation)
+        throw new Error('A vila mudou. Atualize antes de editar novamente.');
       const lot = this.lots.get(id);
       if (!lot?.editable) throw new Error('Você não pode editar este terreno.');
-      const result = await this.request('lots/' + id, 'PUT', {revision: lot.revision, objects, original});
-      Object.assign(lot, {revision: result.revision, objects, original});
-    };
-    this.pending = this.pending.then(run, run);
-    return this.pending;
+      try {
+        const result = await this.request('lots/' + id, 'PUT', {revision: lot.revision, ...payload});
+        Object.assign(lot, {revision: result.revision, ...payload});
+      } catch (error) {
+        // An ambiguous network failure might have committed on the server.
+        // Never retry this snapshot using a newer revision.
+        this.refreshNeeded = true;
+        this.generation++;
+        this.onWorld(null);
+        throw error;
+      }
+    });
   }
   connect() {
     if (!this.player) return;
@@ -65,7 +102,7 @@ export class VillageClient {
     }
     const socket = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/api/ws');
     this.socket = socket;
-    socket.onopen = () => this.onStatus('Conectado');
+    socket.onopen = () => { this.onStatus('Conectado'); this.onWorld(null); };
     socket.onmessage = event => {
       let data; try {data = JSON.parse(event.data);} catch {return;}
       if (data.type === 'pose') this.onPose(data);
@@ -73,6 +110,7 @@ export class VillageClient {
       if (data.type === 'world') this.onWorld(null);
     };
     socket.onclose = () => {
+      if (this.socket !== socket) return;
       this.onStatus('Reconectando…');
       this.reconnect = setTimeout(() => this.connect(), 2500);
     };

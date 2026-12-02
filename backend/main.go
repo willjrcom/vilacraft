@@ -5,6 +5,7 @@ import (
 	"embed"
 	"encoding/json"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"io"
 	"log"
 	"net/http"
 	"net/url"
@@ -34,6 +35,10 @@ func read(w http.ResponseWriter, r *http.Request, dst any) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, 512<<10)
 	dec := json.NewDecoder(r.Body)
 	if err := dec.Decode(dst); err != nil {
+		fail(w, 400, "Dados inválidos.")
+		return false
+	}
+	if dec.Decode(new(any)) != io.EOF {
 		fail(w, 400, "Dados inválidos.")
 		return false
 	}

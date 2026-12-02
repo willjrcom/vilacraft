@@ -1176,7 +1176,7 @@ function jump(){
  if(mode!=='walk'||config.open)return;
  if(swimmingAt(cam.position.x,cam.position.z,feetY+jumpY)){swimBoost=.65;jumpV=Math.max(jumpV,2.5);grounded=false;return}
  if(grounded||slideMotion){slideMotion=null;jumpV=JUMP_SPEED;grounded=false}
-} $('jump').onpointerdown=e=>{e.preventDefault();jump()};$('crouch').onpointerdown=e=>{e.preventDefault();if(mode==='walk'&&!config.open)touchCrouch=!touchCrouch};onkeydown=e=>{if(!config.open&&!$('mapDialog').open&&!$('signDialog').open&&!$('deleteDialog').open&&!$('fullscreenHelp').open&&mode==='walk'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){if(e.key==='Control'){e.preventDefault();keys.control=true;return}if(e.code==='Escape'&&buildDraft){e.preventDefault();clearBuildSelection();return}if(e.code==='KeyR'&&buildDraft){e.preventDefault();if(!e.repeat)rotateDraft();return}if(e.code==='KeyE'){e.preventDefault();if(!e.repeat){if(buildDraft)confirmBuild();else togglePetAction()}return}if(e.code==='Space'){e.preventDefault();keys.space=true;if(!e.repeat)jump();return}keys[e.key.toLowerCase()]=true;if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()}};onkeyup=e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space')keys.space=false};function wallBlocked(x,z,y,body=PLAYER_BODY){if(furnitureBlocked(x,z,y,body)||stairRailBlocked(x,z,y,body)||originalDoorBlocked(x,z,y,body))return true;return solids.some(s=>{if(s.variant==='solarium'&&!solariumMode)return false;if(y>=s.y+(s.height||2.65)||y+body<=s.y)return false;let dx=s.x2-s.x1,dz=s.z2-s.z1,t=Math.max(0,Math.min(1,((x-s.x1)*dx+(z-s.z1)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-s.x1-t*dx,z-s.z1-t*dz)<(s.radius||.22)})}
+} $('jump').onpointerdown=e=>{e.preventDefault();jump()};$('crouch').onpointerdown=e=>{e.preventDefault();if(mode==='walk'&&!config.open)touchCrouch=!touchCrouch};onkeydown=e=>{if(!$('villageDialog').open&&!config.open&&!$('mapDialog').open&&!$('signDialog').open&&!$('deleteDialog').open&&!$('fullscreenHelp').open&&mode==='walk'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){if(e.key==='Control'){e.preventDefault();keys.control=true;return}if(e.code==='Escape'&&buildDraft){e.preventDefault();clearBuildSelection();return}if(e.code==='KeyR'&&buildDraft){e.preventDefault();if(!e.repeat)rotateDraft();return}if(e.code==='KeyE'){e.preventDefault();if(!e.repeat){if(buildDraft)confirmBuild();else togglePetAction()}return}if(e.code==='Space'){e.preventDefault();keys.space=true;if(!e.repeat)jump();return}keys[e.key.toLowerCase()]=true;if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()}};onkeyup=e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space')keys.space=false};function wallBlocked(x,z,y,body=PLAYER_BODY){if(furnitureBlocked(x,z,y,body)||stairRailBlocked(x,z,y,body)||originalDoorBlocked(x,z,y,body))return true;return solids.some(s=>{if(s.variant==='solarium'&&!solariumMode)return false;if(y>=s.y+(s.height||2.65)||y+body<=s.y)return false;let dx=s.x2-s.x1,dz=s.z2-s.z1,t=Math.max(0,Math.min(1,((x-s.x1)*dx+(z-s.z1)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-s.x1-t*dx,z-s.z1-t*dz)<(s.radius||.22)})}
 // The stair is geometry, not a movement mode. Feet use the nearest real
 // support below them, whether it is a tread, slab, furniture or sloped roof.
 const STEP_HEIGHT=.255;
@@ -1949,7 +1949,7 @@ function nearestCarryItem(){
  }
  return best?{item:best,distance:min}:null;
 }
-function activeItemCollision(item){return !item.animal&&(item.structure||furnitureVisible)&&itemEnabled(item)}
+function activeItemCollision(item){return !item.animal&&(item.structure||furnitureVisible||item.custom&&village?.player&&lotAt(item.group.position.x,item.group.position.z)?.id!=='N3')&&itemEnabled(item)}
 function itemParts(item,fn){
  const p=item.group.position;
  const a=item.yaw||0,c=Math.cos(a),s=Math.sin(a);
@@ -2006,8 +2006,10 @@ function rectangleHitsWall(x,z,y,item,ignore=null){
  return false;
 }
 function validateItemDrop(item,x,z,y,level,ignore=null){
+ if(village?.player&&(sharedBusy||village.refreshNeeded))return false;
  if(village?.player&&(!village.editable(lotAt(x,z)?.id)||(!item.custom&&item.id&&lotAt(x,z)?.id!=='N3')||(item.custom&&item.held&&lotAt(x,z)?.id!==lotAt(item.lastPosition?.x,item.lastPosition?.z)?.id)))return false;
  const e=itemExtent(item),hw=e.x/2,hd=e.z/2;
+ if(village?.player&&!fitsLot(x,z,hw,hd))return false;
  if(x-hw<condo.l+.1||x+hw>condo.r-.1||z-hd<condo.t+.1||z+hd>condo.b-.1)return false;
  if(level===1){
   for(const dx of [-hw,hw])for(const dz of [-hd,hd]){
@@ -2082,7 +2084,7 @@ function findFurnitureDrop(item){
 function settleStacks(){
  // If a support was moved, allow manually stacked objects to settle onto
  // the next lower flat surface instead of leaving them suspended.
- for(const item of movableItems.filter(i=>i.stacked&&!i.held&&!i.animal&&!i.editorRemoved).sort((a,b)=>a.group.position.y-b.group.position.y)){
+ for(const item of movableItems.filter(i=>i.stacked&&!i.held&&!i.animal&&!i.editorRemoved&&(!village?.player||canEditItem(i))).sort((a,b)=>a.group.position.y-b.group.position.y)){
   const p=item.group.position,size=itemExtent(item),base=buildSurface(p.x,p.z,p.y+.02);let top=base;
   for(const other of movableItems)if(other!==item&&!other.animal&&other.buildType!=='slide'&&itemEnabled(other)&&(other.level===1)===(item.level===1)){
    itemParts(other,(l,r,b,t,n,f)=>{
@@ -2144,7 +2146,7 @@ function returnCarried(){
  carryMessageUntil=0;updatePetAction();return true
 }
 function togglePetAction(){
- if(mode!=='walk'||config.open||buildDraft||builderOpen||$('mapDialog').open||$('signDialog').open||$('deleteDialog').open||$('fullscreenHelp').open)return;
+ if(mode!=='walk'||config.open||$('villageDialog').open||buildDraft||builderOpen||$('mapDialog').open||$('signDialog').open||$('deleteDialog').open||$('fullscreenHelp').open)return;
  if(heldPet){releasePet();return}
  if(heldItem){releaseFurniture();return}
  const target=carryTarget();if(target?.item){pickupFurniture(target.item);return}
@@ -2172,7 +2174,7 @@ $('deleteConfirm').onclick=()=>{
  const item=deleteTarget;if(!item||item!==heldItem){$('deleteDialog').close();return}
  recordChange();heldItem=null;
  if(!item.custom)positionItem(item,item.lastPosition||item.origin);
- removeBuildItem(item);settleStacks();finishChange('Objeto excluído. Use Desfazer para restaurar.');updatePetAction();$('deleteDialog').close();
+ removeBuildItem(item);settleStacks();finishChange(village?.player?'Objeto excluído da vila.':'Objeto excluído. Use Desfazer para restaurar.');updatePetAction();$('deleteDialog').close();
 };
 // After a manual release, return the two scripted pets naturally to their
 // usual locations, rather than teleporting them immediately.
@@ -2989,7 +2991,7 @@ function applyEditorData(data){
  for(const i of originalItems){i.editorRemoved=false;positionItem(i,i.origin)}
  for(const d of cleanOriginal(data.original)){const i=originalById.get(d.id);positionItem(i,d);i.editorRemoved=d.removed}
  for(const rec of data.objects)addBuildItem(rec);
- relocateAquaticAnimals();
+ if(!village?.player)relocateAquaticAnimals();
  solariumMode=true;$('variantSwitch').setAttribute('aria-pressed',String(solariumMode));$('variantLabel').textContent='Cobertura: '+(solariumMode?'Solário':'Telhado');
  $('buildLot').value=lotById.has(data.lot)?data.lot:'N3';updateVisibility();refreshPetMaps();refreshMapUI();
 }
@@ -3050,8 +3052,8 @@ function clearBuildSelection(){
 }
 function startBuild(type){
  const c=catalog[type];if(!c)return;
- if(movableItems.filter(i=>i.custom).length>=MAX_OBJECTS){alert('Limite de '+MAX_OBJECTS+' objetos adicionados.');return}
- if(c.animal&&movableItems.filter(i=>i.animal).length>=MAX_ANIMALS){alert('Limite de '+MAX_ANIMALS+' novos animais por mapa para manter o desempenho.');return}
+ if(!village?.player&&movableItems.filter(i=>i.custom).length>=MAX_OBJECTS){alert('Limite de '+MAX_OBJECTS+' objetos adicionados.');return}
+ if(!village?.player&&c.animal&&movableItems.filter(i=>i.animal).length>=MAX_ANIMALS){alert('Limite de '+MAX_ANIMALS+' novos animais por mapa para manter o desempenho.');return}
  setBuilder(false);clearBuildSelection();
  if(!furnitureVisible){furnitureVisible=true;updateVisibility()}
  buildDraft={id:genId(),type,x:cam.position.x,z:cam.position.z,y:feetY,w:c.dims[0],h:c.dims[1],d:c.dims[2],angle:Math.round(yaw/(Math.PI/2))*Math.PI/2,color:c.color};
@@ -3174,8 +3176,14 @@ function floorPlacementValid(d,ignore=null){
  }
  return true;
 }
+function fitsLot(x,z,hw,hd){const l=lotAt(x,z);return !!l&&x-hw>=l.l+.08&&x+hw<=l.r-.08&&z-hd>=l.t+.08&&z+hd<=l.b-.08}
 function buildPlacementValid(d,ignore=null){
- if(village?.player&&!village.editable(lotAt(d.x,d.z)?.id))return false;
+ if(village?.player){
+  const lot=lotAt(d.x,d.z),extent=rotatedExtent(d.w,d.d,d.angle);
+  if(sharedBusy||village.refreshNeeded||!village.editable(lot?.id)||!fitsLot(d.x,d.z,extent.x/2,extent.z/2))return false;
+  const items=movableItems.filter(i=>i.custom&&i!==ignore&&!i.editorRemoved&&lotAt(i.animal?i.home.x:i.group.position.x,i.animal?i.home.z:i.group.position.z)?.id===lot.id);
+  if(items.length>=MAX_OBJECTS||catalog[d.type]?.animal&&items.filter(i=>i.animal).length>=MAX_ANIMALS)return false;
+ }
  if(isBuiltPool(d.type))return poolPlacementValid(d,ignore);
  if(catalog[d.type]?.elevated)return roofPlacementValid(d,ignore);
  if(isLevelFloor(d.type))return floorPlacementValid(d,ignore);
@@ -3288,7 +3296,7 @@ function relocateAquaticAnimals(){
  const zones=aquaticZones();for(const i of movableItems)if(i.animal&&catalog[i.buildType].aquatic&&!i.held){
   const d={x:i.home.x,z:i.home.z,y:i.home.y,w:i.size.x,h:i.size.y,d:i.size.z,angle:i.yaw};
   if(zones.some(z=>aquaticFits(d,z)))continue;
-  const same=zones.find(z=>aquaticFits({...d,y:z.y-i.size.y*.42},z)),z=same||zones[0],p={x:same?d.x:(z.l+z.r)/2,z:same?d.z:(z.t+z.b)/2,y:z.y-i.size.y*.42};
+  const candidates=village?.player?zones.filter(z=>lotAt((z.l+z.r)/2,(z.t+z.b)/2)?.id===lotAt(d.x,d.z)?.id):zones;const same=candidates.find(z=>aquaticFits({...d,y:z.y-i.size.y*.42},z)),z=same||candidates[0];if(!z)continue;const p={x:same?d.x:(z.l+z.r)/2,z:same?d.z:(z.t+z.b)/2,y:z.y-i.size.y*.42};
   if(aquaticFits({...d,...p},z))positionItem(i,{...p,level:2,sol:false,yaw:i.yaw});
  }
 }
@@ -3409,12 +3417,13 @@ function animateAddedAnimals(dt){
 }
 // Multiplayer bridge: the existing renderer and physics remain client-side.
 const remotePlayers=new Map(),remoteRoot=new T.Group();scene.add(remoteRoot);
-let sharedRefresh=false,sharedBusy=false,sharedPending=0,poseClock=0,worldReady=false,lastRefresh=0;
+let sharedRefresh=false,sharedBusy=false,sharedPending=0,sharedDirty=false,poseClock=0,worldReady=false,lastRefresh=0;
 const canonical=arr=>JSON.stringify([...arr].sort((a,b)=>a.id.localeCompare(b.id)).map(o=>Object.fromEntries(Object.entries(o).sort(([a],[b])=>a.localeCompare(b)))));
 var village=new VillageClient(world=>{
- if(world)applySharedWorld(world);else sharedRefresh=true;
+ if(world)return applySharedWorld(world);sharedRefresh=true;
 },receivePose,removeRemote,status=>{$('networkStatus').textContent=status});
 function canEditItem(i){
+ if(sharedBusy||village.refreshNeeded)return false;
  if(!i.custom)return village.editable('N3');
  const p=i.animal?i.home:i.group.position;
  return village.editable(lotAt(p.x,p.z)?.id);
@@ -3435,13 +3444,13 @@ function renderVillage(){
  $('playerColor').value='#'+village.player.color.toString(16).padStart(6,'0');
  $('startStatus').textContent=own?'Seu progresso fica salvo na vila.':'Escolha um terreno ou explore como visitante.';
  $('allowEditor').disabled=$('revokeEditor').disabled=!own;
- $('buildUndo').parentElement.hidden=true;
+ $('buildUndo').parentElement.hidden=true;document.querySelector('#deleteDialog .delete-note').textContent='A exclusão é salva na vila.';
  // Original architectural filters are available to the owner/editor of the house.
  $('settings').disabled=!village.editable('N3');
  refreshOnlinePlayers();
 }
 function applySharedWorld(world){
- if(heldItem||heldPet||buildDraft){sharedRefresh=true;return}
+ if(heldItem||heldPet||buildDraft||sharedPending){sharedRefresh=true;return false}
  worldReady=true;sharedRefresh=false;
  const objects=world.lots.flatMap(l=>l.objects.map(cleanBuild).filter(Boolean));
  const original=world.lots.find(l=>l.id==='N3')?.original||[];
@@ -3449,25 +3458,34 @@ function applySharedWorld(world){
  undoStack=[];redoStack=[];
  applyEditorData({objects,original,variant:true,lot:own?.id||'N3'});
  renderVillage();
+ return true;
 }
 async function saveSharedEditor(){
  if(!worldReady)return;
- const state=captureEditor(),changes=[];
- for(const l of village.lots.values()){
-  const objects=state.objects.filter(o=>lotAt(o.x,o.z)?.id===l.id);
-  const original=l.id==='N3'?state.original:[];
-  if(canonical(objects)!==canonical(l.objects)||canonical(original)!==canonical(l.original)){
-   if(!l.editable){sharedRefresh=true;continue}
-   changes.push({id:l.id,objects,original});
-  }
- }
- if(!changes.length)return;
- sharedPending++;
+ sharedDirty=true;
+ if(sharedPending)return;
+ if(sharedBusy||village.refreshNeeded){sharedDirty=false;sharedRefresh=true;return}
+ sharedPending=1;
  try{
-  for(const change of changes)await village.save(change.id,change.objects,change.original);
-  $('networkStatus').textContent='Salvo na vila';
- }catch(e){$('networkStatus').textContent=e.message;sharedRefresh=true}
- finally{sharedPending--}
+  // Coalesce changes made while a request is in flight, then compare the
+  // newest local state with the last acknowledged revision.
+  while(sharedDirty){
+   sharedDirty=false;
+   const state=captureEditor(),changes=[];
+   for(const l of village.lots.values()){
+    const objects=state.objects.filter(o=>lotAt(o.x,o.z)?.id===l.id);
+    const original=l.id==='N3'?state.original:[];
+    const baseObjects=l.objects.map(cleanBuild).filter(Boolean),baseOriginal=cleanOriginal(l.original);
+    if(canonical(objects)!==canonical(baseObjects)||canonical(original)!==canonical(baseOriginal)){
+     if(!l.editable){sharedRefresh=true;continue}
+     changes.push({id:l.id,objects,original});
+    }
+   }
+   for(const change of changes)await village.save(change.id,change.objects,change.original);
+   if(changes.length)$('networkStatus').textContent='Salvo na vila';
+  }
+ }catch(e){sharedDirty=false;$('networkStatus').textContent=e.message;sharedRefresh=true}
+ finally{sharedPending=0}
 }
 async function refreshShared(){
  if(sharedBusy||sharedPending||heldItem||heldPet||buildDraft||!village.player)return;
@@ -3494,7 +3512,7 @@ $('shareVillage').onclick=()=>villageAction(async()=>{
  if(navigator.share)await navigator.share({title:'Minha vila no VilaCraft',url:url.href});else await navigator.clipboard.writeText(url.href)
 });
 $('logoutVillage').onclick=()=>villageAction(()=>village.logout());
-$('villageBtn').onclick=()=>{setBuilder(false);keys={};resetJoystick();renderVillage();$('villageDialog').showModal()};
+$('villageBtn').onclick=()=>{setBuilder(false);clearBuildSelection();if(heldItem||heldPet)returnCarried();keys={};resetJoystick();renderVillage();$('villageDialog').showModal()};
 $('villageClose').onclick=()=>$('villageDialog').close();
 $('offlineStart').onclick=()=>{$('accountForm').hidden=true;$('offlineStart').hidden=true;$('startChoices').hidden=false;$('startStatus').textContent='Modo local · alterações ficam neste aparelho.'};
 async function initVillage(){

@@ -82,6 +82,7 @@ func TestSharedWorldIntegration(t *testing.T) {
 	if len(world["lots"].([]any)) != 20 {
 		t.Fatal("expected 20 lots")
 	}
+	call(client(), "POST", "auth/login", map[string]string{"username": "alice", "password": "wrongpassword"}, 401)
 	call(alice, "POST", "lots/claim", map[string]string{"lot": "N3"}, 200)
 	call(bob, "POST", "lots/claim", map[string]string{"lot": "N3"}, 409)
 	call(bob, "POST", "lots/claim", map[string]string{"lot": "N4"}, 200)
@@ -95,7 +96,28 @@ func TestSharedWorldIntegration(t *testing.T) {
 	call(bob, "PUT", "lots/N3", state, 200)
 	call(alice, "POST", "editors", map[string]any{"username": "bob", "allow": false}, 200)
 	state["revision"] = 2
+	bad := map[string]any{"revision": 2, "objects": []any{object, object}, "original": []any{}}
+	call(alice, "PUT", "lots/N3", bad, 400)
+	bad["objects"] = []any{}
+	bad["original"] = []any{map[string]any{"id": "unknown", "x": 0, "y": 0, "z": 0}}
+	call(alice, "PUT", "lots/N3", bad, 400)
 	call(bob, "PUT", "lots/N3", state, 409)
+	// An independent session can log in and read the persisted state.
+	other := client()
+	call(other, "POST", "auth/login", map[string]string{"username": "alice", "password": "testpassword"}, 200)
+	reloaded := call(other, "GET", "world", nil, 200)
+	found := false
+	for _, raw := range reloaded["lots"].([]any) {
+		l := raw.(map[string]any)
+		if l["id"] == "N3" {
+			found = l["revision"] == float64(2) && len(l["objects"].([]any)) == 1
+		}
+	}
+	if !found {
+		t.Fatal("persisted state missing after new login")
+	}
+	call(other, "POST", "auth/logout", map[string]any{}, 200)
+	call(other, "GET", "world", nil, 401)
 	// Browser-equivalent cookie authentication for two independent connections.
 	dial := func(c *http.Client) *websocket.Conn {
 		u, _ := url.Parse(srv.URL)

@@ -7,6 +7,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"math"
 	"net/http"
+	"regexp"
 	"strings"
 )
 
@@ -154,21 +155,57 @@ func lotBounds(id string) (box, bool) {
 }
 
 type object struct {
-	ID                      string `json:"id"`
-	Type                    string `json:"type"`
-	X, Y, Z, W, H, D, Angle float64
-	Color                   int
-	Text                    string
+	ID    string  `json:"id"`
+	Type  string  `json:"type"`
+	X     float64 `json:"x"`
+	Y     float64 `json:"y"`
+	Z     float64 `json:"z"`
+	W     float64 `json:"w"`
+	H     float64 `json:"h"`
+	D     float64 `json:"d"`
+	Angle float64 `json:"angle"`
+	Color int     `json:"color"`
+	Text  string  `json:"text"`
+}
+type originalObject struct {
+	ID      string  `json:"id"`
+	X       float64 `json:"x"`
+	Y       float64 `json:"y"`
+	Z       float64 `json:"z"`
+	Yaw     float64 `json:"yaw"`
+	Level   int     `json:"level"`
+	Sol     bool    `json:"sol"`
+	Stacked bool    `json:"stacked"`
+	Mounted bool    `json:"mounted"`
+	Removed bool    `json:"removed"`
 }
 
+var originalIDPattern = regexp.MustCompile(`^item-[0-9]{1,3}$`)
+var animalTypes = map[string]bool{"dog": true, "blackdog": true, "cat": true, "blackcat": true, "rabbit": true, "chicken": true, "duck": true, "turtle": true, "pig": true, "sheep": true, "horse": true, "cow": true, "lion": true, "giraffe": true, "elephant": true, "mammoth": true, "whale": true, "fish": true, "shark": true}
+
+func minimumHeight(o object) float64 {
+	switch o.Type {
+	case "pool", "poolsmall", "spa":
+		return -5
+	case "whale", "fish", "shark":
+		return -1.5
+	case "floor", "woodfloor", "tilefloor", "stonefloor", "grassfloor", "deck", "path":
+		return -o.H - .02
+	default:
+		return -.02
+	}
+}
 func validObject(o object, b box) bool {
-	if len(o.ID) == 0 || len(o.ID) > 99 || !catalogTypes[o.Type] || o.W < .15 || o.W > 12 || o.D < .15 || o.D > 12 || o.H < .05 || o.H > 5 || o.Y < -5 || o.Y > 10 || o.Color < 0 || o.Color > 0xffffff || len([]rune(o.Text)) > 96 {
+	if len(o.ID) == 0 || len(o.ID) > 99 || !catalogTypes[o.Type] || o.W < .15 || o.W > 12 || o.D < .15 || o.D > 12 || o.H < .05 || o.H > 5 || o.Y < minimumHeight(o) || o.Y > 10 || o.Color < 0 || o.Color > 0xffffff || len([]rune(o.Text)) > 96 {
 		return false
 	}
 	for _, v := range []float64{o.X, o.Y, o.Z, o.W, o.H, o.D, o.Angle} {
 		if math.IsNaN(v) || math.IsInf(v, 0) {
 			return false
 		}
+	}
+	if math.Abs(o.Angle) > 10000 || math.Abs(o.Angle/(math.Pi/2)-math.Round(o.Angle/(math.Pi/2))) > 1e-7 {
+		return false
 	}
 	hw := (math.Abs(math.Cos(o.Angle))*o.W + math.Abs(math.Sin(o.Angle))*o.D) / 2
 	hd := (math.Abs(math.Sin(o.Angle))*o.W + math.Abs(math.Cos(o.Angle))*o.D) / 2
@@ -195,7 +232,15 @@ func (a *app) saveLot(w http.ResponseWriter, r *http.Request, p player) {
 		return
 	}
 	seen := map[string]bool{}
+	animals := 0
 	for _, o := range objects {
+		if animalTypes[o.Type] {
+			animals++
+		}
+		if animals > 24 {
+			fail(w, 400, "Limite de animais por terreno.")
+			return
+		}
 		if seen[o.ID] || !validObject(o, bounds) {
 			fail(w, 400, "Objeto fora do terreno ou inválido.")
 			return
@@ -205,23 +250,24 @@ func (a *app) saveLot(w http.ResponseWriter, r *http.Request, p player) {
 	if len(in.Original) == 0 {
 		in.Original = json.RawMessage("[]")
 	}
-	var originals []struct {
-		ID           string
-		X, Y, Z, Yaw float64
-		Level        int
-	}
+	var originals []originalObject
 	if json.Unmarshal(in.Original, &originals) != nil || originals == nil || len(originals) > 160 || (id != "N3" && len(originals) > 0) {
 		fail(w, 400, "Mobília original inválida.")
 		return
 	}
+	seen = map[string]bool{}
 	for _, o := range originals {
-		if len(o.ID) == 0 || len(o.ID) > 99 || o.X < bounds.L || o.X > bounds.R || o.Z < bounds.T || o.Z > bounds.B || o.Y < -2 || o.Y > 15 || o.Level < 0 || o.Level > 2 {
+		if seen[o.ID] || !originalIDPattern.MatchString(o.ID) || math.Abs(o.Yaw) > 10000 || o.X < bounds.L || o.X > bounds.R || o.Z < bounds.T || o.Z > bounds.B || o.Y < -2 || o.Y > 15 || o.Level < 0 || o.Level > 2 {
 			fail(w, 400, "Mobília fora do terreno.")
 			return
 		}
+		seen[o.ID] = true
 	}
+	// Persist only validated fields, never arbitrary client-provided JSON.
+	sanitizedObjects, _ := json.Marshal(objects)
+	sanitizedOriginal, _ := json.Marshal(originals)
 	var revision int64
-	err := a.db.QueryRow(r.Context(), `UPDATE lots l SET objects=$1::jsonb,original=$2::jsonb,revision=revision+1 WHERE l.condo_id=$3 AND l.lot_id=$4 AND l.revision=$5 AND (l.owner_id=$6 OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$6)) RETURNING revision`, string(in.Objects), string(in.Original), p.Condo, id, in.Revision, p.ID).Scan(&revision)
+	err := a.db.QueryRow(r.Context(), `UPDATE lots l SET objects=$1::jsonb,original=$2::jsonb,revision=revision+1 WHERE l.condo_id=$3 AND l.lot_id=$4 AND l.revision=$5 AND (l.owner_id=$6 OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$6)) RETURNING revision`, string(sanitizedObjects), string(sanitizedOriginal), p.Condo, id, in.Revision, p.ID).Scan(&revision)
 	if errors.Is(err, pgx.ErrNoRows) {
 		fail(w, 409, "Terreno sem permissão ou alterado por outro jogador. Recarregue a vila.")
 		return
