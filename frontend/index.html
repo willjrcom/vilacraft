@@ -371,8 +371,8 @@ const landscapeSky=panorama();
 const landMat=new T.MeshStandardMaterial({color:0x82986b,roughness:1});
 const ls=X(15),rs=X(735),bs=Z(11),fs=Z(1008),farLand=210;
 const plotWidth=20,avenueWidth=8,sidewalkWidth=2;
-const lotEdges=[ls-2*plotWidth,ls-plotWidth,ls,rs,rs+plotWidth,rs+2*plotWidth,rs+3*plotWidth];
-const condo={l:lotEdges[0],r:lotEdges[6],t:bs,streetT:fs+sidewalkWidth,streetB:fs+sidewalkWidth+avenueWidth,southT:fs+2*sidewalkWidth+avenueWidth,b:fs+2*sidewalkWidth+avenueWidth+26};
+const lotEdges=[ls-2*plotWidth,ls-plotWidth,ls,rs,...Array.from({length:7},(_,i)=>rs+(i+1)*plotWidth)];
+const condo={l:lotEdges[0],r:lotEdges.at(-1),t:bs,streetT:fs+sidewalkWidth,streetB:fs+sidewalkWidth+avenueWidth,southT:fs+2*sidewalkWidth+avenueWidth,b:fs+2*sidewalkWidth+avenueWidth+26};
 const condominium=new T.Group();scene.add(condominium);
 function cmBox(x,z,w,d,y,h,color){const m=new T.Mesh(new T.BoxGeometry(w,h,d),material(color,null));m.position.set(x,y+h/2,z);m.receiveShadow=true;condominium.add(m);return m}
 function cmRect(a,b,c,d,y,h,color){return cmBox((a+c)/2,(b+d)/2,c-a,d-b,y,h,color)}
@@ -383,9 +383,9 @@ function cmWall(a,b,c,d,h=1.7,th=.18,color=0xc2c6bb,collision=true){
  const cap=cmBox((a+c)/2,(b+d)/2,len+.025,th+.08,h,.075,0xd6d8ca);cap.rotation.y=ang;
  if(collision)cmSolid(a,b,c,d,h+.075,th/2+.19);
 }
-// Eleven unbuilt grass lots, each with its own perimeter and driveway gap.
+// Nineteen unbuilt grass lots, each with its own perimeter and driveway gap.
 const greens=[0x91a875,0x859e69,0x96ab78,0x879e70,0x8fa878,0x839d68];
-for(let i=0;i<6;i++){
+for(let i=0;i<lotEdges.length-1;i++){
  const a=lotEdges[i],b=lotEdges[i+1],mid=(a+b)/2;
  for(const row of [0,1]){
   if(row===0&&i===2)continue;
@@ -2814,7 +2814,7 @@ function makeBuildModel(rec,ghost=false){
  case 'slide':{
   buildSlideChute(g,rec,previewMat,parts);part(0,.84,-.38,.88,.045,.17,color);
   for(const x of [-.40,.40])part(x,0,-.42,.08,1,.08,metal);
-  for(let i=0;i<6;i++)part(0,.13+i*.14,-.43,.70,.045,.15,metal);break;
+  for(let i=0;i<lotEdges.length-1;i++)part(0,.13+i*.14,-.43,.70,.045,.15,metal);break;
  }
  case 'sandbox':part(0,0,0,1,.08,1,wood);part(0,.08,0,.85,.54,.85,color);for(const x of [-.46,.46])part(x,.08,0,.08,.92,1,wood);for(const z of [-.46,.46])part(0,.08,z,.84,.92,.08,wood);break;
  case 'bench':legs(.38,.36,.46,.10);part(0,.46,0,1,.09,1);for(const i of [0,1,2])part(0,.62+i*.12,-.42,1,.10,.12);break;
@@ -2838,7 +2838,7 @@ const buildGlass=new T.MeshStandardMaterial({color:0xb8d8df,transparent:true,opa
 const buildWater=new T.MeshStandardMaterial({color:0x48b6ca,transparent:true,opacity:.78,roughness:.19,depthWrite:false});
 const originalItems=movableItems.slice(),originalById=new Map(originalItems.map(i=>[i.id,i]));
 const lots=[];
-for(let row=0;row<2;row++)for(let i=0;i<6;i++)lots.push({id:(row?'S':'N')+(i+1),name:row===0&&i===2?'Casa do Gazalzão':(row?'Sul':'Norte')+' · terreno '+(i+1),l:lotEdges[i],r:lotEdges[i+1],t:row?condo.southT:condo.t,b:row?condo.b:fs});
+for(let row=0;row<2;row++)for(let i=0;i<lotEdges.length-1;i++)lots.push({id:(row?'S':'N')+(i+1),name:row===0&&i===2?'Casa do Gazalzão':(row?'Sul':'Norte')+' · terreno '+(i+1),l:lotEdges[i],r:lotEdges[i+1],t:row?condo.southT:condo.t,b:row?condo.b:fs});
 const lotById=new Map(lots.map(l=>[l.id,l]));
 for(const l of lots)$('buildLot').add(new Option(l.name,l.id));$('buildLot').value='N3';
 let builderOpen=false,buildDraft=null,ghostBuild=null,buildValid=false;
