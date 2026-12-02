@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"github.com/gorilla/websocket"
-	"math"
 	"net/http"
 	"sync"
 	"time"
@@ -30,7 +29,7 @@ func (h *hub) broadcast(room string, data any, except string) {
 		return
 	}
 	m, _ := data.(map[string]any)
-	reliable := m["type"] == "world"
+	reliable := m["type"] == "world" || m["type"] == "presence"
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	for id, p := range h.rooms[room] {
@@ -55,9 +54,28 @@ func (h *hub) add(p *peer) {
 		h.rooms[p.p.Condo] = room
 	}
 	if old := room[p.p.ID]; old != nil {
+		old.c.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(4001, "Sessão aberta em outro aparelho"), time.Now().Add(100*time.Millisecond))
 		old.c.Close()
 	}
 	room[p.p.ID] = p
+}
+
+// Publish a complete roster under the hub mutex, including idle players.
+func (h *hub) presence(room string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	players := []map[string]string{}
+	for _, p := range h.rooms[room] {
+		players = append(players, map[string]string{"id": p.p.ID, "name": p.p.Username})
+	}
+	raw, _ := json.Marshal(map[string]any{"type": "presence", "players": players})
+	for _, p := range h.rooms[room] {
+		select {
+		case p.out <- raw:
+		default:
+			p.c.Close()
+		}
+	}
 }
 func (h *hub) remove(p *peer) {
 	h.mu.Lock()
@@ -71,6 +89,7 @@ func (h *hub) remove(p *peer) {
 	}
 	h.mu.Unlock()
 	h.broadcast(p.p.Condo, map[string]string{"type": "leave", "id": p.p.ID}, "")
+	h.presence(p.p.Condo)
 }
 func (h *hub) disconnect(p player) {
 	h.mu.Lock()
@@ -89,6 +108,7 @@ func (a *app) socket(w http.ResponseWriter, r *http.Request, p player) {
 	}
 	peer := &peer{p: p, c: c, out: make(chan []byte, 32)}
 	a.hub.add(peer)
+	a.hub.presence(p.Condo)
 	done := make(chan struct{})
 	defer close(done)
 	defer c.Close()
@@ -118,6 +138,13 @@ func (a *app) socket(w http.ResponseWriter, r *http.Request, p player) {
 		}
 	}()
 	last := time.Time{}
+	var latest pose
+	var latestAt, lastSave time.Time
+	defer func() {
+		if latestAt.After(lastSave) {
+			a.savePosition(p, latest, latestAt)
+		}
+	}()
 	for {
 		var s pose
 		if c.ReadJSON(&s) != nil {
@@ -127,8 +154,14 @@ func (a *app) socket(w http.ResponseWriter, r *http.Request, p player) {
 			continue
 		}
 		last = time.Now()
-		if math.IsNaN(s.X) || math.IsNaN(s.Y) || math.IsNaN(s.Z) || math.IsNaN(s.Yaw) || s.X < -54 || s.X > 154 || s.Z < -19 || s.Z > 57 || s.Y < -5 || s.Y > 20 || math.Abs(s.Yaw) > 10000 {
+		if !validPose(s) {
 			continue
+		}
+		latest = s
+		latestAt = last
+		if latestAt.Sub(lastSave) >= 10*time.Second {
+			a.savePosition(p, s, latestAt)
+			lastSave = latestAt
 		}
 		a.hub.broadcast(p.Condo, map[string]any{"type": "pose", "id": p.ID, "name": p.Name, "color": p.Color, "x": s.X, "y": s.Y, "z": s.Z, "yaw": s.Yaw, "moving": s.Moving, "running": s.Running}, p.ID)
 	}

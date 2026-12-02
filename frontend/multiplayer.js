@@ -1,7 +1,7 @@
 /* Same-origin client. A session is kept only in the HttpOnly cookie. */
 export class VillageClient {
-  constructor(onWorld, onPose, onLeave, onStatus) {
-    Object.assign(this, {onWorld, onPose, onLeave, onStatus});
+  constructor(onWorld, onPose, onLeave, onStatus, onPresence = () => {}) {
+    Object.assign(this, {onWorld, onPose, onLeave, onStatus, onPresence});
     this.player = null;
     this.lots = new Map();
     this.pending = Promise.resolve();
@@ -109,12 +109,15 @@ export class VillageClient {
     socket.onopen = () => { this.onStatus('Conectado'); this.onWorld(null); };
     socket.onmessage = event => {
       let data; try {data = JSON.parse(event.data);} catch {return;}
+      if (data.type === 'presence') this.onPresence(data.players);
       if (data.type === 'pose') this.onPose(data);
       if (data.type === 'leave') this.onLeave(data.id);
       if (data.type === 'world') this.onWorld(null);
     };
-    socket.onclose = () => {
+    socket.onclose = event => {
       if (this.socket !== socket) return;
+      this.onPresence([]);
+      if (event.code === 4001) {this.onStatus('Conta aberta em outro aparelho');return;}
       this.onStatus('Reconectando…');
       this.reconnect = setTimeout(() => this.connect(), 2500);
     };

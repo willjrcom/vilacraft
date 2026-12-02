@@ -53,7 +53,12 @@ func (a *app) world(w http.ResponseWriter, r *http.Request, p player) {
 		fail(w, 503, "Permissões indisponíveis.")
 		return
 	}
-	reply(w, 200, map[string]any{"player": p, "lots": list, "permissions": permissions})
+	position, err := a.loadPosition(r.Context(), p)
+	if err != nil {
+		fail(w, 503, "Posição indisponível.")
+		return
+	}
+	reply(w, 200, map[string]any{"player": p, "lots": list, "permissions": permissions, "position": position})
 }
 func (a *app) claim(w http.ResponseWriter, r *http.Request, p player) {
 	var in struct{ Lot string }

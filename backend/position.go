@@ -1,0 +1,47 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"math"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+)
+
+type savedPosition struct {
+	X   float64 `json:"x"`
+	Y   float64 `json:"y"`
+	Z   float64 `json:"z"`
+	Yaw float64 `json:"yaw"`
+}
+
+func validPose(s pose) bool {
+	for _, v := range []float64{s.X, s.Y, s.Z, s.Yaw} {
+		if math.IsNaN(v) || math.IsInf(v, 0) {
+			return false
+		}
+	}
+	return s.X >= -54 && s.X <= 154 && s.Z >= -19 && s.Z <= 57 && s.Y >= -5 && s.Y <= 20 && math.Abs(s.Yaw) <= 10000
+}
+func (a *app) loadPosition(ctx context.Context, p player) (*savedPosition, error) {
+	var s savedPosition
+	err := a.db.QueryRow(ctx, `SELECT x,y,z,yaw FROM player_positions WHERE player_id=$1 AND condo_id=$2`, p.ID, p.Condo).Scan(&s.X, &s.Y, &s.Z, &s.Yaw)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &s, nil
+}
+func (a *app) savePosition(p player, s pose, at time.Time) {
+	if !validPose(s) || at.IsZero() {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	// A delayed disconnect from an earlier tab must not overwrite a newer pose.
+	_, _ = a.db.Exec(ctx, `INSERT INTO player_positions(player_id,condo_id,x,y,z,yaw,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7)
+ ON CONFLICT(player_id) DO UPDATE SET condo_id=EXCLUDED.condo_id,x=EXCLUDED.x,y=EXCLUDED.y,z=EXCLUDED.z,yaw=EXCLUDED.yaw,updated_at=EXCLUDED.updated_at WHERE player_positions.updated_at<EXCLUDED.updated_at`, p.ID, p.Condo, s.X, s.Y, s.Z, s.Yaw, at)
+}

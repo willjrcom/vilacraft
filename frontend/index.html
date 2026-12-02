@@ -2233,7 +2233,7 @@ function animatePets(dt){
  updatePetAction();
 }
 for(const [id,action] of [['startWalk','walk'],['startOrbit','orbit'],['startTop','top']]){
- $(id).onclick=()=>{if(touchDevice)void fullLandscape(false);$('startMenu').hidden=true;$(action).click();if(action==='walk'&&village?.player){const own=[...village.lots.values()].find(l=>l.owner===village.player.id);const plot=lotById.get(own?.id);if(plot&&plot.id!=='N3')walk((plot.l+plot.r)/2,(plot.t+plot.b)/2,0)}};$(id).disabled=false;
+ $(id).onclick=()=>{if(touchDevice)void fullLandscape(false);$('startMenu').hidden=true;$(action).click();if(action==='walk'&&village?.player){const own=[...village.lots.values()].find(l=>l.owner===village.player.id);const plot=lotById.get(own?.id);if(plot&&plot.id!=='N3')walk((plot.l+plot.r)/2,(plot.t+plot.b)/2,0);restoreWalkPosition()}};$(id).disabled=false;
 }
 
 
@@ -3418,12 +3418,12 @@ function animateAddedAnimals(dt){
 }
 // Multiplayer bridge: the existing renderer and physics remain client-side.
 const remotePlayers=new Map(),remoteRoot=new T.Group();scene.add(remoteRoot);
-let sharedPermissions=[];
+let sharedPermissions=[],onlinePlayers=[],savedWalkPosition=null;
 let sharedRefresh=false,sharedBusy=false,sharedPending=0,sharedDirty=false,poseClock=0,worldReady=false,lastRefresh=0;
 const canonical=arr=>JSON.stringify([...arr].sort((a,b)=>a.id.localeCompare(b.id)).map(o=>Object.fromEntries(Object.entries(o).sort(([a],[b])=>a.localeCompare(b)))));
 var village=new VillageClient(world=>{
  if(world)return applySharedWorld(world);sharedRefresh=true;
-},receivePose,removeRemote,status=>{$('networkStatus').textContent=status});
+},receivePose,removeRemote,status=>{$('networkStatus').textContent=status},receivePresence);
 function canEditItem(i){
  if(sharedBusy||village.refreshNeeded)return false;
  if(!i.custom)return village.editable('N3');
@@ -3461,7 +3461,7 @@ function renderPermissions(){
 }
 function applySharedWorld(world){
  if(heldItem||heldPet||buildDraft||sharedPending){sharedRefresh=true;return false}
- worldReady=true;sharedRefresh=false;sharedPermissions=world.permissions||[];
+ worldReady=true;sharedRefresh=false;sharedPermissions=world.permissions||[];if(!$('startMenu').hidden)savedWalkPosition=world.position||null;
  const objects=world.lots.flatMap(l=>l.objects.map(cleanBuild).filter(Boolean));
  const original=world.lots.find(l=>l.id==='N3')?.original||[];
  const own=world.lots.find(l=>l.owner===world.player.id);
@@ -3556,13 +3556,25 @@ function createRemote(data){
 }
 function receivePose(data){const p=remotePlayers.get(data.id)||createRemote(data);p.target.set(data.x,data.y,data.z);p.yaw=data.yaw;p.seen=performance.now();p.moving=data.moving;p.running=data.running;p.color.color.setHex(data.color)}
 function removeRemote(id){const p=remotePlayers.get(id);if(!p)return;remoteRoot.remove(p.root);const disposed=new Set();p.root.traverse(o=>{if(o.geometry&&!disposed.has(o.geometry)){o.geometry.dispose();disposed.add(o.geometry)}if(o.material&&!disposed.has(o.material)){o.material.map?.dispose();o.material.dispose();disposed.add(o.material)}});remotePlayers.delete(id);refreshOnlinePlayers()}
+function restoreWalkPosition(){
+ const s=savedWalkPosition;savedWalkPosition=null;if(!s||![s.x,s.y,s.z,s.yaw].every(Number.isFinite))return;
+ if(s.x<condo.l+.2||s.x>condo.r-.2||s.z<condo.t+.2||s.z>condo.b-.2)return;
+ const top=surfaceSupport(s.x,s.z,s.y+.22),water=swimmingAt(s.x,s.z,s.y),foot=water?s.y:top;
+ if(Math.abs(foot-s.y)>1.6||wallBlocked(s.x,s.z,foot,CROUCH_BODY)||overhead(s.x,s.z,foot)<foot+CROUCH_BODY+.02)return;
+ cam.position.set(s.x,foot+EYE_HEIGHT,s.z);feetY=foot;jumpY=0;jumpV=0;grounded=!water;walkLevel=levelAt(foot);onStair=stairAt(s.x,s.z,foot);yaw=s.yaw;pitch=0;updateVisibility();walkInfo();
+}
+function receivePresence(players){
+ onlinePlayers=Array.isArray(players)?players.filter(p=>p.id!==village.player?.id):[];
+ const online=new Set(onlinePlayers.map(p=>p.id));for(const id of remotePlayers.keys())if(!online.has(id))removeRemote(id);refreshOnlinePlayers();
+}
 function refreshOnlinePlayers(){
  const root=$('villagePlayers');root.replaceChildren();
  if(!village.player)return;
- for(const p of remotePlayers.values()){
+ for(const p of onlinePlayers){
   const row=document.createElement('div');row.className='village-player';const name=document.createElement('span');name.textContent=p.name;const btn=document.createElement('button');btn.textContent='Permissões';btn.onclick=()=>$('villageEditorName').value=p.name;row.append(name,btn);root.append(row);
  }
- if(!remotePlayers.size)root.textContent='Nenhum outro jogador online em movimento.';
+ if(!onlinePlayers.length)root.textContent='Nenhum outro jogador online.';
+ $('villageTitle').textContent='Minha vila · '+(onlinePlayers.length+1)+' online';
 }
 function tickVillage(dt){
  if(!village.player)return;

@@ -50,3 +50,12 @@ CREATE TABLE IF NOT EXISTS editor_invites (
  CHECK(owner_id <> recipient_id)
 );
 CREATE INDEX IF NOT EXISTS editor_invites_recipient ON editor_invites(recipient_id);
+CREATE TABLE IF NOT EXISTS player_positions (
+ player_id uuid PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
+ condo_id uuid NOT NULL REFERENCES condominiums(id) ON DELETE CASCADE,
+ x double precision NOT NULL,
+ y double precision NOT NULL,
+ z double precision NOT NULL,
+ yaw double precision NOT NULL,
+ updated_at timestamptz NOT NULL
+);

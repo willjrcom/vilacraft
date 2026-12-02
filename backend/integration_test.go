@@ -147,15 +147,24 @@ func TestSharedWorldIntegration(t *testing.T) {
 	}
 	wa, wb := dial(alice), dial(bob)
 	time.Sleep(100 * time.Millisecond)
-	if err := wa.WriteJSON(pose{X: 0, Y: 0, Z: 0, Yaw: .5, Moving: true}); err != nil {
+	if err := wa.WriteJSON(pose{X: 2, Y: 0, Z: 1, Yaw: .5, Moving: true}); err != nil {
 		t.Fatal(err)
 	}
 	wb.SetReadDeadline(time.Now().Add(5 * time.Second))
 	var msg map[string]any
-	if err := wb.ReadJSON(&msg); err != nil {
-		t.Fatal(err)
+	for {
+		if err := wb.ReadJSON(&msg); err != nil {
+			t.Fatal(err)
+		}
+		if msg["type"] == "pose" {
+			break
+		}
 	}
 	if msg["type"] != "pose" || msg["id"] != a1["id"] || msg["moving"] != true {
 		t.Fatalf("unexpected pose: %v", msg)
+	}
+	position := call(alice, "GET", "world", nil, 200)["position"].(map[string]any)
+	if position["x"] != float64(2) || position["z"] != float64(1) {
+		t.Fatalf("position not saved: %v", position)
 	}
 }
