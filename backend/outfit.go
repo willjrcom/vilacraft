@@ -8,6 +8,7 @@ import (
 type outfit struct {
 	Shirt      string `json:"shirt"`
 	Pants      string `json:"pants"`
+	Shoes      string `json:"shoes,omitempty"`
 	Hair       string `json:"hair"`
 	Hat        string `json:"hat"`
 	Glasses    string `json:"glasses"`
@@ -26,7 +27,7 @@ func validOutfit(o outfit) bool {
 		return false
 	}
 	color := func(n int) bool { return n >= 0 && n <= 0xffffff }
-	return within(o.Shirt, "tee", "hoodie", "jacket") && within(o.Pants, "jeans", "shorts", "jogger") && within(o.Hair, "short", "long", "curly", "bald") && within(o.Hat, "none", "cap", "beanie") && within(o.Glasses, "none", "round", "square", "sunglasses") && color(o.PantsColor) && color(o.HairColor) && color(o.HatColor)
+	return within(o.Shirt, "tee", "hoodie", "jacket", "tank", "blouse", "formal", "punk", "work") && within(o.Pants, "jeans", "shorts", "jogger", "formal", "punk", "work") && within(o.Shoes, "", "casual", "formal", "boots", "summer") && within(o.Hair, "short", "long", "curly", "ponytail", "styled", "punk", "bald") && within(o.Hat, "none", "cap", "beanie") && within(o.Glasses, "none", "round", "square", "sunglasses", "aviator", "clear") && color(o.PantsColor) && color(o.HairColor) && color(o.HatColor)
 }
 func (a *app) saveOutfit(w http.ResponseWriter, r *http.Request, p player) {
 	var in struct {

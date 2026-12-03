@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {OUTFITS,DEFAULT_OUTFIT,normalizeOutfit} from '../frontend/outfits.js';
 
 test('wardrobe catalog contains every requested category',()=>{
- assert.deepEqual(Object.keys(OUTFITS),['shirt','pants','hair','hat','glasses']);
+ assert.deepEqual(Object.keys(OUTFITS),['shirt','pants','shoes','hair','hat','glasses']);
  for(const category of Object.values(OUTFITS))assert.ok(category.items.length>=3);
 });
 test('appearance normalization only allows catalog items and valid colors',()=>{

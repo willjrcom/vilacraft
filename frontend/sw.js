@@ -3,7 +3,7 @@
 const BUILD='__BUILD_ID__';
 const CACHE='vilacraft-shell-v7-'+BUILD;
 const MODULES=['/character-models.js','/vendor/loaders/GLTFLoader.js','/vendor/utils/BufferGeometryUtils.js','/vendor/utils/SkeletonUtils.js','/editor-history.js','/construction-snap.js','/scene-distance.js','/finishes.js','/vehicles.js','/auth-form.js','/object-scale.js','/outfits.js','/multiplayer.js','/village-layout.js','/plot-map.js','/vendor/three.module.js','/vendor/OrbitControls.js'];
-const ASSETS=['/assets/characters/Casual_2.glb','/assets/characters/Casual_Hoodie.glb','/assets/characters/Beach.glb','/assets/characters/Worker.glb','/assets/characters/Female_Casual.glb','/manifest.webmanifest','/assets/vilacraft-192.png','/assets/vilacraft-512.png','/assets/vilacraft-maskable.png','/assets/vilacraft-logo.svg'];
+const ASSETS=['/assets/characters/Male_Suit.glb','/assets/characters/Male_Punk.glb','/assets/characters/Female_Formal.glb','/assets/characters/Female_Punk.glb','/assets/characters/Female_Worker.glb','/assets/characters/Casual_2.glb','/assets/characters/Casual_Hoodie.glb','/assets/characters/Beach.glb','/assets/characters/Worker.glb','/assets/characters/Female_Casual.glb','/manifest.webmanifest','/assets/vilacraft-192.png','/assets/vilacraft-512.png','/assets/vilacraft-maskable.png','/assets/vilacraft-logo.svg'];
 const SHELL=['/',...MODULES.map(path=>path+'?v='+BUILD),...ASSETS];
 const publicPaths=new Set([...MODULES,...ASSETS]);
 const marker='<meta name="vilacraft-build" content="'+BUILD+'">';

@@ -2,7 +2,7 @@ import * as T from './vendor/three.module.js?v=__BUILD_ID__';
 import {GLTFLoader} from './vendor/loaders/GLTFLoader.js?v=__BUILD_ID__';
 import {clone as cloneRig} from './vendor/utils/SkeletonUtils.js?v=__BUILD_ID__';
 
-const FILES={casual:'Casual_2',hoodie:'Casual_Hoodie',beach:'Beach',worker:'Worker',long:'Female_Casual'};
+const FILES={casual:'Casual_2',hoodie:'Casual_Hoodie',beach:'Beach',worker:'Worker',long:'Female_Casual',maleSuit:'Male_Suit',malePunk:'Male_Punk',femaleFormal:'Female_Formal',femalePunk:'Female_Punk',femaleWorker:'Female_Worker'};
 const loader=new GLTFLoader();let modelsPromise;
 export function loadCharacterModels(){
  if(!modelsPromise)modelsPromise=Promise.all(Object.entries(FILES).map(async([id,name])=>[id,await loader.loadAsync('./assets/characters/'+name+'.glb')])).then(entries=>Object.fromEntries(entries)).catch(error=>{modelsPromise=null;throw error});
@@ -21,21 +21,22 @@ export function composeCharacter(models){
  model.traverse(o=>{if(o.isBone)bones.set(o.name,o);if(o.isSkinnedMesh)duplicateMaterials(o)});
  if(!arm||!bones.get('Head'))throw new Error('Esqueleto do personagem indisponível');
  const slots={};for(const slot of ['Body','Legs','Head','Feet'])slots['casual:'+slot]=findPart(model,slot);
- for(const [name,gltf] of Object.entries(models))if(name!=='casual'){
-  for(const slot of ['Body','Legs','Head','Feet']){
-   const source=findPart(gltf.scene,slot);if(!source)continue;
-   const part=source.clone(true);part.traverse(mesh=>{if(!mesh.isSkinnedMesh)return;duplicateMaterials(mesh);const sourceBones=mesh.skeleton.bones,target=sourceBones.map(b=>bones.get(b.name));if(target.some(b=>!b))throw new Error('Peça com esqueleto incompatível');const skeleton=new T.Skeleton(target,mesh.skeleton.boneInverses.map(m=>m.clone()));mesh.bind(skeleton,mesh.bindMatrix)});
-   part.visible=false;arm.add(part);slots[name+':'+slot]=part;
-  }
+ function ensurePart(name,slot){
+  const key=name+':'+slot;if(key in slots)return slots[key];
+  const source=findPart(models[name]?.scene,slot);if(!source)return slots[key]=null;
+  const part=source.clone(true);part.traverse(mesh=>{if(!mesh.isSkinnedMesh)return;duplicateMaterials(mesh);const sourceBones=mesh.skeleton.bones,target=sourceBones.map(b=>bones.get(b.name));if(target.some(b=>!b))throw new Error('Peça com esqueleto incompatível');const skeleton=new T.Skeleton(target,mesh.skeleton.boneInverses.map(m=>m.clone()));mesh.bind(skeleton,mesh.bindMatrix)});
+  part.visible=false;arm.add(part);return slots[key]=part;
  }
  model.rotation.y=Math.PI;model.scale.setScalar(.94);const mixer=new T.AnimationMixer(model);let action=null,animation='';
  function play(name){const clip=models.casual.animations.find(c=>c.name===name)||models.casual.animations.find(c=>c.name==='Idle');if(!clip||animation===clip.name)return;animation=clip.name;const next=mixer.clipAction(clip);if(action)action.fadeOut(.15);action=next;next.reset().fadeIn(.15).play()}
  function appearance(o,shirtColor){
-  const body=o.shirt==='hoodie'?'hoodie':o.shirt==='jacket'?'worker':'casual';
-  const legs=o.pants==='shorts'?'beach':o.pants==='jogger'?'hoodie':'casual';
-  const head=o.hair==='long'?'long':o.hair==='curly'?'hoodie':'casual';
-  const active=new Set([body+':Body',legs+':Legs',head+':Head','casual:Feet']);
-  for(const [key,part] of Object.entries(slots))if(part){part.visible=active.has(key);if(part.visible)part.traverse(mesh=>{if(!mesh.isMesh)return;for(const mat of (Array.isArray(mesh.material)?mesh.material:[mesh.material])){if(!mat?.color)continue;const name=mat.name||'';if(key.endsWith(':Body')&&!/skin|eye|hair/i.test(name))mat.color.setHex(shirtColor);if(key.endsWith(':Legs')&&!/skin|eye|hair/i.test(name))mat.color.setHex(o.pantsColor);if(key.endsWith(':Head')&&/hair/i.test(name)){mat.visible=o.hair!=='bald';mat.color.setHex(o.hairColor)}}})}
+  const body=({hoodie:'hoodie',jacket:'worker',tank:'beach',blouse:'long',formal:'femaleFormal',punk:'malePunk',work:'femaleWorker'})[o.shirt]||'casual';
+  const legs=({shorts:'beach',jogger:'hoodie',formal:'maleSuit',punk:'femalePunk',work:'femaleWorker'})[o.pants]||'casual';
+  const head=({long:'long',curly:'hoodie',ponytail:'femaleWorker',styled:'femaleFormal',punk:'malePunk'})[o.hair]||'casual';
+  const feet=({formal:'maleSuit',boots:'femaleWorker',summer:'beach'})[o.shoes]||'casual';
+  const active=new Set([body+':Body',legs+':Legs',head+':Head',feet+':Feet']);
+  for(const key of active){const [name,slot]=key.split(':');ensurePart(name,slot)}
+  for(const [key,part] of Object.entries(slots))if(part){part.visible=active.has(key);if(part.visible)part.traverse(mesh=>{if(!mesh.isMesh)return;for(const mat of (Array.isArray(mesh.material)?mesh.material:[mesh.material])){if(!mat?.color)continue;const name=mat.name||'';if(key.endsWith(':Body')&&!/skin|eye|hair/i.test(name))mat.color.setHex(shirtColor);if(key.endsWith(':Legs')&&!/skin|eye|hair/i.test(name))mat.color.setHex(o.pantsColor);if(key.endsWith(':Head')&&(/hair/i.test(name)||head==='femaleWorker'&&/^(DarkBrown|Brown)$/.test(name)||head==='femaleFormal'&&name==='Brown'||head==='malePunk'&&/^Red/.test(name))){mat.visible=o.hair!=='bald';mat.color.setHex(o.hairColor)}}})}
  }
  function pose(id){if(id!==3)return;const left=bones.get('UpperArm.L'),right=bones.get('UpperArm.R');if(left)left.rotation.z+=1.8;if(right)right.rotation.z-=1.8}
  play('Idle');mixer.update(0);return {model,head:bones.get('Head'),appearance,play,pose,update:dt=>mixer.update(dt)};

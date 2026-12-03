@@ -7,6 +7,22 @@ func TestOutfitValidation(t *testing.T) {
 	if !validOutfit(o) {
 		t.Fatal("valid appearance rejected")
 	}
+	o.Shirt = "formal"
+	o.Pants = "punk"
+	o.Shoes = "boots"
+	o.Hair = "ponytail"
+	o.Glasses = "aviator"
+	if !validOutfit(o) {
+		t.Fatal("new wardrobe choices rejected")
+	}
+	o.Shoes = "unsupported"
+	if validOutfit(o) {
+		t.Fatal("unknown shoes accepted")
+	}
+	o.Shoes = ""
+	if !validOutfit(o) {
+		t.Fatal("legacy appearance without shoes rejected")
+	}
 	o.Hat = "unsupported"
 	if validOutfit(o) {
 		t.Fatal("unknown hat accepted")
