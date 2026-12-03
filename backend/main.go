@@ -98,6 +98,7 @@ func (a *app) handler(dir string) http.Handler {
 	mux.HandleFunc("POST /api/lots/claim", a.protected(a.claim))
 	mux.HandleFunc("POST /api/lots/relocate", a.protected(a.relocate))
 	mux.HandleFunc("PUT /api/lots/{lot}", a.protected(a.saveLot))
+	mux.HandleFunc("PUT /api/lots/{lot}/facade", a.protected(a.saveFacade))
 	mux.HandleFunc("POST /api/outfit", a.protected(a.saveOutfit))
 	mux.HandleFunc("POST /api/profile", a.protected(a.profile))
 	mux.HandleFunc("POST /api/avatar", a.protected(a.updateAvatar))

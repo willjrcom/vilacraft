@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {GLTFLoader} from '../frontend/vendor/loaders/GLTFLoader.js?v=__BUILD_ID__';
+import * as T from '../frontend/vendor/three.module.js?v=__BUILD_ID__';
 import {composeCharacter} from '../frontend/character-models.js';
 const files={casual:'Casual_2',hoodie:'Casual_Hoodie',beach:'Beach',worker:'Worker',long:'Female_Casual',maleSuit:'Male_Suit',malePunk:'Male_Punk',femaleFormal:'Female_Formal',femalePunk:'Female_Punk',femaleWorker:'Female_Worker'};
 test('modular character meshes bind to one rig and swap clothing',async()=>{
@@ -24,5 +25,14 @@ test('modular character meshes bind to one rig and swap clothing',async()=>{
  const armBone=avatar.model.getObjectByName('UpperArmR');const neutral=armBone.quaternion.clone();
  for(const pose of [4,5,6]){avatar.update(0);avatar.pose(pose);assert.ok(1-Math.abs(armBone.quaternion.dot(neutral))>.001,`pose ${pose} must move the arm`);const once=armBone.quaternion.clone();avatar.update(0);avatar.pose(pose);assert.ok(1-Math.abs(armBone.quaternion.dot(once))<1e-8,`pose ${pose} must not accumulate`)}
  avatar.update(0);assert.ok(1-Math.abs(armBone.quaternion.dot(neutral))<1e-8,'natural restores the arm');
+ // Actual rig joint positions, not Euler axis assumptions: all raised
+ // wrists must be in front of the body and above the elbow, even rotated.
+ const root=new T.Group();root.rotation.y=1.2;root.add(avatar.model);
+ const pos=name=>avatar.model.worldToLocal(avatar.model.getObjectByName(name).getWorldPosition(new T.Vector3()));
+ for(const id of [2,3,4,5,6]){avatar.update(0);avatar.pose(id);root.updateMatrixWorld(true);for(const side of id===2||id===5?['R']:['L','R']){
+  const shoulder=pos('UpperArm'+side),elbow=pos('LowerArm'+side),wrist=pos('Wrist'+side);
+  assert.ok(wrist.y>elbow.y+.04,'raised wrist '+id+side);
+  assert.ok(wrist.z>shoulder.z+.01,'wrist in front '+id+side);
+ }}
  avatar.play('Walk');avatar.update(.1);
 });

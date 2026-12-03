@@ -341,6 +341,11 @@ func (a *app) canCarryRealtime(p player, c carryPose) bool {
 	original := p.OriginalVilla && c.Lot == "N3" && originalIDPattern.MatchString(c.ID)
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	err := a.db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM lots l WHERE l.condo_id=$1 AND l.lot_id=$2 AND (l.owner_id=$3 OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$3)) AND ($4 OR EXISTS(SELECT 1 FROM jsonb_array_elements(l.objects) o WHERE o->>'id'=$5)))`, p.Condo, c.Lot, p.ID, original, c.ID).Scan(&allowed)
+	bounds, ok := lotBounds(c.Lot)
+	if !ok {
+		return false
+	}
+	entryX, entryZ := entryLocation(c.Lot, bounds, p.OriginalVilla)
+	err := a.db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM lots l WHERE l.condo_id=$1 AND l.lot_id=$2 AND (l.owner_id=$3 OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$3)) AND ($4 OR EXISTS(SELECT 1 FROM jsonb_array_elements(l.objects) o WHERE o->>'id'=$5 AND NOT (o->>'type' IN ('gatehousemetal','gatehousewood') AND abs((o->>'x')::float8-$6::float8)<.42 AND abs((o->>'z')::float8-$7::float8)<.42))))`, p.Condo, c.Lot, p.ID, original, c.ID, entryX, entryZ).Scan(&allowed)
 	return err == nil && allowed
 }

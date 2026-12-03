@@ -95,6 +95,15 @@ export class VillageClient {
     this.connect();
   }
   editable(lot) { return !!this.lots.get(lot)?.editable; }
+  setFacade(id, facade) {
+    const generation=this.generation, payload=JSON.parse(JSON.stringify(facade));
+    return this.enqueue(async()=>{
+      const lot=this.lots.get(id);
+      if(this.refreshNeeded||generation!==this.generation||!this.player||lot?.owner!==this.player.id)throw new Error('Apenas o proprietário pode personalizar a fachada.');
+      try{const result=await this.request('lots/'+id+'/facade','PUT',{revision:lot.revision,facade:payload});Object.assign(lot,result);}
+      catch(error){this.refreshNeeded=true;this.generation++;this.onWorld(null);throw error}
+    });
+  }
   save(id, objects, original) {
     const generation = this.generation;
     const payload = JSON.parse(JSON.stringify({objects, original}));

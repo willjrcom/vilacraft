@@ -130,3 +130,7 @@ BEGIN
  END IF;
 END;
 $layout_migration$;
+
+-- Per-lot facade settings and archived facade persist independently of objects.
+ALTER TABLE lots ADD COLUMN IF NOT EXISTS facade jsonb NOT NULL DEFAULT '{}';
+ALTER TABLE lot_archives ADD COLUMN IF NOT EXISTS facade jsonb NOT NULL DEFAULT '{}';

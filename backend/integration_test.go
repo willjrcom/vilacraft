@@ -300,12 +300,21 @@ func TestSharedWorldIntegration(t *testing.T) {
 	// Move then archive and restore a real object without losing its configuration.
 	bobObject := map[string]any{"id": "chair-b", "type": "chair", "x": 22.06, "y": 0, "z": 0, "w": .5, "h": .9, "d": .5, "angle": 0, "color": 1}
 	call(bob, "PUT", "lots/N4", map[string]any{"revision": 0, "objects": []any{bobObject}, "original": []any{}}, 200)
-	call(bob, "POST", "lots/relocate", map[string]any{"from": "N4", "lot": "N5", "revision": 1}, 200)
+	facade := facadeConfig{Wall:"modern",Gate:"lift",WallColor:0xabcdef,GateColor:0x334455,SignText:"Casa do Bob",SignStyle:"wood",SignSide:"right"}
+	call(alice,"PUT","lots/N4/facade",map[string]any{"revision":1,"facade":facade},409)
+	invalidFacade:=facade
+	invalidFacade.Gate="invalid"
+	call(bob,"PUT","lots/N4/facade",map[string]any{"revision":1,"facade":invalidFacade},400)
+	savedFacade:=call(bob,"PUT","lots/N4/facade",map[string]any{"revision":1,"facade":facade},200)
+	if findLot(alice,"N4")["facade"].(map[string]any)["gate"]!="lift"{t.Fatal("facade not shared with neighbors")}
+	call(bob,"PUT","lots/N4/facade",map[string]any{"revision":1,"facade":facade},409)
+	call(bob, "POST", "lots/relocate", map[string]any{"from": "N4", "lot": "N5", "revision": savedFacade["revision"]}, 200)
 	moved := findLot(bob, "N5")
 	obj := moved["objects"].([]any)[0].(map[string]any)
 	if obj["id"] != "chair-b" || obj["x"].(float64) < 54.059 || obj["x"].(float64) > 54.061 || moved["visitMode"] != "invited" {
 		t.Fatalf("move failed: %v", moved)
 	}
+	if moved["facade"].(map[string]any)["signText"]!="Casa do Bob" || len(findLot(bob,"N4")["facade"].(map[string]any))!=0{t.Fatal("facade did not move with lot")}
 	if len(findLot(bob, "N4")["objects"].([]any)) != 0 {
 		t.Fatal("old lot not cleared")
 	}
@@ -314,10 +323,17 @@ func TestSharedWorldIntegration(t *testing.T) {
 		t.Fatal("construction not archived")
 	}
 	call(bob, "POST", "lots/claim", map[string]string{"lot": "N4"}, 200)
-	restored := findLot(bob, "N4")["objects"].([]any)
+	restoredLot:=findLot(bob,"N4")
+	if restoredLot["facade"].(map[string]any)["gate"]!="lift"{t.Fatal("archived facade not restored")}
+	restored := restoredLot["objects"].([]any)
 	if len(restored) != 1 || restored[0].(map[string]any)["id"] != "chair-b" {
 		t.Fatal("construction not restored")
 	}
+	// An already installed legacy entrance gate may be replaced visually
+	// only through the facade settings, not moved or deleted via object writes.
+	legacyGate:=map[string]any{"id":"fixed-entry","type":"gatehousemetal","x":22.06,"y":0,"z":16.413,"w":4,"h":2.1,"d":.2,"angle":0,"color":1}
+	gateSaved:=call(bob,"PUT","lots/N4",map[string]any{"revision":restoredLot["revision"],"objects":[]any{restored[0],legacyGate},"original":[]any{}},200)
+	call(bob,"PUT","lots/N4",map[string]any{"revision":gateSaved["revision"],"objects":[]any{restored[0]},"original":[]any{}},409)
 	// Browser-equivalent cookie authentication for two independent connections.
 	dial := func(c *http.Client) *websocket.Conn {
 		u, _ := url.Parse(srv.URL)

@@ -33,10 +33,11 @@ type lot struct {
 	Revision  int64           `json:"revision"`
 	Objects   json.RawMessage `json:"objects"`
 	Original  json.RawMessage `json:"original"`
+	Facade    json.RawMessage `json:"facade"`
 }
 
 func (a *app) world(w http.ResponseWriter, r *http.Request, p player) {
-	rows, err := a.db.Query(r.Context(), `SELECT l.lot_id,coalesce(l.owner_id::text,''),coalesce(u.display_name,''),coalesce(l.owner_id=$2,false) OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$2),(l.visit_mode='open' OR l.owner_id IS NULL OR l.owner_id=$2 OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$2) OR EXISTS(SELECT 1 FROM visitors v WHERE v.condo_id=l.condo_id AND v.lot_id=l.lot_id AND v.player_id=$2)),l.visit_mode,l.revision,l.objects,l.original FROM lots l LEFT JOIN players u ON u.id=l.owner_id WHERE l.condo_id=$1 ORDER BY l.lot_id`, p.Condo, p.ID)
+	rows, err := a.db.Query(r.Context(), `SELECT l.lot_id,coalesce(l.owner_id::text,''),coalesce(u.display_name,''),coalesce(l.owner_id=$2,false) OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$2),(l.visit_mode='open' OR l.owner_id IS NULL OR l.owner_id=$2 OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$2) OR EXISTS(SELECT 1 FROM visitors v WHERE v.condo_id=l.condo_id AND v.lot_id=l.lot_id AND v.player_id=$2)),l.visit_mode,l.revision,l.objects,l.original,l.facade FROM lots l LEFT JOIN players u ON u.id=l.owner_id WHERE l.condo_id=$1 ORDER BY l.lot_id`, p.Condo, p.ID)
 	if err != nil {
 		fail(w, 503, "Vila indisponível.")
 		return
@@ -45,7 +46,7 @@ func (a *app) world(w http.ResponseWriter, r *http.Request, p player) {
 	list := []lot{}
 	for rows.Next() {
 		var l lot
-		if err = rows.Scan(&l.ID, &l.Owner, &l.OwnerName, &l.Editable, &l.Visitable, &l.VisitMode, &l.Revision, &l.Objects, &l.Original); err != nil {
+		if err = rows.Scan(&l.ID, &l.Owner, &l.OwnerName, &l.Editable, &l.Visitable, &l.VisitMode, &l.Revision, &l.Objects, &l.Original, &l.Facade); err != nil {
 			fail(w, 500, "Erro ao carregar terreno.")
 			return
 		}
@@ -95,8 +96,10 @@ func translateConstruction(raw json.RawMessage, from, to string) (json.RawMessag
 	}
 	dx, dz := (dst.L+dst.R-src.L-src.R)/2, (dst.T+dst.B-src.T-src.B)/2
 	for i := range objects {
-		objects[i].X += dx
-		objects[i].Z += dz
+		if !moveLegacyEntry(&objects[i], from, to, src, dst) {
+			objects[i].X += dx
+			objects[i].Z += dz
+		}
 		if !validObject(objects[i], dst) {
 			return nil, false
 		}
@@ -125,9 +128,12 @@ func (a *app) claim(w http.ResponseWriter, r *http.Request, p player) {
 		return
 	}
 	var from string
-	var raw json.RawMessage
-	err = tx.QueryRow(ctx, `SELECT source_lot,objects FROM lot_archives WHERE condo_id=$1 AND player_id=$2`, p.Condo, p.ID).Scan(&from, &raw)
+	var raw, facade json.RawMessage
+	err = tx.QueryRow(ctx, `SELECT source_lot,objects,facade FROM lot_archives WHERE condo_id=$1 AND player_id=$2`, p.Condo, p.ID).Scan(&from, &raw, &facade)
 	restored := json.RawMessage("[]")
+	if len(facade) == 0 {
+		facade = json.RawMessage("{}")
+	}
 	if err == nil {
 		if p.OriginalVilla && in.Lot == "N3" {
 			fail(w, 409, "Escolha outro terreno para restaurar sua construção.")
@@ -143,7 +149,7 @@ func (a *app) claim(w http.ResponseWriter, r *http.Request, p player) {
 		fail(w, 503, "Tente novamente.")
 		return
 	}
-	result, err := tx.Exec(ctx, `UPDATE lots SET owner_id=$1,objects=$4::jsonb,revision=revision+CASE WHEN $4::jsonb='[]'::jsonb THEN 0 ELSE 1 END,visit_mode='open' WHERE condo_id=$2 AND lot_id=$3 AND owner_id IS NULL AND objects='[]'::jsonb AND original='[]'::jsonb AND NOT EXISTS(SELECT 1 FROM lots WHERE condo_id=$2 AND owner_id=$1)`, p.ID, p.Condo, in.Lot, string(restored))
+	result, err := tx.Exec(ctx, `UPDATE lots SET owner_id=$1,objects=$4::jsonb,facade=$5::jsonb,revision=revision+CASE WHEN $4::jsonb='[]'::jsonb AND $5::jsonb='{}'::jsonb THEN 0 ELSE 1 END,visit_mode='open' WHERE condo_id=$2 AND lot_id=$3 AND owner_id IS NULL AND objects='[]'::jsonb AND original='[]'::jsonb AND NOT EXISTS(SELECT 1 FROM lots WHERE condo_id=$2 AND owner_id=$1)`, p.ID, p.Condo, in.Lot, string(restored), string(facade))
 	if err != nil || result.RowsAffected() != 1 {
 		fail(w, 409, "Terreno indisponível ou você já possui um terreno.")
 		return
@@ -189,9 +195,9 @@ func (a *app) relocate(w http.ResponseWriter, r *http.Request, p player) {
 		fail(w, 503, "Tente novamente.")
 		return
 	}
-	var raw json.RawMessage
+	var raw, facade json.RawMessage
 	var mode string
-	err = tx.QueryRow(ctx, `SELECT objects,visit_mode FROM lots WHERE condo_id=$1 AND lot_id=$2 AND owner_id=$3 AND revision=$4 AND original='[]'::jsonb FOR UPDATE`, p.Condo, in.From, p.ID, in.Revision).Scan(&raw, &mode)
+	err = tx.QueryRow(ctx, `SELECT objects,visit_mode,facade FROM lots WHERE condo_id=$1 AND lot_id=$2 AND owner_id=$3 AND revision=$4 AND original='[]'::jsonb FOR UPDATE`, p.Condo, in.From, p.ID, in.Revision).Scan(&raw, &mode, &facade)
 	if err != nil {
 		fail(w, 409, "Terreno alterado. Atualize e tente novamente.")
 		return
@@ -205,12 +211,12 @@ func (a *app) relocate(w http.ResponseWriter, r *http.Request, p player) {
 			return
 		}
 	}
-	if _, err = tx.Exec(ctx, `UPDATE lots SET owner_id=NULL,objects='[]',revision=revision+1,visit_mode='open' WHERE condo_id=$1 AND lot_id=$2`, p.Condo, in.From); err != nil {
+	if _, err = tx.Exec(ctx, `UPDATE lots SET owner_id=NULL,objects='[]',facade='{}',revision=revision+1,visit_mode='open' WHERE condo_id=$1 AND lot_id=$2`, p.Condo, in.From); err != nil {
 		fail(w, 503, "Tente novamente.")
 		return
 	}
 	if in.Lot != "" {
-		result, e := tx.Exec(ctx, `UPDATE lots SET owner_id=$1,objects=$4::jsonb,revision=revision+1,visit_mode=$5 WHERE condo_id=$2 AND lot_id=$3 AND owner_id IS NULL AND objects='[]'::jsonb AND original='[]'::jsonb`, p.ID, p.Condo, in.Lot, string(moved), mode)
+		result, e := tx.Exec(ctx, `UPDATE lots SET owner_id=$1,objects=$4::jsonb,facade=$6::jsonb,revision=revision+1,visit_mode=$5 WHERE condo_id=$2 AND lot_id=$3 AND owner_id IS NULL AND objects='[]'::jsonb AND original='[]'::jsonb`, p.ID, p.Condo, in.Lot, string(moved), mode, string(facade))
 		if e != nil || result.RowsAffected() != 1 {
 			fail(w, 409, "Novo terreno indisponível.")
 			return
@@ -222,8 +228,8 @@ func (a *app) relocate(w http.ResponseWriter, r *http.Request, p player) {
 			}
 		}
 	} else {
-		if string(raw) != "[]" {
-			if _, err = tx.Exec(ctx, `INSERT INTO lot_archives(condo_id,player_id,source_lot,objects) VALUES($1,$2,$3,$4::jsonb)`, p.Condo, p.ID, in.From, string(raw)); err != nil {
+		if string(raw) != "[]" || string(facade) != "{}" {
+			if _, err = tx.Exec(ctx, `INSERT INTO lot_archives(condo_id,player_id,source_lot,objects,facade) VALUES($1,$2,$3,$4::jsonb,$5::jsonb)`, p.Condo, p.ID, in.From, string(raw), string(facade)); err != nil {
 				fail(w, 503, "Não foi possível guardar a construção.")
 				return
 			}
@@ -471,7 +477,8 @@ func (a *app) saveLot(w http.ResponseWriter, r *http.Request, p player) {
 	sanitizedObjects, _ := json.Marshal(objects)
 	sanitizedOriginal, _ := json.Marshal(originals)
 	var revision int64
-	err := a.db.QueryRow(r.Context(), `UPDATE lots l SET objects=$1::jsonb,original=$2::jsonb,revision=revision+1 WHERE l.condo_id=$3 AND l.lot_id=$4 AND l.revision=$5 AND ($7 OR l.original=$2::jsonb) AND (l.owner_id=$6 OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$6)) RETURNING revision`, string(sanitizedObjects), string(sanitizedOriginal), p.Condo, id, in.Revision, p.ID, p.OriginalVilla).Scan(&revision)
+	entryX, entryZ := entryLocation(id, bounds, p.OriginalVilla)
+	err := a.db.QueryRow(r.Context(), `UPDATE lots l SET objects=$1::jsonb,original=$2::jsonb,revision=revision+1 WHERE l.condo_id=$3 AND l.lot_id=$4 AND l.revision=$5 AND ($7 OR l.original=$2::jsonb) AND (l.owner_id=$6 OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$6)) AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(l.objects) old WHERE old->>'type' IN ('gatehousemetal','gatehousewood') AND abs((old->>'x')::float8-$8::float8)<.42 AND abs((old->>'z')::float8-$9::float8)<.42 AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements($1::jsonb) fresh WHERE (fresh-'finish'-'text')=(old-'finish'-'text'))) RETURNING revision`, string(sanitizedObjects), string(sanitizedOriginal), p.Condo, id, in.Revision, p.ID, p.OriginalVilla, entryX, entryZ).Scan(&revision)
 	if errors.Is(err, pgx.ErrNoRows) {
 		fail(w, 409, "Terreno sem permissão ou alterado por outro jogador. Recarregue a vila.")
 		return

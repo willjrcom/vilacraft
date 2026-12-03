@@ -42,16 +42,47 @@ export function composeCharacter(models){
  }
  // Render a garment on its own for a catalog thumbnail, restoring the avatar afterwards.
  function isolatePart(slot){const visibility=[],materials=new Map();for(const [key,part] of Object.entries(slots)){if(!part)continue;visibility.push([part,part.visible]);if(!key.endsWith(':'+slot))part.visible=false;else if(part.visible)part.traverse(mesh=>{if(!mesh.isMesh)return;for(const mat of (Array.isArray(mesh.material)?mesh.material:[mesh.material]))if(mat&&/skin/i.test(mat.name||'')){if(!materials.has(mat))materials.set(mat,mat.visible);mat.visible=false}})}return ()=>{for(const [part,visible] of visibility)part.visible=visible;for(const [mat,visible] of materials)mat.visible=visible}}
- // Reset pose bones before evaluating animation so offsets never accumulate.
- const poseBones=[...bones].filter(([name])=>/^(UpperArm|LowerArm|Wrist|Index[1-4]|Middle[1-4]|Thumb[1-3])\.?[LR]$/.test(name));
+ // Pose in character space, not the imported bone's arbitrary local axes.
+ // Aim each segment at an anatomical direction after the animation mixer.
+ const poseBones=[...bones].filter(([name])=>/^(UpperArm|LowerArm|Wrist|Index[1-4]|Middle[1-4]|Ring[1-4]|Pinky[1-4]|Thumb[1-3])\.?[LR]$/.test(name));
  const rest=new Map(poseBones.map(([name,bone])=>[name,bone.quaternion.clone()]));
  function update(dt){for(const [name,bone] of poseBones)bone.quaternion.copy(rest.get(name));mixer.update(dt)}
- function turn(name,x=0,y=0,z=0){const b=bones.get(name)||bones.get(name.replace('.', ''));if(!b)return;b.rotateX(x);b.rotateY(y);b.rotateZ(z)}
+ const vec=(x,y,z)=>new T.Vector3(x,y,z);
+ function aim(name,childName,direction,world=false){
+  const b=bones.get(name),child=bones.get(childName);if(!b||!child)return;
+  b.parent.updateWorldMatrix(true,false);
+  const inverse=new T.Matrix4().copy(b.parent.matrixWorld).invert();
+  const from=child.getWorldPosition(vec(0,0,0)).applyMatrix4(inverse).sub(b.position).normalize();
+  const to=direction.clone().normalize();if(!world){model.updateWorldMatrix(true,false);to.transformDirection(model.matrixWorld)}to.transformDirection(inverse);
+  if(from.lengthSq()<.5||to.lengthSq()<.5)return;
+  b.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(from,to)).normalize();
+
+ }
+ function aimArm(side,upper,lower,hand=lower){
+  aim('UpperArm'+side,'LowerArm'+side,vec(...upper));aim('LowerArm'+side,'Wrist'+side,vec(...lower));aim('Wrist'+side,'Middle2'+side,vec(...hand));
+ }
+ function curl(side,names){
+  model.updateWorldMatrix(true,true);
+  const wrist=bones.get('Wrist'+side),middle=bones.get('Middle2'+side),index=bones.get('Index2'+side),pinky=bones.get('Pinky2'+side);
+  if(!wrist||!middle||!index||!pinky)return;
+  const long=middle.getWorldPosition(vec(0,0,0)).sub(wrist.getWorldPosition(vec(0,0,0))).normalize();
+  const across=index.getWorldPosition(vec(0,0,0)).sub(pinky.getWorldPosition(vec(0,0,0))).normalize();
+  const palm=long.clone().cross(across).normalize().multiplyScalar(side==='L'?1:-1);
+  for(const finger of names){
+   for(const [j,dir] of [[2,long.clone().multiplyScalar(.3).add(palm)],[3,long.clone().multiplyScalar(-.65).add(palm)]])aim(finger+j+side,finger+(j+1)+side,dir,true);
+  }
+ }
  function pose(id){
-  if(id===3){turn('UpperArm.L',0,0,1.8);turn('UpperArm.R',0,0,-1.8)}
-  if(id===4){turn('UpperArm.L',0,0,1.25);turn('UpperArm.R',0,0,-1.25);turn('LowerArm.L',0,0,1.1);turn('LowerArm.R',0,0,-1.1)}
-  if(id===5){turn('UpperArm.R',0,0,-1.65);turn('LowerArm.R',0,0,-.8);turn('Wrist.R',0,.3,0);turn('Thumb1.R',0,0,.8);turn('Index1.R',0,0,-.18);turn('Middle1.R',0,0,.18)}
-  if(id===6){turn('UpperArm.L',0,0,1.05);turn('UpperArm.R',0,0,-1.05);turn('LowerArm.L',0,0,-1.3);turn('LowerArm.R',0,0,1.3);turn('Wrist.L',0,.45,0);turn('Wrist.R',0,-.45,0);turn('Thumb1.L',0,0,.6);turn('Thumb1.R',0,0,-.6)}
+  if(id<2||id>6)return;
+  // L/R are the rig's anatomical sides; forward is +Z before model rotation.
+  if(id===2){aimArm('R',[-.78,.40,.36],[-.03,.96,.20],[-.1,.96,.12]);return}
+  for(const side of ['L','R']){
+   const s=side==='L'?1:-1;
+   if(id===3){aimArm(side,[s*.48,.83,.26],[s*.22,.96,.15]);}
+   if(id===4){aimArm(side,[s*.95,.14,.14],[-s*.22,.95,.10],[-s*.24,.96,.07]);curl(side,['Index','Middle','Ring','Pinky']);}
+   if(id===5&&side==='R'){aimArm(side,[-.68,.35,.47],[.07,.92,.38],[.05,.95,.30]);curl(side,['Ring','Pinky']);}
+   if(id===6){aimArm(side,[s*.84,.51,.21],[-s*.76,.56,.32],[-s*.92,-.14,.30]);}
+  }
  }
  play('Idle');update(0);return {model,head:bones.get('Head'),appearance,play,pose,update,isolatePart};
 }
