@@ -39,6 +39,11 @@ Object.assign(shapes,{
  tree:'<path d="M12 21v-6m-6 6h12M7 15a5 5 0 0 1-3-9 5 5 0 0 1 8-3 5 5 0 0 1 8 4 5 5 0 0 1-3 8z"/>',
  pencil:'<path d="m4 16 12-12 4 4L8 20H4zM13 7l4 4"/>',
  trash:'<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
+ hand:'<path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 6V4a1.5 1.5 0 0 1 3 0v7M14 6a1.5 1.5 0 0 1 3 0v6M17 9a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.6l-3.5-5.1a1.7 1.7 0 0 1 2.6-2.1L8 13"/>',
+ drop:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+ close:'<path d="m6 6 12 12M18 6 6 18"/>',
+ check:'<path d="m5 12 4 4L19 6"/>',
+ palette:'<path d="M12 3a9 9 0 0 0 0 18h1a2.5 2.5 0 0 0 1.8-4.2 1.5 1.5 0 0 1 1.1-2.5H18a3 3 0 0 0 3-3C21 6.7 17 3 12 3z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="6.5" r=".8"/><circle cx="16" cy="8" r=".8"/>',
  rotate:'<path d="M20 11a8 8 0 1 1-2.3-5.7L21 8M21 3v5h-5"/>'
 });
 export function catalogIcon(type,category){const aliases={single:'bed',outdoorsofa:'furniture',poolside:'lounger',poolladder:'stairs',buildstairs:'stairs',planterbox:'planter',bench:'chair',picnic:'table'};return uiIcon(aliases[type]||(Object.hasOwn(shapes,type)?type:category))}

@@ -42,4 +42,6 @@
 - [x] Ajustar escadas à face real das paredes, aos patamares e ao piso superior; separar o revestimento fino da laje sem alterar a altura salva.
 - [ ] Validar a versão 1.1.36 na vila real e no celular físico; 155 testes automatizados aprovados.
 
+- [x] Compactar ações contextuais em ícones de mão, soltar/colocar, edição e conclusão, centralizar os desenhos e preservar a posição e as informações acessíveis dos botões (1.1.37).
+
 Publicar somente quando Will autorizar expressamente o próximo push.
