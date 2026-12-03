@@ -1,0 +1,4 @@
+Character models and animations by Quaternius: Ultimate Modular Men and Ultimate Modular Women. CC0 1.0.
+https://quaternius.com/packs/ultimatemodularcharacters.html
+https://quaternius.com/packs/ultimatemodularwomen.html
+GLTFLoader, SkeletonUtils and BufferGeometryUtils are part of three.js r170, MIT license (see frontend/vendor/LICENSE).

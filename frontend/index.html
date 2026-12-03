@@ -311,11 +311,19 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
 .wardrobe-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 12px;border-bottom:1px solid #34504f;flex:none}.wardrobe-head h2{margin:3px 0 0;font-size:21px;letter-spacing:-.03em}#wardrobeKicker{font-size:9px;letter-spacing:.15em;color:#9dc4b2;font-weight:800}.wardrobe-head button{width:35px;min-height:35px;padding:0;font-size:21px}
 .wardrobe-layout{display:grid;grid-template-columns:minmax(135px,.85fr) minmax(0,1.45fr);gap:14px;padding:14px 18px;overflow:auto;min-height:0}.wardrobe-preview{display:grid;place-items:center;position:relative;min-height:180px;border:1px solid #3e5c59;background:radial-gradient(ellipse at 50% 44%,#466761,#1c383c);border-radius:14px;overflow:hidden}.wardrobe-preview canvas{display:block;max-width:100%;max-height:280px;width:auto;height:auto;object-fit:contain}.wardrobe-preview span{position:absolute;bottom:9px;background:#162b32bc;padding:4px 10px;border-radius:18px;font-size:10px;color:#cfe5d2}
 .wardrobe-controls{min-width:0}#wardrobeTabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}#wardrobeTabs button{font-size:11px;padding:6px 8px;min-height:32px;border-radius:8px;background:#203a42;color:#bcd0cc}#wardrobeTabs button[aria-pressed=true]{background:#cfe5d2;color:#19342c;font-weight:750;border-color:#cfe5d2}#wardrobeCategory{margin:0 0 8px;font-size:14px}
-#wardrobeOptions{display:grid;grid-template-columns:1fr 1fr;gap:6px}#wardrobeOptions button{min-height:40px;font-size:12px;padding:7px 9px;text-align:left;border-radius:9px;background:#203a42}#wardrobeOptions button[aria-pressed=true]{border-color:#c4e9ce;color:#e2f5e6;background:#2b4a3e;box-shadow:inset 0 0 0 1px #c4e9ce}
+#wardrobeOptions{display:grid;grid-template-columns:1fr 1fr;gap:6px}#wardrobeOptions button{min-height:56px;font-size:12px;padding:5px;text-align:left;border-radius:9px;background:#203a42;display:flex;align-items:center;gap:7px}#wardrobeOptions canvas{width:48px;height:60px;flex:none;border-radius:6px;background:#294a4c;object-fit:cover;touch-action:pan-y}#wardrobeOptions button span{overflow-wrap:anywhere}#wardrobeOptions button[aria-pressed=true]{border-color:#c4e9ce;color:#e2f5e6;background:#2b4a3e;box-shadow:inset 0 0 0 1px #c4e9ce}
 #wardrobeColorRow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:12px;color:#c4d9d2}#wardrobeColorRow[hidden]{display:none}#wardrobeColor{width:62px;height:34px;border:1px solid #77928e;border-radius:7px;background:#203a42;padding:3px}
 .wardrobe-footer{display:flex;gap:8px;padding:10px 18px 13px;border-top:1px solid #34504f;flex:none}.wardrobe-footer button{flex:1;min-height:39px;font-size:13px}#wardrobeMessage{color:#bde6cb;margin:0;padding:0 18px;font-size:12px}#wardrobeMessage:not(:empty){padding-bottom:8px}
 @media(max-width:500px) and (orientation:portrait){.wardrobe-layout{grid-template-columns:1fr;padding:10px 14px;gap:10px}.wardrobe-preview{min-height:130px}.wardrobe-preview canvas{max-height:190px}.wardrobe-head{padding:10px 14px}.wardrobe-footer{padding:9px 14px}}
 @media(max-height:460px) and (orientation:landscape){.wardrobe-head{padding:7px 12px}.wardrobe-head h2{font-size:18px}.wardrobe-layout{padding:8px 12px;gap:10px}.wardrobe-preview canvas{max-height:200px}.wardrobe-preview{min-height:128px}#wardrobeTabs{margin-bottom:6px}.wardrobe-footer{padding:6px 12px}.wardrobe-footer button{min-height:34px}#wardrobeOptions button{min-height:33px}#wardrobeColorRow{margin-top:7px}}
+
+/* Construction tools stay together at the right, leaving the world visible. */
+#builder{top:max(6px,env(safe-area-inset-top));z-index:15}
+#placementHud{left:auto;right:max(8px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 48px);bottom:auto;transform:none;width:min(164px,34vw);min-width:0;max-height:calc(100dvh - 150px);overflow:auto;padding:8px;text-align:left}
+#placementHud strong{font-size:13px}#buildStatus{font-size:11px;margin:3px 0 6px}#placementHud button{width:100%;min-height:32px;padding:5px;font-size:12px}#placementHud #buildRotate{position:static;margin:4px 0;z-index:auto}#placementHud .placement-actions{flex-direction:column}#placementHud .placement-actions button{flex:none}#buildScaleRow{display:block;font-size:12px}#buildScaleValue{float:right}#buildScale{display:block;width:100%;margin:4px 0;accent-color:#55c882}#buildDetails,#buildSignEdit{margin:3px 0!important}#buildHeightRow{font-size:11px}#buildHeightRow button{width:auto}
+body.placing-held #carryActions{left:auto;right:max(8px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 48px);bottom:auto;transform:none;width:min(145px,32vw);min-width:0;display:flex;flex-direction:column;padding:7px}body.placing-held #carryActions button{flex:none;width:100%}body.placing-held #rotateAction,body.placing-held #deleteAction{position:static;top:auto;right:auto;pointer-events:auto}
+#objectDetails .object-size-label,#objectDetails .object-size-controls,#objectDetails .object-size-caption{display:none}
+
 </style>
 <div id="view"></div>
 <section id="startMenu" aria-label="Menu inicial">
@@ -343,7 +351,7 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
   <button id="settings" title="Configurações" aria-label="Configurações" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#263943"/><circle cx="16" cy="12" r="2" fill="#263943"/><circle cx="10" cy="18" r="2" fill="#263943"/></svg><span class="setting-label">Filtros</span></button>
   <button id="fullScreen" aria-label="Tela cheia" aria-pressed="false" title="Tela cheia">⛶</button>
 </div>
-<div id="minimap" hidden><canvas id="minimapCanvas" width="290" height="200" aria-label="Mapa da vila"></canvas><button id="miniToggle" type="button" aria-expanded="true">− Mapa</button></div>
+<div id="minimap" hidden><canvas id="minimapCanvas" width="290" height="200" aria-label="Mapa da vila"></canvas></div>
 <button id="variantSwitch" aria-pressed="true" title="Alternar cobertura da sala">⇄ <span id="variantLabel">Cobertura: Solário</span></button>
 <div id="fullscreenTip" role="status" hidden><span>Este navegador não liberou a tela cheia.</span><button id="fullscreenHow" type="button">Como ativar</button><button id="fullscreenTipClose" type="button" aria-label="Fechar aviso">×</button></div>
 <dialog id="fullscreenHelp" aria-labelledby="fullscreenHelpTitle">
@@ -366,7 +374,7 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
 </dialog>
 <div id="info">Modelo preliminar • térreo estimado<br>Arraste para girar; botão direito para deslocar; rolagem para zoom.</div><div id="move" role="group" aria-label="Joystick flutuante de movimento"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#3b5568" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M42 19l8-8 8 8M81 42l8 8-8 8M42 81l8 8 8-8M19 42l-8 8 8 8"/></g></svg><div class="joystick-knob" id="joystickKnob"></div></div>
 <button id="jump" aria-label="Pular"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V4m-6 6 6-6 6 6M6 22h12"/></svg><span id="jumpText">PULAR</span></button><button id="crouch" aria-label="Agachar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="m6 13 5-5 5 5-4 4h6l2 4M6 21h7l-3-5"/></svg>AGACHAR</button><button id="run" aria-label="Correr" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4" r="2"/><path d="m5 10 5-3 4 4 5 1M13 10l-4 5 5 3 1 4M9 15l-4 5H2"/></svg>CORRER</button>
-<button id="vehicleBtn" hidden type="button">🚲 Veículos</button><div id="driveHud" hidden></div><dialog id="vehicleDialog" aria-labelledby="vehicleTitle"><div class="dialog-head"><h2 id="vehicleTitle">Passear pela vila</h2><button id="vehicleClose" type="button" aria-label="Fechar">×</button></div><p>Escolha um veículo temporário. Use W/S para acelerar e ré, A/D para virar; no celular use o joystick. Espaço freia.</p><div style="display:grid;gap:9px"><button id="rentBike" type="button">🚲 Bicicleta</button><button id="rentCar" type="button">🚗 Carro</button></div><p id="vehicleError" role="alert"></p></dialog><div id="carryActions"><button id="petAction" hidden type="button"><span id="petActionLabel">Pegar</span><small>E</small><span id="petTarget"></span></button><button id="returnAction" hidden type="button" aria-label="Devolver ao local de onde foi pego">Devolver</button><button id="editObjectAction" hidden type="button">Editar</button><button id="wardrobeAction" hidden type="button">Vestir</button><button id="editSignAction" hidden type="button">Editar texto</button></div><button id="rotateAction" hidden type="button" aria-label="Girar móvel 90 graus">↻ Girar</button><button id="deleteAction" hidden type="button" aria-label="Excluir objeto carregado">Excluir</button>
+<button id="vehicleBtn" hidden type="button">🚲 Veículos</button><div id="driveHud" hidden></div><dialog id="vehicleDialog" aria-labelledby="vehicleTitle"><div class="dialog-head"><h2 id="vehicleTitle">Passear pela vila</h2><button id="vehicleClose" type="button" aria-label="Fechar">×</button></div><p>Escolha um veículo temporário. Use W/S para acelerar e ré, A/D para virar; no celular use o joystick. Espaço freia.</p><div style="display:grid;gap:9px"><button id="rentBike" type="button">🚲 Bicicleta</button><button id="rentCar" type="button">🚗 Carro</button></div><p id="vehicleError" role="alert"></p></dialog><div id="carryActions"><button id="petAction" hidden type="button"><span id="petActionLabel">Pegar</span><small>E</small><span id="petTarget"></span></button><button id="returnAction" hidden type="button" aria-label="Devolver ao local de onde foi pego">Devolver</button><button id="editObjectAction" hidden type="button">Editar</button><button id="wardrobeAction" hidden type="button">Vestir</button><button id="editSignAction" hidden type="button">Editar texto</button><button id="rotateAction" hidden type="button" aria-label="Girar móvel 90 graus">↻ Girar</button><button id="deleteAction" hidden type="button" aria-label="Excluir objeto carregado">Excluir</button></div>
 <button id="buildBtn" type="button" aria-label="Menu de itens" title="Menu de itens" aria-expanded="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg></button>
 <aside id="builder" hidden aria-label="Menu de itens">
  <header class="builder-head"><h2 id="catalogTitle">Adicionar</h2><button id="buildClose" title="Fechar" aria-label="Fechar">×</button></header>
@@ -391,10 +399,11 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
 <div id="placementHud" hidden>
  <div><strong id="buildObjectName"></strong><p id="buildStatus" role="status">Mire no chão para posicionar.</p></div>
  <div id="buildHeightRow" hidden><button id="lowerBuild" type="button" aria-label="Baixar altura">−</button><span id="buildHeightLabel">Altura 2,65 m</span><button id="raiseBuild" type="button" aria-label="Elevar altura">+</button></div>
- <button id="buildDetails" type="button" style="width:100%;margin:3px 0 7px">Tamanho e acabamento</button><button id="buildSignEdit" hidden type="button" style="width:100%;margin:3px 0 7px">Editar texto da placa</button>
+ <label id="buildScaleRow" for="buildScale">Tamanho <output id="buildScaleValue" for="buildScale">100%</output><input id="buildScale" type="range" min="50" max="200" step="10" value="100"></label>
+ <button id="buildDetails" type="button">Cor e acabamento</button><button id="buildSignEdit" hidden type="button" style="width:100%;margin:3px 0 7px">Editar texto da placa</button>
+ <button id="buildRotate" hidden type="button" title="Girar (R)">↻ Girar</button>
  <div class="placement-actions"><button id="buildCancel" type="button">Cancelar</button><button id="buildConfirm" type="button" class="build-primary" disabled>Colocar</button></div>
 </div>
-<button id="buildRotate" hidden type="button" title="Girar (R)">↻ Girar</button>
 <dialog id="avatarCropDialog" aria-labelledby="avatarCropTitle"><h3 id="avatarCropTitle">Ajustar rosto</h3><p id="avatarCropHint"></p><canvas id="avatarCropPreview" width="256" height="256" style="display:block;width:min(180px,45vw);aspect-ratio:1;border-radius:50%;margin:8px auto;background:#32464b"></canvas><label class="profile-field">Aproximar<input id="avatarCropZoom" type="range" min="100" max="300" value="100"></label><label class="profile-field">Mover para os lados<input id="avatarCropX" type="range" min="0" max="1000" value="500"></label><label class="profile-field">Mover para cima ou para baixo<input id="avatarCropY" type="range" min="0" max="1000" value="500"></label><div class="village-actions"><button id="avatarCropCancel" type="button">Cancelar</button><button id="avatarCropApply" class="profile-primary" type="button">Usar foto</button></div></dialog>
 <dialog id="objectDetails" aria-labelledby="objectDetailsTitle">
 <div class="dialog-head"><h2 id="objectDetailsTitle">Personalizar objeto</h2><button id="detailsClose" type="button" aria-label="Fechar">×</button></div>
@@ -484,7 +493,7 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
 <dialog id="friendAccess"><h3 id="friendAccessTitle">Acessos</h3><p>Defina o acesso deste amigo ao seu terreno.</p><label class="profile-field">Permissão<select id="friendAccessLevel"><option value="none">Sem autorização individual</option><option value="visit">Visitante</option><option value="edit">Permitir edição</option></select></label><p id="friendAccessHint"></p><div class="village-actions"><button id="friendAccessClose" type="button">Fechar</button><button id="friendAccessSave" class="profile-primary" type="button">Salvar</button></div><p id="friendAccessError" role="status"></p></dialog>
 <dialog id="wardrobeDialog" aria-labelledby="wardrobeTitle">
  <header class="wardrobe-head"><div><div id="wardrobeKicker">MEU PERSONAGEM</div><h2 id="wardrobeTitle">Guarda-roupa</h2></div><button id="wardrobeClose" type="button" aria-label="Fechar">×</button></header>
- <div class="wardrobe-layout"><div class="wardrobe-preview"><canvas id="wardrobeCanvas" width="240" height="300" aria-label="Prévia 3D do personagem"></canvas><span id="wardrobePreviewHint">Seu visual</span></div>
+ <div class="wardrobe-layout"><div class="wardrobe-preview"><canvas id="wardrobeCanvas" width="240" height="300" aria-label="Prévia 3D do personagem"></canvas><span id="wardrobePreviewHint">Arraste para girar</span></div>
  <div class="wardrobe-controls"><nav id="wardrobeTabs" aria-label="Categorias de roupas"></nav><h3 id="wardrobeCategory">Camisa</h3><div id="wardrobeOptions"></div><label id="wardrobeColorRow">Cor <input id="wardrobeColor" type="color"></label></div></div>
  <p id="wardrobeMessage" role="status"></p><footer class="wardrobe-footer"><button id="wardrobeCancel" type="button">Cancelar</button><button id="wardrobeSave" class="profile-primary" type="button">Salvar visual</button></footer>
 </dialog>
@@ -550,7 +559,7 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
  }
 })();
 </script><script type="importmap">{"imports":{"three":"./vendor/three.module.js?v=__BUILD_ID__"}}</script><script type="module">
-import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseWallSnap} from './construction-snap.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit} from './outfits.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
+import {loadCharacterModels,composeCharacter} from './character-models.js?v=__BUILD_ID__';import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseWallSnap} from './construction-snap.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit} from './outfits.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
 const $=id=>document.getElementById(id),scene=new T.Scene();scene.background=new T.Color(0xd4e5ef);let r;try{r=new T.WebGLRenderer({antialias:true})}catch(error){$("err").textContent="O navegador não conseguiu iniciar o 3D. Abra em uma versão atual do Chrome, Edge ou Safari com WebGL habilitado.";$("startStatus").textContent=$("err").textContent;throw error;}r.setSize(innerWidth,innerHeight);const touchDevice=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&matchMedia('(max-width:1100px)').matches);r.setPixelRatio(Math.min(devicePixelRatio,touchDevice?1.25:1.75));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;r.outputColorSpace=T.SRGBColorSpace;$('view').appendChild(r.domElement);$('err').remove();const cam=new T.PerspectiveCamera(55,innerWidth/innerHeight,.05,500);const orbit=new OrbitControls(cam,r.domElement);orbit.enableDamping=true;orbit.zoomToCursor=true;const ambientLight=new T.HemisphereLight(0xf8faff,0xd2c3ad,1.65);scene.add(ambientLight);const sun=new T.DirectionalLight(0xfff1dd,2.6);sun.position.set(-12,27,14);sun.castShadow=true;sun.shadow.mapSize.set(touchDevice?1024:2048,touchDevice?1024:2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:24,bottom:-24,near:.5,far:70});sun.shadow.bias=-.0002;sun.shadow.normalBias=.025;scene.add(sun);const fill=new T.DirectionalLight(0xe5efff,.45);fill.position.set(10,12,-10);scene.add(fill);
 let originalHouse=true;const houseRoot=new T.Group();scene.add(houseRoot);const levels=[new T.Group(),new T.Group()],roof=new T.Group(),outside=new T.Group();houseRoot.add(...levels,roof,outside);const walls=[],solids=[],openingGroups=[],doorLintels=[],originalDoorItems=[],furnitureObstacles=[],structuralSurfaces=[],mountWalls=[];let furnitureVisible=true;const HOUSE_BASE=.12, LEVEL_HEIGHT=2.9, EYE_HEIGHT=1.52, PLAYER_BODY=1.38, CROUCH_BODY=1.10;const scale=.0335;const X=x=>(x-375)*scale,Z=z=>(z-510)*scale;const STAIR={lowerX:390,upperX:381,half:13,steps:16,holeLeft:381,holeRight:454,top:392,holeBottom:535};
 let solariumMode=true;
@@ -3500,6 +3509,7 @@ function installEntryGate(type){
 }
 function clearGhost(){if(ghostBuild){ghostBuild.group.removeFromParent();disposeBuildGeometry(ghostBuild.group);ghostBuild.group.traverse(m=>{if(m.isInstancedMesh)m.dispose()});ghostBuild.previewMat.dispose();ghostBuild=null}}
 var buildEditSource=null;
+let buildScaleBase=null,propertyEditItem=null;
 function snapCategory(type){const c=catalog[type];return isLevelFloor(type)?'floor':c?.cat==='walls'||c?.cat==='doors'?'wall':null}
 function smartBuildSnap(d,ignore=null){
  const kind=snapCategory(d.type),lot=lotAt(d.x,d.z);if(!kind||!lot)return null;
@@ -3511,7 +3521,7 @@ function smartBuildSnap(d,ignore=null){
   if(lotAt(p.x,p.z)?.id!==lot.id||Math.abs((kind==='floor'?p.y+i.size.y:p.y)-(kind==='floor'?d.y+d.h:d.y))>.05)continue;
   neighbors.push({x:p.x,z:p.z,w:i.size.x,d:i.size.z,angle:i.yaw});
  }
- const valid=candidate=>buildPlacementValid(candidate,ignore);return kind==='wall'?chooseWallSnap(d,neighbors,valid,Math.max(1.8,d.w*.8)):chooseSnap(d,neighbors,valid);
+ const valid=candidate=>buildPlacementValid(candidate,ignore);return kind==='wall'?chooseWallSnap(d,neighbors,valid,Math.max(2.6,d.w*1.1)):chooseSnap(d,neighbors,valid);
 }
 function clearBuildSelection(){
  if(buildEditSource){buildEditSource.held=false;buildEditSource.group.visible=itemFilterVisible(buildEditSource);buildEditSource=null;refreshPoolMask()}
@@ -3527,20 +3537,22 @@ function startBuild(type,template=null,editSource=null){
  if(template)Object.assign(buildDraft,{w:template.w,h:template.h,d:template.d,color:template.color,finish:normalizeFinish(template.finish),angle:template.angle,...(c.sign?{text:template.text}: {})});
  if(editSource){buildEditSource=editSource;editSource.lastPosition={...editSource.group.position,level:editSource.level,sol:editSource.sol,stacked:!!editSource.stacked,yaw:editSource.yaw};editSource.held=true;editSource.group.visible=false;buildDraft.id=editSource.id;refreshPoolMask()}
  buildLift=isLevelFloor(type)?floorIndex(cam.position.x,cam.position.z,feetY+jumpY):0;$('buildHeightRow').hidden=!isLevelFloor(type);$('buildSignEdit').hidden=!c.sign;if(c.sign&&!template)buildDraft.text='Minha casa';updateHeightLabel();
+ buildScaleBase={w:buildDraft.w,h:buildDraft.h,d:buildDraft.d};const limits=scaleRange(buildScaleBase);Object.assign($('buildScale'),{min:Math.min(100,Math.ceil(limits.min/10)*10),max:Math.max(100,Math.floor(limits.max/10)*10),value:100});$('buildScaleValue').textContent='100%';
  ghostBuild=makeBuildModel(buildDraft,true);scene.add(ghostBuild.group);
  $('buildObjectName').textContent=(editSource?'Editando · ':'')+c.name;$('placementHud').hidden=false;$('buildRotate').hidden=false;$('buildDetails').hidden=c.cat==='walls';updateBuildAim();document.activeElement?.blur();if(c.sign&&!template)openSignEditor('draft');
 }
-$('editObjectAction').onclick=()=>{const i=carryTarget()?.item;if(!i?.custom||village?.player&&!canEditItem(i))return;const data=serializeBuild(i);startBuild(data.type,data,i);$('buildDetails').click()};
+$('editObjectAction').onclick=()=>{const i=carryTarget()?.item;if(!i?.custom||village?.player&&!canEditItem(i))return;propertyEditItem=i;openObjectDetails(serializeBuild(i),true)};
+$('buildScale').oninput=()=>{if(!buildDraft||!buildScaleBase)return;const percent=Number($('buildScale').value);$('buildScaleValue').textContent=percent+'%';Object.assign(buildDraft,scaledDimensions(buildScaleBase,percent));clearGhost();ghostBuild=makeBuildModel(buildDraft,true);scene.add(ghostBuild.group);updateBuildAim()};
 for(const [value,f] of Object.entries(FINISHES))$('detailFinish').add(new Option(f.label,value));
 function updateFinishSample(){const f=FINISHES[$('detailFinish').value]||FINISHES[''],el=$('finishSample');el.style.backgroundColor=$('detailColor').value;el.style.backgroundImage=f.pattern?'url('+finishTexture(f.pattern).image.toDataURL()+')':'none';el.style.backgroundBlendMode='multiply'}
 $('detailFinish').onchange=()=>{const f=FINISHES[$('detailFinish').value];if(f?.color)$('detailColor').value='#'+f.color.toString(16).padStart(6,'0');updateFinishSample()};$('detailColor').oninput=updateFinishSample;
-let detailBase=null;
-function updateObjectScale(){$('detailScaleValue').textContent=$('detailScale').value+'%'}
-$('detailScale').oninput=updateObjectScale;
-$('buildDetails').onclick=()=>{if(!buildDraft)return;keys={};resetJoystick();const d=buildDraft;detailBase={w:d.w,h:d.h,d:d.d};const range=scaleRange(detailBase);Object.assign($('detailScale'),{min:range.min,max:range.max,value:100});updateObjectScale();$('detailColor').value='#'+d.color.toString(16).padStart(6,'0');$('detailFinish').value=normalizeFinish(d.finish);$('finishField').hidden=!!catalog[d.type].animal||!canFinish(d.type);updateFinishSample();$('detailError').textContent='';$('objectDetails').showModal()};
+function openObjectDetails(d,editing=false){keys={};resetJoystick();$('detailColor').value='#'+d.color.toString(16).padStart(6,'0');$('detailFinish').value=normalizeFinish(d.finish);$('finishField').hidden=!!catalog[d.type].animal||!canFinish(d.type);$('detailsApply').textContent=editing?'Salvar':'Aplicar à prévia';updateFinishSample();$('detailError').textContent='';$('objectDetails').showModal()}
+$('buildDetails').onclick=()=>{if(!buildDraft)return;propertyEditItem=null;openObjectDetails(buildDraft)};
 $('detailsClose').onclick=()=>$('objectDetails').close();
-$('objectDetails').addEventListener('close',()=>{keys={};document.activeElement?.blur()});
-$('detailsApply').onclick=()=>{if(!buildDraft||!detailBase)return;const {w,h,d}=scaledDimensions(detailBase,$('detailScale').value);Object.assign(buildDraft,{w,h,d,color:parseInt($('detailColor').value.slice(1),16),finish:$('finishField').hidden?'':normalizeFinish($('detailFinish').value)});clearGhost();ghostBuild=makeBuildModel(buildDraft,true);scene.add(ghostBuild.group);$('objectDetails').close();updateBuildAim()};
+$('objectDetails').addEventListener('close',()=>{propertyEditItem=null;keys={};document.activeElement?.blur()});
+$('detailsApply').onclick=()=>{const color=parseInt($('detailColor').value.slice(1),16),finish=$('finishField').hidden?'':normalizeFinish($('detailFinish').value);
+ if(propertyEditItem){const i=propertyEditItem;if(!movableItems.includes(i)||village?.player&&!canEditItem(i)){$('detailError').textContent='Você não pode editar este objeto.';return}const rec={...serializeBuild(i),color,finish};recordChange();removeBuildItem(i);addBuildItem(rec);finishChange('Objeto atualizado.');$('objectDetails').close();return}
+ if(!buildDraft)return;Object.assign(buildDraft,{color,finish});clearGhost();ghostBuild=makeBuildModel(buildDraft,true);scene.add(ghostBuild.group);$('objectDetails').close();updateBuildAim()};
 let signTarget=null;
 function openSignEditor(kind){
  const item=kind==='draft'?buildDraft:heldItem;
@@ -3700,6 +3712,19 @@ function aimBuildRecord(d,lift=0){
  cam.updateMatrixWorld();cam.getWorldDirection(placementDirection);
  const direction=placementDirection,foot=feetY+jumpY,reach=Math.max(6,Math.min(10,Math.hypot(d.w,d.d)+3));let hit=null;
  if(catalog[d.type]?.elevated)return roofSnap(d,cam.position,direction,reach);
+ // Aiming directly at an existing wall also attracts the preview to its nearest end.
+ // This works even when the crosshair does not intersect the ground.
+ if(snapCategory(d.type)==='wall'){
+  itemRay.set(cam.position,direction);let closest=null,closestDistance=reach;
+  for(const i of movableItems){
+   if(!i.custom||!itemEnabled(i)||snapCategory(i.buildType)!=='wall'||i===heldItem)continue;
+   const point=itemRay.intersectBox(boundsOfItem(i),itemHit);if(!point)continue;
+   const distance=point.distanceTo(cam.position);if(distance>=closestDistance)continue;
+   const p=i.group.position;if(Math.abs(p.y-foot)>.25||lotAt(p.x,p.z)?.id!==lotAt(point.x,point.z)?.id)continue;
+   closestDistance=distance;closest={point:{x:point.x,z:point.z},wall:{x:p.x,z:p.z,w:i.size.x,d:i.size.z,angle:i.yaw},y:p.y};
+  }
+  if(closest){const aimed={...d,...closest.point,y:closest.y},snapped=chooseWallSnap(aimed,[closest.wall],candidate=>buildPlacementValid(candidate,heldItem),Math.max(2.6,d.w*1.5));if(snapped)return {x:snapped.x,z:snapped.z,y:snapped.y}}
+ }
  if(catalog[d.type]?.aquatic){
   let best=null,bestT=reach;if(direction.y>=-.035)return null;
   for(const zone of aquaticZones()){const t=(zone.y-cam.position.y)/direction.y;if(t<.1||t>bestT)continue;const x=cam.position.x+direction.x*t,z=cam.position.z+direction.z*t;
@@ -4237,25 +4262,25 @@ function playerLabel(name){
  const tex=new T.CanvasTexture(canvas);const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false}));sprite.scale.set(1.35,.34,1);sprite.position.y=1.94;sprite.renderOrder=8;return sprite;
 }
 function makePlayerAvatar(data){
- const root=new T.Group(),body=new T.Group();root.add(body);
+ const root=new T.Group(),body=new T.Group(),legacy=new T.Group();root.add(body);body.add(legacy);
  const skin=new T.MeshStandardMaterial({color:0xd3a47b}),shirt=new T.MeshStandardMaterial({color:data.color??DEFAULT_SHIRT}),pants=new T.MeshStandardMaterial({color:0x243646});
- const shape=(geom,mat,x,y,z,parent=body)=>{const m=new T.Mesh(geom,mat);m.position.set(x,y,z);parent.add(m);return m};
+ const shape=(geom,mat,x,y,z,parent=legacy)=>{const m=new T.Mesh(geom,mat);m.position.set(x,y,z);parent.add(m);return m};
  const hair=new T.MeshStandardMaterial({color:0x40312a}),shoe=new T.MeshStandardMaterial({color:0x202b32});
- const ell=(m,x,y,z,sx,sy,sz,parent=body)=>{const o=shape(new T.SphereGeometry(1,20,14),m,x,y,z,parent);o.scale.set(sx,sy,sz);return o};
+ const ell=(m,x,y,z,sx,sy,sz,parent=legacy)=>{const o=shape(new T.SphereGeometry(1,20,14),m,x,y,z,parent);o.scale.set(sx,sy,sz);return o};
  ell(shirt,0,1.02,0,.22,.33,.135);ell(pants,0,.71,0,.19,.135,.12);ell(skin,0,1.32,0,.068,.12,.065);
  ell(skin,0,1.48,0,.177,.205,.17);const shortHair=ell(hair,0,1.59,.035,.183,.105,.153);
- const longHair=new T.Group(),curlyHair=new T.Group();body.add(longHair,curlyHair);
+ const longHair=new T.Group(),curlyHair=new T.Group();legacy.add(longHair,curlyHair);
  ell(hair,0,1.47,.105,.182,.25,.11,longHair);for(const side of [-1,1])ell(hair,side*.156,1.39,.025,.06,.21,.10,longHair);
  for(let i=0;i<11;i++){const a=i*Math.PI*2/11;ell(hair,Math.cos(a)*.133,1.63+Math.sin(i*2)*.022,.025+Math.sin(a)*.115,.077,.079,.077,curlyHair)}
  ell(hair,0,1.66,.025,.13,.075,.122,curlyHair);
- const capMat=new T.MeshStandardMaterial({color:0x40588c}),cap=new T.Group(),beanie=new T.Group();body.add(cap,beanie);
+ const capMat=new T.MeshStandardMaterial({color:0x40588c}),cap=new T.Group(),beanie=new T.Group();legacy.add(cap,beanie);
  ell(capMat,0,1.65,.015,.187,.09,.176,cap);ell(capMat,0,1.605,-.159,.155,.018,.14,cap);
  ell(capMat,0,1.67,.015,.19,.12,.176,beanie);ell(capMat,0,1.61,.015,.195,.032,.18,beanie);
- const hood=new T.Group(),jacket=new T.Group();body.add(hood,jacket);
+ const hood=new T.Group(),jacket=new T.Group();legacy.add(hood,jacket);
  ell(shirt,0,1.23,.095,.154,.16,.105,hood);
  const trim=new T.MeshStandardMaterial({color:0x28353a});shape(new T.BoxGeometry(.018,.52,.025),trim,0,1.04,-.129,jacket);
  const glassesMat=new T.MeshStandardMaterial({color:0x20252a}),lensMat=new T.MeshStandardMaterial({color:0x17262d,transparent:true,opacity:.9});
- const round=new T.Group(),square=new T.Group(),sunglasses=new T.Group();body.add(round,square,sunglasses);
+ const round=new T.Group(),square=new T.Group(),sunglasses=new T.Group();legacy.add(round,square,sunglasses);
  for(const g of [round,square,sunglasses]){
   shape(new T.BoxGeometry(.045,.012,.014),glassesMat,0,1.515,-.213,g);
   for(const side of [-1,1]){const x=side*.075;
@@ -4269,20 +4294,27 @@ function makePlayerAvatar(data){
  const faceGeometry=new T.BufferGeometry(),vertices=[],uvs=[],indices=[],rings=12,segments=48;
  for(let r=0;r<=rings;r++){const radius=r/rings;for(let j=0;j<=segments;j++){const angle=j*2*Math.PI/segments,u=radius*Math.cos(angle),v=radius*Math.sin(angle);vertices.push(.16*u,.175*v,.17*Math.sqrt(Math.max(.02,1-(.16/.177)**2*u*u-(.175/.205)**2*v*v))+.008);uvs.push((u+1)/2,(v+1)/2);if(r<rings&&j<segments){const a=r*(segments+1)+j,b=a+segments+1;indices.push(a,b,a+1,a+1,b,b+1)}}}
  faceGeometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));faceGeometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));faceGeometry.setIndex(indices);faceGeometry.computeVertexNormals();
- const face=new T.Mesh(faceGeometry,new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide,toneMapped:false}));face.position.set(0,1.48,0);face.rotation.y=Math.PI;face.visible=false;body.add(face);
+ const face=new T.Mesh(faceGeometry,new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide,toneMapped:false}));face.position.set(0,1.48,0);face.rotation.y=Math.PI;face.visible=false;legacy.add(face);
  // Minimal 3D face, forward is local -Z, matching the walk camera.
  const eyes=[];for(const x of [-.065,.065])eyes.push(shape(new T.SphereGeometry(.022,8,6),glassesMat,x,1.51,-.17));
  const limbs=[],calves=[],sleeves=[];
  for(const side of [-1,1]){
-  const leg=new T.Group();leg.position.set(side*.11,.67,0);body.add(leg);ell(pants,0,-.16,0,.09,.20,.093,leg);calves.push(ell(pants,0,-.40,0,.073,.18,.078,leg));ell(shoe,0,-.61,-.034,.09,.065,.145,leg);
-  const arm=new T.Group();arm.position.set(side*.245,1.22,0);body.add(arm);ell(shirt,0,-.06,0,.087,.13,.09,arm);sleeves.push(ell(skin,0,-.24,0,.057,.16,.058,arm));ell(skin,0,-.40,0,.063,.072,.05,arm);limbs.push(leg,arm);
+  const leg=new T.Group();leg.position.set(side*.11,.67,0);legacy.add(leg);ell(pants,0,-.16,0,.09,.20,.093,leg);calves.push(ell(pants,0,-.40,0,.073,.18,.078,leg));ell(shoe,0,-.61,-.034,.09,.065,.145,leg);
+  const arm=new T.Group();arm.position.set(side*.245,1.22,0);legacy.add(arm);ell(shirt,0,-.06,0,.087,.13,.09,arm);sleeves.push(ell(skin,0,-.24,0,.057,.16,.058,arm));ell(skin,0,-.40,0,.063,.072,.05,arm);limbs.push(leg,arm);
  }
- const avatar={root,body,limbs,face,eyes,nose,color:shirt,avatarVersion:-1,style:{skin,pants,hair,capMat,shortHair,longHair,curlyHair,cap,beanie,hood,jacket,round,square,sunglasses,calves,sleeves}};
- applyAvatarOutfit(avatar,data.outfit,data.color);return avatar;
+ const avatar={root,body,legacy,limbs,face,eyes,nose,color:shirt,avatarVersion:-1,alive:true,modern:null,style:{skin,pants,hair,capMat,shortHair,longHair,curlyHair,cap,beanie,hood,jacket,round,square,sunglasses,calves,sleeves}};
+ applyAvatarOutfit(avatar,data.outfit,data.color);
+ avatar.ready=loadCharacterModels().then(models=>{
+  if(!avatar.alive)return;const modern=composeCharacter(models);if(!avatar.alive)return;avatar.modern=modern;body.add(modern.model);legacy.visible=false;
+  for(const node of [cap,beanie,round,square,sunglasses])body.add(node);
+  modern.head.add(face);face.position.set(0,.10,.005);face.rotation.set(0,0,0);face.scale.setScalar(.67);
+  modern.appearance(normalizeOutfit(avatar.appearance),avatar.color.color.getHex());
+  if(typeof wardrobeModel!=='undefined'&&wardrobeModel===avatar&&$('wardrobeDialog').open){renderWardrobeOptions();renderWardrobePreview()}
+ }).catch(error=>{console.warn('Modelo indisponível; personagem padrão mantido.',error)});return avatar;
 }
 function applyAvatarOutfit(avatar,value,shirtColor){
- const o=normalizeOutfit(value),s=avatar.style,signature=JSON.stringify(o);
- if(Number.isInteger(shirtColor))avatar.color.color.setHex(shirtColor);
+ const o=normalizeOutfit(value),s=avatar.style,signature=JSON.stringify(o);avatar.appearance=o;
+ if(Number.isInteger(shirtColor))avatar.color.color.setHex(shirtColor);if(avatar.modern)avatar.modern.appearance(o,avatar.color.color.getHex());
  if(avatar.outfitSignature===signature)return;avatar.outfitSignature=signature;
  s.pants.color.setHex(o.pantsColor);s.hair.color.setHex(o.hairColor);s.capMat.color.setHex(o.hatColor);
  s.shortHair.visible=o.hair!=='bald'&&o.hat==='none';s.longHair.visible=o.hair==='long';s.curlyHair.visible=o.hair==='curly'&&o.hat==='none';s.cap.visible=o.hat==='cap';s.beanie.visible=o.hat==='beanie';
@@ -4312,7 +4344,7 @@ const photoRadius=4,photoArea=new T.Mesh(new T.RingGeometry(photoRadius-.08,phot
 function poseAvatar(avatar,pose){for(const limb of avatar.limbs){limb.rotation.x=0;limb.rotation.z=0}if(pose===2){avatar.limbs[1].rotation.z=-2.3;avatar.limbs[3].rotation.z=.18}else if(pose===3){avatar.limbs[1].rotation.z=-2.4;avatar.limbs[3].rotation.z=2.4}}
 function photoGroupAt(x,z,exclude=null){if(selfie&&Math.hypot(x-cam.position.x,z-cam.position.z)<=photoRadius)return selfiePose;for(const [id,p] of remotePlayers)if(id!==exclude&&p.photo&&Math.abs((feetY+jumpY)-p.root.position.y)<2.5&&Math.hypot(x-p.root.position.x,z-p.root.position.z)<=photoRadius)return p.photo;return 0}
 $('selfiePose').onchange=()=>{selfiePose=Number($('selfiePose').value)||1;if(selfie&&!ride)poseAvatar(selfie,selfiePose)};
-function disposeAvatar(avatar){const geometries=new Set(),materials=new Set();avatar.root.removeFromParent();avatar.root.traverse(o=>{if(o.geometry&&!geometries.has(o.geometry)){geometries.add(o.geometry);o.geometry.dispose()}if(o.material&&!materials.has(o.material)){materials.add(o.material);o.material.map?.dispose();o.material.dispose()}})}
+function disposeAvatar(avatar){avatar.alive=false;const geometries=new Set(),materials=new Set();avatar.root.removeFromParent();avatar.root.traverse(o=>{if(o.geometry&&!geometries.has(o.geometry)){geometries.add(o.geometry);o.geometry.dispose()}if(o.material&&!materials.has(o.material)){materials.add(o.material);o.material.map?.dispose();o.material.dispose()}})}
 function closeSelfie(){
  if(!selfie)return;disposeAvatar(selfie);selfie=null;photoArea.visible=false;document.body.classList.remove('selfie-mode');$('selfieHud').hidden=true;keys={};resetJoystick();cameraPointer=null;drag=false;
 }
@@ -4350,16 +4382,16 @@ function renderThirdPerson(dt){
  const moving=!!(keys.w||keys.a||keys.s||keys.d||Math.hypot(joystick.x,joystick.y)>.08),step=moving?Math.sin(performance.now()*.011)*.5:0,group=photoGroupAt(cam.position.x,cam.position.z);if(group&&!ride)poseAvatar(model,group);else model.limbs.forEach((limb,i)=>{limb.rotation.z=0;limb.rotation.x=ride?.kind==='bike'?(i%2?1.05:.85+step*.2):step*(i===0||i===3?1:-1)});
  const target=new T.Vector3(cam.position.x,foot+1.12,cam.position.z),back=new T.Vector3(Math.sin(yaw),0,Math.cos(yaw)),max=ride?.kind==='car'?5:3.2;let distance=max;
  for(let d=.3;d<=max;d+=.12){if(wallBlocked(target.x+back.x*d,target.z+back.z*d,target.y-.08,.16)){distance=Math.max(.25,d-.16);break}}
- thirdCamera.position.copy(target).addScaledVector(back,distance);thirdCamera.position.y+=.55;thirdCamera.aspect=cam.aspect;thirdCamera.fov=cam.fov;thirdCamera.updateProjectionMatrix();thirdCamera.lookAt(target);model.root.visible=distance>.55;r.render(scene,thirdCamera);model.root.visible=false;
+ if(model.modern){model.modern.play(group===2?'Wave':moving?'Walk':'Idle');model.modern.update(dt);model.modern.pose(group)}thirdCamera.position.copy(target).addScaledVector(back,distance);thirdCamera.position.y+=.55;thirdCamera.aspect=cam.aspect;thirdCamera.fov=cam.fov;thirdCamera.updateProjectionMatrix();thirdCamera.lookAt(target);model.root.visible=distance>.55;r.render(scene,thirdCamera);model.root.visible=false;
 }
 let profilePreviewToken=0;
 function renderProfileCharacter(){
  if(!village.player)return;const token=++profilePreviewToken,p=wardrobePlayer(),miniScene=new T.Scene();miniScene.background=new T.Color(0x294a4c);miniScene.add(new T.HemisphereLight(0xf8faff,0xc2b6a2,2));const light=new T.DirectionalLight(0xffefd8,2);light.position.set(-2,4,-3);miniScene.add(light);const model=makePlayerAvatar(p);miniScene.add(model.root);
  const draw=()=>{if(token!==profilePreviewToken){disposeAvatar(model);return}const out=$('profileCharacterCanvas'),source=r.domElement,cc=new T.PerspectiveCamera(34,source.width/source.height,.1,20);cc.position.set(.05,1,-3.3);cc.lookAt(0,.85,0);r.render(miniScene,cc);const width=Math.min(source.width,source.height*out.width/out.height),height=Math.min(source.height,source.width*out.height/out.width);out.getContext('2d').drawImage(source,(source.width-width)/2,(source.height-height)/2,width,height,0,0,out.width,out.height);disposeAvatar(model)};
- applyPlayerTexture(model,p,()=>token===profilePreviewToken,draw);
+ applyPlayerTexture(model,p,()=>token===profilePreviewToken,()=>model.ready.then(draw));
 }
 let wardrobeDraft=null,wardrobeTop=DEFAULT_SHIRT,wardrobeTab='shirt',wardrobeOnboarding=false,wardrobeReturnProfile=false,wardrobeSaving=false,wardrobeModel=null,wardrobeScene=null;
-const wardrobeCamera=new T.PerspectiveCamera(34,1,.1,20);wardrobeCamera.position.set(.05,1.0,-3.3);wardrobeCamera.lookAt(0,.85,0);
+const wardrobeCamera=new T.PerspectiveCamera(34,1,.1,20);let wardrobeAngle=0,wardrobeDrag=null;
 function wardrobePlayer(){
  if(village.player)return village.player;
  try{const local=JSON.parse(localStorage.getItem('vilacraft-local-outfit')||'null');if(local)return local}catch{}
@@ -4369,6 +4401,7 @@ function renderWardrobePreview(){
  if(!wardrobeModel)return;
  applyAvatarOutfit(wardrobeModel,wardrobeDraft,wardrobeTop);
  const canvas=$('wardrobeCanvas'),ctx=canvas.getContext('2d'),source=r.domElement;
+ const faceFocus=['hair','hat','glasses'].includes(wardrobeTab),distance=faceFocus?1.2:3.3,targetY=faceFocus?1.49:.85;wardrobeCamera.position.set(Math.sin(wardrobeAngle)*distance,targetY+(faceFocus?.03:.15),-Math.cos(wardrobeAngle)*distance);wardrobeCamera.lookAt(0,targetY,0);
  // Render one frame into the existing renderer, then crop its centered portrait.
  const width=Math.min(source.width,source.height*canvas.width/canvas.height),height=Math.min(source.height,source.width*canvas.height/canvas.width);
  wardrobeCamera.aspect=source.width/source.height;wardrobeCamera.fov=2*Math.atan(Math.tan(34*Math.PI/360)*source.height/height)*180/Math.PI;wardrobeCamera.updateProjectionMatrix();r.render(wardrobeScene,wardrobeCamera);
@@ -4378,21 +4411,28 @@ function renderWardrobeOptions(){
  const tabs=$('wardrobeTabs'),options=$('wardrobeOptions'),cat=OUTFITS[wardrobeTab];tabs.replaceChildren();options.replaceChildren();
  for(const [key,c] of Object.entries(OUTFITS)){const btn=document.createElement('button');btn.type='button';btn.textContent=c.label;btn.setAttribute('aria-pressed',String(key===wardrobeTab));btn.onclick=()=>{wardrobeTab=key;renderWardrobeOptions()};tabs.append(btn)}
  $('wardrobeCategory').textContent=cat.label;
- for(const [key,label] of cat.items){const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.setAttribute('aria-pressed',String(wardrobeDraft[wardrobeTab]===key));btn.onclick=()=>{wardrobeDraft[wardrobeTab]=key;renderWardrobeOptions();renderWardrobePreview()};options.append(btn)}
+ const chosen=wardrobeDraft[wardrobeTab],optionTab=wardrobeTab;
+ for(const [key,label] of cat.items){const btn=document.createElement('button'),preview=document.createElement('canvas'),caption=document.createElement('span');btn.type='button';preview.width=72;preview.height=90;preview.setAttribute('aria-hidden','true');caption.textContent=label;btn.append(preview,caption);btn.setAttribute('aria-pressed',String(chosen===key));btn.onclick=()=>{wardrobeDraft[optionTab]=key;renderWardrobeOptions();renderWardrobePreview()};options.append(btn);
+  if(wardrobeModel&&wardrobeScene){wardrobeDraft[optionTab]=key;renderWardrobePreview();preview.getContext('2d').drawImage($('wardrobeCanvas'),0,0,preview.width,preview.height)}
+ }
+ wardrobeDraft[optionTab]=chosen;if(wardrobeModel&&wardrobeScene)renderWardrobePreview();
  $('wardrobeColorRow').hidden=!cat.color;if(cat.color)$('wardrobeColor').value='#'+(cat.color==='color'?wardrobeTop:wardrobeDraft[cat.color]).toString(16).padStart(6,'0');
 }
 function openWardrobe(onboarding=false){
  if($('wardrobeDialog').open)return;
  keys={};resetJoystick();cameraPointer=null;drag=false;wardrobeOnboarding=onboarding;wardrobeReturnProfile=$('villageDialog').open;
  if(wardrobeReturnProfile)$('villageDialog').close();
- const p=wardrobePlayer();wardrobeDraft=normalizeOutfit(p.outfit);wardrobeTop=p.color??DEFAULT_SHIRT;wardrobeTab='shirt';
+ const p=wardrobePlayer();wardrobeDraft=normalizeOutfit(p.outfit);wardrobeTop=p.color??DEFAULT_SHIRT;wardrobeTab='shirt';wardrobeAngle=0;
  wardrobeScene=new T.Scene();wardrobeScene.background=new T.Color(0x294a4c);wardrobeScene.add(new T.HemisphereLight(0xf8faff,0xc2b6a2,2));const light=new T.DirectionalLight(0xffefd8,2);light.position.set(-2,4,-3);wardrobeScene.add(light);
  wardrobeModel=makePlayerAvatar(p);wardrobeScene.add(wardrobeModel.root);
- if(p.hasAvatar){const model=wardrobeModel;new T.TextureLoader().load(avatarURL(p.id,p.avatarVersion),tex=>{if(wardrobeModel!==model){tex.dispose();return}tex.colorSpace=T.SRGBColorSpace;model.face.material.map=tex;model.face.material.needsUpdate=true;model.face.visible=true;model.nose.visible=false;model.eyes.forEach(e=>e.visible=false);renderWardrobePreview()},undefined,()=>{})}
+ if(p.hasAvatar){const model=wardrobeModel;new T.TextureLoader().load(avatarURL(p.id,p.avatarVersion),tex=>{if(wardrobeModel!==model){tex.dispose();return}tex.colorSpace=T.SRGBColorSpace;model.face.material.map=tex;model.face.material.needsUpdate=true;model.face.visible=true;model.nose.visible=false;model.eyes.forEach(e=>e.visible=false);renderWardrobeOptions();renderWardrobePreview()},undefined,()=>{})}
  $('wardrobeKicker').textContent=onboarding?'ETAPA FINAL · SEU PERSONAGEM':'MEU PERSONAGEM';$('wardrobeTitle').textContent=onboarding?'Escolha seu visual':'Guarda-roupa';$('wardrobeSave').textContent=onboarding?'Salvar e jogar':'Salvar visual';$('wardrobeMessage').textContent='';
  renderWardrobeOptions();$('wardrobeDialog').showModal();renderWardrobePreview();
 }
-$('wardrobeColor').oninput=()=>{const key=OUTFITS[wardrobeTab].color;if(!key)return;const color=parseInt($('wardrobeColor').value.slice(1),16);if(key==='color')wardrobeTop=color;else wardrobeDraft[key]=color;renderWardrobePreview()};
+$('wardrobeCanvas').addEventListener('pointerdown',e=>{wardrobeDrag={id:e.pointerId,x:e.clientX};$('wardrobeCanvas').setPointerCapture(e.pointerId)});
+$('wardrobeCanvas').addEventListener('pointermove',e=>{if(!wardrobeDrag||wardrobeDrag.id!==e.pointerId)return;wardrobeAngle+=(e.clientX-wardrobeDrag.x)*.012;wardrobeDrag.x=e.clientX;renderWardrobePreview()});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])$('wardrobeCanvas').addEventListener(event,()=>{wardrobeDrag=null});
+$('wardrobeColor').oninput=()=>{const key=OUTFITS[wardrobeTab].color;if(!key)return;const color=parseInt($('wardrobeColor').value.slice(1),16);if(key==='color')wardrobeTop=color;else wardrobeDraft[key]=color;renderWardrobeOptions();renderWardrobePreview()};
 $('wardrobeAction').onclick=()=>{const target=carryTarget();if(mode==='walk'&&!ride&&!buildDraft&&!builderOpen&&target?.item?.buildType==='wardrobe'&&!heldItem&&!heldPet)openWardrobe()};
 $('profileWardrobe').onclick=()=>openWardrobe();
 $('wardrobeClose').onclick=$('wardrobeCancel').onclick=()=>{if(!wardrobeSaving)$('wardrobeDialog').close()};
@@ -4456,7 +4496,7 @@ function tickVillage(dt){
   p.root.position.lerp(p.target,Math.min(1,dt*12));const delta=Math.atan2(Math.sin(p.yaw-p.root.rotation.y),Math.cos(p.yaw-p.root.rotation.y));p.root.rotation.y+=delta*Math.min(1,dt*12);
   const step=p.moving?Math.sin(now*(p.running?.018:.011))*.55:0,group=p.photo||photoGroupAt(p.root.position.x,p.root.position.z,id);
   if(p.photo&&!p.photoArea){p.photoArea=photoArea.clone();p.photoArea.geometry=photoArea.geometry.clone();p.photoArea.material=photoArea.material.clone();scene.add(p.photoArea)}if(p.photoArea){p.photoArea.visible=!!p.photo;p.photoArea.position.set(p.root.position.x,p.root.position.y+.035,p.root.position.z)}
-  if(group&&!p.vehicleKind)poseAvatar(p,group);else p.limbs.forEach((limb,i)=>{limb.rotation.z=0;limb.rotation.x=p.vehicleKind==='bike'?(i%2?1.05:.85+step*.38*(i===0?1:-1)):step*(i===0||i===3?1:-1)});if(p.vehicleModel&&p.moving)for(const w of p.vehicleModel.wheels)w.rotation.x-=dt*12;
+  if(group&&!p.vehicleKind)poseAvatar(p,group);else p.limbs.forEach((limb,i)=>{limb.rotation.z=0;limb.rotation.x=p.vehicleKind==='bike'?(i%2?1.05:.85+step*.38*(i===0?1:-1)):step*(i===0||i===3?1:-1)});if(p.modern){p.modern.play(group===2?'Wave':p.moving?(p.running?'Run':'Walk'):'Idle');p.modern.update(dt);p.modern.pose(group)}if(p.vehicleModel&&p.moving)for(const w of p.vehicleModel.wheels)w.rotation.x-=dt*12;
  }
  poseClock+=dt;
  if(poseClock>=.1&&mode==='walk') {poseClock=0;village.send({x:cam.position.x,y:feetY+jumpY,z:cam.position.z,yaw,moving:!!(keys.w||keys.a||keys.s||keys.d||Math.hypot(joystick.x,joystick.y)>.08),running:!!(keys.shift||touchRun),carry:currentCarryPose(),vehicle:ride?.kind||'',photo:selfie?selfiePose:0})}
@@ -4528,11 +4568,10 @@ function syncRemoteVehicle(p,kind){
  p.root.children.find(c=>c.isSprite).position.y=kind==='bike'?2.08:1.94;
 
 }
-let minimapClock=0,miniCollapsed=false;
-$('miniToggle').onclick=()=>{miniCollapsed=!miniCollapsed;$('minimapCanvas').hidden=miniCollapsed;$('miniToggle').textContent=miniCollapsed?'+ Mapa':'− Mapa';$('miniToggle').setAttribute('aria-expanded',String(!miniCollapsed));document.activeElement?.blur()};
+let minimapClock=0;
 function updateMinimap(dt){
- const el=$('minimap');el.hidden=mode!=='walk'||!$('startMenu').hidden||builderOpen||!!buildDraft||!!heldItem;
- if(el.hidden||miniCollapsed)return;minimapClock+=dt;if(minimapClock<.2)return;minimapClock=0;
+ const el=$('minimap');el.hidden=mode!=='walk'||!$('startMenu').hidden||builderOpen||!!buildDraft||!!heldItem||$('objectDetails').open;
+ if(el.hidden)return;minimapClock+=dt;if(minimapClock<.2)return;minimapClock=0;
  const canvas=$('minimapCanvas'),c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,k=Math.min((w-16)/(condo.r-condo.l),(h-16)/(condo.b-condo.t)),x=p=>(p-condo.l)*k+8,z=p=>(p-condo.t)*k+8;
  c.fillStyle='#213d39';c.fillRect(0,0,w,h);
  for(const r of ROADS){c.fillStyle='#77868b';c.fillRect(x(r.l),z(r.t),(r.r-r.l)*k,(r.b-r.t)*k)}
@@ -4550,7 +4589,7 @@ let clock=new T.Clock();function frame(){requestAnimationFrame(frame);let dt=Mat
   }
   if(!ride)updateSwimButton();
   if(!ride)cam.position.y=T.MathUtils.lerp(cam.position.y,feetY+playerEyeHeight()+jumpY,Math.min(1,dt*22));if(!ride)cam.position.y=Math.min(cam.position.y,overhead(cam.position.x,cam.position.z,feetY+jumpY)-.07)
- }else orbit.update();if(!ride)updateRide(dt,mode!=='walk'||!$('startMenu').hidden||builderOpen||!!buildDraft||config.open||$('vehicleDialog').open||$('plotDialog').open||$('villageDialog').open);texture('water').offset.x+=dt*.012;animatePets(dt);animateAddedAnimals(dt);animatePeople(dt);syncActors(dt);syncRemoteCarry(dt);updateDropMarker(dt);if(mode==='walk'&&buildDraft){aimTime+=dt;if(aimTime>=.085){aimTime=0;updateBuildAim()}}tickVillage(dt);updateDistanceLOD(dt);updateMinimap(dt);if(selfie){if(thirdAvatar)thirdAvatar.root.visible=false;updateSelfieCamera();r.render(scene,photoCamera)}else if(mode==='walk'&&cameraPerspective==='third')renderThirdPerson(dt);else{if(thirdAvatar)thirdAvatar.root.visible=false;r.render(scene,cam)}
+ }else orbit.update();if(!ride)updateRide(dt,mode!=='walk'||!$('startMenu').hidden||builderOpen||!!buildDraft||config.open||$('vehicleDialog').open||$('plotDialog').open||$('villageDialog').open);texture('water').offset.x+=dt*.012;animatePets(dt);animateAddedAnimals(dt);animatePeople(dt);syncActors(dt);syncRemoteCarry(dt);updateDropMarker(dt);if(mode==='walk'&&buildDraft){aimTime+=dt;if(aimTime>=.085){aimTime=0;updateBuildAim()}}tickVillage(dt);updateDistanceLOD(dt);updateMinimap(dt);if(selfie){if(thirdAvatar)thirdAvatar.root.visible=false;if(selfie.modern){selfie.modern.play(selfiePose===2?'Wave':'Idle');selfie.modern.update(dt);selfie.modern.pose(selfiePose)}updateSelfieCamera();r.render(scene,photoCamera)}else if(mode==='walk'&&cameraPerspective==='third')renderThirdPerson(dt);else{if(thirdAvatar)thirdAvatar.root.visible=false;r.render(scene,cam)}
 }
 function resizeGameViewport(){
  const el=$('view'),w=Math.max(1,el.clientWidth||innerWidth),h=Math.max(1,el.clientHeight||innerHeight);

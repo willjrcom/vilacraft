@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {GLTFLoader} from '../frontend/vendor/loaders/GLTFLoader.js?v=__BUILD_ID__';
+import {composeCharacter} from '../frontend/character-models.js';
+const files={casual:'Casual_2',hoodie:'Casual_Hoodie',beach:'Beach',worker:'Worker',long:'Female_Casual'};
+test('modular character meshes bind to one rig and swap clothing',async()=>{
+ const loaded={};for(const [key,name] of Object.entries(files)){const b=readFileSync(new URL('../frontend/assets/characters/'+name+'.glb',import.meta.url));loaded[key]=await new Promise((resolve,reject)=>new GLTFLoader().parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'',resolve,reject))}
+ const avatar=composeCharacter(loaded);
+ assert.equal(avatar.head.name,'Head');
+ const opts={shirt:'hoodie',pants:'shorts',hair:'long',pantsColor:0x123456,hairColor:0x432100};avatar.appearance(opts,0x337755);
+ const arm=avatar.model.getObjectByName('CharacterArmature');
+ for(const [name,visible] of [['Casual_Body',true],['Beach_Legs',true],['Casual2_Body',false],['Casual2_Legs',false]])assert.ok(arm.children.some(n=>n.name===name&&n.visible===visible),name);
+ avatar.play('Walk');avatar.update(.1);
+});
