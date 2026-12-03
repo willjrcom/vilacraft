@@ -20,14 +20,16 @@ test('all contextual commands are icon-only with accessible labels and the same 
  assert.doesNotMatch(html,/id="pet(?:Target|ActionLabel)"/);
 });
 
-test('the hand and release icons have different valid vector artwork',()=>{
+test('the hand and placement confirmation icons have different valid vector artwork',()=>{
  const old=globalThis.document;
  try{
   globalThis.document={createElement:()=>({})};
-  const hand=uiIcon('hand'),drop=uiIcon('drop');
+  const hand=uiIcon('hand'),place=uiIcon('place');
   assert.match(hand.innerHTML,/viewBox="0 0 24 24".*aria-hidden="true".*<path d="/);
-  assert.match(drop.innerHTML,/M12 3v12/);
-  assert.notEqual(hand.innerHTML,drop.innerHTML);
+  assert.match(place.innerHTML,/m7 12 4 4 7-8/);
+  assert.doesNotMatch(place.innerHTML,/M12 3v12/);
+  assert.match(html,/\['buildConfirm','place'\]/);
+  assert.notEqual(hand.innerHTML,place.innerHTML);
   assert.notEqual(hand.innerHTML,uiIcon('furniture').innerHTML);
  }finally{if(old===undefined)delete globalThis.document;else globalThis.document=old;}
 });
@@ -40,7 +42,7 @@ test('pick, carry, invalid drop and release change icons and labels without repe
  vm.createContext(c);vm.runInContext(source('updatePetAction',"petAction.addEventListener"),c);
  c.updatePetAction();assert.equal(c.petAction.icon,'hand');assert.equal(c.petAction.attrs['aria-label'],'Pegar Escada de madeira');assert.equal(c.petAction.replacements,1);
  c.updatePetAction();assert.equal(c.petAction.replacements,1);
- c.heldItem=item;c.updatePetAction();assert.equal(c.petAction.icon,'drop');assert.equal(c.petAction.attrs['aria-label'],'Soltar Escada de madeira');assert.equal(c.petAction.replacements,2);
+ c.heldItem=item;c.updatePetAction();assert.equal(c.petAction.icon,'place');assert.equal(c.petAction.attrs['aria-label'],'Soltar Escada de madeira');assert.equal(c.petAction.replacements,2);
  c.carryMessageUntil=250;c.updatePetAction();assert.equal($('carryNotice').hidden,false);assert.equal($('carryNotice').textContent,'Sem espaço');assert.match(c.petAction.attrs['aria-label'],/Sem espaço/);assert.equal(c.petAction.replacements,2);
  c.heldItem=null;c.updatePetAction();assert.equal($('carryNotice').hidden,true);assert.equal(c.petAction.icon,'hand');assert.equal(c.petAction.replacements,3);
 });

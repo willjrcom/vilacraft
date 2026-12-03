@@ -53,3 +53,13 @@ Publicar somente quando Will autorizar expressamente o próximo push.
 - [x] Informar a causa da desativação do painel administrativo (variável ausente ou inválida) na interface e nos logs, sem divulgar credenciais (1.1.39).
 
 - [x] Reorganizar painel admin em abas Casa principal e Terrenos e construções, com controle de acesso liga/desliga por jogador, filtros independentes, confirmação das ações e lista compacta responsiva (1.1.40).
+
+- [x] Rostos low-poly redesenhados, juba do leão atrás dos olhos e focinho, galinha remodelada e galo, pintinho, cabra e capivara no catálogo; animações de cabeça e asas (1.1.41).
+- [x] Ícone contextual de confirmar colocação, no lugar do símbolo de download (1.1.41).
+- [x] Controle administrativo individual de edição da casa principal, independente das visitas, usando as permissões de edição existentes e sem transferir propriedade (1.1.41).
+
+- [x] Janelas avulsas simples e panorâmicas, encaixe em paredes construídas, abertura real no modelo e nas colisões, restauração ao mover/excluir e validação de suporte pelo servidor (1.1.42).
+
+- [x] Encaixe de paredes, portas e cercas sobre lajes/pisos elevados, com apoio integral e compensação da espessura nas bordas, inclusive acima de piscinas (1.1.43).
+- [x] Seleção múltipla pela mira, parede inteira ou área de piso conectada, com cor/acabamento em uma única operação e respeitando terreno, altura e permissões (1.1.43).
+- [x] Ripado com réguas de 45 × 65 mm e travessas discretas; construção em sequência para todos os itens do catálogo e seta de retorno à categoria (1.1.43).

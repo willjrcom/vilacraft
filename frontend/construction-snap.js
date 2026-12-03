@@ -297,3 +297,87 @@ export function roofWallAim(w,origin,dir,reach){
  }
  return {t:lo,along:Math.max(0,Math.min(len,(x+lo*dir.x)*ux+(z+lo*dir.z)*uz))};
 }
+
+// A wall/fence must rest on the slab, not have its centreline balanced
+// on the edge. Preserve the metre grid along the edge, inset the thickness
+// perpendicular to it, and allow neighbouring coplanar tiles to support it.
+export function slabLinearCandidates(d,surfaces,origin,dir,reach,{autoRotate=true}={}){
+ if(dir.y>=-.005)return [];
+ let hit=null;
+ for(const s of surfaces){
+  const t=(s.top-origin.y)/dir.y;
+  if(t<.08||t>reach)continue;
+  const x=origin.x+dir.x*t,z=origin.z+dir.z*t;
+  if(x<s.l-.26||x>s.r+.26||z<s.t-.26||z>s.b+.26)continue;
+  if(!hit||t<hit.t)hit={x,z,t,y:s.top};
+ }
+ if(!hit)return [];
+ const radius=Math.max(d.w,d.d)+.65;
+ const layer=surfaces.filter(s=>Math.abs(s.top-hit.y)<.041&&s.r>=hit.x-radius&&s.l<=hit.x+radius&&s.b>=hit.z-radius&&s.t<=hit.z+radius);
+ const inside=(x,z)=>layer.some(s=>x>=s.l-.006&&x<=s.r+.006&&z>=s.t-.006&&z<=s.b+.006);
+ const out=[],seen=new Set();
+ const add=(c,bonus=0)=>{
+  const b=footprintBounds(c),nx=Math.max(1,Math.ceil((b.r-b.l)/.25)),nz=Math.max(1,Math.ceil((b.b-b.t)/.25));
+  for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){
+   const x=b.l+(b.r-b.l)*i/nx,z=b.t+(b.b-b.t)*j/nz;
+   if(!inside(x,z))return;
+  }
+  const dist=Math.hypot(c.x-hit.x,c.z-hit.z);
+  if(dist>Math.max(.9,d.w/2+.32))return;
+  const k=[c.x,c.z,c.y,c.angle].map(v=>v.toFixed(4)).join(',');
+  if(seen.has(k))return;seen.add(k);
+  out.push({c,score:dist-bonus+(angleDistance(c.angle,d.angle)>.01?.06:0)});
+ };
+ for(const s of layer){
+  if(hit.x<s.l-.32||hit.x>s.r+.32||hit.z<s.t-.32||hit.z>s.b+.32)continue;
+  // Interior placement remains modular relative to the actual slab origin.
+  add(modularPosition({...d,x:hit.x,z:hit.z,y:hit.y},{x:s.l,z:s.t}));
+  for(const alongX of [true,false]){
+   const angle=facing(alongX?0:Math.PI/2,d.angle);
+   if(!autoRotate&&Math.abs(Math.sin(angle-d.angle))>.01)continue;
+   const lo=alongX?s.l:s.t,hi=alongX?s.r:s.b,along=alongX?hit.x:hit.z,across=alongX?hit.z:hit.x;
+   for(const sign of [-1,1]){
+    const edge=alongX?(sign<0?s.t:s.b):(sign<0?s.l:s.r);
+    if(Math.abs(across-edge)>.36)continue;
+    const probe=Math.max(lo+.015,Math.min(hi-.015,along));
+    if(alongX?inside(probe,edge+sign*.04):inside(edge+sign*.04,probe))continue;
+    const grid=lo+Math.round((along-lo-d.w/2)/BUILD_UNIT)*BUILD_UNIT+d.w/2;
+    // A staircase previously snapped against a wall can have a rail
+    // protruding a few centimetres beyond the slab edge. Try small
+    // inward setbacks only if the flush candidate fails collision.
+    for(const inset of [0,.04,.08,.12,.16,.20])for(const a of [grid,lo+d.w/2,hi-d.w/2]){
+     const centre=edge-sign*(d.d/2+inset),p=alongX?{x:a,z:centre}:{x:centre,z:a};
+     add({...d,...p,y:hit.y,angle:autoRotate?angle:d.angle},.45-inset*.2);
+    }
+   }
+  }
+ }
+ return out.sort((a,b)=>a.score-b.score).map(v=>v.c);
+}
+
+// Connected wall runs stop at corners; floors spread only across common
+// edges, never a diagonal, different height, or a different plot.
+export function bulkCategory(type){return floorTypes.has(type)?'floor':modularTypes.has(type)?'wall':null}
+export function sameBulkLayer(a,b){
+ const kind=bulkCategory(a.type);
+ return !!kind&&kind===bulkCategory(b.type)&&Math.abs((kind==='floor'?a.y+a.h:a.y)-(kind==='floor'?b.y+b.h:b.y))<.09;
+}
+export function connectedBuildRecords(seed,records){
+ const kind=bulkCategory(seed.type),available=records.filter(r=>sameBulkLayer(seed,r)),result=[seed],seen=new Set([seed.id]),eps=.035;
+ for(let i=0;i<result.length;i++){
+  const a=result[i],p=footprintBounds(a);
+  for(const b of available){
+   if(seen.has(b.id))continue;
+   const q=footprintBounds(b),x=Math.min(p.r,q.r)-Math.max(p.l,q.l),z=Math.min(p.b,q.b)-Math.max(p.t,q.t);
+   const touch=(x>=-eps&&x<=eps&&z>eps)||(z>=-eps&&z<=eps&&x>eps);
+   if(!touch)continue;
+   if(kind==='wall'){
+    if(Math.abs(Math.sin(a.angle-b.angle))>.01)continue;
+    const u=axis(a.angle-Math.PI/2);
+    if(Math.abs((a.x-b.x)*u.x+(a.z-b.z)*u.z)>eps)continue;
+   }
+   seen.add(b.id);result.push(b);
+  }
+ }
+ return result;
+}

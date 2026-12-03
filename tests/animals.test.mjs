@@ -13,7 +13,7 @@ function create(type,extra={}){
 }
 function random(seed){return ()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296)}
 test('every catalog species and original pet uses bounded, lightweight vertex-colored articulated geometry',()=>{
- assert.equal(ANIMAL_TYPES.length,24);
+ assert.equal(ANIMAL_TYPES.length,28);
  for(const type of ANIMAL_TYPES){const a=create(type),box=new T.Box3().setFromObject(a.group),span=box.getSize(new T.Vector3());let triangles=0,meshes=0;
   assert.ok(a.head.children.length&&a.tail.children.length, type);
   if(!legacy[type]){assert.ok(Math.abs(box.min.y)<1e-5,type);assert.ok(span.x<=a.size.w+1e-5&&span.y<=a.size.h+1e-5&&span.z<=a.size.d+1e-5,type)}
@@ -32,7 +32,7 @@ test('same species and appearance reuse geometry but have independent joints and
  let disposed=0;geometry.addEventListener('dispose',()=>disposed++);releaseAnimalModel(ghost.group);ghost.previewMat.dispose();releaseAnimalModel(a.group);assert.equal(disposed,0);releaseAnimalModel(b.group);assert.equal(disposed,1);assert.equal(animalAssetStats().references,0);
 });
 test('gait, resting, head, tail and ears animate continuously and reset without leaving the body under the floor',()=>{
- for(const type of ['dog','cat','rabbit','horse','elephant','giraffe','cow','pig','turtle','whale','fish','shark','golden']){
+ for(const type of ['dog','cat','rabbit','horse','elephant','giraffe','cow','pig','turtle','whale','fish','shark','golden','goat','capybara','lion']){
   const a=create(type),angles=[],tail=[],heads=[];
   for(let i=0;i<90;i++){animateAnimalRig(a,1/30,{moving:true,speed:1,swimming:a.aqua});if(i%10===0){angles.push(a.legs[0]?.pivot.rotation.x??a.fins[0].rotation.z);tail.push(a.tail.rotation.x+a.tail.rotation.y);heads.push(a.head.rotation.y)}}
   assert.ok(Math.max(...angles)-Math.min(...angles)>.10,type);assert.ok(Math.max(...tail)-Math.min(...tail)>.1,type);assert.ok(Math.max(...heads)-Math.min(...heads)>.1,type);
@@ -70,4 +70,39 @@ test('golden swims to multiple random targets, exits only at the entrance and la
  // A route interrupted by a new obstacle can't trigger a long-distance jump.
  a.root.position.set(0,deckY,0);a.swimState='return-pool';a.route=[];ctx.petHomeRoute=()=>false;ctx.step();assert.equal(a.swimState,'land');assert.equal(a.root.position.x,0);
  releaseAnimalModel(a.group);
+});
+
+test('lion eyes sit on the exposed skull and the mane does not hide its face',()=>{
+ const a=create('lion');a.group.updateMatrixWorld(true);
+ const meshes=[];a.head.traverseVisible(o=>{if(o.isMesh)meshes.push(o)});
+ for(const eye of a.eyes){
+  const p=eye.getWorldPosition(new T.Vector3()),out=new T.Vector3(0,0,1).transformDirection(eye.matrixWorld);
+  const hit=new T.Raycaster(p.clone().addScaledVector(out,2),out.clone().negate()).intersectObjects(meshes,false)[0];
+  assert.equal(hit?.object,eye.getObjectByName('iris'));
+ }
+ releaseAnimalModel(a.group);
+});
+test('chicken, rooster and chick walk, peck and flutter with individual articulated wings',()=>{
+ for(const species of ['chicken','rooster','chick']){
+  const a=create(species),pitch=[],flap=[],steps=[];
+  for(let i=0;i<160;i++){
+   animateAnimalRig(a,1/30,{moving:i<40,speed:.45,sniffing:i>=40});
+   if(i<40)steps.push(a.legs[0].pivot.rotation.x);else pitch.push(a.head.rotation.x);
+   flap.push(a.wings[0].rotation.z);
+  }
+  assert.ok(Math.max(...steps)-Math.min(...steps)>.2,species);
+  assert.ok(Math.max(...pitch)-Math.min(...pitch)>.25,species);
+  assert.ok(Math.max(...flap)-Math.min(...flap)>.1,species);
+  assert.equal(a.legs.length,2);assert.equal(a.wings.length,2);
+  releaseAnimalModel(a.group);
+ }
+});
+test('new animals are catalogued and recognized by the authoritative server',()=>{
+ const serverCatalog=readFileSync(new URL('../backend/catalog.go',import.meta.url),'utf8');
+ const serverWorld=readFileSync(new URL('../backend/world.go',import.meta.url),'utf8');
+ for(const species of ['rooster','chick','goat','capybara']){
+  assert.ok(ANIMAL_TYPES.includes(species));assert.match(html,new RegExp(' '+species+':'));
+  assert.ok(serverCatalog.includes('"'+species+'"'));assert.ok(serverWorld.includes('"'+species+'"'));
+  assert.ok(animalPace(species,.8)>0);
+ }
 });

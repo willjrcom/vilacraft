@@ -21,5 +21,5 @@ export function chooseAnimalGoal(position,valid,{random=Math.random,min=.6,max=4
  return null;
 }
 export function animalPace(type,size){
- return ({cat:.82,blackcat:.82,dog:1.05,blackdog:1.05,rabbit:.93,chicken:.48,duck:.42,turtle:.18,pig:.60,sheep:.61,horse:.95,cow:.53,lion:.87,giraffe:.67,elephant:.44,mammoth:.42,whale:.72,fish:.62,shark:.95})[type]??(size>1?.48:.7);
+ return ({cat:.82,blackcat:.82,dog:1.05,blackdog:1.05,rabbit:.93,chicken:.48,rooster:.56,chick:.37,duck:.42,turtle:.18,pig:.60,sheep:.61,goat:.69,capybara:.55,horse:.95,cow:.53,lion:.87,giraffe:.67,elephant:.44,mammoth:.42,whale:.72,fish:.62,shark:.95})[type]??(size>1?.48:.7);
 }

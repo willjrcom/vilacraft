@@ -47,7 +47,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .toolbar{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;margin:0 0 10px}
 .toolbar input,.toolbar select{font-size:.9rem;min-height:44px;padding:8px}
 .table-head{display:grid;gap:10px;padding:0 9px 6px;color:var(--muted);font-size:.78rem}
-.table-head.access-head,.player-access{grid-template-columns:minmax(0,1fr) minmax(0,230px)}
+.table-head.access-head,.player-access{grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,205px))}
 .table-head.land-head,.player-land{grid-template-columns:minmax(0,1fr) minmax(0,.9fr) 290px}
 .player{display:grid;align-items:center;gap:10px;border:1px solid #3b555c;background:#1e373e;border-radius:11px;padding:10px;margin-bottom:6px;min-width:0}
 .player:last-child{margin-bottom:0}
@@ -91,7 +91,7 @@ dialog::backdrop{background:#061317bf;backdrop-filter:blur(4px)}dialog[open]{dis
  .house{padding:10px;align-items:flex-start;flex-wrap:wrap;gap:7px;margin-bottom:9px}.house .row{flex:1 1 240px}.house h2{font-size:1.05rem}.house p:not(.eyebrow){font-size:.79rem}
  #houseIcon{width:37px;height:37px}#houseIcon .ui-icon{width:25px;height:25px}#inviteLink{min-height:36px;padding:6px 10px;margin-left:auto}
  .roster{padding:9px}.roster .heading{margin-bottom:9px}.table-head{display:none}
- .player{padding:8px;gap:7px}.player-access{grid-template-columns:minmax(0,1fr) minmax(125px,auto)}
+ .player{padding:8px;gap:7px}.player-access{grid-template-columns:repeat(2,minmax(0,1fr))}.player-access .player-info{grid-column:1/-1}
  .player-land{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.player-actions{grid-column:1/-1;justify-content:stretch}.player-actions button{flex:1}
  .player-monogram{width:30px;height:30px;border-radius:8px}.player-identity strong,.land strong{font-size:.9rem}
  .access-toggle{min-height:49px;padding:6px 8px}.access-state strong{font-size:.8rem}.access-state small{font-size:.7rem}
@@ -121,12 +121,12 @@ dialog::backdrop{background:#061317bf;backdrop-filter:blur(4px)}dialog[open]{dis
    <button id="accessTab" type="button" aria-pressed="true">Casa principal</button>
    <button id="landTab" type="button" aria-pressed="false">Terrenos e construções</button>
   </nav>
-  <section class="card house" id="houseSummary"><div class="row"><span id="houseIcon"></span><div><p class="eyebrow">Vila original · N3</p><h2>Casa do Gazalzão</h2><p>Ative o acesso para permitir visitas. A edição continua separada.</p></div></div><a class="button" id="inviteLink" hidden>Convite da vila</a></section>
+  <section class="card house" id="houseSummary"><div class="row"><span id="houseIcon"></span><div><p class="eyebrow">Vila original · N3</p><h2>Casa do Gazalzão</h2><p>Autorize visitas ou libere também a edição da casa, sem transferir a propriedade.</p></div></div><a class="button" id="inviteLink" hidden>Convite da vila</a></section>
   <section class="card roster" aria-labelledby="viewTitle">
-   <div class="heading"><div><h2 id="viewTitle">Acesso dos jogadores</h2><p id="viewHint">Libere ou bloqueie a entrada na casa principal.</p></div><button id="refresh" type="button">Atualizar</button></div>
-   <div class="toolbar"><label>Buscar jogador<input id="search" type="search" placeholder="Nome ou usuário"></label><label>Exibir<select id="filter"><option value="all">Todos os jogadores</option><option value="original">Vila original</option><option value="allowed">Com acesso</option><option value="denied">Sem acesso</option><option value="other">Outras vilas</option></select></label></div>
+   <div class="heading"><div><h2 id="viewTitle">Acesso dos jogadores</h2><p id="viewHint">Controle visitas e edição da casa principal separadamente.</p></div><button id="refresh" type="button">Atualizar</button></div>
+   <div class="toolbar"><label>Buscar jogador<input id="search" type="search" placeholder="Nome ou usuário"></label><label>Exibir<select id="filter"><option value="all">Todos os jogadores</option><option value="original">Vila original</option><option value="allowed">Com acesso</option><option value="denied">Sem acesso</option><option value="editors">Com edição</option><option value="other">Outras vilas</option></select></label></div>
    <p class="status" id="status" role="status"></p><p class="error" id="error" role="alert"></p>
-   <div class="table-head access-head" id="accessHead"><span>Jogador</span><span>Acesso à casa principal</span></div>
+   <div class="table-head access-head" id="accessHead"><span>Jogador</span><span>Visitas</span><span>Edição da casa</span></div>
    <div class="table-head land-head" id="landHead" hidden><span>Jogador</span><span>Terreno</span><span style="text-align:right">Ações</span></div>
    <div id="players"></div>
   </section>

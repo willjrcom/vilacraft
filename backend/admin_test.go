@@ -141,6 +141,10 @@ func TestAdminWorldIntegration(t *testing.T) {
 	oroute:="admin/players/"+o["id"].(string)+"/"
 	call(admin,"PUT",oroute+"house-access",map[string]bool{"allow":true},409)
 	call(admin,"PUT",froute+"house-access",map[string]bool{"allow":false},409)
+ call(guest,"PUT",groute+"house-edit",map[string]bool{"allow":true},401)
+ call(admin,"PUT",oroute+"house-edit",map[string]bool{"allow":true},409)
+ call(admin,"PUT",froute+"house-edit",map[string]bool{"allow":false},409)
+ call(admin,"PUT",groute+"house-edit",map[string]bool{"allow":true},409)
 	call(admin,"POST",froute+"move",map[string]any{"from":"N3","lot":"N1","revision":0},409)
 	call(admin,"POST",froute+"construction/delete",map[string]any{"from":"N3","revision":0,"confirm":true},409)
 	// Simulate a legacy open house before the one-time permission migration.
@@ -151,6 +155,21 @@ func TestAdminWorldIntegration(t *testing.T) {
 	call(admin,"PUT",groute+"house-access",map[string]bool{"allow":true},200)
 	lot:=findLot(guest,"N3")
 	if lot["visitable"]!=true||lot["editable"]!=false{t.Fatal("visiting grant also changed editing")}
+ // Administrator can authorize edits directly without a separate invitation.
+ call(admin,"PUT",groute+"house-edit",map[string]bool{"allow":true},200)
+ lot=findLot(guest,"N3")
+ if lot["visitable"]!=true||lot["editable"]!=true{t.Fatal("administrative editing grant missing")}
+ for _,raw:=range call(admin,"GET","admin/world",nil,200)["players"].([]any){
+  row:=raw.(map[string]any)
+  if row["id"]==g["id"]&&row["houseEdit"]!=true{t.Fatal("roster missing editing permission")}
+ }
+ saved:=call(guest,"PUT","lots/N3",map[string]any{"revision":lot["revision"],"objects":lot["objects"],"original":lot["original"]},200)
+ call(admin,"PUT",groute+"house-edit",map[string]bool{"allow":false},200)
+ lot=findLot(guest,"N3")
+ if lot["visitable"]!=true||lot["editable"]!=false{t.Fatal("revoking editing also revoked visit or left editing enabled")}
+ call(guest,"PUT","lots/N3",map[string]any{"revision":saved["revision"],"objects":lot["objects"],"original":lot["original"]},409)
+ call(guest,"PUT","lots/N3",map[string]any{"revision":lot["revision"],"objects":lot["objects"],"original":lot["original"]},409)
+
 	call(founder,"POST","editors",map[string]any{"username":"adminguest","allow":true},200)
 	inv:=call(guest,"GET","world",nil,200)["permissions"].([]any)[0].(map[string]any)["id"]
 	call(guest,"POST","editor-invites/respond",map[string]any{"id":inv,"accept":true},200)

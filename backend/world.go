@@ -380,7 +380,7 @@ type originalObject struct {
 }
 
 var originalIDPattern = regexp.MustCompile(`^item-[0-9]{1,3}$`)
-var animalTypes = map[string]bool{"dog": true, "blackdog": true, "cat": true, "blackcat": true, "rabbit": true, "chicken": true, "duck": true, "turtle": true, "pig": true, "sheep": true, "horse": true, "cow": true, "lion": true, "giraffe": true, "elephant": true, "mammoth": true, "whale": true, "fish": true, "shark": true}
+var animalTypes = map[string]bool{"dog": true, "blackdog": true, "cat": true, "blackcat": true, "rabbit": true, "chicken": true, "rooster": true, "chick": true, "duck": true, "turtle": true, "pig": true, "sheep": true, "goat": true, "capybara": true, "horse": true, "cow": true, "lion": true, "giraffe": true, "elephant": true, "mammoth": true, "whale": true, "fish": true, "shark": true}
 
 func minimumHeight(o object) float64 {
 	switch o.Type {
@@ -466,6 +466,10 @@ func (a *app) saveLot(w http.ResponseWriter, r *http.Request, p player) {
 			return
 		}
 		seen[o.ID] = true
+	}
+	if !validWindowInserts(objects) {
+		fail(w, 400, "As janelas avulsas precisam estar encaixadas em paredes livres. Retire a janela antes de mover sua parede.")
+		return
 	}
 	if len(in.Original) == 0 {
 		in.Original = json.RawMessage("[]")

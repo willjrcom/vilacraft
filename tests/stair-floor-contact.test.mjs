@@ -1,3 +1,4 @@
+import * as windowInserts from '../frontend/window-inserts.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -17,7 +18,7 @@ const surface={l:0,r:1,t:5,b:6,top:2.865};
 const wallSegment={a:0,b:0,c:0,d:5,y:2.65,bottom:0,thickness:.18};
 function context(){
  const catalog=Object.fromEntries([...snap.floorTypes,...snap.roofTypes,...snap.linearTypes,...snap.stairTypes,'raisedfloor'].map(type=>[type,{cat:snap.stairTypes.has(type)?'stairs':snap.floorTypes.has(type)?'floors':'walls'}]));
- const c={...snap,...stairs,T,catalog,unitCube:new T.BoxGeometry(1,1,1),buildMaterial:color=>new T.MeshStandardMaterial({color}),material:color=>new T.MeshStandardMaterial({color}),buildGlass:new T.MeshStandardMaterial({transparent:true}),rotatedExtent:extent,doorCollisionParts:()=>false,activeItemCollision:()=>true,itemNearPoint:()=>true,itemEnabled:i=>!i.held,PLAYER_BODY:1.38,EYE_HEIGHT:1.52,STEP_HEIGHT:.255,condo:{l:-20,r:20,t:-20,b:20},cam:{position:{x:3,y:1.52,z:2.5}},feetY:0,jumpY:0,playerGround:()=>0,buildSurface:()=>0,structureBands:()=>[],originalHouse:false,solariumMode:true,solids:[],movableItems:[],village:null,buildEditSource:null,inPool:()=>false,customPoolAt:()=>null,scale:.0335,lotAt:()=>({id:'a',l:-20,r:20,t:-20,b:20}),inHouse:()=>false,isLevelFloor:type=>snap.floorTypes.has(type),flatBuildSurface:type=>snap.floorTypes.has(type)||['cover','raisedfloor','roofmetal','glassroof'].includes(type),itemExtent:(i,a=i.held?i.holdingYaw:i.yaw)=>extent(i.size.x,i.size.z,a||0),structuralRecord:i=>({type:i.buildType,x:i.group.position.x,y:i.group.position.y,z:i.group.position.z,w:i.size.x,d:i.size.z,h:i.size.y,angle:i.yaw})};
+ const c={...snap,...stairs,...windowInserts,T,catalog,unitCube:new T.BoxGeometry(1,1,1),buildMaterial:color=>new T.MeshStandardMaterial({color}),material:color=>new T.MeshStandardMaterial({color}),buildGlass:new T.MeshStandardMaterial({transparent:true}),rotatedExtent:extent,doorCollisionParts:()=>false,activeItemCollision:()=>true,itemNearPoint:()=>true,itemEnabled:i=>!i.held,PLAYER_BODY:1.38,EYE_HEIGHT:1.52,STEP_HEIGHT:.255,condo:{l:-20,r:20,t:-20,b:20},cam:{position:{x:3,y:1.52,z:2.5}},feetY:0,jumpY:0,playerGround:()=>0,buildSurface:()=>0,structureBands:()=>[],originalHouse:false,solariumMode:true,solids:[],movableItems:[],village:null,buildEditSource:null,inPool:()=>false,customPoolAt:()=>null,scale:.0335,lotAt:()=>({id:'a',l:-20,r:20,t:-20,b:20}),inHouse:()=>false,isLevelFloor:type=>snap.floorTypes.has(type),flatBuildSurface:type=>snap.floorTypes.has(type)||['cover','raisedfloor','roofmetal','glassroof'].includes(type),itemExtent:(i,a=i.held?i.holdingYaw:i.yaw)=>extent(i.size.x,i.size.z,a||0),structuralRecord:i=>({type:i.buildType,x:i.group.position.x,y:i.group.position.y,z:i.group.position.z,w:i.size.x,d:i.size.z,h:i.size.y,angle:i.yaw})};
  vm.createContext(c);vm.runInContext(cut('makeBuildModel','cleanFacades').split('const buildGlass=')[0]+cut('itemParts','markPetBounds')+cut('rectangleHitsWall','findACDrop')+cut('fitsLot','buildPlacementValid'),c);
  c.add=rec=>{const m=c.makeBuildModel(rec);m.group.position.set(rec.x,rec.y,rec.z);m.group.rotation.y=rec.angle;const item={buildType:rec.type,custom:true,group:m.group,size:{x:rec.w,y:rec.h,z:rec.d},parts:m.parts,yaw:rec.angle};c.movableItems.push(item);return item};return c;
 }
@@ -80,4 +81,56 @@ test('compact contextual buttons use an icon row with no scroll or manual return
  const row=html.match(/<div id="carryTools">.*?<\/div>/s)[0];assert.match(row,/id="deleteAction"[^>]+aria-label="Excluir/);assert.match(row,/id="rotateAction"[^>]+aria-label="Girar/);assert.doesNotMatch(row,/returnAction|>Devolver<|>Girar<|>Excluir</);
  assert.match(html,/#carryTools\{[^}]*flex-direction:row[^}]*overflow:visible/);assert.match(html,/#carryTools #deleteAction\{[^}]*background:#713a3c/);assert.match(html,/\['deleteAction','trash'\],\['rotateAction','rotate'\]/);
  assert.match(html,/#carryActions #petAction,#placementHud #buildConfirm\{[^}]*height:var\(--action-height\)/);assert.match(html,/if\(open&&\(heldItem\|\|heldPet\)\)returnCarried\(\)/,'safely return item when changing mode');
+});
+
+test('upper fences and walls aim at the real slab edge, even above a pool',()=>{
+ const c=context();
+ const origin=new T.Vector3(2.2,4.4,4.3),target=new T.Vector3(.985,2.865,5.48);
+ const direction=target.clone().sub(origin).normalize();
+ Object.assign(c,{cam:{position:origin,updateMatrixWorld(){},getWorldDirection(v){return v.copy(direction)}},feetY:2.865,placementDirection:new T.Vector3(),heldItem:null,buildManualRotation:false,itemRay:new T.Ray(),itemHit:new T.Vector3(),inPool:()=>true,customPoolAt:()=>({rim:.045}),isBuiltPool:()=>false,carryWallClear:()=>true,structuralSupport:(x,z,base)=>base,snapCategory:t=>snap.linearTypes.has(t)?'wall':null,buildingWallAnchors:()=>[],structuralSurfaces:[],overhead:()=>Infinity});
+ c.catalog.cover.cat='roofs';
+ // Model-backed slab and thin floor on it, beside the staircase opening.
+ c.add(slab).structure=true;c.add(deck).structure=true;
+ vm.runInContext(cut('floorTargets','slideTop')+cut('buildSurface','aquaticZones')+cut('buildPlacementValid','rotateDraft'),c);
+ for(const type of ['fencemetal','wall']){
+  const d={type,x:0,y:0,z:0,w:1,h:type==='wall'?2.65:1.55,d:type==='wall'?.18:.16,angle:Math.PI/2,color:0x445566};
+  const placed=c.aimBuildRecord(d);
+  assert.ok(placed?.snapped,type);near(placed.y,2.865);near(placed.x,1-d.d/2);near(placed.z,5.5);
+  assert.equal(c.buildPlacementValid({...d,...placed}),true,'rests on upper slab above pool');
+  assert.equal(c.buildPlacementValid({...d,...placed,x:1.10}),false,'cannot place over the stair void');
+  assert.equal(c.buildPlacementValid({...d,...placed,y:0}),false,'cannot place in underlying pool');
+ }
+});
+
+test('slab edge alignment supports several contiguous metre tiles and refuses gaps or wrong manual rotation',()=>{
+ const surfaces=[{l:0,r:1,t:0,b:1,top:2.83},{l:1,r:2,t:0,b:1,top:2.83},{l:2,r:3,t:0,b:1,top:2.83}];
+ const d={type:'wall',w:3,h:2.65,d:.18,angle:0},origin={x:1.5,y:4,z:.01},dir={x:0,y:-1,z:0};
+ const options=snap.slabLinearCandidates(d,surfaces,origin,dir,10,{autoRotate:false});
+ assert.ok(options.length);near(options[0].x,1.5);near(options[0].z,.09);near(options[0].y,2.83);
+ assert.equal(snap.slabLinearCandidates(d,[surfaces[0],surfaces[2]],origin,dir,10).length,0);
+ assert.equal(snap.slabLinearCandidates({...d,angle:Math.PI/2},surfaces,origin,dir,10,{autoRotate:false}).length,0);
+});
+
+test('decorative ripado uses thin individual slats and subtle horizontal ties without changing its saved envelope',()=>{
+ const c=context(),rec={type:'partition',x:0,y:0,z:0,w:2,h:2.65,d:.18,angle:0,color:0x987654};
+ const model=c.makeBuildModel(rec),slats=model.parts.filter(p=>p.max.y-p.min.y>2),ties=model.parts.filter(p=>p.max.y-p.min.y<.10);
+ assert.equal(slats.length,14);assert.equal(ties.length,2);
+ for(const slat of slats){near(slat.max.x-slat.min.x,.045);near(slat.max.z-slat.min.z,.065)}
+ for(const tie of ties){assert.ok(tie.max.y-tie.min.y<=.039);near(tie.max.z-tie.min.z,.045)}
+});
+
+test('a guardrail beside a real staircase rests on the adjacent upper landing, not the stair treads',()=>{
+ const c=context();
+ const origin=new T.Vector3(2.4,4.5,3.7),target=new T.Vector3(1.02,2.865,4.5),direction=target.clone().sub(origin).normalize();
+ Object.assign(c,{cam:{position:origin,updateMatrixWorld(){},getWorldDirection(v){return v.copy(direction)}},feetY:2.865,placementDirection:new T.Vector3(),heldItem:null,buildManualRotation:false,itemRay:new T.Ray(),itemHit:new T.Vector3(),isBuiltPool:()=>false,carryWallClear:()=>true,structuralSupport:(x,z,base)=>base,snapCategory:t=>snap.linearTypes.has(t)?'wall':null,buildingWallAnchors:()=>[],structuralSurfaces:[],overhead:()=>Infinity});
+ c.catalog.cover.cat='roofs';
+ c.add({...slab,x:1.5,z:4.5}).structure=true;c.add({...deck,x:1.5,z:4.5}).structure=true;
+ c.add({...stair,h:2.865}).structure=true;
+ vm.runInContext(cut('floorTargets','slideTop')+cut('buildSurface','aquaticZones')+cut('buildPlacementValid','rotateDraft'),c);
+ const fence={type:'fencemetal',w:1,h:1.55,d:.16,angle:Math.PI/2,color:0x445566};
+ const placed=c.aimBuildRecord(fence);
+ assert.ok(placed?.snapped);near(placed.x,1.16);near(placed.y,2.865);near(placed.z,4.5);
+ assert.ok(c.buildPlacementValid({...fence,...placed}));
+ // Flush is blocked by the existing offset stair rail; no overlapping geometry.
+ assert.equal(c.buildPlacementValid({...fence,...placed,x:1.08}),false);
 });

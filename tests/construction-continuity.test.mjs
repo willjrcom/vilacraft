@@ -1,3 +1,4 @@
+import * as windowInserts from '../frontend/window-inserts.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -20,7 +21,7 @@ function cut(from,to){const a=html.indexOf('function '+from+'('),b=html.indexOf(
 function scene(records=[],{camera={x:0,y:1.52,z:4},obstructed=false,fixedWalls=[]}={}){
  const lot={id:'test',l:-20,r:20,t:-20,b:20};
  const catalog=Object.fromEntries([...linearTypes,...roofTypes].map(type=>[type,{elevated:roofTypes.has(type),structure:true}]));
- const ctx={...snap,camera,cam:{position:camera},feetY:0,jumpY:0,EYE_HEIGHT:1.52,village:null,condo:lot,lotAt:(x,z)=>x>=lot.l&&x<=lot.r&&z>=lot.t&&z<=lot.b?lot:null,buildEditSource:null,buildManualRotation:false,sharedBusy:false,movableItems:records.map(item),originalHouse:false,solids:fixedWalls,solariumMode:false,scale:.0335,catalog,
+ const ctx={...snap,...windowInserts,camera,cam:{position:camera},feetY:0,jumpY:0,EYE_HEIGHT:1.52,village:null,condo:lot,lotAt:(x,z)=>x>=lot.l&&x<=lot.r&&z>=lot.t&&z<=lot.b?lot:null,buildEditSource:null,buildManualRotation:false,sharedBusy:false,movableItems:records.map(item),originalHouse:false,solids:fixedWalls,solariumMode:false,scale:.0335,catalog,
   isBuiltPool:()=>false,isLevelFloor:()=>false,inPool:()=>false,customPoolAt:()=>false,buildSurface:()=>0,carryWallClear:()=>true,structureBands:()=>[],overhead:()=>.25, // walking clearance that falsely blocked adjacent rails
   itemEnabled:i=>!i.held&&!i.editorRemoved&&!i.remoteHeld,rotatedExtent:extent,itemExtent:i=>extent(i.size.x,i.size.z,i.held?i.holdingYaw:i.yaw),rectangleHitsWall:()=>obstructed,
   itemParts:(i,fn)=>{const e=extent(i.size.x,i.size.z,i.yaw),p=i.group.position;return fn(p.x-e.x/2,p.x+e.x/2,p.y,p.y+i.size.y,p.z-e.z/2,p.z+e.z/2)},
@@ -37,7 +38,7 @@ test('each fence catalog style is exactly one metre and retains structural conne
   assert.ok(linearTypes.has(type));assert.ok(!modularTypes.has(type));
  }
  for(const section of ['walls','roofs','fences','doors','windows','gates'])assert.match(html,new RegExp('data-section="'+section+'"'));
- assert.match(html,/\['walls','fences','floors','roofs'\]\.includes\(catalog\[d\.type\]\.cat\)/);
+ assert.match(html,/repeat=!editing;/);
  assert.match(html,/if\(!template&&fenceTypes\.has\(type\)\)buildDraft\.w=FENCE_UNIT/);
 });
 test('real placement accepts fence ends, corners, legacy lengths and wall-door joins',()=>{

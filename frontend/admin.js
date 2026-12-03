@@ -4,7 +4,7 @@ import {createLots} from './village-layout.js?v=__BUILD_ID__';
 
 const $ = id => document.getElementById(id);
 let players=[], lots=[], action=null, busy=false, view="access";
-const filters={access:[["all","Todos os jogadores"],["original","Vila original"],["allowed","Com acesso"],["denied","Sem acesso"],["other","Outras vilas"]],land:[["all","Todos os jogadores"],["original","Vila original"],["other","Outras vilas"],["built","Com construção"],["unassigned","Sem terreno"]]};
+const filters={access:[["all","Todos os jogadores"],["original","Vila original"],["allowed","Com acesso"],["denied","Sem acesso"],["editors","Com edição"],["other","Outras vilas"]],land:[["all","Todos os jogadores"],["original","Vila original"],["other","Outras vilas"],["built","Com construção"],["unassigned","Sem terreno"]]};
 const savedFilters={access:"all",land:"all"};
 const lotNames=new Map(createLots().map(l=>[l.id,l.id==='N3'?'Norte · terreno 3':l.name]));
 const lotName=p=>p.protected?'Casa do Gazalzão':lotNames.get(p.lot)||'Sem terreno';
@@ -35,24 +35,27 @@ function playerIdentity(p){
  identity.append(initial,info);
  return identity;
 }
-function accessControl(p){
+function accessControl(p,editing=false){
+ const allowed=editing?p.houseEdit:p.houseAccess;
+ const noun=editing?'edição':'acesso';
  if(p.protected||!p.originalVilla){
   const control=element('div','access-fixed'+(p.protected?' owner':''));
   const state=element('div','access-state');
-  state.append(element('strong','',p.protected?'Proprietário':'Outra vila'),element('small','',p.protected?'Acesso permanente':'Sem acesso à casa'));
+  state.append(element('strong','',p.protected?(editing?'Pode editar':'Proprietário'):'Outra vila'),element('small','',p.protected?(editing?'Edição permanente':'Acesso permanente'):(editing?'Sem edição':'Sem acesso à casa')));
   if(p.protected)control.append(uiIcon('check'));
   control.append(state);
   return control;
  }
  const toggle=element('button','access-toggle');toggle.type='button';toggle.setAttribute('role','switch');
- toggle.setAttribute('aria-checked',String(p.houseAccess));
- toggle.setAttribute('aria-label','Acesso de '+p.name+' (@'+p.username+') à casa principal');
- toggle.title=p.houseAccess?'Bloquear acesso à casa principal':'Liberar acesso à casa principal';
+ toggle.setAttribute('aria-checked',String(!!allowed));
+ toggle.setAttribute('aria-label',(editing?'Edição':'Acesso')+' de '+p.name+' (@'+p.username+') na casa principal');
+ toggle.title=editing?(allowed?'Bloquear edição da casa principal':'Liberar edição da casa principal'):(allowed?'Bloquear acesso à casa principal':'Liberar acesso à casa principal');
+ toggle.disabled=editing&&!p.houseAccess;
  const state=element('span','access-state');
- state.append(element('strong','',p.houseAccess?'Acesso liberado':'Sem acesso'),element('small','',p.houseAccess?'Bloquear acesso':'Liberar acesso'));
+ state.append(element('strong','',editing?(allowed?'Edição liberada':'Sem edição'):(allowed?'Acesso liberado':'Sem acesso')),element('small','',toggle.disabled?'Libere a visita primeiro':(allowed?'Bloquear ':'Liberar ')+noun));
  const track=element('span','switch-track');track.setAttribute('aria-hidden','true');track.append(element('span','switch-thumb'));
  toggle.append(state,track);
- toggle.onclick=()=>openAction('access',p);
+ toggle.onclick=()=>{if(!toggle.disabled)openAction(editing?'edit':'access',p)};
  return toggle;
 }
 function landControls(p){
@@ -73,7 +76,7 @@ function selectView(next){
  $('accessTab').setAttribute('aria-pressed',String(view==='access'));$('landTab').setAttribute('aria-pressed',String(view==='land'));
  $('houseSummary').hidden=view!=='access';$('accessHead').hidden=view!=='access';$('landHead').hidden=view!=='land';
  $('viewTitle').textContent=view==='access'?'Acesso dos jogadores':'Terrenos dos jogadores';
- $('viewHint').textContent=view==='access'?'Libere ou bloqueie a entrada na casa principal.':'Atribua terrenos, transfira ou remova construções.';
+ $('viewHint').textContent=view==='access'?'Controle visitas e edição da casa principal separadamente.':'Atribua terrenos, transfira ou remova construções.';
  $('filter').replaceChildren(...filters[view].map(([value,label])=>new Option(label,value)));
  $('filter').value=savedFilters[view];
  render();
@@ -87,13 +90,13 @@ function render(){
  const query=$('search').value.trim().toLocaleLowerCase('pt-BR');
  const filter=$('filter').value||'all';
  const visible=players.filter(p=>(!query||(p.name+' '+p.username).toLocaleLowerCase('pt-BR').includes(query))&&
- (filter==='all'||filter==='original'&&p.originalVilla||filter==='allowed'&&p.houseAccess||filter==='denied'&&p.originalVilla&&!p.houseAccess||filter==='other'&&!p.originalVilla||filter==='built'&&(p.hasConstruction||p.archived)||filter==='unassigned'&&!p.lot));
+ (filter==='all'||filter==='original'&&p.originalVilla||filter==='allowed'&&p.houseAccess||filter==='editors'&&p.houseEdit||filter==='denied'&&p.originalVilla&&!p.houseAccess||filter==='other'&&!p.originalVilla||filter==='built'&&(p.hasConstruction||p.archived)||filter==='unassigned'&&!p.lot));
  $('players').replaceChildren();
  if(!visible.length){$('players').append(element('p','empty','Nenhum jogador encontrado.'));return;}
  for(const p of visible){
   const row=element('article','player player-'+view);
   row.append(playerIdentity(p));
-  if(view==='access')row.append(accessControl(p));
+  if(view==='access')row.append(accessControl(p),accessControl(p,true));
   else row.append(...landControls(p));
   $('players').append(row);
  }
@@ -115,10 +118,12 @@ function openAction(kind,p){
  action={kind,p,selected:''};
  $('dialogError').textContent='';$('moveFields').hidden=kind!=='move';
  const name=p.name+' (@'+p.username+')';
- $('dialogTitle').textContent=kind==='move'?'Trocar terreno':kind==='delete'?'Excluir construção':p.houseAccess?'Bloquear acesso':'Liberar acesso';
- $('dialogText').textContent=kind==='move'?name+' — a construção e a fachada serão transferidas para um terreno livre da mesma vila, se couberem.':kind==='delete'?name+' — a construção será removida, mas a conta e o terreno serão mantidos. Uma cópia de segurança ficará no servidor.':p.houseAccess?'Impedir '+name+' de entrar na casa principal? Eventuais permissões de edição da casa também serão removidas.':'Permitir que '+name+' visite a casa principal? A autorização não concede edição.';
- $('dialogAccept').textContent=kind==='delete'?'Excluir construção':kind==='move'?'Confirmar terreno':p.houseAccess?'Bloquear acesso':'Liberar acesso';
- $('dialogAccept').className=kind==='delete'||kind==='access'&&p.houseAccess?'danger':'primary';$('dialogAccept').disabled=false;
+ const editing=kind==='edit',allowed=editing?p.houseEdit:p.houseAccess;
+ const permission=(allowed?'Bloquear ':'Liberar ')+(editing?'edição':'acesso');
+ $('dialogTitle').textContent=kind==='move'?'Trocar terreno':kind==='delete'?'Excluir construção':permission;
+ $('dialogText').textContent=kind==='move'?name+' — a construção e a fachada serão transferidas para um terreno livre da mesma vila, se couberem.':kind==='delete'?name+' — a construção será removida, mas a conta e o terreno serão mantidos. Uma cópia de segurança ficará no servidor.':editing?(allowed?'Remover a permissão de '+name+' para construir e editar a casa principal? A visita continuará liberada.':'Permitir que '+name+' construa e edite a casa principal diretamente no jogo? Isso não transfere a propriedade.') :p.houseAccess?'Impedir '+name+' de entrar na casa principal? Eventuais permissões de edição da casa também serão removidas.':'Permitir que '+name+' visite a casa principal? A autorização não concede edição.';
+ $('dialogAccept').textContent=kind==='delete'?'Excluir construção':kind==='move'?'Confirmar terreno':permission;
+ $('dialogAccept').className=kind==='delete'||(kind==='access'||editing)&&allowed?'danger':'primary';$('dialogAccept').disabled=false;
  if(kind==='move'){
   const select=$('lotSelect');select.replaceChildren(new Option('Selecione um terreno',''));
   for(const l of lots.filter(l=>l.condo===p.condo&&l.available))select.append(new Option(lotNames.get(l.id),l.id));
@@ -132,13 +137,13 @@ $('dialogClose').onclick=()=>{if(!busy)$('actionDialog').close()};
 $('actionDialog').addEventListener('cancel',event=>{if(busy)event.preventDefault()});
 $('dialogAccept').onclick=async()=>{
  if(!action||busy)return;
- const {kind,p,selected}=action,allow=!p.houseAccess;busy=true;$('dialogClose').disabled=$('dialogAccept').disabled=$('lotSelect').disabled=true;$('dialogError').textContent='';
+ const {kind,p,selected}=action,allow=kind==='edit'?!p.houseEdit:!p.houseAccess;busy=true;$('dialogClose').disabled=$('dialogAccept').disabled=$('lotSelect').disabled=true;$('dialogError').textContent='';
  try{
   const route='players/'+encodeURIComponent(p.id)+'/';
-  if(kind==='access')await api(route+'house-access','PUT',{allow});
+  if(kind==='access'||kind==='edit')await api(route+(kind==='edit'?'house-edit':'house-access'),'PUT',{allow});
   else if(kind==='move')await api(route+'move','POST',{from:p.lot,lot:selected,revision:p.revision});
   else await api(route+'construction/delete','POST',{from:p.lot,revision:p.revision,confirm:true});
-  $('actionDialog').close();$('status').textContent=kind==='access'?(allow?'Acesso à casa principal liberado.':'Acesso à casa principal bloqueado.'):kind==='move'?'Terreno atualizado.':'Construção excluída. Cópia de segurança guardada.';
+  $('actionDialog').close();$('status').textContent=kind==='access'?(allow?'Acesso à casa principal liberado.':'Acesso à casa principal bloqueado.'):kind==='edit'?(allow?'Edição da casa principal liberada.':'Edição bloqueada. O acesso permanece liberado.'):kind==='move'?'Terreno atualizado.':'Construção excluída. Cópia de segurança guardada.';
   await refresh();
  }catch(error){
   if(error.status===401)showLogin(error.message);else $('dialogError').textContent=error.message;

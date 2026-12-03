@@ -16,8 +16,8 @@ class Node {
  showModal(){this.open=true}
  close(){this.open=false}
 }
-const p={id:'player',name:'Teste',username:'teste',condo:'original',originalVilla:true,houseAccess:false,lot:'N4',revision:2,objectCount:8,hasConstruction:true,archived:false,protected:false};
-const owner={...p,id:'owner',name:'Dono',username:'dono',houseAccess:true,lot:'N3',protected:true};
+const p={id:'player',name:'Teste',username:'teste',condo:'original',originalVilla:true,houseAccess:false,houseEdit:false,lot:'N4',revision:2,objectCount:8,hasConstruction:true,archived:false,protected:false};
+const owner={...p,id:'owner',name:'Dono',username:'dono',houseAccess:true,houseEdit:true,lot:'N3',protected:true};
 const outsider={...p,id:'other',name:'Outra vila',username:'outra',condo:'other',originalVilla:false,lot:'',hasConstruction:false};
 const lots=[{id:'N3',condo:'original',available:false,owner:'owner',ownerName:'Dono'},{id:'N4',condo:'original',available:false,owner:'player',ownerName:'Teste'},{id:'N2',condo:'original',available:true,owner:'',ownerName:''}];
 test('admin dashboard isolates login, protects principal and submits confirmed actions',async()=>{
@@ -35,7 +35,8 @@ test('admin dashboard isolates login, protects principal and submits confirmed a
    if(path==='session'&&!authorized){status=401;body={error:'Login'}}
    else if(path==='login'){authorized=true}
    else if(path==='world')body={players,lots};
-   else if(path.endsWith('/house-access'))players[1].houseAccess=data.allow;
+   else if(path.endsWith('/house-access')){players[1].houseAccess=data.allow;if(!data.allow)players[1].houseEdit=false;}
+   else if(path.endsWith('/house-edit'))players[1].houseEdit=data.allow;
    else if(path.endsWith('/move'))Object.assign(players[1],{lot:data.lot,revision:3});
    else if(path.endsWith('/delete'))Object.assign(players[1],{hasConstruction:false,objectCount:0,revision:4});
    else if(path==='logout')authorized=false;
@@ -51,10 +52,15 @@ test('admin dashboard isolates login, protects principal and submits confirmed a
  assert.equal($('countAccess').textContent,1);
  const [ownerRow,guestRow,outsideRow]=$('players').children;
  const access=row=>row.children[1];
+ const edit=row=>row.children[2];
  const actions=row=>row.children[2].children;
  assert.equal($('viewTitle').textContent,'Acesso dos jogadores');
  assert.equal(access(ownerRow).tag,'div');
  assert.equal(access(outsideRow).tag,'div');
+ assert.equal(edit(ownerRow).tag,'div');
+ assert.equal(edit(outsideRow).tag,'div');
+ assert.equal(edit(guestRow).disabled,true);
+ edit(guestRow).onclick();assert.equal($('actionDialog').open,false);
  assert.equal(access(guestRow).attrs.role,'switch');
  assert.equal(access(guestRow).attrs['aria-checked'],'false');
  assert.equal(access(guestRow).title,'Liberar acesso à casa principal');
@@ -72,6 +78,24 @@ test('admin dashboard isolates login, protects principal and submits confirmed a
  assert.equal(access($('players').children[1]).attrs['aria-checked'],'true');
  assert.equal(access($('players').children[1]).children[0].children[0].textContent,'Acesso liberado');
  assert.match($('status').textContent,/liberado/);
+ const editable=()=>edit($('players').children[1]);
+ assert.equal(editable().disabled,false);
+ assert.equal(editable().attrs['aria-checked'],'false');
+ editable().onclick();
+ assert.equal($('dialogTitle').textContent,'Liberar edição');
+ assert.equal(calls.some(c=>c.path.endsWith('house-edit')),false);
+ await $('dialogAccept').onclick();
+ assert.equal(calls.find(c=>c.path.endsWith('house-edit')).data.allow,true);
+ assert.equal(editable().attrs['aria-checked'],'true');
+ $('filter').value='editors';$('filter').onchange();
+ assert.equal($('players').children.length,2);
+ $('filter').value='all';$('filter').onchange();
+ editable().onclick();await $('dialogAccept').onclick();
+ assert.equal(editable().attrs['aria-checked'],'false');
+ assert.equal(access($('players').children[1]).attrs['aria-checked'],'true');
+ assert.equal(calls.filter(c=>c.path.endsWith('house-edit')).at(-1).data.allow,false);
+ editable().onclick();await $('dialogAccept').onclick();
+ assert.equal(editable().attrs['aria-checked'],'true');
  access($('players').children[1]).onclick();
  assert.equal($('dialogTitle').textContent,'Bloquear acesso');
  $('dialogClose').onclick();
@@ -80,6 +104,8 @@ test('admin dashboard isolates login, protects principal and submits confirmed a
  access($('players').children[1]).onclick();
  await $('dialogAccept').onclick();
  assert.equal($('countAccess').textContent,1);
+ assert.equal(edit($('players').children[1]).attrs['aria-checked'],'false');
+ assert.equal(edit($('players').children[1]).disabled,true);
  assert.equal(calls.filter(c=>c.path.endsWith('house-access')).at(-1).data.allow,false);
  assert.match($('status').textContent,/bloqueado/);
  $('filter').value='denied';$('filter').onchange();
@@ -122,6 +148,8 @@ test('admin reuses game visual controls and permissions are checked in game',()=
  assert.match(index,/\(!sharedAccessRefresh&&\(heldItem\|\|heldPet\|\|buildDraft\)\)/);
  const admin=read('backend/admin.go');
  assert.match(admin,/adminOnly\(a\.adminHouseAccess\)/);
+ assert.match(admin,/adminOnly\(a\.adminHouseEdit\)/);
+ assert.match(index,/const editRevoked=.*!l\.editable/);
  assert.match(admin,/adminOnly\(a\.adminMove\)/);
  assert.match(admin,/adminOnly\(a\.adminDeleteConstruction\)/);
  assert.match(admin,/ADMIN_PASSWORD/);
@@ -133,8 +161,29 @@ test('admin uses dedicated compact access and construction views on phones',()=>
  const html=read('frontend/admin.html');
  assert.match(html,/id="accessTab"[^>]*aria-pressed="true">Casa principal/);
  assert.match(html,/id="landTab"[^>]*aria-pressed="false">Terrenos e construções/);
- assert.match(html,/\.player-access\{grid-template-columns:minmax\(0,1fr\) minmax\(125px,auto\)/);
+ assert.match(html,/\.player-access\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
  assert.match(html,/\.access-toggle\[aria-checked=true\] \.switch-thumb/);
  assert.match(html,/\.player-land\{grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)\}/);
- assert.match(source,/if\(view==='access'\)row\.append\(accessControl\(p\)\);\s*else row\.append\(\.\.\.landControls\(p\)\)/);
+ assert.match(source,/if\(view==='access'\)row\.append\(accessControl\(p\),accessControl\(p,true\)\);\s*else row\.append\(\.\.\.landControls\(p\)\)/);
+});
+
+test('revoking just editing returns carried items in the main house without ejecting the visitor',()=>{
+ const start=index.indexOf('function applySharedWorld(world){');
+ const body=index.slice(start,index.indexOf(' flushLocalStore();',start));
+ let restored=false,cleared=false,stopped=false,hidden=false;
+ const c=vm.createContext({
+  mode:'walk',heldItem:{custom:true,lastPosition:{x:0,z:0}},heldPet:null,buildDraft:{x:0,z:0},buildEditSource:null,
+  lotAt:x=>({id:x===0?'N3':'N4'}),cam:{position:{x:0,z:0}},sharedPending:0,sharedRefresh:false,
+  config:{open:false},ride:true,propertyEditItem:null,restrictedPosition:()=>false,
+  hideHousePortraits:()=>{hidden=true},stopRide:()=>{stopped=true},$:()=>({open:false})
+ });
+ c.returnCarried=save=>{assert.equal(save,false);restored=true;c.heldItem=null;};
+ c.clearBuildSelection=()=>{cleared=true;c.buildDraft=null};
+ vm.runInContext(body+' return true;}',c);
+ const world={player:{originalVilla:true,houseAccess:true},lots:[{id:'N3',editable:false,visitable:true}]};
+ assert.equal(c.applySharedWorld(world),true);
+ assert.ok(restored&&cleared);assert.equal(stopped,false);assert.equal(hidden,false);
+ // A separate construction in the player's own lot is not discarded.
+ restored=false;cleared=false;c.heldItem={custom:true,lastPosition:{x:1,z:1}};c.buildDraft=null;
+ assert.equal(c.applySharedWorld(world),false);assert.equal(restored,false);assert.equal(c.sharedRefresh,true);
 });

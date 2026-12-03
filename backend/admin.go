@@ -148,6 +148,7 @@ func (a *app) adminRoutes(mux *http.ServeMux, dir string) {
 	}))
 	mux.HandleFunc("GET /api/admin/world",a.adminOnly(a.adminWorld))
 	mux.HandleFunc("PUT /api/admin/players/{id}/house-access",a.adminOnly(a.adminHouseAccess))
+	mux.HandleFunc("PUT /api/admin/players/{id}/house-edit",a.adminOnly(a.adminHouseEdit))
 	mux.HandleFunc("POST /api/admin/players/{id}/move",a.adminOnly(a.adminMove))
 	mux.HandleFunc("POST /api/admin/players/{id}/construction/delete",a.adminOnly(a.adminDeleteConstruction))
 }
@@ -159,6 +160,7 @@ type adminPlayer struct {
 	Condo string `json:"condo"`
 	OriginalVilla bool `json:"originalVilla"`
 	HouseAccess bool `json:"houseAccess"`
+	HouseEdit bool `json:"houseEdit"`
 	Lot string `json:"lot"`
 	Revision int64 `json:"revision"`
 	ObjectCount int `json:"objectCount"`
@@ -176,12 +178,13 @@ type adminLot struct {
 
 func (a *app) adminWorld(w http.ResponseWriter,r *http.Request) {
 	ctx:=r.Context()
-	rows,err:=a.db.Query(ctx,`SELECT p.id,p.username,p.display_name,c.id,c.is_original,c.is_original AND (coalesce(l.lot_id='N3',false) OR EXISTS(SELECT 1 FROM principal_house_access h WHERE h.player_id=p.id)),coalesce(l.lot_id,''),coalesce(l.revision,0),coalesce(jsonb_array_length(l.objects),0),coalesce(l.objects<>'[]'::jsonb OR l.facade<>'{}'::jsonb OR l.original<>'[]'::jsonb,false),EXISTS(SELECT 1 FROM lot_archives a WHERE a.condo_id=c.id AND a.player_id=p.id),(c.is_original AND coalesce(l.lot_id='N3',false)) FROM players p JOIN memberships m ON m.player_id=p.id JOIN condominiums c ON c.id=m.condo_id LEFT JOIN lots l ON l.condo_id=c.id AND l.owner_id=p.id ORDER BY c.is_original DESC,p.display_name,p.username`)
+	rows,err:=a.db.Query(ctx,`SELECT p.id,p.username,p.display_name,c.id,c.is_original,c.is_original AND (coalesce(l.lot_id='N3',false) OR EXISTS(SELECT 1 FROM principal_house_access h WHERE h.player_id=p.id)),c.is_original AND (coalesce(l.lot_id='N3',false) OR (EXISTS(SELECT 1 FROM principal_house_access h WHERE h.player_id=p.id) AND EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=c.id AND e.lot_id='N3' AND e.player_id=p.id))),
+ coalesce(l.lot_id,''),coalesce(l.revision,0),coalesce(jsonb_array_length(l.objects),0),coalesce(l.objects<>'[]'::jsonb OR l.facade<>'{}'::jsonb OR l.original<>'[]'::jsonb,false),EXISTS(SELECT 1 FROM lot_archives a WHERE a.condo_id=c.id AND a.player_id=p.id),(c.is_original AND coalesce(l.lot_id='N3',false)) FROM players p JOIN memberships m ON m.player_id=p.id JOIN condominiums c ON c.id=m.condo_id LEFT JOIN lots l ON l.condo_id=c.id AND l.owner_id=p.id ORDER BY c.is_original DESC,p.display_name,p.username`)
 	if err!=nil {fail(w,503,"Não foi possível listar os jogadores.");return}
 	players:=[]adminPlayer{}
 	for rows.Next(){
 		var p adminPlayer
-		if err=rows.Scan(&p.ID,&p.Username,&p.Name,&p.Condo,&p.OriginalVilla,&p.HouseAccess,&p.Lot,&p.Revision,&p.ObjectCount,&p.HasConstruction,&p.Archived,&p.Protected);err!=nil {rows.Close();fail(w,503,"Não foi possível listar os jogadores.");return}
+		if err=rows.Scan(&p.ID,&p.Username,&p.Name,&p.Condo,&p.OriginalVilla,&p.HouseAccess,&p.HouseEdit,&p.Lot,&p.Revision,&p.ObjectCount,&p.HasConstruction,&p.Archived,&p.Protected);err!=nil {rows.Close();fail(w,503,"Não foi possível listar os jogadores.");return}
 		players=append(players,p)
 	}
 	err=rows.Err();rows.Close()
@@ -235,6 +238,39 @@ func (a *app) adminHouseAccess(w http.ResponseWriter,r *http.Request){
 	if err!=nil||tx.Commit(ctx)!=nil{fail(w,503,"Não foi possível salvar a permissão.");return}
 	a.hub.broadcast(p.Condo,map[string]any{"type":"world","admin":true},"")
 	reply(w,200,map[string]bool{"ok":true})
+}
+
+// Editing is a separate permission from visiting. Reuse the lot's normal
+// editor ACL so the same authorization applies to every construction save.
+func (a *app) adminHouseEdit(w http.ResponseWriter,r *http.Request){
+ var in struct { Allow *bool }
+ if !read(w,r,&in){return}
+ if in.Allow==nil{fail(w,400,"Informe a permissão.");return}
+ p,ok:=a.adminTarget(w,r);if !ok{return}
+ if !p.OriginalVilla{fail(w,409,"Este jogador pertence a outra vila.");return}
+ ctx:=r.Context()
+ tx,err:=a.db.Begin(ctx);if err!=nil{fail(w,503,"Tente novamente.");return};defer tx.Rollback(ctx)
+ if _,err=tx.Exec(ctx,`SELECT pg_advisory_xact_lock(672220)`);err!=nil{fail(w,503,"Tente novamente.");return}
+ var owner,claimed,visit bool
+ if err=tx.QueryRow(ctx,`SELECT coalesce(owner_id=$2,false),owner_id IS NOT NULL,EXISTS(SELECT 1 FROM principal_house_access WHERE player_id=$2) FROM lots WHERE condo_id=$1 AND lot_id='N3' FOR UPDATE`,p.Condo,p.ID).Scan(&owner,&claimed,&visit);err!=nil{fail(w,503,"Casa principal indisponível.");return}
+ if owner {
+  if !*in.Allow{fail(w,409,"O proprietário da casa principal possui edição permanente.");return}
+  reply(w,200,map[string]bool{"ok":true});return
+ }
+ if *in.Allow{
+  if !visit{fail(w,409,"Libere o acesso à casa principal antes de autorizar a edição.");return}
+  if !claimed{fail(w,409,"A casa principal ainda não possui um proprietário.");return}
+  _,err=tx.Exec(ctx,`INSERT INTO editors(condo_id,lot_id,player_id) VALUES($1,'N3',$2) ON CONFLICT DO NOTHING`,p.Condo,p.ID)
+ }else{
+  _,err=tx.Exec(ctx,`DELETE FROM editors WHERE condo_id=$1 AND lot_id='N3' AND player_id=$2`,p.Condo,p.ID)
+  // Invalidate in-flight saves that started before the permission was revoked.
+  if err==nil{_,err=tx.Exec(ctx,`UPDATE lots SET revision=revision+1 WHERE condo_id=$1 AND lot_id='N3'`,p.Condo)}
+ }
+ // An outstanding invitation must not regrant a revoked permission later.
+ if err==nil{_,err=tx.Exec(ctx,`DELETE FROM editor_invites WHERE condo_id=$1 AND lot_id='N3' AND recipient_id=$2`,p.Condo,p.ID)}
+ if err!=nil||tx.Commit(ctx)!=nil{fail(w,503,"Não foi possível salvar a permissão de edição.");return}
+ a.hub.broadcast(p.Condo,map[string]any{"type":"world","admin":true},"")
+ reply(w,200,map[string]bool{"ok":true})
 }
 
 func (a *app) adminMove(w http.ResponseWriter,r *http.Request){

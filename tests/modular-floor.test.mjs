@@ -1,3 +1,4 @@
+import * as windowInserts from '../frontend/window-inserts.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -10,7 +11,7 @@ const lot={id:'N4',l:-10,r:10,t:-10,b:10};
 const deck={id:'deck',type:'deck',x:.5,z:.5,y:-.192,w:1,d:1,h:.2,angle:0,color:123};
 const extent=(w,d,a)=>({x:Math.abs(Math.cos(a))*w+Math.abs(Math.sin(a))*d,z:Math.abs(Math.cos(a))*d+Math.abs(Math.sin(a))*w});
 function context(records=[],{house=false,pool=false}={}){
- const c={...snap,originalHouse:house,inHouse:(x,z)=>house&&x<0,scale:.0335,LEVEL_HEIGHT:2.9,HOUSE_BASE:.12,pergola:{l:999,r:999,t:999,b:999},frontRoom:{left:0},village:null,buildEditSource:null,structuralSurfaces:[],solariumMode:true,
+ const c={...windowInserts,...snap,originalHouse:house,inHouse:(x,z)=>house&&x<0,scale:.0335,LEVEL_HEIGHT:2.9,HOUSE_BASE:.12,pergola:{l:999,r:999,t:999,b:999},frontRoom:{left:0},village:null,buildEditSource:null,structuralSurfaces:[],solariumMode:true,
  lotAt:(x,z)=>x>=lot.l&&x<=lot.r&&z>=lot.t&&z<=lot.b?lot:null,
  rotatedExtent:extent,movableItems:records.map(r=>({custom:true,id:r.id,buildType:r.type,group:{position:{x:r.x,y:r.y,z:r.z}},size:{x:r.w,y:r.h,z:r.d},yaw:r.angle,rec:r})),
  builtPoolBounds:pool?[{outerL:1.2,outerR:3,outerT:-1,outerB:1}]:[],customPoolAt:(x,z)=>pool&&x>1.2&&x<3&&z>-1&&z<1,inPool:()=>false,structureBands:()=>[],itemEnabled:()=>true,itemParts:()=>false,MAX_OBJECTS:512,

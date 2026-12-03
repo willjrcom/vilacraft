@@ -10,9 +10,9 @@ const shade=(base,f)=>color(base,f).getHex();
 const TAU=Math.PI*2;
 const cats=new Set(['cat','blackcat','calico','pointcat','fatcat','lion']);
 const dogs=new Set(['dog','blackdog','golden','mutt']);
-const birds=new Set(['chicken','duck']);
+const birds=new Set(['chicken','rooster','chick','duck']);
 const water=new Set(['fish','shark','whale']);
-export const ANIMAL_TYPES=Object.freeze(['dog','blackdog','cat','blackcat','rabbit','chicken','duck','turtle','pig','sheep','horse','cow','lion','giraffe','elephant','mammoth','whale','fish','shark','mutt','golden','calico','pointcat','fatcat']);
+export const ANIMAL_TYPES=Object.freeze(['dog','blackdog','cat','blackcat','rabbit','chicken','rooster','chick','duck','turtle','pig','sheep','goat','capybara','horse','cow','lion','giraffe','elephant','mammoth','whale','fish','shark','mutt','golden','calico','pointcat','fatcat']);
 
 // Ring lofts along a prescribed axis, with flat polygonal facets, different
 // cross sections for hips, ribcage, shoulder, skull, muzzle, and paws.
@@ -52,6 +52,17 @@ class Sculpt {
   for(let k=0;k<points.length;k++){const j=(k+1)%points.length;this.tri(c1,front[k],front[j],col,1.06);this.tri(c2,back[j],back[k],col,.94);this.quad(front[k],back[k],back[j],front[j],col,.88)}
   return this;
  }
+ // Project the eye anchor onto the outside of the actual polygonal skull.
+ surface(point,direction){
+  const ray=new T.Ray(point.clone().addScaledVector(direction,4*Math.max(...this.dim)),direction.clone().negate());
+  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),hit=new T.Vector3();
+  let nearest=Infinity,result=null;
+  for(let i=0;i<this.positions.length;i+=9){
+   a.fromArray(this.positions,i);b.fromArray(this.positions,i+3);c.fromArray(this.positions,i+6);
+   if(ray.intersectTriangle(a,b,c,false,hit)){const d=ray.origin.distanceToSquared(hit);if(d<nearest){nearest=d;result=hit.clone()}}
+  }
+  return result||point;
+ }
  geometry(){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.positions,3));g.setAttribute('color',new T.Float32BufferAttribute(this.colors,3));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();return g;
  }
@@ -66,19 +77,25 @@ function template(type,w,h,d,coat,accent,legacy){
   const mesh=new T.Mesh(geometry,animalMaterial);mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
  };
  const place=(parent,name,x,y,z)=>{const g=new T.Group();g.name=name;g.position.set(x*w,y*h,z*d);parent.add(g);return g};
- const cat=cats.has(type),dog=dogs.has(type),gold=type==='golden',fat=type==='fatcat',point=type==='pointcat',bird=birds.has(type),aqua=water.has(type),giant=type==='elephant'||type==='mammoth',giraffe=type==='giraffe',horse=type==='horse',cow=type==='cow',pig=type==='pig',sheep=type==='sheep',lion=type==='lion',rabbit=type==='rabbit',turtle=type==='turtle';
+ const cat=cats.has(type),dog=dogs.has(type),gold=type==='golden',fat=type==='fatcat',point=type==='pointcat',bird=birds.has(type),aqua=water.has(type),giant=type==='elephant'||type==='mammoth',giraffe=type==='giraffe',horse=type==='horse',cow=type==='cow',pig=type==='pig',sheep=type==='sheep',lion=type==='lion',rabbit=type==='rabbit',turtle=type==='turtle',rooster=type==='rooster',chick=type==='chick',hen=type==='chicken'||rooster,goat=type==='goat',capy=type==='capybara';
  const dark=shade(coat,.55),light=accent??shade(coat,1.18),muzzle=point?light:dog?light:pig?PINK:giant?coat:shade(coat,1.17);
  // Eye pairs are separate movable groups: blink, close, or show the existing
  // cartoon X expression. Thin prismatic eyes sit on the actual head surface.
- const eyes=(parent,x,y,z,size,iris=0x241f20,sideFacing=.35)=>{
+ const eyes=(parent,skull,x,y,z,size,iris=0x5e4734,sideFacing=.35)=>{
+  const ey=size*w/h*.76,depth=size*w/d*.28;
   for(const sign of [-1,1]){
-   const eye=place(parent,'eye'+sign,sign*x,y,z);eye.rotation.y=sign*sideFacing;
-   const b=sketch();b.loft('z',[[0,0,0,size,size*.76],[.012,0,0,size*.88,size*.70],[.017,0,0,size*.66,size*.54]],iris,6);
-   b.loft('z',[[.016,0,0,size*.28,size*.49],[.020,0,0,size*.21,size*.40]],DARK,6);
-   b.loft('z',[[.021,-sign*size*.21,size*.23,size*.20,size*.18],[.024,-sign*size*.21,size*.23,size*.15,size*.14]],0xffffff,5);mount(eye,b,'iris');
-   const cross=place(parent,'cross'+sign,sign*x,y,z);cross.rotation.y=sign*sideFacing;cross.visible=false;
-   const c=sketch(),s=size*1.25;c.loft('z',[[0,0,0,s,s*.86],[.014,0,0,s,s*.86]],WHITE,6);
-   for(const tilt of [-1,1])c.blade([[-s*.69,-tilt*s*.48,.022],[s*.69,tilt*s*.48,.022],[s*.55,tilt*s*.75,.022],[-s*.82,-tilt*s*.24,.022]],.006,DARK);
+   const yaw=sign*sideFacing,dir=new T.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+   const anchor=skull.surface(new T.Vector3(sign*x*w,y*h,z*d),dir).addScaledVector(dir,size*w*.12);
+   const eye=place(parent,'eye'+sign,anchor.x/w,anchor.y/h,anchor.z/d);eye.rotation.y=yaw;
+   const b=sketch();
+   b.loft('z',[[-depth*.18,0,0,size,ey],[depth*.60,0,0,size*.92,ey*.88],[depth,0,0,size*.70,ey*.69]],DARK,8);
+   b.loft('z',[[depth*.92,0,0,size*.70,ey*.73],[depth*1.43,0,0,size*.62,ey*.65]],iris,8);
+   const pupil=cat&&!lion?.31:.47;
+   b.loft('z',[[depth*1.40,0,0,size*pupil,ey*.61],[depth*1.64,0,0,size*pupil*.82,ey*.54]],0x171719,6);
+   b.loft('z',[[depth*1.65,-sign*size*.22,ey*.26,size*.19,ey*.20],[depth*1.78,-sign*size*.22,ey*.26,size*.14,ey*.15]],0xffffff,5);mount(eye,b,'iris');
+   const cross=place(parent,'cross'+sign,anchor.x/w,anchor.y/h,anchor.z/d);cross.rotation.y=yaw;cross.visible=false;
+   const c=sketch(),sx=size*1.22,sy=ey*1.22;c.loft('z',[[0,0,0,sx,sy],[depth,0,0,sx,sy]],WHITE,6);
+   for(const tilt of [-1,1])c.blade([[-sx*.69,-tilt*sy*.48,depth*1.1],[sx*.69,tilt*sy*.48,depth*1.1],[sx*.55,tilt*sy*.75,depth*1.1],[-sx*.82,-tilt*sy*.24,depth*1.1]],depth*.3,DARK);
    mount(cross,c,'cross-mark');
   }
  };
@@ -91,7 +108,7 @@ function template(type,w,h,d,coat,accent,legacy){
   head.position.set(0,.52*h,.25*d);
   const skull=sketch();skull.loft('z',[[-.04,0,0,whale?.39:.30,.22],[.13,0,-.02,whale?.27:.15,.14],[.23,0,-.06,shark?.055:.11,.055]],(i,k,n)=>k>=n/2?WHITE:coat,8);
   if(shark)skull.blade([[-.14,-.06,.13],[0,-.115,.18],[.14,-.06,.13],[0,-.095,.20]],.014,DARK);
-  mount(head,skull,'face');eyes(head,whale?.30:.23,.045,.09,.037,DARK,.95);
+  mount(head,skull,'face');eyes(head,skull,whale?.27:.19,.06,.06,.053,0x65503a,1.04);
   tail.position.set(0,.50*h,-.32*d);const t=sketch();t.loft('z',[[-.12,0,0,.045,.067],[.01,0,0,.12,.12]],coat,6);
   if(whale){for(const s of [-1,1])t.blade([[0,0,-.10],[s*.46,.02,-.13],[s*.36,-.02,-.02],[s*.12,0,.035]],.045,coat)}
   else {t.blade([[0,0,-.09],[0,.34,-.17],[0,.14,-.015],[0,0,.035],[0,-.29,-.16],[0,-.11,-.014]],.042,dark)}
@@ -99,18 +116,20 @@ function template(type,w,h,d,coat,accent,legacy){
   for(const s of [-1,1]){const fin=place(rig,'fin'+s,s*.25,.42,.06);const b=sketch();b.blade([[0,0,0],[s*.23,-.10,-.15],[s*.14,-.035,.09]],.04,coat);mount(fin,b,'pectoral-fin')}
   return {root,geometries};
  }
- const legY=legacy?.36/h:giraffe?.37:horse?.44:cow?.39:giant?.35:bird?.22:rabbit?.28:turtle?.13:cat?.39:dog?.38:pig?.29:sheep?.36:.37;
- const cy=turtle?.30:bird?.47:giraffe?.50:giant?.55:horse?.62:cow?.58:rabbit?.47:cat?.53:dog?.52:.54;
- const ry=turtle?.18:bird?.27:giraffe?.14:giant?.26:horse?.20:cow?.23:fat?.25:rabbit?.21:pig?.25:sheep?.25:cat?.19:.21;
- const width=turtle?.43:giant?.43:fat?.45:bird?.38:cat?.34:dog?.37:horse?.38:.41;
- const hy=legacy?(cat?.63:.69)/h:giraffe?.89:horse?.82:giant?.73:bird?.77:rabbit?.63:turtle?.35:pig?.64:sheep?.73:cat?.76:.73;
- const hz=turtle?.33:bird?.22:giraffe?.29:horse?.28:giant?.32:rabbit?.25:.29;
+ const legY=legacy?.36/h:giraffe?.37:horse?.44:cow?.39:giant?.35:bird?.22:goat?.38:capy?.24:rabbit?.28:turtle?.13:cat?.39:dog?.38:pig?.29:sheep?.36:.37;
+ const cy=turtle?.30:bird?.47:capy?.48:giraffe?.50:giant?.55:horse?.62:cow?.58:rabbit?.47:cat?.53:dog?.52:.54;
+ const ry=turtle?.18:bird?.27:giraffe?.14:giant?.26:horse?.20:cow?.23:fat?.25:capy?.265:goat?.20:rabbit?.21:pig?.25:sheep?.25:cat?.19:.21;
+ const width=turtle?.43:giant?.43:fat?.45:bird?.38:capy?.43:goat?.34:cat?.34:dog?.37:horse?.38:.41;
+ const hy=legacy?(cat?.63:.69)/h:giraffe?.89:horse?.82:giant?.73:bird?(chick?.69:.77):goat?.76:capy?.63:rabbit?.63:turtle?.35:pig?.64:sheep?.73:cat?.76:.73;
+ const hz=turtle?.33:bird?.22:capy?.31:giraffe?.29:horse?.28:giant?.32:rabbit?.25:.29;
  const paint=(i,k,n)=>{
   if(type==='calico'&&((i===1&&k<3)||(i===3&&k>4)))return (i+k)%2?0x3d332d:0xc38954;
   if(cow&&((i===1&&k<3)||(i===3&&k>4)||(i===2&&k===7)))return 0x514843;
   if(giraffe&&(i+k*3)%5===0)return 0x9f6a38;
   if(sheep)return (i+k)%4===0?shade(coat,.83):coat;
   if(gold&&k>=n/2&&i>=2)return light;
+  if(rooster&&i>=2&&k<4)return 0xc17a37;
+  if(goat&&i===0)return shade(coat,.8);
   return coat;
  };
  const body=sketch();body.loft('z',[[-.34,0,cy,width*.58,ry*.64],[-.25,0,cy+.01,width*.94,ry*.94],[-.04,0,cy,width*(fat?1:.83),ry*(fat?1:.86)],[.17,0,cy+.015,width,ry],[.30,0,cy+.025,width*.72,ry*.79]],paint,sheep?10:8);
@@ -132,15 +151,46 @@ function template(type,w,h,d,coat,accent,legacy){
   if(gold)body.blade([[0,cy+.15,.29],[side*.17,cy-.01,.29],[0,cy-.14,.37]],.07,light);
  }
  mount(rig,body,'shaped-torso');
- head.position.set(0,hy*h,hz*d);const face=sketch(),hw=giant?.30:bird?.23:turtle?.20:cat?.37:rabbit?.30:lion?.32:horse?.27:cow?.30:.31;
- const fh=bird?.14:giant?.17:cat?.145:horse?.15:rabbit?.16:turtle?.13:.15;
+ head.position.set(0,hy*h,hz*d);const face=sketch(),hw=giant?.30:bird?(chick?.29:.23):turtle?.20:lion?.39:cat?.37:rabbit?.30:goat?.26:capy?.34:horse?.27:cow?.30:.31;
+ const fh=bird?(chick?.19:.15):giant?.17:lion?.185:cat?.155:horse?.15:rabbit?.16:turtle?.13:capy?.19:.15;
  // Angled stop, broad cheekbones and tapered muzzle instead of a sphere.
- face.loft('z',[[-.10,0,.015,hw*.65,fh*.74],[-.04,0,.025,hw,fh],[.07,0,.015,hw*.88,fh*.83],[.12,0,-.035,hw*.56,fh*.50]],type==='calico'?(i,k)=>k<2?0x4a3a32:k>3&&k<6?0xc88c52:coat:point?light:coat,8);
+ const skullRows=lion?[[-.12,0,.01,hw*.63,fh*.66],[-.055,0,.025,hw*.92,fh],[.035,0,.02,hw,fh*.97],[.105,0,.005,hw*.79,fh*.76],[.15,0,-.03,hw*.55,fh*.52]]:[[-.10,0,.015,hw*.65,fh*.74],[-.04,0,.025,hw,fh],[.07,0,.015,hw*.88,fh*.83],[.12,0,-.035,hw*.56,fh*.50]];
+ const skullColor=type==='calico'?(i,k)=>k<2?0x4a3a32:k>3&&k<6?0xc88c52:coat:point?light:rooster?0xc77b37:coat;
+ const skull=sketch();skull.loft('z',skullRows,skullColor,10);
+ face.positions.push(...skull.positions);face.colors.push(...skull.colors);
  if(type==='mutt')for(const side of [-1,1])for(let k=0;k<3;k++)face.blade([[side*(hw*.70),fh*.40-k*.055,.05],[side*(hw+.055),fh*.48-k*.065,.095],[side*hw*.64,fh*.18-k*.06,.115]],.04,dark);
- if(lion){const mane=sketch();mane.loft('z',[[-.17,0,0,.29,.20],[-.09,0,0,.47,.24],[.05,0,0,.44,.23],[.10,0,0,.29,.15]],(i,k)=>shade(0x8b572b,.83+.06*(k%4)),12);mount(head,mane,'mane')}
+ if(lion){
+  const mane=sketch();
+  // Frame the face from behind, rather than covering the brow and eyes.
+  mane.loft('z',[[-.29,0,-.09,.27,.19],[-.19,0,-.045,.44,.27],[-.085,0,-.045,.48,.30],[-.015,0,-.025,.43,.265],[.035,0,-.015,.35,.22]],(i,k)=>shade(0x8b552d,.83+.09*(k%4)),10);
+  for(const sign of [-1,1]){
+   for(let k=0;k<2;k++){const y=.10-k*.16,x=.36+(k===1?.05:0);mane.blade([[sign*x,y,-.12],[sign*(x+.105),y-.07,-.06],[sign*(x-.04),y-.15,.01]],.075,shade(0x956036,1-k*.08))}
+   mane.blade([[sign*.16,-.13,-.11],[sign*.24,-.34,-.06],[sign*.06,-.27,.01]],.09,0x754627);
+  }
+  mount(head,mane,'mane');
+ }
  if(bird){
-  const beak=type==='duck'?0xe2ab44:0xca8e34;face.loft('z',[[.09,0,-.035,.14,.05],[.20,0,-.055,type==='duck'?.18:.075,.032],[.24,0,-.055,.035,.018]],beak,6);
-  if(type==='chicken'){for(let k=0;k<3;k++)face.blade([[-.042,.125,-.065+k*.06],[0,.21-k*.012,-.025+k*.055],[.042,.125,.005+k*.05]],.035,0xbd3c36);face.blade([[-.055,-.08,.09],[0,-.20,.10],[.055,-.08,.09]],.045,0xad3d30)}
+  const duck=type==='duck',beak=chick?0xe8a23b:duck?0xe2ab44:0xcb8730;
+  face.loft('z',[[.085,0,-.023,duck?.145:.10,.042],[.17,0,-.035,duck?.16:.058,.032],[.235,0,-.044,duck?.10:.012,.009]],beak,7);
+  face.loft('z',[[.09,0,-.074,duck?.13:.083,.020],[.176,0,-.073,duck?.13:.038,.012],[.225,0,-.058,.014,.006]],shade(beak,.79),6);
+  if(hen){
+   const crest=rooster?.285:.21;
+   face.blade([[-.035,.12,-.085],[0,crest*.87,-.07],[0,.16,-.024],[0,crest,.005],[0,.17,.038],[0,crest*.82,.085],[.035,.12,.115]],.055,0xc43832);
+   for(const sign of [-1,1])face.loft('y',[[-.21,sign*.035,-.085,.025,.022],[-.14,sign*.041,-.095,.051,.045],[-.065,sign*.039,-.095,.04,.035]],0xbc3830,6);
+  }
+ }else if(lion){
+  const cream=0xe2bf87;
+  for(const sign of [-1,1]){
+   face.loft('z',[[.09,sign*.115,-.073,.147,.086],[.155,sign*.115,-.081,.143,.079],[.205,sign*.087,-.08,.092,.055]],cream,8);
+   for(let k=0;k<3;k++){const x=sign*(.104+k*.029),y=-.075-k*.011;face.quad([x-.009,y,.211],[x,y-.007,.211],[x+.009,y,.211],[x,y+.007,.211],0x664535)}
+   face.blade([[sign*.036,-.126,.208],[sign*.16,-.125,.173],[sign*.114,-.145,.181]],.008,0x54362b);
+   const ear=place(head,'ear'+sign,sign*.29,.145,-.018),b=sketch();
+   b.loft('z',[[-.035,0,0,.07,.065],[.012,0,.02,.115,.11],[.06,0,.016,.085,.082]],coat,8);
+   b.loft('z',[[.052,0,.018,.061,.057],[.072,0,.017,.045,.043]],0x885943,6);mount(ear,b,'rounded-ear');
+  }
+  face.loft('z',[[.115,0,-.13,.17,.052],[.177,0,-.137,.135,.043],[.205,0,-.132,.091,.026]],shade(cream,.89),8);
+  face.blade([[-.098,-.042,.202],[.098,-.042,.202],[.06,-.091,.228],[0,-.116,.229],[-.06,-.091,.228]],.023,0x49312b);
+  face.blade([[-.016,-.10,.226],[.016,-.10,.226],[.011,-.142,.211],[-.011,-.142,.211]],.008,0x5c392c);
  }else if(giant){
   for(const s of [-1,1]){
    const ear=place(head,'ear'+s,s*.24,.015,-.04),b=sketch();b.blade([[0,.12,0],[s*.20,.16,-.035],[s*.23,-.045,-.05],[s*.12,-.165,.01],[0,-.09,.025]],.062,type==='mammoth'?0x9f8068:shade(coat,1.18));mount(ear,b,'broad-ear');
@@ -148,15 +198,26 @@ function template(type,w,h,d,coat,accent,legacy){
   }
   const trunk=place(head,'trunk',0,-.06,.12),b=sketch();b.tube([[0,0,0],[0,-.16,.035],[0,-.30,.085],[0,-.39,.13],[0,-.35,.19]],[[.11,.07],[.09,.06],[.065,.045],[.05,.035],[.036,.026]],coat,7);mount(trunk,b,'bent-trunk');
  }else{
-  const long=horse||cow,sz=long?.13:dog?.11:cat?.045:pig?.08:turtle?.06:.07;
-  face.loft('z',[[.08,0,-.045,hw*.58,fh*.56],[.12+sz*.5,0,-.06,hw*(pig?.72:.46),fh*.43],[.12+sz,0,-.055,hw*(pig?.56:.39),fh*.34]],muzzle,7);
-  const tip=.126+sz,nose=pig?0xb77378:cat&&!point&&!fat?0xc38f87:0x33282a;
+  const long=horse||cow||goat,sz=long?.13:dog?.11:capy?.13:cat?.045:pig?.08:turtle?.06:.07;
+  face.loft('z',[[.08,0,-.045,hw*.58,fh*.56],[.12+sz*.5,0,-.06,hw*(pig?.72:capy?.68:.46),fh*.43],[.12+sz,0,-.055,hw*(pig?.56:capy?.57:.39),fh*.34]],muzzle,7);
+  const tip=.126+sz,nose=pig?0xb77378:cat&&!point&&!fat?0xb47e78:0x33282a;
   face.loft('z',[[tip-.01,0,-.045,hw*(pig?.40:.22),fh*.22],[tip+.012,0,-.04,hw*(pig?.36:.17),fh*.16]],nose,6);
+  if(!pig){
+   const jaw=shade(muzzle,.88);
+   face.loft('z',[[.10,0,-fh*.43,hw*.43,fh*.31],[.12+sz*.60,0,-fh*.64,hw*.39,fh*.26],[tip-.008,0,-fh*.66,hw*.26,fh*.16]],jaw,7);
+   for(const sign of [-1,1])face.blade([[sign*hw*.12,-fh*.66,tip+.003],[sign*hw*.40,-fh*.58,.12+sz*.52],[sign*hw*.31,-fh*.73,.12+sz*.55]],.008,shade(coat,.45));
+  }
+  if(goat){
+   for(const sign of [-1,1])face.tube([[sign*.14,.105,-.035],[sign*.17,.22,-.075],[sign*.15,.29,-.15],[sign*.11,.27,-.20]],[.045,.035,.021,.004],0x9e8870,6);
+   face.blade([[-.095,-.12,.15],[.095,-.12,.15],[.035,-.28,.15],[-.03,-.28,.15]],.065,shade(coat,.83));
+  }
   if(pig)for(const s of [-1,1])face.loft('z',[[tip+.012,s*.045,-.04,.018,.015],[tip+.014,s*.045,-.04,.013,.012]],DARK,5);
   if(!turtle)for(const s of [-1,1]){
    const ear=place(head,'ear'+s,s*hw*.70,fh*.62,-.03),b=sketch(),pointed=cat&&!lion||horse;
    if(rabbit)b.blade([[0,-.03,0],[s*.07,.08,-.015],[s*.06,.34,-.035],[-s*.045,.39,-.005],[-s*.08,.14,.012]],.062,coat);
    else if(pointed)b.blade([[-s*.11,-.025,.04],[s*.12,-.025,.03],[s*.085,cat?.19:.115,-.025]],.075,point?light:coat);
+   else if(capy)b.loft('z',[[-.04,0,0,.045,.035],[.005,0,.018,.08,.07],[.04,0,.015,.061,.055]],coat,7);
+   else if(goat)b.blade([[0,0,0],[s*.20,.055,-.015],[s*.19,-.055,.028],[0,-.046,.035]],.045,shade(coat,.85));
    else if(dog)b.blade([[0,.045,-.04],[s*.14,.03,-.015],[s*.14,-.16,.055],[s*.045,-.19,.07],[-s*.035,-.065,.045]],.085,gold?0xb77938:dark);
    else b.blade([[0,0,0],[s*.18,.09,-.035],[s*.16,-.035,.035],[0,-.06,.05]],.063,coat);
    if(pointed||rabbit)b.blade([[0,.015,.083],[s*.055,.015,.079],[s*.047,rabbit?.27:.12,.027]],.012,point?shade(light,.83):PINK);
@@ -168,16 +229,21 @@ function template(type,w,h,d,coat,accent,legacy){
   }
  }
  mount(head,face,'faceted-face');
- eyes(head,hw*.78,fh*.28,bird?.064:.077,cat?.046:bird?.039:.031,point?0x7db8ce:fat?0xb7bc5b:cat?0x446143:0x241f20,cat?.52:.88);
+ eyes(head,skull,hw*(lion?.49:cat?.61:.71),fh*(lion?.36:.31),lion?.10:.055,lion?.066:cat?.054:bird?.068:giant?.056:.055,point?0x8ac6dc:fat?0xc6bb72:lion?0xb88b45:cat?0x8ca567:bird?0x946b3d:0x886441,lion?.34:cat?.48:bird?1.18:giant?1.03:.92);
  const tailY=cy+.02;tail.position.set(0,tailY*h,-.30*d);
  const t=sketch();
- if(bird)t.blade([[0,-.02,0],[-.20,.22,-.15],[0,.27,-.20],[.20,.22,-.15],[0,.02,.035]],.085,shade(coat,.8));
+ if(rooster){
+  for(const sign of [-1,0,1])t.tube([[sign*.08,.015,0],[sign*.13,.20,-.075],[sign*.17,.33,-.15],[sign*.18,.30,-.27],[sign*.16,.16,-.34]],[.055,.068,.058,.035,.003],sign===0?0x25483e:0x3a6150,6);
+ }else if(bird){
+  for(const sign of [-1,0,1])t.blade([[sign*.035,-.025,.01],[sign*.16,chick?.09:.23,-.12],[sign*.12,chick?.12:.27,-.20],[sign*.03,.015,-.09]],.055,shade(coat,.86+sign*.05));
+ }else if(capy)t.loft('z',[[-.035,0,0,.025,.025],[.02,0,0,.065,.065]],coat,5);
+ else if(goat)t.tube([[0,0,0],[0,.09,-.055],[0,.19,-.085]],[.065,.048,.012],coat,6);
  else if(rabbit)t.loft('z',[[-.14,0,.07,.055,.065],[-.075,0,.035,.15,.10],[.02,0,0,.11,.09]],WHITE,6);
  else if(turtle)t.tube([[0,0,0],[0,-.04,-.09],[0,-.05,-.16]],[.055,.036,.005],coat,5);
  else{
-  const longTail=cat||horse||lion,thick=gold?.115:horse?.115:cat?.07:.055,lp=longTail?.12:.05;
+  const thick=gold?.115:horse?.115:cat?.07:.055;
   t.tube([[0,0,0],[0,cat?.15:.10,-.06],[0,cat?.31:horse?-.14:.14,-.125],[0,cat?.37:horse?-.34:lion?.12:.19,-.18]],[thick,thick*.84,thick*.67,thick*(horse?.65:.28)],point?light:horse?dark:coat,6);
-  if(lion)t.loft('z',[[-.20,0,lp,.04,.045],[-.17,0,lp,.10,.05],[-.13,0,lp,.055,.045]],dark,6);
+  if(lion)t.tube([[0,.33,-.166],[0,.37,-.18],[0,.40,-.19]],[.028,.065,.015],dark,6);
  }
  mount(tail,t,'articulated-tail');
  if(bird)for(const s of [-1,1]){
@@ -187,11 +253,14 @@ function template(type,w,h,d,coat,accent,legacy){
  for(const side of [-1,1])for(const front of bird?[true]:[false,true]){
   if(gold&&front&&side===1)continue;
   const z=bird?0:front?.185:-.22,name='leg'+side+'_'+Number(front),leg=place(rig,name,side*spread,legY,z),knee=place(leg,'knee'+side+'_'+Number(front),0,-legY*.52,front?-.018:.035);
-  const thick=giant?.145:horse||giraffe?.080:turtle?.105:bird?.057:fat?.115:cat?.095:.105,foot=giant?coat:bird?0xd79c42:horse||cow||giraffe?DARK:point?light:shade(coat,.76),fur=bird?0xd79c42:point?light:coat;
+  const thick=giant?.145:horse||giraffe||goat?.080:turtle?.105:bird?.046:capy?.12:fat?.115:cat?.095:.105,foot=giant?coat:bird?0xd79c42:horse||cow||giraffe||goat?DARK:point?light:shade(coat,.76),fur=bird?0xd79c42:point?light:coat;
   const upper=sketch();upper.loft('y',[[-legY*.60,0,front?.018:-.035,thick*.66,thick*.39],[-legY*.30,0,0,thick*.89,thick*.58],[.095,0,0,thick*1.14,thick*.78]],fur,6);mount(leg,upper,'thigh');
   const lower=sketch();lower.loft('y',[[-legY*.48,0,-.022,thick*.89,thick*.95],[-legY*.37,0,-.01,thick*.76,thick*.51],[.025,0,0,thick*.65,thick*.42]],fur,6);
   const footBase=-legY*.48,footLength=bird?.105:thick*.95;
-  lower.loft('z',[[-.055,0,footBase+.035,thick*.72,.045],[.045,0,footBase+.035,thick*.92,.044],[footLength,0,footBase+.022,thick*.79,.026]],foot,6);
+  if(bird){
+   for(const sx of [-1,0,1])lower.tube([[0,footBase+.026,-.02],[sx*.032,footBase+.021,.06],[sx*.069,footBase+.015,.13-Math.abs(sx)*.025]],[.023,.017,.007],foot,5);
+   lower.tube([[0,footBase+.03,-.01],[0,footBase+.016,-.075]],[.022,.008],foot,5);
+  }else lower.loft('z',[[-.055,0,footBase+.035,thick*.72,.045],[.045,0,footBase+.035,thick*.92,.044],[footLength,0,footBase+.022,thick*.79,.026]],foot,6);
   if(fat){for(const sx of [-1,0,1])lower.loft('y',[[footBase-.012,sx*thick*.48,-.054,thick*.15,.022],[footBase, sx*thick*.48,-.054,thick*.20,.026]],0x72696b,5)}
   mount(knee,lower,'ankle-paw');
  }
@@ -269,14 +338,15 @@ export function animateAnimalRig(a,dt,{moving=false,speed=.7,swimming=false,rest
  const supportIndex=b*8,supportLow=Math.floor(supportIndex),support=a.restOffsets[supportLow]+(a.restOffsets[Math.min(8,supportLow+1)]-a.restOffsets[supportLow])*(supportIndex-supportLow);
  a.rig.position.y=support+(swimming?0:a.aqua?.018*Math.sin(time*2):h*(.006*Math.sin(time*2)+.012*f*Math.sin(gait*2)+hop))*(1-b);
  if(!remote)a.rig.rotation.z=ease(a.rig.rotation.z,(a.gold?-.065:0)+.022*Math.sin(gait)*f);
- a.head.rotation.x=ease(a.head.rotation.x,swimming?-.17:sniffing?.32:rest?.035:.028*Math.sin(time*2)+.05*Math.sin(gait)*f);
+ const peck=a.bird&&sniffing?.16+.72*Math.pow(Math.max(0,Math.sin(time*5.7)),3):0;
+ a.head.rotation.x=ease(a.head.rotation.x,swimming?-.17:sniffing?(a.bird?peck:.32):rest?.035:.028*Math.sin(time*2)+(a.bird?.12:.05)*Math.sin(gait)*f);
  a.head.rotation.y=ease(a.head.rotation.y,looking===null?Math.sin(time*.83)*(.13+(1-f)*.16):T.MathUtils.clamp(looking,-.9,.9));
  a.head.rotation.z=ease(a.head.rotation.z,alert?.09*Math.sin(time*1.13):.025*Math.sin(time*.8));
  a.tail.rotation.y=ease(a.tail.rotation.y,Math.sin(time*(a.dog?(alert?8:4):a.aqua?5:2.25))*(a.dog?(alert?.67:.39):a.aqua&&a.kind!=='whale'?.45:.23));
  a.tail.rotation.x=ease(a.tail.rotation.x,a.kind==='whale'?Math.sin(time*3.3)*.33:rest?-.82:Math.sin(time*2)*.07);
  for(let j=0;j<a.ears.length;j++){const e=a.ears[j],sign=j===0?-1:1;e.rotation.z=ease(e.rotation.z,sign*(.045*Math.sin(time*1.9)+.09*Math.pow(Math.max(0,Math.sin(time*.88+j)),12)));e.rotation.x=ease(e.rotation.x,a.dog?f*.12*Math.sin(gait+j):.035*Math.sin(time+j))}
  for(let j=0;j<a.fins.length;j++)a.fins[j].rotation.z=Math.sin(time*3+j*Math.PI)*.13;
- for(let j=0;j<a.wings.length;j++)a.wings[j].rotation.z=Math.sin(gait)*f*.10;
+ for(let j=0;j<a.wings.length;j++){const flutter=.22*Math.pow(Math.max(0,Math.sin(time*1.1)),18)*Math.sin(time*19);a.wings[j].rotation.z=(j===0?-1:1)*(Math.sin(gait)*f*.10+flutter)}
  if(a.trunk){a.trunk.rotation.x=ease(a.trunk.rotation.x,sniffing?.26:.09*Math.sin(time*1.45));a.trunk.rotation.z=ease(a.trunk.rotation.z,.12*Math.sin(time*.9))}
  const blink=1-.94*Math.pow(Math.max(0,Math.cos(time*1.57+(a.blinkOffset??=.8+Math.random()*5))),65);
  for(const e of a.eyes)e.scale.y=ease(e.scale.y,e.userData.eyeY*(rest?.12:blink));

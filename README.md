@@ -88,6 +88,15 @@ restrito à vila e remoção disponível. Não solicite nome civil ou e-mail
 das crianças. Configure HTTPS no Dokploy e mantenha a URL do banco exclusivamente
 como segredo de ambiente.
 
+### Janelas avulsas
+Na categoria **Janelas**, escolha uma janela avulsa ou panorâmica e mire numa
+parede sólida existente (normal, curta ou de tijolinhos). O encaixe é automático,
+inclusive entre dois módulos contíguos e em outros pavimentos. O vão é aberto
+de verdade no modelo e na colisão, sem alterar o tamanho, a cor ou o acabamento
+da parede. A esquadria é independente e pode ser personalizada, movida ou excluída.
+Ao retirar a janela, a parede recupera seu fechamento; para mover uma parede
+com janelas, retire-as primeiro. As janelas antigas com parede continuam disponíveis.
+
 ### Painel administrativo — /admin
 
 O painel é separado do jogo. No Dokploy, abra a própria aplicação VilaCraft (não
@@ -103,6 +112,9 @@ permite `admin/admin`; não use esse modo em produção.
 
 - A aba **Casa principal** mostra todos os jogadores e permite liberar ou bloquear
   visitas à Casa do Gazalzão por um controle individual com confirmação.
+  Um segundo controle, **Edição**, permite liberar ou bloquear a construção e a
+  edição da mobília para um jogador que já tenha acesso à casa. A edição não
+  transfere a propriedade, e bloqueá-la não impede a visita.
 - A aba **Terrenos e construções** separa as ações de atribuição, transferência e exclusão.
 - A casa principal fica no terreno N3 da vila original; o proprietário mantém acesso.
   A migração preserva os acessos existentes uma única vez. Novos moradores só entram
@@ -117,3 +129,11 @@ permite `admin/admin`; não use esse modo em produção.
   na tabela `admin_construction_backups` para recuperação administrativa no banco.
 - A sessão do painel é independente, com cookie HttpOnly, política SameSite Strict,
   duração de oito horas e limite de tentativas de login.
+
+### Construção em sequência e acabamento coletivo
+
+Todo novo item permanece selecionado após confirmar a colocação, com seus ajustes de tamanho, orientação e acabamento. Use **Concluir** para encerrar ou a seta ao lado do nome para retornar à categoria do catálogo. Mover um objeto já existente não cria cópias.
+
+No segundo andar, mire na superfície ou junto à borda da laje para encaixar paredes ou cercas. O encaixe preserva o módulo longitudinal e recua metade da espessura da peça para garantir apoio, sem bloquear a abertura da escada. Se o corrimão existente avançar sobre a borda, o encaixe procura um pequeno recuo para não sobrepor as peças. A piscina no térreo não impede esse encaixe elevado.
+
+Para modificar paredes ou pisos em conjunto, mire numa peça, escolha **Editar** e depois **Selecionar vários**. Marque as demais pela mira ou use **Parede inteira**/**Área conectada**. As peças marcadas recebem contorno verde; **Editar selecionados** permite aplicar cor e/ou acabamento de uma vez. A seleção respeita o terreno e a altura das peças, preserva posição, tamanho, orientação e aberturas, e registra uma única alteração no histórico.
