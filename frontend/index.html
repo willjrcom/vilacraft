@@ -330,7 +330,7 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
 <div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint" style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><button id="startClaim" style="width:100%;margin-top:6px">Ver mapa de terrenos</button></div>
 <button id="appUpdate" hidden style="width:100%;margin-bottom:8px">Atualizar VilaCraft</button><button id="appRetry" hidden style="width:100%;margin-bottom:8px">Tentar novamente</button><button id="installApp" hidden style="width:100%;margin-bottom:8px">Instalar VilaCraft</button><button id="offlineStart" hidden style="width:100%;margin-bottom:9px">Jogar localmente</button>
 <div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startLogout">Sair <span aria-hidden="true">↗</span></button></div>
-<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.12</div>
+<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.13</div>
  </div>
 </section>
 <div id="panel" aria-label="Visualização do projeto">
@@ -2989,6 +2989,10 @@ const catalog={
  glasswall:{name:'Parede de vidro',cat:'walls',icon:'▯',dims:[3,2.65,.18],color:0x9dc9d2,structure:true},
  partition:{name:'Divisória ripada',cat:'walls',icon:'▥',dims:[2.4,2.65,.18],color:0x9a704e,structure:true},
  fence:{name:'Cerca de jardim',cat:'walls',icon:'▥',dims:[3,1.10,.15],color:0xd3b58c,structure:true},
+ fencewood:{name:'Cerca de madeira',cat:'walls',icon:'▥',dims:[3,1.15,.16],color:0xa77849,structure:true},
+ fencewhite:{name:'Cerca branca',cat:'walls',icon:'▥',dims:[3,1.12,.16],color:0xf0eee5,structure:true},
+ fencemetal:{name:'Cerca de metal',cat:'walls',icon:'▥',dims:[3,1.55,.16],color:0x46545a,structure:true},
+ fenceranch:{name:'Cerca rural',cat:'walls',icon:'☰',dims:[3,1.20,.16],color:0x90643f,structure:true},
  column:{name:'Pilar',cat:'walls',icon:'▏',dims:[.30,2.65,.30],color:0xc3b7a7,structure:true},
  sliding:{name:'Porta de correr de vidro',cat:'doors',icon:'▯',dims:[2.4,2.65,.18],color:0x9dc9d2,structure:true,doorStyle:'sliding'},
  doorwood:{name:'Porta de madeira',cat:'doors',icon:'▯',dims:[1.2,2.65,.18],color:0x946942,structure:true,doorStyle:'wood'},
@@ -3247,6 +3251,13 @@ function makeBuildModel(rec,ghost=false){
  case 'brickwall':part(0,0,0,1,1,.92,0xbaa695);for(let row=0;row<11;row++)for(let j=0;j<8;j++){const x=-.4375+j*.125+(row%2?.025:0);part(Math.min(.4375,x),row/11+.003,0,.119,.083,1,color,false)}break;
  case 'glasswall':for(const x of [-.48,0,.48])part(x,0,0,.035,1,1,dark);for(const y of [0,.98])part(0,y,0,1,.02,1,dark);part(0,.02,0,.96,.96,.16,color,true,true);break;
  case 'partition':case 'fence':for(let i=0;i<12;i++)part(-.47+i*.085,0,0,.045,1,1);for(const y of [.15,.78])part(0,y,0,1,.06,.70,wood);break;
+ case 'fencewood':case 'fencewhite':case 'fencemetal':case 'fenceranch':{
+  const isMetal=type==='fencemetal',ranch=type==='fenceranch';
+  for(const x of [-.48,.48])part(x,0,0,.04,1,1);
+  for(const y of ranch?[.28,.68]:[.18,.76])part(0,y,0,1,.07,.80);
+  if(!ranch){const n=isMetal?15:10;for(let i=0;i<n;i++)part(-.43+i*.86/(n-1),.05,0,isMetal?.012:.045,.90,isMetal?.55:.70)}
+  break;
+ }
  case 'sliding':case 'doorwood':case 'doorwhite':case 'doordark':case 'doorglass':case 'doordouble':case 'doorfrench':case 'doorbarn':case 'gatehousemetal':case 'gatehousewood':case 'gatewood':case 'gatemetal':case 'doorsaloon':case 'gatedouble':
   makeDoorLeaves(g,rec,previewMat,part);break;
  case 'grassfloor':{
@@ -3503,7 +3514,7 @@ function smartBuildSnap(d){
 }
 function clearBuildSelection(){
  if(buildEditSource){buildEditSource.held=false;buildEditSource.group.visible=itemFilterVisible(buildEditSource);buildEditSource=null;refreshPoolMask()}
- clearGhost();buildDraft=null;buildValid=false;$('placementHud').hidden=true;$('buildRotate').hidden=true;
+ clearGhost();buildDraft=null;buildValid=false;$('placementHud').hidden=true;$('buildRotate').hidden=true;$('buildCancel').textContent='Cancelar';
 }
 function startBuild(type,template=null,editSource=null){
  const c=catalog[type];if(!c)return;
@@ -3711,7 +3722,12 @@ function aimBuildRecord(d,lift=0){
 function rotateDraft(){if(!buildDraft)return;buildDraft.angle=(buildDraft.angle+Math.PI/2)%(Math.PI*2);updateBuildAim();document.activeElement?.blur()}
 function confirmBuild(){
  if(!buildDraft||mode!=='walk'||config.open||$('objectDetails').open)return;updateBuildAim();if(!buildValid)return;
- const d=copyData(buildDraft);recordChange();if(buildEditSource){const old=buildEditSource;buildEditSource=null;removeBuildItem(old)}addBuildItem(d);clearBuildSelection();finishChange('Objeto salvo neste mapa.');document.activeElement?.blur();
+ const d=copyData(buildDraft),editing=!!buildEditSource,repeat=!editing&&['walls','floors','roofs'].includes(catalog[d.type].cat);
+ recordChange();if(buildEditSource){const old=buildEditSource;buildEditSource=null;removeBuildItem(old)}addBuildItem(d);
+ const atLimit=!village?.player&&movableItems.filter(i=>i.custom).length>=MAX_OBJECTS;
+ if(repeat&&!atLimit){buildDraft.id=genId();$('buildCancel').textContent='Concluir';finishChange('Peça colocada. Mire para colocar outra.');updateBuildAim()}
+ else{clearBuildSelection();finishChange(atLimit?'Limite de objetos atingido.':'Objeto salvo neste mapa.')}
+ document.activeElement?.blur();
 }
 $('buildBtn').onclick=()=>setBuilder(!builderOpen);$('buildClose').onclick=()=>setBuilder(false);
 document.querySelectorAll('#buildHome [data-section]').forEach(b=>b.onclick=()=>showCatalog(true,b.dataset.section));$('catalogBack').onclick=()=>showCatalog(false);
