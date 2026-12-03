@@ -75,3 +75,5 @@ Publicar somente quando Will autorizar expressamente o próximo push.
 - [x] Janelas avulsas em sequência: encaixe por célula livre, em paredes contínuas ou blocos individuais, com motivo específico quando bloqueadas; recuperação automática da sincronização após uma gravação rejeitada, mantendo a próxima peça selecionada (1.1.47).
 
 - [x] Paredes e cercas em lajes: encaixe fixo de 1 m por borda, sem passos intermediários; folga única calculada pela geometria da escada e grade independente do acabamento.
+
+- [x] Janela com parede e demais módulos lineares: altura do encaixe recalculada no ponto da grade; motivo real de bloqueio exibido no painel.

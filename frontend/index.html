@@ -803,7 +803,7 @@ body.playing:is(.placing-held,.bulk-selecting) #rightHud{--hud-top:var(--safe-ui
    <div class="start-art"><img src="./assets/vilacraft-share-v2.jpg" width="1200" height="630" alt="VilaCraft — Sua vila, suas regras"></div>
    <div class="start-utilitybar">
     <div class="start-utilities"><button id="appUpdate" hidden>Atualizar VilaCraft</button><button id="appRetry" hidden>Tentar novamente</button><button id="installApp" hidden>Instalar VilaCraft</button></div>
-    <div id="appBuildVersion">Build 1.1.48</div>
+    <div id="appBuildVersion">Build 1.1.49</div>
    </div>
   </aside>
   <div class="start-access">
@@ -2944,33 +2944,34 @@ function rectangleHitsWall(x,z,y,item,ignore=null,construction=null){
  }
  return false;
 }
-function validateItemDrop(item,x,z,y,level,ignore=null,construction=null){
- if(village?.player&&(sharedBusy||village.refreshNeeded))return false;
- if(village?.player&&(!village.editable(lotAt(x,z)?.id)||(!item.custom&&item.id&&lotAt(x,z)?.id!=='N3')||(item.custom&&item.held&&lotAt(x,z)?.id!==lotAt(item.lastPosition?.x,item.lastPosition?.z)?.id)))return false;
+function validateItemDrop(item,x,z,y,level,ignore=null,construction=null,explain=false){
+ const fail=message=>explain?message:false;
+ if(village?.player&&(sharedBusy||village.refreshNeeded))return fail('Sincronizando a vila. Aguarde para continuar.');
+ if(village?.player&&(!village.editable(lotAt(x,z)?.id)||(!item.custom&&item.id&&lotAt(x,z)?.id!=='N3')||(item.custom&&item.held&&lotAt(x,z)?.id!==lotAt(item.lastPosition?.x,item.lastPosition?.z)?.id)))return fail('Você não tem permissão para editar este terreno.');
  const e=itemExtent(item),hw=e.x/2,hd=e.z/2;
- if(village?.player&&!fitsLot(x,z,hw,hd))return false;
+ if(village?.player&&!fitsLot(x,z,hw,hd))return fail('A peça está fora dos limites do terreno.');
  const margin=construction?.type ? .079 : .1;
- if(x-hw<condo.l+margin||x+hw>condo.r-margin||z-hd<condo.t+margin||z+hd>condo.b-margin)return false;
+ if(x-hw<condo.l+margin||x+hw>condo.r-margin||z-hd<condo.t+margin||z+hd>condo.b-margin)return fail('A peça está fora dos limites da vila.');
  if(level===1){
   for(const dx of [-hw,hw])for(const dz of [-hd,hd]){
    const px=(x+dx)/scale+375,pz=(z+dz)/scale+510;
-   if((!inHouse(x+dx,z+dz,1)||isUpperHole(px,pz))&&surfaceSupport(x+dx,z+dz,y+.05)<y-.10)return false;
+   if((!inHouse(x+dx,z+dz,1)||isUpperHole(px,pz))&&surfaceSupport(x+dx,z+dz,y+.05)<y-.10)return fail('Falta uma superfície de apoio sob a peça.');
   }
  }
  const playerDx=Math.max(0,Math.abs(x-cam.position.x)-hw),playerDz=Math.max(0,Math.abs(z-cam.position.z)-hd);
- if(Math.hypot(playerDx,playerDz)<.22&&y<feetY+jumpY+EYE_HEIGHT&&y+item.size.y>feetY+jumpY)return false;
- if(rectangleHitsWall(x,z,y,item,ignore,construction))return false;
+ if(Math.hypot(playerDx,playerDz)<.22&&y<feetY+jumpY+EYE_HEIGHT&&y+item.size.y>feetY+jumpY)return fail('Afaste o personagem da posição de encaixe.');
+ if(rectangleHitsWall(x,z,y,item,ignore,construction))return fail('A peça sobrepõe uma parede ou o limite do terreno.');
  for(const other of movableItems){
   if(other===item||other.animal||!itemEnabled(other))continue;
   if(construction&&linearTypes.has(construction.type)&&other.custom&&isLevelFloor(other.buildType)&&other.group.position.y+other.size.y<=y+.09)continue;
   if(construction&&stairTypes.has(construction.type)&&other.custom&&flatBuildSurface(other.buildType))continue;
   if(construction&&other.custom&&(linearTypes.has(other.buildType)||roofTypes.has(other.buildType))){
-   if(structuralOverlap(construction,structuralRecord(other)))return false;
+   if(structuralOverlap(construction,structuralRecord(other)))return fail(explain?('Encaixe ocupado: '+(catalog[other.buildType]?.name||other.label||'estrutura')+'.'):'');
    continue;
   }
-  if(itemParts(other,(l,r,b,t,n,f)=>x-hw<r-.015&&x+hw>l+.015&&z-hd<f-.015&&z+hd>n+.015&&y<t-.015&&y+item.size.y>b+.015))return false;
+  if(itemParts(other,(l,r,b,t,n,f)=>x-hw<r-.015&&x+hw>l+.015&&z-hd<f-.015&&z+hd>n+.015&&y<t-.015&&y+item.size.y>b+.015))return fail(explain?('Encaixe ocupado: '+(catalog[other.buildType]?.name||other.label||'objeto')+'.'):'');
  }
- return true;
+ return explain?'':true;
 }
 function findACDrop(item){
  cam.getWorldDirection(rayDir);const ax=cam.position.x,az=cam.position.z;let best=null,bestT=5;
@@ -4334,6 +4335,14 @@ function gridBuildPosition(d){
   return p;
  }
  let p=modularPosition(d,gridOrigin(l));
+ if(linearTypes.has(d.type)&&p.y<=.30){
+  // The ray may touch the lip of a path or small platform before the
+  // 1 m grid moves the wall/window to the grass. Resolve its height at
+  // the snapped position; never carry a neighbouring surface's height.
+  const datum=floorDatum(p.x,p.z),top=buildSurface(p.x,p.z,Math.max(p.y,datum)+.12);
+  if(Math.abs(top-datum)<.09)p.y=datum;
+  else if(top<=.30&&top>=datum-.02)p.y=Math.round(top*1000)/1000;
+ }
  if(stairTypes.has(d.type)){
   // Free placement on the ground uses the same wall-face contact as a
   // landing snap, without requiring an upper slab to exist already.
@@ -4724,13 +4733,17 @@ function poolBlocksHeight(x,z,y){
  const pool=customPoolAt(x,z);
  return y<=.29&&inPool(x/scale+375,z/scale+510)||!!pool&&y<=(pool.rim??.045)+.045;
 }
-function buildPlacementValidAtAngle(d,ignore=null,flatSurfaces=null){
+function buildPlacementValidAtAngle(d,ignore=null,flatSurfaces=null,explain=false){
+ const fail=message=>explain?message:false;
  if(village?.player){
   const lot=lotAt(d.x,d.z),extent=rotatedExtent(d.w,d.d,d.angle);
-  if(buildEditSource&&lot?.id!==lotAt(buildEditSource.lastPosition.x,buildEditSource.lastPosition.z)?.id||ignore?.held&&ignore.custom&&lot?.id!==lotAt(ignore.lastPosition.x,ignore.lastPosition.z)?.id)return false;
-  if(sharedBusy||village.refreshNeeded||!village.editable(lot?.id)||!fitsLot(d.x,d.z,extent.x/2,extent.z/2))return false;
+  if(buildEditSource&&lot?.id!==lotAt(buildEditSource.lastPosition.x,buildEditSource.lastPosition.z)?.id||ignore?.held&&ignore.custom&&lot?.id!==lotAt(ignore.lastPosition.x,ignore.lastPosition.z)?.id)return fail('Mantenha a peça no terreno de origem.');
+  if(sharedBusy||village.refreshNeeded)return fail('Sincronizando a vila. Aguarde para continuar.');
+  if(!lot||!fitsLot(d.x,d.z,extent.x/2,extent.z/2))return fail('A peça está fora dos limites do terreno.');
+  if(!village.editable(lot.id))return fail('Você não tem permissão para editar este terreno.');
   const items=movableItems.filter(i=>i.custom&&i!==ignore&&i!==buildEditSource&&!i.editorRemoved&&lotAt(i.animal?i.home.x:i.group.position.x,i.animal?i.home.z:i.group.position.z)?.id===lot.id);
-  if(!isLevelFloor(d.type)&&items.length>=MAX_OBJECTS||catalog[d.type]?.animal&&items.filter(i=>i.animal).length>=MAX_ANIMALS)return false;
+  if(!isLevelFloor(d.type)&&items.length>=MAX_OBJECTS)return fail('Limite de '+MAX_OBJECTS+' objetos neste terreno atingido.');
+  if(catalog[d.type]?.animal&&items.filter(i=>i.animal).length>=MAX_ANIMALS)return fail('Limite de animais neste terreno atingido.');
  }
  if(insertedWindowTypes.has(d.type))return windowPlacementValid(d,ignore);
  if(isBuiltPool(d.type))return poolPlacementValid(d,ignore);
@@ -4739,26 +4752,28 @@ function buildPlacementValidAtAngle(d,ignore=null,flatSurfaces=null){
  if(stairTypes.has(d.type))return stairPlacementValid(d,ignore);
  if(catalog[d.type]?.aquatic)return aquaticZones().some(z=>aquaticFits(d,z));
  const l=lotAt(d.x,d.z),e=rotatedExtent(d.w,d.d,d.angle),hw=e.x/2,hd=e.z/2;
- if(!l||!fitsLot(d.x,d.z,hw,hd)||d.y<-.02||d.y>10)return false;
- if(poolBlocksHeight(d.x,d.z,d.y))return false;
+ if(!l||!fitsLot(d.x,d.z,hw,hd))return fail('A peça está fora dos limites do terreno.');
+ if(d.y<-.02||d.y>10)return fail('Altura de construção inválida.');
+ if(poolBlocksHeight(d.x,d.z,d.y))return fail('A peça está sobre a piscina.');
  const proxy=ignore?{...ignore,size:{x:d.w,y:d.h,z:d.d},yaw:d.angle,holdingYaw:d.angle}:{size:{x:d.w,y:d.h,z:d.d},yaw:d.angle,held:false};
  const elevated=!!catalog[d.type]?.elevated;
- if(!carryWallClear(cam.position.x,cam.position.z,cam.position.y,d.x,d.z,d.y+Math.min(.5,d.h/2)))return false;
+ if(!carryWallClear(cam.position.x,cam.position.z,cam.position.y,d.x,d.z,d.y+Math.min(.5,d.h/2)))return fail('Há uma parede entre você e o encaixe.');
  const linear=linearTypes.has(d.type),upperLinear=linear&&d.y>.30;
  // Slab, floor and thin finish are a shared level. Stair treads and rails
  // are collision geometry, never supports for a new wall or railing.
  if(upperLinear){
   const top=slabFootprintSupport(d,flatSurfaces||floorTargets(ignore));
-  if(top===null||Math.abs(top-d.y)>.016)return false;
+  if(top===null||Math.abs(top-d.y)>.016)return fail('Falta apoio na laje ou no piso superior.');
  }
- if(!validateItemDrop(proxy,d.x,d.z,d.y,0,null,linear?d:null))return false;
+ const drop=validateItemDrop(proxy,d.x,d.z,d.y,0,null,linear?d:null,explain);if(explain?!!drop:!drop)return drop;
  let supports=0;
  for(const dx of [-hw+.02,hw-.02])for(const dz of [-hd+.02,hd-.02]){
-  const x=d.x+dx,z=d.z+dz;if(poolBlocksHeight(x,z,d.y))return false;
+  const x=d.x+dx,z=d.z+dz;if(poolBlocksHeight(x,z,d.y))return fail('Uma parte da peça está sobre a piscina.');
   if(upperLinear||Math.abs(buildSurface(x,z,d.y+.04)-d.y)<.09)supports++;
-  if(linear?structureBands(x,z).some(b=>b.bottom<d.y+d.h-.025&&b.top>d.y+.025):overhead(x,z,d.y)<d.y+d.h-.02)return false;
+  if(linear?structureBands(x,z).some(b=>b.bottom<d.y+d.h-.025&&b.top>d.y+.025):overhead(x,z,d.y)<d.y+d.h-.02)return fail('A altura da peça interfere em uma laje ou cobertura.');
  }
- return elevated?supports>=2:supports===4;
+ if(!(elevated?supports>=2:supports===4))return fail('A base da peça precisa estar apoiada no mesmo nível.');
+ return explain?'':true;
 }
 function windowBuildMessage(d,hit,valid){
  if(valid)return 'Janela encaixada na parede · E para colocar';
@@ -4781,7 +4796,7 @@ function updateBuildAim(){
  }else{d.w=buildGhostWidth;d.d=buildGhostDepth;d.h=buildGhostHeight;ghostBuild.group.visible=!!ghostBuild.group.userData.hasPreviewPosition;buildValid=false}
  ghostBuild.previewMat.color.setHex(buildValid?0x73d9a1:0xf2766c);
  $('buildConfirm').disabled=!buildValid;
- const message=insertedWindowTypes.has(d.type)?windowBuildMessage(d,hit,buildValid) :buildValid?(snapped?'Encaixado automaticamente · E para colocar':catalog[d.type].elevated?'Encaixado · E para colocar':isBuiltPool(d.type)?'Piscina no nível do solo · E para colocar':isLevelFloor(d.type)?'Piso encaixado na superfície · E para colocar':'Posição livre · E para colocar'):catalog[d.type].aquatic?'Mire na água de uma piscina com espaço para o animal.':hit?catalog[d.type].elevated?'Encaixe ocupado. Mire em outra borda ou gire.':isLevelFloor(d.type)?'O piso precisa de uma superfície plana sob toda a peça.':'Sem espaço aqui. Mire em outro ponto.':catalog[d.type].elevated?'Mire no topo de uma parede ou na borda de outro telhado.':isLevelFloor(d.type)?'Mire no chão ou em uma laje plana.':stairTypes.has(d.type)?'Mire na borda da laje para encaixar a escada, ou no chão.':'Mire no chão próximo para posicionar.';
+ const message=insertedWindowTypes.has(d.type)?windowBuildMessage(d,hit,buildValid) :buildValid?(snapped?'Encaixado automaticamente · E para colocar':catalog[d.type].elevated?'Encaixado · E para colocar':isBuiltPool(d.type)?'Piscina no nível do solo · E para colocar':isLevelFloor(d.type)?'Piso encaixado na superfície · E para colocar':'Posição livre · E para colocar'):catalog[d.type].aquatic?'Mire na água de uma piscina com espaço para o animal.':hit?catalog[d.type].elevated?'Encaixe ocupado. Mire em outra borda ou gire.':isLevelFloor(d.type)?'O piso precisa de uma superfície plana sob toda a peça.':linearTypes.has(d.type)?(buildPlacementValidAtAngle(d,null,null,true)||'Sem espaço aqui. Mire em outro ponto.'):'Sem espaço aqui. Mire em outro ponto.':catalog[d.type].elevated?'Mire no topo de uma parede ou na borda de outro telhado.':isLevelFloor(d.type)?'Mire no chão ou em uma laje plana.':stairTypes.has(d.type)?'Mire na borda da laje para encaixar a escada, ou no chão.':'Mire no chão próximo para posicionar.';
  if($('buildStatus').textContent!==message)buildStatus(message);
  const confirm=$('buildConfirm'),label='Colocar '+catalog[d.type].name+(buildValid?'':' · '+message);
  if(confirm.getAttribute('aria-label')!==label){confirm.setAttribute('aria-label',label);confirm.title=label+' (E)';}

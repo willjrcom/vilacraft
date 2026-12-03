@@ -243,3 +243,45 @@ test('integrated sinks have recessed bowls, matching kitchen counter heights, an
   }
  }
 });
+
+test('complete wall-window module places without a host on dry grass next to path and pool',()=>{
+ const c=context();
+ Object.assign(c,{builtPoolBounds:[],buildWater:new T.MeshStandardMaterial({transparent:true}),heldItem:null,
+  carryWallClear:()=>true,structuralSupport:(x,z,base)=>base,overhead:()=>Infinity});
+ Object.assign(c.catalog,{pool:{name:'Piscina',cat:'pools'},window:{name:'Janela com parede',cat:'windows'},widewindow:{name:'Janela panorâmica com parede',cat:'windows'},raisedfloor:{name:'Plataforma',cat:'floors'},path:{name:'Caminho de jardim',cat:'floors'}});
+ vm.runInContext(cut('isBuiltPool','floorIndex')+cut('buildSurface','aquaticZones')+cut('gridBuildPosition','smartBuildSnap')+cut('buildPlacementValid','updateBuildAim'),c);
+ const pool=c.add({type:'pool',x:-2,z:0,w:2,d:3,h:1.4,y:c.poolBase(1.4),angle:0,color:0x77bbee});pool.structure=true;c.builtPoolBounds.push(c.poolBounds(pool));
+ c.add({type:'path',x:.5,z:.5,w:1,d:1,h:.05,y:-.006,angle:0,color:0xaaaaaa}).structure=true;
+ const window={type:'window',x:.5,z:0,w:1,d:.18,h:2.65,y:.009,angle:0,color:0xeeeeee};
+ assert.ok(c.buildPlacementValid(window),'a standalone wall-window needs no existing wall');
+ assert.ok(c.buildPlacementValid({...window,type:'widewindow',x:1,w:2}),'panoramic wall-window also places independently');
+ assert.equal(c.buildPlacementValid({...window,x:-2}),false,'water remains blocked');
+ // Ray hits a low platform close to a grid border, but the snapped
+ // module is completely on dry, unobstructed ground. The old height
+ // survived the snap and the support test incorrectly rejected it.
+ c.add({type:'raisedfloor',x:.5,z:.8,w:1,d:1,h:.18,y:0,angle:0,color:0xaaaaaa}).structure=true;
+ const raw={...window,z:.4,y:c.buildSurface(.5,.4,.3)};
+ near(raw.y,.18);
+ const stale=snap.modularPosition(raw,{x:0,z:0});
+ assert.equal(c.buildPlacementValid(stale),false,'reproduces the previous false rejection');
+ const placed=c.gridBuildPosition(raw);
+ near(placed.x,.5);near(placed.z,0);near(placed.y,.009);
+ assert.ok(c.buildPlacementValid(placed),'snapped height agrees with physical support');
+ assert.equal(c.buildPlacementValidAtAngle(placed,null,null,true),'');
+});
+
+test('wall-window preview explains actual blockers instead of reporting all of them as occupied space',()=>{
+ const c=context();
+ Object.assign(c,{heldItem:null,isBuiltPool:()=>false,carryWallClear:()=>true,overhead:()=>Infinity,sharedBusy:false,MAX_OBJECTS:512,MAX_ANIMALS:24,village:{player:{id:'p'},editable:()=>true,refreshNeeded:false}});
+ c.catalog.wall.name='Parede';
+ vm.runInContext(cut('buildPlacementValid','updateBuildAim'),c);
+ const win={type:'window',x:.5,z:0,w:1,d:.18,h:2.65,y:0,angle:0,color:0xeeeeee};
+ const explain=d=>c.buildPlacementValidAtAngle(d,null,null,true);
+ assert.equal(explain(win),'');
+ c.village.refreshNeeded=true;assert.match(explain(win),/Sincronizando/);c.village.refreshNeeded=false;
+ c.village.editable=()=>false;assert.match(explain(win),/permissão/);c.village.editable=()=>true;
+ c.MAX_OBJECTS=0;assert.match(explain(win),/Limite de 0 objetos/);c.MAX_OBJECTS=512;
+ c.customPoolAt=()=>({rim:.045});assert.match(explain(win),/piscina/);c.customPoolAt=()=>null;
+ c.add({...win,type:'wall'});assert.match(explain(win),/Encaixe ocupado: Parede/);
+ assert.equal(c.buildPlacementValid(win),false);
+});
