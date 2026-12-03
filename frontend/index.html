@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="vilacraft-build" content="__BUILD_ID__"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#18232a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="VilaCraft"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./assets/vilacraft-192.png"><link rel="icon" type="image/svg+xml" href="./assets/vilacraft-logo.svg"><meta name="description" content="Construa, explore e jogue junto no VilaCraft. Crie sua casa e convide seus amigos."><meta property="og:type" content="website"><meta property="og:title" content="VilaCraft — Sua vila, suas regras"><meta property="og:description" content="Construa sua casa, explore a vila e jogue com seus amigos."><meta property="og:image" content="__VILACRAFT_BASE__/assets/vilacraft-share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="__VILACRAFT_BASE__/"><meta name="twitter:card" content="summary_large_image"><title>VilaCraft</title><style>
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="vilacraft-build" content="__BUILD_ID__"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#18232a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="VilaCraft"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./assets/vilacraft-192.png"><link rel="icon" type="image/svg+xml" href="./assets/vilacraft-logo.svg"><meta name="description" content="Construa, explore e jogue junto no VilaCraft. Crie sua casa e convide seus amigos."><meta property="og:type" content="website"><meta property="og:title" content="VilaCraft — Sua vila, suas regras"><meta property="og:description" content="Construa sua casa, explore a vila e jogue com seus amigos."><meta property="og:image" content="__VILACRAFT_BASE__/assets/vilacraft-share-v2.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="__VILACRAFT_BASE__/"><meta name="twitter:card" content="summary_large_image"><title>VilaCraft</title><style>
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{margin:0;background:#18232a;color:#fff;font:14px system-ui,sans-serif}
 #view{position:fixed;inset:0;overflow:hidden;width:100%;height:100%;height:100dvh}#view canvas{display:block}
@@ -354,6 +354,20 @@ body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#
 .selfie-pose-menu button[aria-pressed=true]{background:#cfe5d2;color:#17352c}
 @media(max-height:380px){.selfie-pose-menu{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px}.selfie-pose-menu button{min-height:28px;padding:3px;font-size:11px}.selfie-bottom{gap:3px}}
 
+
+.friend-share{margin-bottom:14px}.friend-share #shareVillage{width:100%}
+#wardrobeDialog{height:min(520px,calc(100dvh - 22px))}
+.wardrobe-layout{flex:1;min-height:0;overflow:hidden;grid-template-columns:minmax(120px,.8fr) minmax(0,1.4fr)}
+.wardrobe-preview{min-height:0;height:100%;align-content:center}
+.wardrobe-preview canvas{width:100%;height:100%;max-height:none;object-fit:contain}
+.wardrobe-controls{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;padding-right:4px}
+#wardrobeOptions{grid-template-columns:repeat(auto-fill,minmax(83px,1fr));gap:6px}
+#wardrobeOptions button{min-width:0;min-height:0;padding:5px;display:flex;flex-direction:column;text-align:center;gap:3px;font-size:10px}
+#wardrobeOptions canvas{width:100%;height:auto;aspect-ratio:1;border-radius:6px}
+#wardrobeOptions button span{line-height:1.15}
+@media(max-width:500px) and (orientation:portrait){.wardrobe-layout{grid-template-columns:minmax(105px,.85fr) minmax(0,1.15fr)}#wardrobeOptions{grid-template-columns:repeat(auto-fill,minmax(67px,1fr))}}
+@media(max-height:460px) and (orientation:landscape){#wardrobeDialog{height:calc(100dvh - 12px)}.wardrobe-preview canvas{max-height:none}#wardrobeOptions{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}}
+
 </style>
 <div id="view"></div>
 <section id="startMenu" aria-label="Menu inicial">
@@ -368,7 +382,7 @@ body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#
 <div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint" style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><button id="startClaim" style="width:100%;margin-top:6px">Ver mapa de terrenos</button></div>
 <button id="appUpdate" hidden style="width:100%;margin-bottom:8px">Atualizar VilaCraft</button><button id="appRetry" hidden style="width:100%;margin-bottom:8px">Tentar novamente</button><button id="installApp" hidden style="width:100%;margin-bottom:8px">Instalar VilaCraft</button><button id="offlineStart" hidden style="width:100%;margin-bottom:9px">Jogar localmente</button>
 <div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startLogout">Sair <span aria-hidden="true">↗</span></button></div>
-<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.18</div>
+<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.19</div>
  </div>
 </section>
 <div id="panel" aria-label="Visualização do projeto">
@@ -506,13 +520,14 @@ body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#
   </div>
  </div></div></section>
  <section id="friendsPanel" class="profile-panel" role="tabpanel" aria-labelledby="friendsTab" hidden>
+  <div class="profile-block friend-share"><h3>Convide quem você conhece</h3><p>Compartilhe sua vila com amigos e familiares.</p><button id="shareVillage" class="profile-primary" type="button">Compartilhar vila</button></div>
   <div class="profile-summary"><h3>Amigos da sua vila</h3><span id="onlineCount" class="profile-badge">0 online</span></div>
   <p>Adicione amigos, aceite convites e veja quem está online. Gerencie o acesso de cada amigo e aceite convites de construção.</p>
   <label class="profile-field">Visitas ao seu terreno<select id="visitMode"><option value="open">Todos os moradores</option><option value="invited">Somente pessoas autorizadas</option></select></label><div id="villagePermissions"></div><div id="villagePlayers"></div>
 
  </section>
  <section id="villaPanel" class="profile-panel" role="tabpanel" aria-labelledby="villaTab" hidden>
-  <div class="profile-block villa-layout"><div class="villa-image"><h3>Seu terreno</h3><canvas id="villaPreview" width="480" height="220" aria-label="Vista 3D do seu terreno" style="width:100%;border-radius:12px;background:#29434b"></canvas></div><div class="villa-options"><p id="myPlot"></p><button id="claimPlot" class="profile-primary">Escolher terreno</button><button id="releasePlot" hidden style="width:100%;margin-top:8px;color:#ffb6ad">Abandonar terreno</button><div style="margin-top:10px"><h3>Convide quem você conhece</h3><p>Compartilhe o link privado da sua vila para que amigos e familiares possam entrar.</p><button id="shareVillage" class="profile-primary">Compartilhar vila</button></div></div></div>
+  <div class="profile-block villa-layout"><div class="villa-image"><h3>Seu terreno</h3><canvas id="villaPreview" width="480" height="220" aria-label="Vista 3D do seu terreno" style="width:100%;border-radius:12px;background:#29434b"></canvas></div><div class="villa-options"><p id="myPlot"></p><button id="claimPlot" class="profile-primary">Escolher terreno</button><button id="releasePlot" hidden style="width:100%;margin-top:8px;color:#ffb6ad">Abandonar terreno</button></div></div>
  </section>
  <section id="localProfile" class="profile-panel" hidden><h3>Modo local</h3><p>Você está jogando neste aparelho. Volte ao menu principal para continuar ou entrar em uma conta.</p></section>
  </div>
@@ -589,7 +604,7 @@ body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#
  }
 })();
 </script><script type="importmap">{"imports":{"three":"./vendor/three.module.js?v=__BUILD_ID__"}}</script><script type="module">
-import {loadCharacterModels,composeCharacter} from './character-models.js?v=__BUILD_ID__';import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseWallSnap} from './construction-snap.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit} from './outfits.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
+import {loadCharacterModels,composeCharacter} from './character-models.js?v=__BUILD_ID__';import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseWallSnap} from './construction-snap.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
 const $=id=>document.getElementById(id),scene=new T.Scene();scene.background=new T.Color(0xd4e5ef);let r;try{r=new T.WebGLRenderer({antialias:true})}catch(error){$("err").textContent="O navegador não conseguiu iniciar o 3D. Abra em uma versão atual do Chrome, Edge ou Safari com WebGL habilitado.";$("startStatus").textContent=$("err").textContent;throw error;}r.setSize(innerWidth,innerHeight);const touchDevice=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&matchMedia('(max-width:1100px)').matches);r.setPixelRatio(Math.min(devicePixelRatio,touchDevice?1.25:1.75));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;r.outputColorSpace=T.SRGBColorSpace;$('view').appendChild(r.domElement);$('err').remove();const cam=new T.PerspectiveCamera(55,innerWidth/innerHeight,.05,500);const orbit=new OrbitControls(cam,r.domElement);orbit.enableDamping=true;orbit.zoomToCursor=true;const ambientLight=new T.HemisphereLight(0xf8faff,0xd2c3ad,1.65);scene.add(ambientLight);const sun=new T.DirectionalLight(0xfff1dd,2.6);sun.position.set(-12,27,14);sun.castShadow=true;sun.shadow.mapSize.set(touchDevice?1024:2048,touchDevice?1024:2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:24,bottom:-24,near:.5,far:70});sun.shadow.bias=-.0002;sun.shadow.normalBias=.025;scene.add(sun);const fill=new T.DirectionalLight(0xe5efff,.45);fill.position.set(10,12,-10);scene.add(fill);
 let originalHouse=true;const houseRoot=new T.Group();scene.add(houseRoot);const levels=[new T.Group(),new T.Group()],roof=new T.Group(),outside=new T.Group();houseRoot.add(...levels,roof,outside);const walls=[],solids=[],openingGroups=[],doorLintels=[],originalDoorItems=[],furnitureObstacles=[],structuralSurfaces=[],mountWalls=[];let furnitureVisible=true;const HOUSE_BASE=.12, LEVEL_HEIGHT=2.9, EYE_HEIGHT=1.52, PLAYER_BODY=1.38, CROUCH_BODY=1.10;const scale=.0335;const X=x=>(x-375)*scale,Z=z=>(z-510)*scale;const STAIR={lowerX:390,upperX:381,half:13,steps:16,holeLeft:381,holeRight:454,top:392,holeBottom:535};
 let solariumMode=true;
@@ -4357,23 +4372,25 @@ function makePlayerAvatar(data){
  }
  const metalMat=new T.MeshStandardMaterial({color:0xc4a45b,metalness:.65,roughness:.35}),clearMat=new T.MeshStandardMaterial({color:0xd3ddd8});for(const [group,frame] of [[aviator,metalMat],[clear,clearMat]]){shape(new T.BoxGeometry(.045,.009,.012),frame,0,1.515,-.213,group);for(const side of [-1,1]){const rim=shape(new T.TorusGeometry(.052,.006,8,18),frame,side*.075,1.515,-.212,group);rim.scale.set(1,group===aviator?.78:1,1)}}
  for(const side of [-1,1])ell(skin,side*.175,1.48,0,.037,.063,.035);
+ const jewelry=new T.MeshStandardMaterial({color:0xd2aa59,metalness:.6,roughness:.3}),stud=new T.Group(),hoop=new T.Group(),drop=new T.Group();legacy.add(stud,hoop,drop);
+ for(const side of [-1,1]){const x=side*.177;ell(jewelry,x,1.46,-.015,.015,.015,.015,stud);const ring=shape(new T.TorusGeometry(.027,.006,6,16),jewelry,x,1.44,-.015,hoop);ring.rotation.y=Math.PI/2;ell(jewelry,x,1.425,-.015,.013,.03,.013,drop)}
  const nose=ell(skin,0,1.465,-.165,.029,.041,.039);
  const faceGeometry=new T.BufferGeometry(),vertices=[],uvs=[],indices=[],rings=12,segments=48;
  for(let r=0;r<=rings;r++){const radius=r/rings;for(let j=0;j<=segments;j++){const angle=j*2*Math.PI/segments,u=radius*Math.cos(angle),v=radius*Math.sin(angle);vertices.push(.16*u,.175*v,.17*Math.sqrt(Math.max(.02,1-(.16/.177)**2*u*u-(.175/.205)**2*v*v))+.008);uvs.push((u+1)/2,(v+1)/2);if(r<rings&&j<segments){const a=r*(segments+1)+j,b=a+segments+1;indices.push(a,b,a+1,a+1,b,b+1)}}}
  faceGeometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));faceGeometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));faceGeometry.setIndex(indices);faceGeometry.computeVertexNormals();
  const face=new T.Mesh(faceGeometry,new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide,toneMapped:false}));face.position.set(0,1.48,0);face.rotation.y=Math.PI;face.visible=false;legacy.add(face);
  // Minimal 3D face, forward is local -Z, matching the walk camera.
- const eyes=[];for(const x of [-.065,.065])eyes.push(shape(new T.SphereGeometry(.022,8,6),glassesMat,x,1.51,-.17));
+ const eyeMat=new T.MeshStandardMaterial({color:0x20252a}),eyes=[];for(const x of [-.065,.065])eyes.push(shape(new T.SphereGeometry(.022,8,6),eyeMat,x,1.51,-.17));
  const limbs=[],calves=[],sleeves=[];
  for(const side of [-1,1]){
   const leg=new T.Group();leg.position.set(side*.11,.67,0);legacy.add(leg);ell(pants,0,-.16,0,.09,.20,.093,leg);calves.push(ell(pants,0,-.40,0,.073,.18,.078,leg));ell(shoe,0,-.61,-.034,.09,.065,.145,leg);
   const arm=new T.Group();arm.position.set(side*.245,1.22,0);legacy.add(arm);ell(shirt,0,-.06,0,.087,.13,.09,arm);sleeves.push(ell(skin,0,-.24,0,.057,.16,.058,arm));ell(skin,0,-.40,0,.063,.072,.05,arm);limbs.push(leg,arm);
  }
- const avatar={root,body,legacy,limbs,face,eyes,nose,color:shirt,avatarVersion:-1,alive:true,modern:null,style:{skin,pants,hair,capMat,shortHair,longHair,curlyHair,cap,beanie,hood,jacket,round,square,sunglasses,aviator,clear,calves,sleeves}};
+ const avatar={root,body,legacy,limbs,face,eyes,nose,color:shirt,avatarVersion:-1,alive:true,modern:null,style:{skin,pants,hair,capMat,shortHair,longHair,curlyHair,cap,beanie,hood,jacket,round,square,sunglasses,aviator,clear,stud,hoop,drop,jewelry,glassesMat,metalMat,clearMat,lensMat,calves,sleeves}};
  applyAvatarOutfit(avatar,data.outfit,data.color);
  avatar.ready=loadCharacterModels().then(models=>{
   if(!avatar.alive)return;const modern=composeCharacter(models);if(!avatar.alive)return;avatar.modern=modern;body.add(modern.model);legacy.visible=false;
-  for(const node of [cap,beanie,round,square,sunglasses,aviator,clear]){modern.head.add(node);node.position.set(0,-.8626,0);node.rotation.y=Math.PI;node.scale.setScalar(.62)}
+  for(const node of [cap,beanie,round,square,sunglasses,aviator,clear,stud,hoop,drop]){modern.head.add(node);node.position.set(0,-.8626,0);node.rotation.y=Math.PI;node.scale.setScalar(.62)}
   modern.head.add(face);face.position.set(0,.065,.06);face.rotation.set(0,0,0);face.scale.set(.56,.62,.56);
   modern.appearance(normalizeOutfit(avatar.appearance),avatar.color.color.getHex());
   if(typeof wardrobeModel!=='undefined'&&wardrobeModel===avatar&&$('wardrobeDialog').open){renderWardrobeOptions();renderWardrobePreview()}
@@ -4386,7 +4403,7 @@ function applyAvatarOutfit(avatar,value,shirtColor){
  s.pants.color.setHex(o.pantsColor);s.hair.color.setHex(o.hairColor);s.capMat.color.setHex(o.hatColor);
  s.shortHair.visible=o.hair!=='bald'&&o.hat==='none';s.longHair.visible=o.hair==='long';s.curlyHair.visible=o.hair==='curly'&&o.hat==='none';s.cap.visible=o.hat==='cap';s.beanie.visible=o.hat==='beanie';
  s.hood.visible=o.shirt==='hoodie';s.jacket.visible=o.shirt==='jacket';
- s.round.visible=o.glasses==='round';s.square.visible=o.glasses==='square';s.sunglasses.visible=o.glasses==='sunglasses';s.aviator.visible=o.glasses==='aviator';s.clear.visible=o.glasses==='clear';
+ s.round.visible=o.glasses==='round';s.square.visible=o.glasses==='square';s.sunglasses.visible=o.glasses==='sunglasses';s.aviator.visible=o.glasses==='aviator';s.clear.visible=o.glasses==='clear';s.stud.visible=o.earrings==='stud';s.hoop.visible=o.earrings==='hoop';s.drop.visible=o.earrings==='drop';s.jewelry.color.setHex(o.earringsColor);for(const mat of [s.glassesMat,s.metalMat,s.clearMat,s.lensMat])mat.color.setHex(o.glassesColor);
  for(const calf of s.calves){calf.material=o.pants==='shorts'?s.skin:s.pants;calf.scale.x=o.pants==='jogger'?.09:.073;calf.scale.z=o.pants==='jogger'?.09:.078}
  for(const sleeve of s.sleeves)sleeve.material=o.shirt==='tee'?s.skin:avatar.color;
 }
@@ -4465,26 +4482,46 @@ function wardrobePlayer(){
  try{const local=JSON.parse(localStorage.getItem('vilacraft-local-outfit')||'null');if(local)return local}catch{}
  return {color:DEFAULT_SHIRT,outfit:DEFAULT_OUTFIT};
 }
-function renderWardrobePreview(){
+function renderWardrobePreview(targetCanvas=null,previewTab=null){
  if(!wardrobeModel)return;
  applyAvatarOutfit(wardrobeModel,wardrobeDraft,wardrobeTop);
- const canvas=$('wardrobeCanvas'),ctx=canvas.getContext('2d'),source=r.domElement;
- const faceFocus=['hair','hat','glasses'].includes(wardrobeTab),footFocus=wardrobeTab==='shoes',distance=faceFocus?1.2:footFocus?1.8:3.3,targetY=faceFocus?1.49:footFocus?.24:.85;wardrobeCamera.position.set(Math.sin(wardrobeAngle)*distance,targetY+(faceFocus?.03:.15),-Math.cos(wardrobeAngle)*distance);wardrobeCamera.lookAt(0,targetY,0);
- // Render one frame into the existing renderer, then crop its centered portrait.
+ const canvas=targetCanvas||$('wardrobeCanvas'),ctx=canvas.getContext('2d'),source=r.domElement;
+ const thumbnail=!!targetCanvas,head=thumbnail&&['hair','hat','glasses','earrings'].includes(previewTab),feet=thumbnail&&previewTab==='shoes',shirt=thumbnail&&previewTab==='shirt',pants=thumbnail&&previewTab==='pants';
+ const distance=head?1.15:feet?1.55:shirt?1.8:pants?2.0:3.3,targetY=head?1.49:feet?.22:shirt?1.03:pants?.47:.85,angle=thumbnail?0:wardrobeAngle;
+ wardrobeCamera.position.set(Math.sin(angle)*distance,targetY+(head?.03:.10),-Math.cos(angle)*distance);wardrobeCamera.lookAt(0,targetY,0);
  const width=Math.min(source.width,source.height*canvas.width/canvas.height),height=Math.min(source.height,source.width*canvas.height/canvas.width);
- wardrobeCamera.aspect=source.width/source.height;wardrobeCamera.fov=2*Math.atan(Math.tan(34*Math.PI/360)*source.height/height)*180/Math.PI;wardrobeCamera.updateProjectionMatrix();r.render(wardrobeScene,wardrobeCamera);
- ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,(source.width-width)/2,(source.height-height)/2,width,height,0,0,canvas.width,canvas.height);
-}
-function renderWardrobeOptions(){
- const tabs=$('wardrobeTabs'),options=$('wardrobeOptions'),cat=OUTFITS[wardrobeTab];tabs.replaceChildren();options.replaceChildren();
- for(const [key,c] of Object.entries(OUTFITS)){const btn=document.createElement('button');btn.type='button';btn.textContent=c.label;btn.setAttribute('aria-pressed',String(key===wardrobeTab));btn.onclick=()=>{wardrobeTab=key;renderWardrobeOptions()};tabs.append(btn)}
- $('wardrobeCategory').textContent=cat.label;
- const chosen=wardrobeDraft[wardrobeTab],optionTab=wardrobeTab;
- for(const [key,label] of cat.items){const btn=document.createElement('button'),preview=document.createElement('canvas'),caption=document.createElement('span');btn.type='button';preview.width=72;preview.height=90;preview.setAttribute('aria-hidden','true');caption.textContent=label;btn.append(preview,caption);btn.setAttribute('aria-pressed',String(chosen===key));btn.onclick=()=>{wardrobeDraft[optionTab]=key;renderWardrobeOptions();renderWardrobePreview()};options.append(btn);
-  if(wardrobeModel&&wardrobeScene){wardrobeDraft[optionTab]=key;renderWardrobePreview();preview.getContext('2d').drawImage($('wardrobeCanvas'),optionTab==='shirt'?35:0,optionTab==='shirt'?45:0,optionTab==='shirt'?170:240,optionTab==='shirt'?190:300,0,0,preview.width,preview.height)}
+ wardrobeCamera.aspect=source.width/source.height;wardrobeCamera.fov=2*Math.atan(Math.tan(34*Math.PI/360)*source.height/height)*180/Math.PI;wardrobeCamera.updateProjectionMatrix();
+ let restore=()=>{},hidden=[];
+ if(thumbnail&&wardrobeModel.modern&&(shirt||pants||feet)){
+  const slot=shirt?'Body':pants?'Legs':'Feet';restore=wardrobeModel.modern.isolatePart(slot);
+  for(const item of [wardrobeModel.face,wardrobeModel.style.cap,wardrobeModel.style.beanie,wardrobeModel.style.round,wardrobeModel.style.square,wardrobeModel.style.sunglasses,wardrobeModel.style.aviator,wardrobeModel.style.clear,wardrobeModel.style.stud,wardrobeModel.style.hoop,wardrobeModel.style.drop])if(item){hidden.push([item,item.visible]);item.visible=false}
  }
- wardrobeDraft[optionTab]=chosen;if(wardrobeModel&&wardrobeScene)renderWardrobePreview();
- $('wardrobeColorRow').hidden=!cat.color;if(cat.color)$('wardrobeColor').value='#'+(cat.color==='color'?wardrobeTop:wardrobeDraft[cat.color]).toString(16).padStart(6,'0');
+ try{r.render(wardrobeScene,wardrobeCamera);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,(source.width-width)/2,(source.height-height)/2,width,height,0,0,canvas.width,canvas.height)}finally{restore();for(const [item,visible] of hidden)item.visible=visible}
+}
+let wardrobeOptionsRender=0;
+function renderWardrobeOptions(){
+ const tabs=$('wardrobeTabs'),options=$('wardrobeOptions'),cat=OUTFITS[wardrobeTab],optionTab=wardrobeTab,token=++wardrobeOptionsRender;tabs.replaceChildren();options.replaceChildren();
+ for(const [key,c] of Object.entries(OUTFITS)){const btn=document.createElement('button');btn.type='button';btn.textContent=c.label;btn.setAttribute('aria-pressed',String(key===optionTab));btn.onclick=()=>{wardrobeTab=key;renderWardrobeOptions()};tabs.append(btn)}
+ $('wardrobeCategory').textContent=cat.label;
+ const colorKey=cat.color,currentColor=colorKey==='color'?wardrobeTop:wardrobeDraft[colorKey],cards=[];
+ for(const preset of wardrobePresets(optionTab)){
+  const {id,label,color}=preset,btn=document.createElement('button'),preview=document.createElement('canvas'),caption=document.createElement('span');btn.type='button';preview.width=140;preview.height=140;preview.setAttribute('aria-hidden','true');btn.setAttribute('aria-label',label);caption.textContent=label;btn.append(preview,caption);btn.setAttribute('aria-pressed',String(wardrobeDraft[optionTab]===id&&(color===undefined||color===currentColor)));
+  btn.onclick=()=>{wardrobeDraft[optionTab]=id;if(color!==undefined&&colorKey){if(colorKey==='color')wardrobeTop=color;else wardrobeDraft[colorKey]=color}renderWardrobeOptions();renderWardrobePreview()};options.append(btn);cards.push({preset,preview});
+ }
+ $('wardrobeColorRow').hidden=!colorKey;if(colorKey)$('wardrobeColor').value='#'+currentColor.toString(16).padStart(6,'0');
+ if(!wardrobeModel?.modern||!wardrobeScene)return;
+ let index=0;
+ const drawBatch=()=>{
+  if(token!==wardrobeOptionsRender||!wardrobeModel?.modern||!wardrobeScene)return;
+  const savedChoice=wardrobeDraft[optionTab],savedTop=wardrobeTop,savedColor=colorKey&&colorKey!=='color'?wardrobeDraft[colorKey]:null;
+  try{for(let n=0;n<3&&index<cards.length;n++,index++){
+   const {preset,preview}=cards[index];wardrobeDraft[optionTab]=preset.id;
+   if(preset.color!==undefined&&colorKey){if(colorKey==='color')wardrobeTop=preset.color;else wardrobeDraft[colorKey]=preset.color}
+   renderWardrobePreview(preview,optionTab);
+  }}finally{wardrobeDraft[optionTab]=savedChoice;wardrobeTop=savedTop;if(colorKey&&colorKey!=='color')wardrobeDraft[colorKey]=savedColor;renderWardrobePreview()}
+  if(index<cards.length)requestAnimationFrame(drawBatch);
+ };
+ requestAnimationFrame(drawBatch);
 }
 function openWardrobe(onboarding=false){
  if($('wardrobeDialog').open)return;
@@ -4548,7 +4585,7 @@ function refreshOnlinePlayers(){
   else action('Adicionar',()=>village.friend(p.username,'invite'));
   if(relation==='accepted'){const btn=document.createElement('button');btn.textContent='Acessos';btn.onclick=()=>openFriendAccess(p.username);actions.append(btn)}row.append(avatar,info,actions);root.append(row);
  }
- if(!others.length)root.textContent='Ainda não há outros moradores. Convide seus amigos na aba Minha vila.';
+ if(!others.length)root.textContent='Ainda não há outros moradores. Convide seus amigos na aba Meus amigos.';
  $('onlineCount').textContent=(onlinePlayers.length+1)+' online';
  const btn=$('villageBtn'),p=village.player,icon=document.createElement('span');icon.className='profile-pill-avatar';icon.textContent=profileInitial(p.name);
  if(p.hasAvatar){const img=document.createElement('img');img.alt='';img.src=avatarURL(p.id,p.avatarVersion);img.onerror=()=>img.replaceWith(icon);btn.replaceChildren(img)}else btn.replaceChildren(icon);

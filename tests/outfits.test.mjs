@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {OUTFITS,DEFAULT_OUTFIT,normalizeOutfit} from '../frontend/outfits.js';
+import {OUTFITS,DEFAULT_OUTFIT,normalizeOutfit,wardrobePresets} from '../frontend/outfits.js';
 
 test('wardrobe catalog contains every requested category',()=>{
- assert.deepEqual(Object.keys(OUTFITS),['shirt','pants','shoes','hair','hat','glasses']);
+ assert.deepEqual(Object.keys(OUTFITS),['shirt','pants','shoes','hair','hat','glasses','earrings']);
  for(const category of Object.values(OUTFITS))assert.ok(category.items.length>=3);
 });
 test('appearance normalization only allows catalog items and valid colors',()=>{
@@ -19,4 +19,17 @@ test('wardrobe is integrated with onboarding, the closet and avatar rendering',(
  assert.match(html,/target\?\.item\?\.buildType==='wardrobe'/);
  assert.match(html,/village\.outfit\(wardrobeDraft,wardrobeTop\)/);
  assert.match(html,/applyAvatarOutfit\(remote,member\.outfit,member\.color\)/);
+});
+
+test('presets offer varied colors using supported and persistable models',()=>{
+ const shirts=wardrobePresets('shirt'),pants=wardrobePresets('pants'),hair=wardrobePresets('hair');
+ assert.ok(shirts.length>=20);assert.equal(pants.filter(p=>p.id==='shorts').length,10);assert.equal(pants.filter(p=>p.id!=='shorts').length,10);assert.ok(hair.length>=20);
+ for(const [category,presets] of [['shirt',shirts],['pants',pants],['hair',hair]])for(const p of presets){assert.ok(OUTFITS[category].items.some(([id])=>id===p.id));if(p.color!==undefined)assert.ok(Number.isInteger(p.color)&&p.color>=0&&p.color<=0xffffff)}
+});
+
+test('accessories and their colors support old and new appearances',()=>{
+ const o=normalizeOutfit({shoes:'sandals',shoesColor:0,glasses:'round',glassesColor:0x123456,earrings:'hoop',earringsColor:0});
+ assert.equal(o.shoes,'sandals');assert.equal(o.shoesColor,0);assert.equal(o.glassesColor,0x123456);assert.equal(o.earrings,'hoop');assert.equal(o.earringsColor,0);
+ assert.equal(normalizeOutfit({}).earrings,'none');
+ for(const c of ['shoes','glasses','earrings'])assert.ok(wardrobePresets(c).some(p=>Number.isInteger(p.color)));
 });

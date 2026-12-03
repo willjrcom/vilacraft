@@ -33,11 +33,13 @@ export function composeCharacter(models){
   const body=({hoodie:'hoodie',jacket:'worker',tank:'beach',blouse:'long',formal:'femaleFormal',punk:'malePunk',work:'femaleWorker'})[o.shirt]||'casual';
   const legs=({shorts:'beach',jogger:'hoodie',formal:'maleSuit',punk:'femalePunk',work:'femaleWorker'})[o.pants]||'casual';
   const head=({long:'long',curly:'hoodie',ponytail:'femaleWorker',styled:'femaleFormal',punk:'malePunk'})[o.hair]||'casual';
-  const feet=({formal:'maleSuit',boots:'femaleWorker',summer:'beach'})[o.shoes]||'casual';
+  const feet=({formal:'maleSuit',boots:'femaleWorker',summer:'beach',flipflops:'beach',sandals:'beach'})[o.shoes]||'casual';
   const active=new Set([body+':Body',legs+':Legs',head+':Head',feet+':Feet']);
   for(const key of active){const [name,slot]=key.split(':');ensurePart(name,slot)}
-  for(const [key,part] of Object.entries(slots))if(part){part.visible=active.has(key);if(part.visible)part.traverse(mesh=>{if(!mesh.isMesh)return;for(const mat of (Array.isArray(mesh.material)?mesh.material:[mesh.material])){if(!mat?.color)continue;const name=mat.name||'';if(key.endsWith(':Body')&&!/skin|eye|hair/i.test(name))mat.color.setHex(shirtColor);if(key.endsWith(':Legs')&&!/skin|eye|hair/i.test(name))mat.color.setHex(o.pantsColor);if(key.endsWith(':Head')&&(/hair/i.test(name)||head==='femaleWorker'&&/^(DarkBrown|Brown)$/.test(name)||head==='femaleFormal'&&name==='Brown'||head==='malePunk'&&/^Red/.test(name))){mat.visible=o.hair!=='bald';mat.color.setHex(o.hairColor)}}})}
+  for(const [key,part] of Object.entries(slots))if(part){part.visible=active.has(key);if(part.visible)part.traverse(mesh=>{if(!mesh.isMesh)return;for(const mat of (Array.isArray(mesh.material)?mesh.material:[mesh.material])){if(!mat?.color)continue;const name=mat.name||'';if(key.endsWith(':Body')&&!/skin|eye|hair/i.test(name))mat.color.setHex(shirtColor);if(key.endsWith(':Legs')&&!/skin|eye|hair/i.test(name))mat.color.setHex(o.pantsColor);if(key.endsWith(':Feet')&&!/skin|eye|hair/i.test(name))mat.color.setHex(o.shoesColor??0x343e47);if(key.endsWith(':Head')&&(/hair/i.test(name)||head==='femaleWorker'&&/^(DarkBrown|Brown)$/.test(name)||head==='femaleFormal'&&name==='Brown'||head==='malePunk'&&/^Red/.test(name))){mat.visible=o.hair!=='bald';mat.color.setHex(o.hairColor)}}})}
  }
+ // Render a garment on its own for a catalog thumbnail, restoring the avatar afterwards.
+ function isolatePart(slot){const visibility=[],materials=new Map();for(const [key,part] of Object.entries(slots)){if(!part)continue;visibility.push([part,part.visible]);if(!key.endsWith(':'+slot))part.visible=false;else if(part.visible)part.traverse(mesh=>{if(!mesh.isMesh)return;for(const mat of (Array.isArray(mesh.material)?mesh.material:[mesh.material]))if(mat&&/skin/i.test(mat.name||'')){if(!materials.has(mat))materials.set(mat,mat.visible);mat.visible=false}})}return ()=>{for(const [part,visible] of visibility)part.visible=visible;for(const [mat,visible] of materials)mat.visible=visible}}
  // Reset pose bones before evaluating animation so offsets never accumulate.
  const poseBones=[...bones].filter(([name])=>/^(UpperArm|LowerArm|Wrist|Index[1-4]|Middle[1-4]|Thumb[1-3])\.?[LR]$/.test(name));
  const rest=new Map(poseBones.map(([name,bone])=>[name,bone.quaternion.clone()]));
@@ -49,5 +51,5 @@ export function composeCharacter(models){
   if(id===5){turn('UpperArm.R',0,0,-1.65);turn('LowerArm.R',0,0,-.8);turn('Wrist.R',0,.3,0);turn('Thumb1.R',0,0,.8);turn('Index1.R',0,0,-.18);turn('Middle1.R',0,0,.18)}
   if(id===6){turn('UpperArm.L',0,0,1.05);turn('UpperArm.R',0,0,-1.05);turn('LowerArm.L',0,0,-1.3);turn('LowerArm.R',0,0,1.3);turn('Wrist.L',0,.45,0);turn('Wrist.R',0,-.45,0);turn('Thumb1.L',0,0,.6);turn('Thumb1.R',0,0,-.6)}
  }
- play('Idle');update(0);return {model,head:bones.get('Head'),appearance,play,pose,update};
+ play('Idle');update(0);return {model,head:bones.get('Head'),appearance,play,pose,update,isolatePart};
 }

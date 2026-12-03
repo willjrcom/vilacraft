@@ -23,6 +23,19 @@ func TestOutfitValidation(t *testing.T) {
 	if !validOutfit(o) {
 		t.Fatal("legacy appearance without shoes rejected")
 	}
+	o.Earrings = "hoop"
+	o.Shoes = "sandals"
+	black := 0
+	o.GlassesColor = &black
+	if !validOutfit(o) {
+		t.Fatal("new accessories or black color rejected")
+	}
+	invalid := 0x1000000
+	o.EarringsColor = &invalid
+	if validOutfit(o) {
+		t.Fatal("invalid accessory color accepted")
+	}
+	o.EarringsColor = nil
 	o.Hat = "unsupported"
 	if validOutfit(o) {
 		t.Fatal("unknown hat accepted")
