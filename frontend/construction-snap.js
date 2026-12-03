@@ -1,6 +1,6 @@
 // Suggest exact edge/corner alignment without changing rotation or bypassing validation.
 const extent=d=>{const c=Math.abs(Math.cos(d.angle)),s=Math.abs(Math.sin(d.angle));return {x:(d.w*c+d.d*s)/2,z:(d.w*s+d.d*c)/2}};
-export function snapCandidates(d,neighbors,radius=.38){
+export function snapCandidates(d,neighbors,radius=.65){
  const a=extent(d),out=[],seen=new Set();
  for(const n of neighbors){
   const b=extent(n);
@@ -16,11 +16,38 @@ export function snapCandidates(d,neighbors,radius=.38){
   for(const zz of z)for(const xx of alignX)add(xx,zz);
  }
  // Prefer full alignment over tiny edge-only corrections when both are close.
- return out.sort((a,b)=>(a.dist-(a.aligned?.07:0))-(b.dist-(b.aligned?.07:0))).slice(0,8);
+ return out.sort((a,b)=>(a.dist-(a.aligned?.24:0))-(b.dist-(b.aligned?.24:0))).slice(0,8);
 }
-export function chooseSnap(d,neighbors,isValid,radius=.38){
+export function chooseSnap(d,neighbors,isValid,radius=.65){
  for(const {x,z} of snapCandidates(d,neighbors,radius)){
   const candidate={...d,x,z};if(isValid(candidate))return candidate;
  }
+ return null;
+}
+
+// Structural pieces attach at their ends, keeping parallel wall faces aligned.
+// An end-to-end candidate takes precedence over overlapping side faces.
+export function chooseWallSnap(d,neighbors,isValid,radius=1.2){
+ const a=extent(d),candidates=[];
+ for(const n of neighbors){
+  const b=extent(n),parallel=Math.abs(Math.sin(d.angle-n.angle))<.01;
+  const longX=a.x>=a.z;
+  if(parallel){
+   for(const sign of [-1,1]){
+    const x=longX?n.x+sign*(a.x+b.x):n.x;
+    const z=longX?n.z:n.z+sign*(a.z+b.z);
+    const dist=Math.hypot(x-d.x,z-d.z);
+    if(dist<=radius)candidates.push({x,z,dist});
+   }
+  }else{
+   // Perpendicular pieces meet at an outside corner without overlapping.
+   for(const sx of [-1,1])for(const sz of [-1,1]){
+    const x=n.x+sx*(a.x+b.x),z=n.z+sz*(a.z+b.z),dist=Math.hypot(x-d.x,z-d.z);
+    if(dist<=radius)candidates.push({x,z,dist});
+   }
+  }
+ }
+ candidates.sort((a,b)=>a.dist-b.dist);
+ for(const {x,z} of candidates){const candidate={...d,x,z};if(isValid(candidate))return candidate}
  return null;
 }

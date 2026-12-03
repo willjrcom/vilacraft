@@ -64,7 +64,7 @@ os testes (incluindo integração com PostgreSQL descartável e 40 WebSockets), 
 
 ### Encaixes e histórico de construção
 
-- Paredes, portas e coberturas de piso criadas pelo catálogo podem alinhar seus contornos automaticamente com peças vizinhas do mesmo terreno e nível. A prévia indica o encaixe; o botão **Encaixe automático** desliga a função quando preferir posicionar livremente.
+- Paredes, portas e coberturas de piso criadas pelo catálogo podem alinhar seus contornos automaticamente com peças vizinhas do mesmo terreno e nível. A prévia indica o encaixe automático, que permanece sempre ativo.
 - O histórico de desfazer/refazer fica salvo no navegador, com até 20 ações por pilha, separado por conta/vila ou mapa local. Não contém credenciais nem fotos. Pode perder as entradas antigas ao atingir o limite de armazenamento, limpar dados do navegador ou mudar de aparelho.
 - A mobília continua persistida no PostgreSQL; o histórico local só permite desfazer uma revisão que ainda coincida com o estado autorizado do servidor. Alterações concorrentes invalidam o histórico daquele terreno. A sincronização do histórico entre aparelhos é uma melhoria futura.
 

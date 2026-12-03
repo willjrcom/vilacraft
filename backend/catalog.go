@@ -39,6 +39,8 @@ var catalogTypes = map[string]bool{
 	"doorfrench":  true,
 	"doorbarn":    true,
 	"gatewood":    true,
+	"gatehousemetal": true,
+	"gatehousewood": true,
 	"gatemetal":   true,
 	"doorsaloon":  true,
 	"gatedouble":  true,
