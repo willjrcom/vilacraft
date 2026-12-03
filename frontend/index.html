@@ -84,17 +84,83 @@ body.playing #info{display:none!important}body.overview #info{display:none!impor
 @media(max-width:355px){
  #modeButtons button{padding:4px 6px}#floor{max-width:104px}#panel button,#panel select{font-size:11px}
 }
-#startMenu{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:linear-gradient(100deg,#101c21e8,#17283193 60%,#17283146);padding:24px;overflow:auto}
+/* Start screen: branded visual on the left, account on the right. */
+#startMenu{position:fixed;inset:0;z-index:30;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;background:linear-gradient(110deg,#101c21c9,#17283172);padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));overflow:hidden}
 #startMenu[hidden]{display:none}
-.start-card{width:min(420px,100%);padding:clamp(24px,5vw,45px);border:1px solid #a4bbc67a;border-radius:24px;background:#17272cdd;box-shadow:0 22px 70px #0006;backdrop-filter:blur(12px)}
-.start-kicker{color:#a9c8bf;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
-.start-card h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:14px 0 10px;letter-spacing:-.045em}
-.start-card p{color:#c8d6d5;margin:0 0 24px;font-size:14px}
-.start-actions{display:grid;gap:10px}
-.start-actions button{height:51px;text-align:left;font-weight:650;display:flex;align-items:center;justify-content:space-between;padding:0 17px;background:#263e45;border-color:#829ba26e}
+.start-card{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);width:min(980px,100%);height:min(490px,100%);min-width:0;min-height:0;border:1px solid #a4bbc67a;border-radius:22px;overflow:hidden;background:#172b31;box-shadow:0 22px 70px #0006}
+.start-visual{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px;background:radial-gradient(ellipse at center,#234b4d,#132f35);border-right:1px solid #456463}
+.start-art{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;border-radius:12px;background:#14353a}
+.start-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.start-utilitybar{flex:none;display:flex;flex-direction:column;gap:7px;padding:9px 2px 0}
+.start-utilities{display:flex;flex-wrap:wrap;gap:6px}
+.start-utilities:not(:has(button:not([hidden]))){display:none}
+.start-utilities button{flex:1 1 auto;min-width:0;min-height:36px;border-color:#64817c;padding:6px 10px;font-size:12px;color:#dcebe4;background:#264249}
+#appBuildVersion{font-size:10px;line-height:1.2;color:#b7ccc8;font-variant-numeric:tabular-nums;text-align:left}
+.start-access{display:flex;flex-direction:column;justify-content:center;gap:14px;min-width:0;min-height:0;padding:clamp(18px,3vw,36px)}
+.start-access-scroll{display:flex;flex-direction:column;justify-content:safe center;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px}
+.start-access-scroll>*{flex:none;min-width:0}
+.start-kicker{color:#a9c8bf;font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase}
+.start-access .start-kicker{display:flex;align-items:center;gap:8px;line-height:1.25}
+.start-access .start-kicker img{display:block;width:29px;height:29px;flex:none}
+.start-access h1{font-size:clamp(26px,3.6vw,40px);line-height:1.05;margin:9px 0 8px;letter-spacing:-.04em}
+.start-access p{color:#c8d6d5;margin:0 0 10px;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+#startStatus{margin:0 0 8px}
+.start-access #accountReady{padding:12px 0 0;margin:0;border:0;border-top:1px solid #405d5e}
+.start-access #accountReady strong{font-size:clamp(16px,2vw,20px);overflow-wrap:anywhere}
+.start-access #accountReady p{margin:5px 0 0!important}
+.start-login-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.start-access:has(#accountForm[hidden]) #startLoginActions{display:none}
+#startLoginActions button{min-width:0;width:100%;min-height:44px;font-weight:650}
+#accountLogin{background:#dcead9;color:#17352c;font-weight:800;border-color:#dcead9}
+.start-actions{display:grid;gap:8px;flex:none}
+.start-actions button{height:48px;text-align:left;font-weight:650;display:flex;align-items:center;justify-content:space-between;padding:0 15px;background:#263e45;border-color:#829ba26e}
 .start-actions button:first-child{background:#d8e8d9;color:#1c302a;border-color:#d8e8d9}
 .start-actions button:hover{filter:brightness(1.12)}.start-actions button:disabled{opacity:.55;cursor:wait}
-@media(max-height:440px) and (orientation:landscape){.start-card{padding:18px 24px}.start-card h1{font-size:32px;margin:8px 0}.start-card p{margin-bottom:12px}.start-actions{gap:6px}.start-actions button{height:39px;min-height:39px}}
+#startMenu [hidden]{display:none!important}
+.start-access #accountForm{margin-top:5px;gap:8px}
+.start-access #accountForm label{min-width:0}
+.start-access #accountForm input{min-width:0;min-height:42px}
+.start-access #accountMessage:empty,.start-access #joinVillaHint:empty{display:none}
+#retryCharacter{width:100%;margin-top:8px}
+@media(orientation:portrait) and (max-width:720px){
+ #startMenu{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ .start-card{width:min(460px,100%);height:min(780px,100%);grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(80px,auto) minmax(0,1fr)}
+ .start-visual{border-right:0;border-bottom:1px solid #456463;padding:8px}
+ .start-art{flex:none;height:clamp(76px,23dvh,200px)}
+ .start-access{padding:16px;gap:10px}
+ .start-access-scroll{justify-content:flex-start}
+}
+@media(orientation:landscape) and (max-height:480px){
+ #startMenu{padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ .start-card{height:100%;width:min(940px,100%);grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);border-radius:14px}
+ .start-visual{padding:7px}.start-art{border-radius:8px}
+ .start-access{padding:clamp(7px,2dvh,13px) clamp(10px,2.2vw,24px);gap:6px}
+ .start-access-scroll{justify-content:flex-start}
+ .start-access .start-kicker{font-size:9px;letter-spacing:.08em}.start-access .start-kicker img{width:19px;height:19px}
+ .start-access h1{font-size:clamp(20px,6dvh,27px);margin:3px 0 4px}
+ .start-access p{font-size:12px;line-height:1.25}
+ #startStatus{margin-bottom:5px}
+ .start-access #accountReady{padding-top:6px}
+ .start-access #accountReady strong{font-size:15px}
+ .start-access #accountReady p{margin-top:2px!important}
+ .start-access #accountForm{gap:5px;margin-top:2px}
+ .start-access #accountForm label{gap:2px;font-size:11px}
+ .start-access #accountForm input{padding:4px 8px;min-height:31px;font-size:16px}
+ .start-access #accountForm button,#startLoginActions button{min-height:34px;padding:5px 8px;font-size:12px}
+ .start-access #accountMessage:not(:empty){margin:2px 0;line-height:1.2}
+ #startChoices.start-actions{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:6px}
+ #startChoices.start-actions button{height:39px;min-height:39px;padding:0 10px;font-size:13px}
+ .start-utilitybar{gap:4px;padding:5px 1px 0}
+ .start-utilities button{min-height:30px;font-size:11px;padding:4px 7px}
+ #appBuildVersion{font-size:9px}
+}
+@media(max-height:240px) and (orientation:landscape){
+ .start-visual{padding:5px}.start-access{padding:6px 9px;gap:4px}
+ .start-access .start-kicker{display:none}.start-access h1{font-size:19px}
+ .start-access #accountForm input{min-height:29px}.start-access #accountForm button,#startLoginActions button{min-height:31px}
+ #startChoices.start-actions button{min-height:34px;height:34px}
+}
+
 #rotateAction,#buildRotate{position:absolute;right:max(16px,env(safe-area-inset-right));top:61%;z-index:6;padding:11px 16px;border-radius:13px;background:#263943ef;font-weight:700;touch-action:manipulation}#rotateAction[hidden],#buildRotate[hidden]{display:none!important}
 #deleteAction{position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(61% + 49px);z-index:6;padding:10px 16px;border-radius:13px;background:#713a3cef;color:#ffe3e0;font-weight:700;touch-action:manipulation}
 #deleteAction[hidden],#editSignAction[hidden],#buildSignEdit[hidden]{display:none!important}
@@ -195,10 +261,10 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 #networkStatus[hidden]{display:none}#networkStatus[data-connected=true]{opacity:.65}
 @media(pointer:coarse),(max-width:850px){#villageBtn{top:max(3px,min(8px,env(safe-area-inset-top)));right:calc(max(6px,env(safe-area-inset-right)) + 40px);min-height:36px;height:36px;padding:4px 7px;font-size:11px}#panel{right:calc(max(6px,env(safe-area-inset-right)) + 98px)}#networkStatus{top:48px;left:6px}}
 @media(max-width:560px){#panel{max-width:calc(100vw - 105px)}#builder{top:82px}}
-@media(max-height:440px){#accountForm{gap:4px;margin-top:6px}#accountForm input{padding:5px}#accountForm button{min-height:33px}#startMenu{padding:8px}}
+
 #builder{top:var(--catalog-top,64px)}
 #builder .catalog-history[hidden],#startPlots[hidden],#startClaim[hidden],#villagePlots[hidden],#claimPlot[hidden]{display:none!important}
-@media(max-height:600px){.start-card{padding:20px 25px}.start-card h1{font-size:36px;margin:9px 0}.start-card p{margin-bottom:12px}.start-actions button{height:43px;min-height:43px}.start-actions{gap:6px}#startMenu{padding:10px}}
+
 /* Villa map: a lightweight SVG, independent of the WebGL renderer. */
 #floor{display:none!important}
 #plotDialog{width:min(1200px,calc(100vw - 24px));max-height:calc(100dvh - 20px);padding:18px;overflow:hidden;border-radius:22px;background:#172b31;border:1px solid #55736f}
@@ -300,9 +366,7 @@ body:has(#startMenu:not([hidden])) :is(#panel,#info,#villageBtn,#networkStatus,#
 #worldMapBtn{display:none;position:fixed;z-index:13;right:calc(max(12px,env(safe-area-inset-right)) + 203px);top:max(12px,env(safe-area-inset-top));width:37px;height:37px;min-height:37px;padding:7px;border-radius:11px;background:#1a343de8;border-color:#9dbdbb85}#worldMapBtn svg{width:100%;height:100%}@media(pointer:coarse),(max-width:850px){#worldMapBtn{top:max(3px,min(8px,env(safe-area-inset-top)));right:calc(max(6px,env(safe-area-inset-right)) + 177px)}}body.playing #worldMapBtn{display:block}body:has(#startMenu:not([hidden])) #worldMapBtn,body:has(#placementHud:not([hidden])) #worldMapBtn,body:has(#builder:not([hidden])) #worldMapBtn{display:none}
 #selfieHud{position:fixed;inset:0;z-index:18;pointer-events:auto;touch-action:none;background:linear-gradient(180deg,#14282f66 0%,transparent 24%,transparent 75%,#14282f77 100%)}#selfieHud[hidden]{display:none}.selfie-header{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;color:white;font-weight:800;letter-spacing:.14em;font-size:12px}.selfie-header button{pointer-events:auto;width:38px;height:38px;padding:0;font-size:22px}.selfie-bottom{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:6px}.selfie-bottom p{font-size:11px;white-space:nowrap;color:white;text-shadow:0 1px 5px #000;margin:0}.selfie-pose{display:flex;gap:7px;align-items:center;color:white;font-size:12px}.selfie-pose select{background:#183039e8;color:white;border:1px solid #c1d8cf88;border-radius:8px;padding:5px;font-size:13px}.selfie-angles{display:flex;gap:6px}.selfie-bottom .selfie-angles button{width:auto;min-width:62px;height:32px;min-height:32px;border-radius:9px;background:#183039dc;border:1px solid #c1d8cf88;color:#fff;padding:4px 8px;font-size:12px;box-shadow:none}.selfie-bottom .selfie-angles button[aria-pressed=true]{background:#cfe5d2;color:#17352c}.selfie-bottom #selfieCapture{pointer-events:auto;width:57px;height:57px;min-height:57px;border-radius:50%;background:#edf8f2;border:3px solid #263e45;padding:5px;box-shadow:0 0 0 2px #fff8}.selfie-bottom button span{display:block;border:2px solid #6f9290;border-radius:50%;width:100%;height:100%}
 body.selfie-mode :is(#wardrobeAction,#panel,#villageBtn,#buildBtn,#networkStatus,#worldMapBtn,#move,#jump,#crouch,#run,#selfieBtn,#crosshair,#carryActions,#vehicleBtn,#rotateAction,#deleteAction,#vehicleBtn){display:none!important}
-#loginPortrait{text-align:center;padding:8px 0}#loginPortrait[hidden]{display:none}#loginPortrait strong{display:block;color:#e1f2e6;margin:5px 0 7px;font-size:17px}#loginPortrait p{margin:0 0 12px;font-size:12px}#portraitAction{width:100%;background:#cfe5d2;color:#19342c;border-color:#cfe5d2;font-weight:750}.portrait-phone{font-size:40px;color:#b5e0c6;line-height:1}
-body.login-landscape #accountForm{display:none!important}body.login-landscape #loginPortrait{display:block!important}
-#startMenu{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom));align-items:safe center}
+
 
 #wardrobeAction{pointer-events:auto;font-weight:750;background:#cfe5d2;color:#17352c;border-color:#cfe5d2}#wardrobeAction[hidden]{display:none!important}
 #profileWardrobe{min-height:32px;font-size:11px;padding:6px 10px;color:#cfe5d2}
@@ -385,7 +449,7 @@ body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#
 #worldMapDialog{width:min(760px,calc(100vw - 32px));max-height:calc(100dvh - var(--safe-ui-top) - var(--safe-ui-bottom));box-sizing:border-box;padding:12px;overflow:auto;background:#172d35}
 #worldMapDialog .dialog-head{margin-bottom:8px}#worldMapCanvas{display:block;width:100%;height:min(56dvh,420px);border-radius:10px;background:#213d39}
 .world-map-legend{display:flex;flex-wrap:wrap;gap:7px 13px;margin-top:10px;font-size:12px}.world-map-legend span{display:flex;align-items:center;gap:5px}.world-map-legend i{width:10px;height:10px;border-radius:3px;background:var(--color)}
-#onlineBlock{text-align:center;width:min(360px,calc(100vw - 40px));box-sizing:border-box}#onlineBlock button{width:100%;margin-top:8px}
+#onlineBlock,#graphicsRecovery{text-align:center;width:min(360px,calc(100vw - 40px));box-sizing:border-box}#onlineBlock button,#graphicsRecovery button{width:100%;margin-top:8px}
 #prankHud{pointer-events:auto;width:min(184px,36vw);box-sizing:border-box;min-height:0;overflow:auto;overscroll-behavior:contain;background:#172b34ed;border:1px solid #657c87a0;border-radius:13px;color:#e4f4ed;padding:7px;display:flex;flex-direction:column;gap:5px}
 #prankHud[hidden],#prankHud [hidden],#prankFlash[hidden],#prankToast[hidden]{display:none!important}
 .prank-heading{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:13px}.prank-heading button{padding:2px 8px;font-size:18px;min-height:27px}
@@ -534,18 +598,31 @@ input[data-game-color]{display:none!important}
 </style>
 <div id="view"></div>
 <section id="startMenu" aria-label="Menu inicial">
- <div class="start-card"><div class="start-kicker"><img src="./assets/vilacraft-logo.svg" width="30" height="30" alt="" style="vertical-align:middle;margin-right:8px">Bem-vindo à sua vila</div><h1>VilaCraft</h1><p id="startStatus" role="status">Carregando a casa…</p>
- <div id="loginPortrait" hidden><div aria-hidden="true" class="portrait-phone">▯</div><strong>Vire o celular para entrar</strong><p>Faça login com a tela em pé. Você poderá deitar a tela ao jogar.</p><button id="portraitAction" type="button">Usar na vertical</button></div>
-<form id="accountForm" novalidate hidden>
- <label>Nome de usuário<input id="accountUser" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="Seu apelido" aria-describedby="accountUserError"><span class="account-field-error" id="accountUserError" hidden aria-live="polite"></span></label>
- <label>Senha<input id="accountPassword" type="password" autocomplete="current-password" required minlength="8" maxlength="72" placeholder="No mínimo 8 caracteres" aria-describedby="accountPasswordError"><span class="account-field-error" id="accountPasswordError" hidden aria-live="polite"></span></label>
- <p id="joinVillaHint" style="font-size:12px;margin:0;color:#c4d4d7"></p><div class="account-actions"><button type="submit" id="accountLogin">Entrar</button><button type="button" id="accountRegister">Criar conta</button></div><button type="button" id="newPrivateVillage" hidden>Criar uma nova vila privada</button>
- <div id="accountMessage" role="status" aria-live="polite"></div>
-</form>
-<div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint" style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><button id="startClaim" style="width:100%;margin-top:6px">Ver mapa de terrenos</button></div>
-<button id="appUpdate" hidden style="width:100%;margin-bottom:8px">Atualizar VilaCraft</button><button id="appRetry" hidden style="width:100%;margin-bottom:8px">Tentar novamente</button><button id="installApp" hidden style="width:100%;margin-bottom:8px">Instalar VilaCraft</button><button id="retryCharacter" hidden style="width:100%;margin-bottom:9px">Recarregar personagem</button>
-<div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startLogout">Sair <span aria-hidden="true">↗</span></button></div>
-<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.28</div>
+ <div class="start-card">
+  <aside class="start-visual" aria-label="VilaCraft">
+   <div class="start-art"><img src="./assets/vilacraft-share-v2.jpg" width="1200" height="630" alt="VilaCraft — Sua vila, suas regras"></div>
+   <div class="start-utilitybar">
+    <div class="start-utilities"><button id="appUpdate" hidden>Atualizar VilaCraft</button><button id="appRetry" hidden>Tentar novamente</button><button id="installApp" hidden>Instalar VilaCraft</button></div>
+    <div id="appBuildVersion">Build 1.1.29</div>
+   </div>
+  </aside>
+  <div class="start-access">
+   <div class="start-access-scroll">
+    <div class="start-kicker"><img src="./assets/vilacraft-logo.svg" width="29" height="29" alt="">Bem-vindo à sua vila</div>
+    <h1 id="startTitle">Entre na vila</h1>
+    <p id="startStatus" role="status">Carregando a casa…</p>
+    <form id="accountForm" novalidate hidden>
+     <label>Nome de usuário<input id="accountUser" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="Seu apelido" aria-describedby="accountUserError"><span class="account-field-error" id="accountUserError" hidden aria-live="polite"></span></label>
+     <label>Senha<input id="accountPassword" type="password" autocomplete="current-password" required minlength="8" maxlength="72" placeholder="No mínimo 8 caracteres" aria-describedby="accountPasswordError"><span class="account-field-error" id="accountPasswordError" hidden aria-live="polite"></span></label>
+     <p id="joinVillaHint" style="font-size:12px;margin:0;color:#c4d4d7"></p><button type="button" id="newPrivateVillage" hidden>Criar uma nova vila privada</button>
+     <div id="accountMessage" role="status" aria-live="polite"></div>
+    </form>
+    <div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint">Escolha um terreno livre ou visite a vila.</p><button id="startClaim" style="width:100%;margin-top:6px">Ver mapa de terrenos</button></div>
+    <button id="retryCharacter" hidden>Recarregar personagem</button>
+   </div>
+   <div class="start-login-actions" id="startLoginActions"><button type="submit" id="accountLogin" form="accountForm">Entrar</button><button type="button" id="accountRegister">Criar conta</button></div>
+   <div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startLogout">Sair <span aria-hidden="true">↗</span></button></div>
+  </div>
  </div>
 </section>
 <dialog id="registerDialog" aria-labelledby="registerTitle">
@@ -748,6 +825,7 @@ input[data-game-color]{display:none!important}
 <button id="worldMapBtn" type="button" aria-label="Mapa da vila" title="Mapa da vila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg></button>
 <dialog id="worldMapDialog" aria-labelledby="worldMapTitle"><div class="dialog-head"><h2 id="worldMapTitle">Mapa da vila</h2><button id="worldMapClose" type="button" aria-label="Fechar mapa">×</button></div><canvas id="worldMapCanvas" width="520" height="300" aria-label="Mapa com terrenos e jogadores online"></canvas><div class="world-map-legend"><span><i style="--color:#8ce6be"></i>Seu terreno</span><span><i style="--color:#e1b07a"></i>Construído</span><span><i style="--color:#778c86"></i>Reservado</span><span><i style="--color:#547e59"></i>Livre</span><span><i style="--color:#85d9ff"></i>Jogadores online</span><span><i style="--color:white"></i>Você</span><strong id="mapOnlineCount"></strong></div></dialog>
 <dialog id="onlineBlock" aria-labelledby="onlineTitle"><h2 id="onlineTitle">Conexão interrompida</h2><p>VilaCraft é totalmente online. O jogo está pausado enquanto reconectamos à vila.</p><button id="onlineReload" type="button">Tentar novamente</button></dialog>
+<dialog id="graphicsRecovery" aria-labelledby="graphicsRecoveryTitle"><h2 id="graphicsRecoveryTitle">Recuperando o jogo</h2><p id="graphicsRecoveryMessage" role="status">Estamos tentando restaurar os gráficos. Aguarde um instante.</p><button id="graphicsRetry" type="button">Recarregar VilaCraft</button></dialog>
 <button id="selfieBtn" type="button" aria-label="Modo foto" title="Modo foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h4l2-2h4l2 2h4v14H4z"/><circle cx="12" cy="13" r="4"/></svg></button>
 <div id="selfieHud" hidden><div class="selfie-drag-zone" aria-hidden="true"></div><div class="selfie-header"><span>MODO FOTO</span><button id="selfieClose" type="button" aria-label="Sair do modo foto">×</button></div><div class="selfie-bottom"><p id="selfieStatus" role="status">Arraste para girar a câmera</p><div class="selfie-controls"><button id="selfieCapture" type="button" aria-label="Tirar selfie"><span></span></button><div id="selfiePoses" class="selfie-pose-menu" aria-label="Carrossel de poses"><button type="button" data-pose="1" aria-pressed="true" aria-label="Natural"><canvas width="92" height="92" aria-hidden="true"></canvas><span class="pose-name">Natural</span></button><button type="button" data-pose="2" aria-pressed="false" aria-label="Acenar"><canvas width="92" height="92" aria-hidden="true"></canvas><span class="pose-name">Acenar</span></button><button type="button" data-pose="3" aria-pressed="false" aria-label="Comemorar"><canvas width="92" height="92" aria-hidden="true"></canvas><span class="pose-name">Comemorar</span></button><button type="button" data-pose="4" aria-pressed="false" aria-label="Força"><canvas width="92" height="92" aria-hidden="true"></canvas><span class="pose-name">Força</span></button><button type="button" data-pose="5" aria-pressed="false" aria-label="Paz"><canvas width="92" height="92" aria-hidden="true"></canvas><span class="pose-name">Paz</span></button><button type="button" data-pose="6" aria-pressed="false" aria-label="Coração"><canvas width="92" height="92" aria-hidden="true"></canvas><span class="pose-name">Coração</span></button></div></div></div></div>
 <div id="crosshair" aria-hidden="true"></div>
@@ -800,7 +878,7 @@ input[data-game-color]{display:none!important}
  }
 })();
 </script><script type="importmap">{"imports":{"three":"./vendor/three.module.js?v=__BUILD_ID__"}}</script><script type="module">
-import {WALL_STYLES,GATE_STYLES,SIGN_STYLES,normalizeFacade,isLegacyEntryGate,frontage} from './facade.js?v=__BUILD_ID__';import {createFacade} from './facade-render.js?v=__BUILD_ID__';import {installColorPickers} from './color-picker.js?v=__BUILD_ID__';import {dirtyGridCells,reconcileRecords} from './navigation-grid.js?v=__BUILD_ID__';import {uiIcon,catalogIcon} from './ui-icons.js?v=__BUILD_ID__';import {thirdPersonOrbit} from './camera-orbit.js?v=__BUILD_ID__';import {drawMinimap} from './minimap.js?v=__BUILD_ID__';let characterModulePromise,characterModuleValue;function characterModule(){return characterModulePromise||=(import('./character-models.js?v=__BUILD_ID__').then(module=>characterModuleValue=module).catch(error=>{characterModulePromise=null;throw error}))}import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseStructuralSnap,modularPosition,modularWidth,modularTypes,splitStructuralBlock,BUILD_UNIT,FENCE_UNIT,fenceTypes,linearTypes,roofTypes,openingTypes,structuralOverlap,roofEdgeContact,chooseRoofEdgeSnap,gridTypes,rectangularTypes,floorTypes,gridOrigin,solidWallRecord,subtractFloor,splitFloorBlock,clipGridRect,trimFloorAtObstacle,footprintBounds,FLOOR_CLEARANCE,stairTypes} from './construction-snap.js?v=__BUILD_ID__';import {stairGeometry,stairPort,stairSnapCandidates} from './stairs.js?v=__BUILD_ID__';import {roofPrism} from './roof-geometry.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import {PRANK_TOOLS,PrankStore,isTrap} from './pranks.js?v=__BUILD_ID__';import {PrankRenderer} from './prank-render.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
+import {WALL_STYLES,GATE_STYLES,SIGN_STYLES,normalizeFacade,isLegacyEntryGate,frontage} from './facade.js?v=__BUILD_ID__';import {createFacade} from './facade-render.js?v=__BUILD_ID__';import {installColorPickers} from './color-picker.js?v=__BUILD_ID__';import {dirtyGridCells,reconcileRecords,navigationPath} from './navigation-grid.js?v=__BUILD_ID__';import {uiIcon,catalogIcon} from './ui-icons.js?v=__BUILD_ID__';import {thirdPersonOrbit} from './camera-orbit.js?v=__BUILD_ID__';import {drawMinimap} from './minimap.js?v=__BUILD_ID__';import {createFrameGuard} from './frame-guard.js?v=__BUILD_ID__';let characterModulePromise,characterModuleValue;function characterModule(){return characterModulePromise||=(import('./character-models.js?v=__BUILD_ID__').then(module=>characterModuleValue=module).catch(error=>{characterModulePromise=null;throw error}))}import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseStructuralSnap,modularPosition,modularWidth,modularTypes,splitStructuralBlock,BUILD_UNIT,FENCE_UNIT,fenceTypes,linearTypes,roofTypes,openingTypes,structuralOverlap,roofEdgeContact,chooseRoofEdgeSnap,gridTypes,rectangularTypes,floorTypes,gridOrigin,solidWallRecord,subtractFloor,splitFloorBlock,clipGridRect,trimFloorAtObstacle,footprintBounds,FLOOR_CLEARANCE,stairTypes} from './construction-snap.js?v=__BUILD_ID__';import {stairGeometry,stairPort,stairSnapCandidates} from './stairs.js?v=__BUILD_ID__';import {roofPrism} from './roof-geometry.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import {PRANK_TOOLS,PrankStore,isTrap} from './pranks.js?v=__BUILD_ID__';import {PrankRenderer} from './prank-render.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
 const $=id=>document.getElementById(id),scene=new T.Scene();scene.background=new T.Color(0xd4e5ef);let r;try{r=new T.WebGLRenderer({antialias:true})}catch(error){$("err").textContent="O navegador não conseguiu iniciar o 3D. Abra em uma versão atual do Chrome, Edge ou Safari com WebGL habilitado.";$("startStatus").textContent=$("err").textContent;throw error;}r.setSize(innerWidth,innerHeight);const touchDevice=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&matchMedia('(max-width:1100px)').matches);r.setPixelRatio(Math.min(devicePixelRatio,touchDevice?1.25:1.75));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;r.outputColorSpace=T.SRGBColorSpace;$('view').appendChild(r.domElement);$('err').remove();const cam=new T.PerspectiveCamera(55,innerWidth/innerHeight,.05,500);const orbit=new OrbitControls(cam,r.domElement);orbit.enableDamping=true;orbit.zoomToCursor=true;const ambientLight=new T.HemisphereLight(0xf8faff,0xd2c3ad,1.65);scene.add(ambientLight);const sun=new T.DirectionalLight(0xfff1dd,2.6);sun.position.set(-12,27,14);sun.castShadow=true;sun.shadow.mapSize.set(touchDevice?1024:2048,touchDevice?1024:2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:24,bottom:-24,near:.5,far:70});sun.shadow.bias=-.0002;sun.shadow.normalBias=.025;scene.add(sun);const fill=new T.DirectionalLight(0xe5efff,.45);fill.position.set(10,12,-10);scene.add(fill);
 let originalHouse=true;const houseRoot=new T.Group();scene.add(houseRoot);const levels=[new T.Group(),new T.Group()],roof=new T.Group(),outside=new T.Group();houseRoot.add(...levels,roof,outside);const walls=[],solids=[],openingGroups=[],doorLintels=[],originalDoorItems=[],furnitureObstacles=[],structuralSurfaces=[],mountWalls=[];let furnitureVisible=true;const HOUSE_BASE=.12, LEVEL_HEIGHT=2.9, EYE_HEIGHT=1.52, PLAYER_BODY=1.38, CROUCH_BODY=1.10;const scale=.0335;const X=x=>(x-375)*scale,Z=z=>(z-510)*scale;const STAIR={lowerX:390,upperX:381,half:13,steps:16,holeLeft:381,holeRight:454,top:392,holeBottom:535};
 let solariumMode=true;
@@ -1701,23 +1779,8 @@ function displayFullscreenHelp(manual=false){
  if(manual){$('fullscreenTip').hidden=true;keys={};resetJoystick();cameraPointer=null;drag=false;if(!$('fullscreenHelp').open)$('fullscreenHelp').showModal();return}
  $('fullscreenTip').hidden=false;clearTimeout(fullscreenTipTimer);fullscreenTipTimer=setTimeout(()=>$('fullscreenTip').hidden=true,12500);
 }
-function syncLoginOrientation(){
-
- const loginVisible=!$('accountForm').hidden&&!$('startMenu').hidden;
- const landscape=screen.orientation?.type?.startsWith('landscape')??(screen.width>screen.height);
- const rotate=touchDevice&&loginVisible&&landscape;
- document.body.classList.toggle('login-landscape',rotate);$('loginPortrait').hidden=!rotate;
-}
-async function returnPortrait(){
- if(!touchDevice)return;
- if(fullscreenElement()){const exit=document.exitFullscreen||document.webkitExitFullscreen;try{await exit?.call(document)}catch{}}
- try{if(appWindow()&&screen.orientation?.lock)await screen.orientation.lock('portrait');else screen.orientation?.unlock?.()}catch{screen.orientation?.unlock?.()}
- syncLoginOrientation();
-}
-$('portraitAction').onclick=()=>returnPortrait();
-screen.orientation?.addEventListener?.('change',syncLoginOrientation);window.addEventListener('orientationchange',syncLoginOrientation);
-for(const id of ['accountForm','startMenu'])new MutationObserver(syncLoginOrientation).observe($(id),{attributes:true,attributeFilter:['hidden']});
-syncLoginOrientation();if(touchDevice&&appWindow())void returnPortrait();
+function returnToMenuOrientation(){if(touchDevice)try{screen.orientation?.unlock?.()}catch{}}
+if(touchDevice&&appWindow())try{screen.orientation?.unlock?.()}catch{}
 async function fullLandscape(manual=false){
  let full=!!fullscreenElement()||appWindow();
  if(!full){
@@ -2127,6 +2190,7 @@ function petNavigable(x,z,clearance){
  return !solids.some(s=>{if(!originalHouse&&!s.public)return false;if(s.variant==='solarium'||y>=s.y+(s.height||2.65)||y+.8<=s.y)return false;const dx=s.x2-s.x1,dz=s.z2-s.z1,t=Math.max(0,Math.min(1,((x-s.x1)*dx+(z-s.z1)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-s.x1-t*dx,z-s.z1-t*dz)<Math.max(s.radius||.22,clearance+.10)});
 }
 function petNeighbors(i,grid){
+ if(!Number.isInteger(i)||i<0||i>=grid.length)return [];
  const list=[],x=i%petCols,z=Math.floor(i/petCols);
  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
   if(x+dx<0||x+dx>=petCols||z+dz<0||z+dz>=petRows)continue;
@@ -2135,7 +2199,7 @@ function petNeighbors(i,grid){
 }
 function petNearest(grid,px,pz){let best=-1,d=Infinity;for(let i=0;i<grid.length;i++)if(grid[i]){const [x,z]=petCell(i),v=(x-X(px))**2+(z-Z(pz))**2;if(v<d){best=i;d=v}}return best}
 function petReachable(p,start){
- const parent=new Int32Array(p.grid.length).fill(-1),queue=[start];parent[start]=start;
+ const parent=new Int32Array(p.grid.length).fill(-1),queue=[];if(!Number.isInteger(start)||start<0||start>=p.grid.length)return {parent,queue};queue.push(start);parent[start]=start;
  for(let k=0;k<queue.length;k++)for(const j of petNeighbors(queue[k],p.grid))if(parent[j]<0){parent[j]=queue[k];queue.push(j)}
  return {parent,queue};
 }
@@ -2144,7 +2208,7 @@ function petRoute(p){
  const [sx,sz]=petCell(p.cell),inside=inHouse(sx,sz,p.level||0);let choices=queue.filter(i=>{const [x,z]=petCell(i),d=Math.hypot(x-sx,z-sz);return d>2&&d<(p.cat?19:13)&&inHouse(x,z,p.level||0)!==inside});
  if(!choices.length||Math.random()<.58)choices=queue.filter(i=>{const [x,z]=petCell(i),d=Math.hypot(x-sx,z-sz);return d>2&&d<(p.cat?15:8)});
  if(!choices.length)choices=queue;
- let goal=choices[Math.floor(Math.random()*choices.length)],path=[];while(goal!==p.cell){path.push(goal);goal=parent[goal]}p.route=path.reverse();
+ const goal=choices[Math.floor(Math.random()*choices.length)];p.route=navigationPath(parent,p.cell,goal);if(!p.route.length)p.wait=.5;
 }
 // Allocate immediately; the navigation cells are computed in short frame-budgeted batches.
 const petSmallGrid=new Uint8Array(petCols*petRows),petLargeGrid=new Uint8Array(petCols*petRows);
@@ -2291,8 +2355,7 @@ function catLaunch(p){
  let best=-1,min=Infinity;
  for(const i of queue){const [x,z]=petCell(i);if(p.level!==1&&(x>X(526)||z<Z(398)||z>Z(432)))continue;const d=(x-X(target[0]))**2+(z-Z(target[1]))**2;if(d<min){min=d;best=i}}
  if(best<0||min>1.4**2)return false;
- const path=[];let goal=best;while(goal!==p.cell){path.push(goal);goal=parent[goal]}
- p.route=path.reverse();p.wait=0;p.excursion={state:'approach',cell:best};return true;
+ p.route=navigationPath(parent,p.cell,best);if(best!==p.cell&&!p.route.length)return false;p.wait=0;p.excursion={state:'approach',cell:best};return true;
 }
 function catRoofPlan(p){
  const [x,z]=petCell(p.excursion.cell),start={x,z,y:playerGround(p.level||0,x,z)+.025,action:'walk',arc:0};
@@ -2358,12 +2421,13 @@ function animateExplorerCat(p,dt){
 // other pets' routes or the collision rules. A bounded navigation search finds
 // a safe escape rather than simply walking through a wall in the opposite direction.
 const WHITE_ALERT=4.5,WHITE_SAFE=7.2,WHITE_SPRINT=10.5,WHITE_NO_CATCH=.95;
-function nearestPetVisitor(p,height=1.45){const pos=p.root.position;let nearest=null,dist=Infinity;for(const agent of agents){if(Math.abs(agent.y-pos.y)>height)continue;const d=Math.hypot(agent.x-pos.x,agent.z-pos.z);if(d<dist){dist=d;nearest=agent}}return nearest}
+function nearestPetVisitor(p,height=1.45){const pos=p.root.position;let nearest=null,dist=Infinity;for(const agent of doorAgents()){if(Math.abs(agent.y-pos.y)>height)continue;const d=Math.hypot(agent.x-pos.x,agent.z-pos.z);if(d<dist){dist=d;nearest=agent}}return nearest}
 function whiteCanSense(p){p.visitor=nearestPetVisitor(p);const pos=p.root.position;return !!p.visitor&&Math.hypot(pos.x-p.visitor.x,pos.z-p.visitor.z)<WHITE_ALERT}
 function whiteEscapeRoute(p){
  const pos=p.root.position,px=p.visitor?.x??pos.x,pz=p.visitor?.z??pos.z;
  let start=p.cell;
  if(p.route.length){const next=p.route[0],[x,z]=petCell(next),[sx,sz]=petCell(start);if(Math.hypot(pos.x-x,pos.z-z)<Math.hypot(pos.x-sx,pos.z-sz))start=next}
+ if(!Number.isInteger(start)||start<0||start>=p.grid.length){p.route=[];p.wait=.5;return false}
  const parent=new Int32Array(p.grid.length).fill(-1),depth=new Uint8Array(p.grid.length),queue=[start];parent[start]=start;
  const [sx,sz]=petCell(start),initial=Math.hypot(sx-px,sz-pz);
  let best=start,bestScore=initial;
@@ -2380,8 +2444,7 @@ function whiteEscapeRoute(p){
    parent[j]=i;depth[j]=depth[i]+1;queue.push(j);
   }
  }
- const route=[];while(best!==start){route.push(best);best=parent[best]}
- route.reverse();if(Math.hypot(pos.x-sx,pos.z-sz)>.025)route.unshift(start);
+ const route=navigationPath(parent,start,best);if(Math.hypot(pos.x-sx,pos.z-sz)>.025)route.unshift(start);
  p.route=route;p.wait=0;p.fleePlan=.35;return route.length>0;
 }
 // Consume the full sprint distance across grid waypoints. This avoids
@@ -2437,6 +2500,7 @@ function dogFollowRoute(p){
  const pos=p.root.position,px=p.visitor?.x??pos.x,pz=p.visitor?.z??pos.z;
  let start=p.cell;
  if(p.route.length){const next=p.route[0],[x,z]=petCell(next),[sx,sz]=petCell(start);if(Math.hypot(pos.x-x,pos.z-z)<Math.hypot(pos.x-sx,pos.z-sz))start=next}
+ if(!Number.isInteger(start)||start<0||start>=p.grid.length){p.route=[];p.wait=.5;return false}
  const parent=new Int32Array(p.grid.length).fill(-1),depth=new Uint8Array(p.grid.length),queue=[start];parent[start]=start;
  let best=start,bestScore=Infinity;
  for(let k=0;k<queue.length;k++){
@@ -2450,7 +2514,7 @@ function dogFollowRoute(p){
    parent[j]=i;depth[j]=depth[i]+1;queue.push(j)
   }
  }
- const route=[];while(best!==start){route.push(best);best=parent[best]}route.reverse();
+ const route=navigationPath(parent,start,best);
  const [sx,sz]=petCell(start);if(Math.hypot(pos.x-sx,pos.z-sz)>.025)route.unshift(start);
  p.route=route;p.wait=0;p.followPlan=.55;return route.length>0;
 }
@@ -2849,7 +2913,7 @@ function petHomeRoute(p,targetX,targetZ){
  const {parent,queue}=petReachable(p,p.cell);let best=-1,dist=Infinity;
  for(const i of queue){const [x,z]=petCell(i),d=Math.hypot(x-X(targetX),z-Z(targetZ));if(d<dist){dist=d;best=i}}
  if(best<0||dist>.9)return false;
- const route=[];while(best!==p.cell){route.push(best);best=parent[best]}p.route=route.reverse();p.wait=0;return true;
+ p.route=navigationPath(parent,p.cell,best);if(best!==p.cell&&!p.route.length)return false;p.wait=0;return true;
 }
 function animateReturningPet(p,dt){
  if(p.homeReturn==='chair'&&!solariumMode){p.homeReturn=null;p.cycle=0;return false}
@@ -2874,7 +2938,7 @@ function animateReturningPet(p,dt){
 }
 function syncPetResidence(p){
  if(p.level!==1||p.variant===solariumMode)return;
- const grid=residenceGrid(p,1),pos=p.root.position;p.grid=grid;p.cell=petNearest(grid,pos.x/scale+375,pos.z/scale+510);const [x,z]=petCell(p.cell);
+ const grid=residenceGrid(p,1),pos=p.root.position;p.grid=grid;const cell=petNearest(grid,pos.x/scale+375,pos.z/scale+510);if(cell<0){p.route=[];p.wait=.5;return}p.cell=cell;const [x,z]=petCell(p.cell);
  p.root.position.set(x,playerGround(1,x,z)+.02,z);clearPetBehavior(p);p.variant=solariumMode;
  if(p===fatCat&&solariumMode)p.homeReturn='chair';
 }
@@ -3560,7 +3624,7 @@ function animateDoors(dt){
  for(const item of movableItems){
   if(!item.custom||!itemEnabled(item))continue;const rig=item.group.userData.doorRig;if(!rig)continue;
   const p=item.group.position,a=item.yaw||0;let nearest=Infinity,lz=0;
-  for(const agent of doorAgents()){const dx=agent.x-p.x,dz=agent.z-p.z,x=dx*Math.cos(a)-dz*Math.sin(a),z=dx*Math.sin(a)+dz*Math.cos(a),dist=Math.hypot(x,z);if(agent.y>=p.y-.45&&agent.y<p.y+item.size.y+.2&&Math.abs(x)<=item.size.x/2+.8&&Math.abs(z)<(rig.open?2.25:1.9)&&dist<nearest){nearest=dist;lz=z}}
+  for(const agent of agents){const dx=agent.x-p.x,dz=agent.z-p.z,x=dx*Math.cos(a)-dz*Math.sin(a),z=dx*Math.sin(a)+dz*Math.cos(a),dist=Math.hypot(x,z);if(agent.y>=p.y-.45&&agent.y<p.y+item.size.y+.2&&Math.abs(x)<=item.size.x/2+.8&&Math.abs(z)<(rig.open?2.25:1.9)&&dist<nearest){nearest=dist;lz=z}}
   const near=Number.isFinite(nearest);
   if(near&&!rig.open&&rig.progress<.1)rig.direction=lz>=0?1:-1;
   rig.open=near;const target=near?1:0,step=Math.min(1,dt*4.8),progress=rig.progress+(target-rig.progress)*step;
@@ -4650,7 +4714,7 @@ function canEditItem(i){if(i.fixedEntry)return false;
 }
 function renderVillage(){
  const own=[...village.lots.values()].find(l=>l.owner===village.player.id);
- $('accountWelcome').textContent='Olá, '+village.player.name+'!';
+ $('startTitle').textContent='Sua vila';$('accountWelcome').textContent='Olá, '+village.player.name+'!';
  $('myPlot').textContent=own?'Seu terreno: '+(lotById.get(own.id)?.name||own.id):(archivedConstruction?'Sua construção está guardada. Escolha um terreno para restaurá-la.':'Você ainda não possui um terreno.');
  const free=[...village.lots.values()].filter(l=>!l.owner&&!(originalHouse&&l.id==='N3'&&(own||archivedConstruction))).length;
  $('startClaim').disabled=$('claimPlot').disabled=!!own||!free;
@@ -5029,13 +5093,13 @@ $('villageClose').onclick=()=>$('villageDialog').close();
 $('villageDialog').addEventListener('close',()=>{disposeVillaPreview();facadeDirty=false;facadeDraft=null;villaAngle=0;villaZoom=1;if(profileEditing&&!profileSaving)setProfileEditing(false);keys={};resetJoystick();cameraPointer=null;drag=false;document.activeElement?.blur()});
 $('backMainMenu').onclick=()=>{
  if(mode==='walk'&&$('startMenu').hidden){if(ride)stopRide();savedWalkPosition={x:cam.position.x,y:feetY+jumpY,z:cam.position.z,yaw};reset('orbit')}
- $('villageDialog').close();$('startMenu').hidden=false;keys={};resetJoystick();void returnPortrait();
+ $('villageDialog').close();$('startMenu').hidden=false;keys={};resetJoystick();void returnToMenuOrientation();
  if(!village.player){$('accountForm').hidden=false;$('startChoices').hidden=true;$('startStatus').textContent='Entre na sua vila para jogar online.'}else void prepareLocalAvatar();
 };
 async function initVillage(){
  try{await village.enter();village.connect()}
  catch(e){
-  $('accountForm').hidden=false;$('startStatus').textContent='Entre na sua vila ou crie uma conta.';
+  $('accountForm').hidden=false;$('startTitle').textContent='Entre na vila';$('startStatus').textContent='Entre na sua vila ou crie uma conta.';
   if(e.status!==401){$('accountMessage').textContent='Servidor não disponível. Verifique sua conexão e tente novamente.'}
  }
 }
@@ -5478,10 +5542,40 @@ function updateMinimap(dt){
  $('mapOnlineCount').textContent=(onlinePlayers.length+1)+' online';
  drawMinimap(canvas.getContext('2d'),canvas.width,canvas.height,{bounds:condo,roads:ROADS,lots,states:village.lots,playerId:village.player?.id,built,players,self:{x:cam.position.x,z:cam.position.z,yaw},legend:false});
 }
-let clock=new T.Clock();function frame(){requestAnimationFrame(frame);let dt=Math.min(clock.getDelta(),.05);
+const frameGuard=createFrameGuard();
+let clock=new T.Clock(),frameFailureCount=0,frameRetryAt=0,graphicsLost=false;
+function showGraphicsRecovery(message){
+ keys={};resetJoystick();cameraPointer=null;drag=false;touchRun=false;touchCrouch=false;
+ $('graphicsRecoveryMessage').textContent=message;
+ const dialog=$('graphicsRecovery');if(!dialog.open)dialog.showModal();
+}
+$('graphicsRetry').onclick=()=>location.reload();
+$('graphicsRecovery').addEventListener('cancel',e=>e.preventDefault());
+r.domElement.addEventListener('webglcontextlost',event=>{
+ event.preventDefault();graphicsLost=true;
+ showGraphicsRecovery('A conexão com os gráficos foi interrompida. Estamos aguardando a recuperação.');
+});
+r.domElement.addEventListener('webglcontextrestored',()=>{
+ graphicsLost=false;frameFailureCount=0;frameRetryAt=0;frameGuard.reset();clock.getDelta();
+ if($('graphicsRecovery').open)$('graphicsRecovery').close();
+});
+function frame(){
+ requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05),now=performance.now();
+ if(graphicsLost||now<frameRetryAt)return;
+ try{
+  gameFrame(dt);
+  if(frameFailureCount){frameFailureCount=0;frameRetryAt=0;if($('graphicsRecovery').open)$('graphicsRecovery').close()}
+ }catch(error){
+  if(!window.vilaBooted)throw error;
+  if(frameFailureCount++===0)console.error('VilaCraft · ciclo principal',error);
+  frameRetryAt=now+Math.min(3000,500*frameFailureCount);
+  if(frameFailureCount>=2)showGraphicsRecovery('O jogo encontrou um problema nos gráficos ou na simulação. Estamos tentando recuperar automaticamente.');
+ }
+}
+function gameFrame(dt){
  if($('startMenu').hidden&&!gameOnline()){if(!$('onlineBlock').open)syncOnlineUI();return}
  if($('onlineBlock').open)syncOnlineUI();
- animateDoors(dt);
+ frameGuard.run('doors',animateDoors,dt);
  if(mode==='walk'){
   if(!ride)updateCrouch();const paused=$('worldMapDialog').open||$('wardrobeDialog').open||!!selfie||$('plotDialog').open||$('villageDialog').open||config.open||$('mapDialog').open||$('signDialog').open||$('deleteDialog').open||$('objectDetails').open||$('vehicleDialog').open||$('fullscreenHelp').open||builderOpen;const input=controlInput(paused?{}:keys,yaw,pitch,dt,onStair,paused?{x:0,y:0}:joystick);yaw=input.heading;pitch=input.vertical;cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0);
   if(performance.now()<prankSlipUntil&&!ride){input.dx*=.22;input.dz*=.22;cam.rotation.z=Math.sin(performance.now()*.012)*.10}
@@ -5491,7 +5585,9 @@ let clock=new T.Clock();function frame(){requestAnimationFrame(frame);let dt=Mat
   }
   if(!ride)updateSwimButton();
   if(!ride)cam.position.y=T.MathUtils.lerp(cam.position.y,feetY+playerEyeHeight()+jumpY,Math.min(1,dt*22));if(!ride)cam.position.y=Math.min(cam.position.y,overhead(cam.position.x,cam.position.z,feetY+jumpY)-.07)
- }else orbit.update();if(!ride)updateRide(dt,mode!=='walk'||!$('startMenu').hidden||builderOpen||!!buildDraft||config.open||$('vehicleDialog').open||$('plotDialog').open||$('villageDialog').open);texture('water').offset.x+=dt*.012;animatePets(dt);animateAddedAnimals(dt);animatePeople(dt);syncActors(dt);syncRemoteCarry(dt);updateDropMarker(dt);if(mode==='walk'&&buildDraft){aimTime+=dt;if(aimTime>=.085){aimTime=0;updateBuildAim()}}tickVillage(dt);updatePranks();updateDistanceLOD(dt);updateMinimap(dt);if(selfie){if(thirdAvatar)thirdAvatar.root.visible=false;if(selfie.modern){selfie.modern.play('Idle');selfie.modern.update(dt);selfie.modern.pose(selfiePose)}updateSelfieCamera();r.render(scene,photoCamera)}else if(mode==='walk'&&cameraPerspective==='third')renderThirdPerson(dt);else{if(thirdAvatar)thirdAvatar.root.visible=false;r.render(scene,cam)}
+ }else orbit.update();if(!ride)updateRide(dt,mode!=='walk'||!$('startMenu').hidden||builderOpen||!!buildDraft||config.open||$('vehicleDialog').open||$('plotDialog').open||$('villageDialog').open);texture('water').offset.x+=dt*.012;
+ frameGuard.run('pets',animatePets,dt);frameGuard.run('added animals',animateAddedAnimals,dt);frameGuard.run('NPCs',animatePeople,dt);
+ frameGuard.run('actor sync',syncActors,dt);frameGuard.run('remote carry',syncRemoteCarry,dt);frameGuard.run('drop marker',updateDropMarker,dt);if(mode==='walk'&&buildDraft){aimTime+=dt;if(aimTime>=.085){aimTime=0;frameGuard.run('build preview',updateBuildAim)}}frameGuard.run('multiplayer',tickVillage,dt);frameGuard.run('pranks',updatePranks);frameGuard.run('distance LOD',updateDistanceLOD,dt);frameGuard.run('map',updateMinimap,dt);if(selfie){if(thirdAvatar)thirdAvatar.root.visible=false;if(selfie.modern){selfie.modern.play('Idle');selfie.modern.update(dt);selfie.modern.pose(selfiePose)}updateSelfieCamera();r.render(scene,photoCamera)}else if(mode==='walk'&&cameraPerspective==='third')renderThirdPerson(dt);else{if(thirdAvatar)thirdAvatar.root.visible=false;r.render(scene,cam)}
 }
 function resizeGameViewport(){
  const el=$('view'),w=Math.max(1,el.clientWidth||innerWidth),h=Math.max(1,el.clientHeight||innerHeight);
