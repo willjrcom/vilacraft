@@ -38,4 +38,8 @@
 - [x] Substituir os 19 modelos do catálogo e os pets originais por malhas low-poly articuladas; exploração autônoma, pausas variáveis, movimentos de cabeça/cauda, geometria compartilhada e busca de destinos com orçamento de tempo.
 - [ ] Conferir a versão 1.1.35 em celulares físicos, vila populosa e sessões simultâneas.
 
+- [x] Compactar ações de objetos em ícones sem rolagem, manter o botão principal no mesmo ponto e retirar o comando manual Devolver, preservando o retorno seguro automático.
+- [x] Ajustar escadas à face real das paredes, aos patamares e ao piso superior; separar o revestimento fino da laje sem alterar a altura salva.
+- [ ] Validar a versão 1.1.36 na vila real e no celular físico; 155 testes automatizados aprovados.
+
 Publicar somente quando Will autorizar expressamente o próximo push.

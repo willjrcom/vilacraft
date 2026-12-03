@@ -58,6 +58,7 @@ export const BUILD_UNIT=1;
 export const MIN_LEGACY_GAP=.15;
 export const WALL_HEIGHT=2.65, WALL_THICKNESS=.18;
 export const FLOOR_CLEARANCE=.035;
+export const FLOOR_SURFACE_THICKNESS=.025;
 const EPS=1e-6;
 export function modularWidth(width){return Math.max(BUILD_UNIT,Math.min(12,Math.round(width/BUILD_UNIT)*BUILD_UNIT))}
 export const FENCE_UNIT=1;

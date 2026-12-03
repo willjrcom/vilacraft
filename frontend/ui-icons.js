@@ -37,6 +37,8 @@ Object.assign(shapes,{
  planter:'<path d="M7 14h10l-2 7H9zM12 14V5m0 6C5 11 4 6 4 5c6 0 8 3 8 6zm0-2c0-4 4-6 8-6 0 4-3 6-8 6z"/>',
  stairs:'<path d="M3 21v-5h6v-5h6V6h6v15z"/>',
  tree:'<path d="M12 21v-6m-6 6h12M7 15a5 5 0 0 1-3-9 5 5 0 0 1 8-3 5 5 0 0 1 8 4 5 5 0 0 1-3 8z"/>',
- pencil:'<path d="m4 16 12-12 4 4L8 20H4zM13 7l4 4"/>'
+ pencil:'<path d="m4 16 12-12 4 4L8 20H4zM13 7l4 4"/>',
+ trash:'<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
+ rotate:'<path d="M20 11a8 8 0 1 1-2.3-5.7L21 8M21 3v5h-5"/>'
 });
 export function catalogIcon(type,category){const aliases={single:'bed',outdoorsofa:'furniture',poolside:'lounger',poolladder:'stairs',buildstairs:'stairs',planterbox:'planter',bench:'chair',picnic:'table'};return uiIcon(aliases[type]||(Object.hasOwn(shapes,type)?type:category))}

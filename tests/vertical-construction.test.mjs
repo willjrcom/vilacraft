@@ -48,7 +48,7 @@ test('stairs snap exactly to slab edges at actual heights, from different direct
  assert.deepEqual(stairSnapCandidates({...d,h:2.65},[slab],{x:0,y:1.52,z:-3},dir,10,()=>0,{resize:false}),[],'legacy stair cannot be silently stretched beyond step tolerance');
 });
 test('real stair meshes allow walking up and down without jumping, with a landing and rail collisions',()=>{
- const c={T,stairGeometry,unitCube:new T.BoxGeometry(1,1,1),catalog:Object.fromEntries([...snap.stairTypes].map(type=>[type,{cat:'stairs'}])),buildMaterial:color=>new T.MeshStandardMaterial({color}),buildGlass:new T.MeshStandardMaterial({transparent:true}),rotatedExtent:extent,doorCollisionParts:()=>false,
+ const c={T,stairGeometry,isLevelFloor:type=>snap.floorTypes.has(type),FLOOR_SURFACE_THICKNESS:snap.FLOOR_SURFACE_THICKNESS,unitCube:new T.BoxGeometry(1,1,1),catalog:Object.fromEntries([...snap.stairTypes].map(type=>[type,{cat:'stairs'}])),buildMaterial:color=>new T.MeshStandardMaterial({color}),buildGlass:new T.MeshStandardMaterial({transparent:true}),rotatedExtent:extent,doorCollisionParts:()=>false,
   activeItemCollision:()=>true,itemNearPoint:()=>true,PLAYER_BODY:1.38,STEP_HEIGHT:.255,condo:{l:-20,r:20,t:-20,b:20},playerGround:()=>0,swimmingAt:()=>null,crouched:false,LOW_BODY:1,CROUCH_BODY:1.1,bodyHeightAt:()=>1.52,stairHeadroom:()=>Infinity,structureBands:()=>[],levelAt:()=>0,stairAt:()=>false};
  vm.createContext(c);vm.runInContext(cut('makeBuildModel','cleanFacades') .split('const buildGlass=')[0]+cut('itemParts','markPetBounds')+cut('navigationStep','updateWalkLocation'),c);
  c.wallBlocked=c.furnitureBlocked;c.surfaceSupport=(x,z,limit)=>c.furnitureSupport(x,z,0,limit);
@@ -115,5 +115,5 @@ test('aiming at the lower landing joins the same stairs to the upper slab',()=>{
  }
  const wall={a:-1,b:0,c:-1,d:5,y:2.95,thickness:.2};
  const choices=stairWallCandidates(rec,wall,{along:2.5},{x:1,z:2.5},()=>.08);
- assert.ok(choices.some(c=>Math.abs(c.x+.395)<1e-8&&Math.abs(c.z-2.5)<1e-8&&Math.abs(c.y+c.h-2.95)<1e-8));
+ assert.ok(choices.some(c=>Math.abs(c.x+.4)<1e-8&&Math.abs(c.z-2.5)<1e-8&&Math.abs(c.y+c.h-2.95)<1e-8));
 });

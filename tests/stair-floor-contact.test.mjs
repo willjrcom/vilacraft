@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+import * as T from '../frontend/vendor/three.module.js?v=__BUILD_ID__';
+import * as snap from '../frontend/construction-snap.js';
+import * as stairs from '../frontend/stairs.js';
+const html=readFileSync(new URL('../frontend/index.html',import.meta.url),'utf8');
+const cut=(a,b)=>{const i=html.indexOf('function '+a+'('),j=html.indexOf('function '+b+'(',i);assert.ok(i>=0&&j>i);return html.slice(i,j)};
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
+const extent=(w,d,a)=>({x:Math.abs(Math.cos(a))*w+Math.abs(Math.sin(a))*d,z:Math.abs(Math.sin(a))*w+Math.abs(Math.cos(a))*d});
+const stair={type:'buildstairs',x:.59,z:2.5,y:0,w:1,d:5,h:2.865,angle:0,color:0x998877};
+const wall={type:'brickwall',x:0,z:2.5,y:0,w:5,d:.18,h:2.65,angle:Math.PI/2,color:0xaa5533};
+const slab={type:'cover',x:.5,z:5.5,y:2.65,w:1,d:1,h:.18,angle:0,color:0xbbbbbb};
+const deck={type:'deck',x:.5,z:5.5,y:2.665,w:1,d:1,h:.2,angle:0,color:0xbb7744};
+const surface={l:0,r:1,t:5,b:6,top:2.865};
+const wallSegment={a:0,b:0,c:0,d:5,y:2.65,bottom:0,thickness:.18};
+function context(){
+ const catalog=Object.fromEntries([...snap.floorTypes,...snap.roofTypes,...snap.linearTypes,...snap.stairTypes,'raisedfloor'].map(type=>[type,{cat:snap.stairTypes.has(type)?'stairs':snap.floorTypes.has(type)?'floors':'walls'}]));
+ const c={...snap,...stairs,T,catalog,unitCube:new T.BoxGeometry(1,1,1),buildMaterial:color=>new T.MeshStandardMaterial({color}),material:color=>new T.MeshStandardMaterial({color}),buildGlass:new T.MeshStandardMaterial({transparent:true}),rotatedExtent:extent,doorCollisionParts:()=>false,activeItemCollision:()=>true,itemNearPoint:()=>true,itemEnabled:i=>!i.held,PLAYER_BODY:1.38,EYE_HEIGHT:1.52,STEP_HEIGHT:.255,condo:{l:-20,r:20,t:-20,b:20},cam:{position:{x:3,y:1.52,z:2.5}},feetY:0,jumpY:0,playerGround:()=>0,buildSurface:()=>0,structureBands:()=>[],originalHouse:false,solariumMode:true,solids:[],movableItems:[],village:null,buildEditSource:null,inPool:()=>false,customPoolAt:()=>null,scale:.0335,lotAt:()=>({id:'a',l:-20,r:20,t:-20,b:20}),inHouse:()=>false,isLevelFloor:type=>snap.floorTypes.has(type),flatBuildSurface:type=>snap.floorTypes.has(type)||['cover','raisedfloor','roofmetal','glassroof'].includes(type),itemExtent:(i,a=i.held?i.holdingYaw:i.yaw)=>extent(i.size.x,i.size.z,a||0),structuralRecord:i=>({type:i.buildType,x:i.group.position.x,y:i.group.position.y,z:i.group.position.z,w:i.size.x,d:i.size.z,h:i.size.y,angle:i.yaw})};
+ vm.createContext(c);vm.runInContext(cut('makeBuildModel','cleanFacades').split('const buildGlass=')[0]+cut('itemParts','markPetBounds')+cut('rectangleHitsWall','findACDrop')+cut('fitsLot','buildPlacementValid'),c);
+ c.add=rec=>{const m=c.makeBuildModel(rec);m.group.position.set(rec.x,rec.y,rec.z);m.group.rotation.y=rec.angle;const item={buildType:rec.type,custom:true,group:m.group,size:{x:rec.w,y:rec.h,z:rec.d},parts:m.parts,yaw:rec.angle};c.movableItems.push(item);return item};return c;
+}
+test('legacy and new coverings use a thin, separate render and collision layer above the unchanged slab',()=>{
+ const c=context();const roof=c.add(slab),roofBounds=new T.Box3().setFromObject(roof.group);
+ near(roofBounds.max.y,2.83);
+ for(const type of snap.floorTypes)for(const height of [.05,.1,.2]){
+  const rec={...deck,type,h:height,y:surface.top-height},item=c.add(rec),b=new T.Box3().setFromObject(item.group);
+  assert.ok(Math.abs(b.max.y-surface.top)<1e-6,`${type} historic top`);assert.ok(Math.abs(b.min.y-(surface.top-snap.FLOOR_SURFACE_THICKNESS))<1e-6,`${type} bottom`);
+  assert.ok(b.min.y>roofBounds.max.y+.009,`${type} visible layers must never intersect`);
+  assert.ok(Math.abs(Math.min(...item.parts.map(p=>p.min.y+rec.y))-b.min.y)<1e-6,`${type} collision thickness`);
+  assert.ok(Math.abs(Math.max(...item.parts.map(p=>p.max.y+rec.y))-b.max.y)<1e-6,`${type} collision top`);
+ }
+});
+test('a slab snap moves by half a wall thickness, not by a full grid block, and remains walkable',()=>{
+ const c=context();c.add(wall);c.add(slab);c.add(deck);
+ const grid={...stair,x:.5};assert.equal(c.stairPlacementValid(grid),false,'centred grid intersects brick wall');
+ const choices=stairs.stairSideSnapCandidates([grid],[wallSegment],[surface],()=>0);
+ assert.equal(choices.length,1);const chosen=choices[0];near(chosen.x,.59);near(chosen.x-chosen.w/2,.09);near(chosen.z,2.5);near(stairs.stairPort(chosen,'upper').z,5);near(stairs.stairPort(chosen,'upper').y,2.865);
+ assert.ok(c.stairPlacementValid(chosen),'flush placement beside wall');assert.equal(c.stairPlacementValid({...chosen,x:.54}),false,'cannot penetrate wall');
+ // Equivalent fixed architectural wall ignores the inflated walking margin.
+ c.movableItems=c.movableItems.filter(i=>i.buildType!=='brickwall');c.solids=[{public:true,x1:0,z1:0,x2:0,z2:5,y:0,height:2.65,thickness:.18,radius:.28}];
+ assert.ok(c.stairPlacementValid(chosen),'flush placement beside fixed wall');assert.equal(c.stairPlacementValid({...chosen,x:.54}),false);
+});
+test('free ground placement snaps to the wall face for every stair model and orientation',()=>{
+ for(const type of snap.stairTypes)for(const angle of [0,Math.PI/2,Math.PI,3*Math.PI/2]){
+  const c=context(),w=type==='stairsl'?3:1,d=type==='stairsl'?3:5,half=extent(w,d,angle).x/2;
+  c.cam.position.x=8;
+  c.add({...wall,z:2.5,w:12});
+  const grid={...stair,type,angle,w,d,x:half,z:2.5,h:2.65};
+  assert.equal(c.stairPlacementValid(grid),false);
+  const lower=stairs.stairPort(grid,'lower');
+  const options=stairs.stairSideSnapCandidates([grid],[{...wallSegment,b:-3.5,d:8.5}],[],()=>0,{requireLanding:false});
+  if(lower.dx<-.9){assert.equal(options.length,0,'a lower port cannot open into a wall');continue;}
+  assert.equal(options.length,1);
+  const chosen=options[0];near(chosen.x-half,.09);near(chosen.h,grid.h);
+  assert.ok(c.stairPlacementValid(chosen),type+' '+angle+' flush');
+ }
+});
+test('a stair can meet a perpendicular wall at its high end, with the actual upper landing height',()=>{
+ const c=context(),w={a:-2,b:5,c:2,d:5,y:2.65,bottom:0,thickness:.18};c.add({...wall,x:0,z:5,w:4,angle:0});
+ c.add({...slab,x:0,z:5.5});c.add({...deck,x:0,z:5.5});
+ const options=stairs.stairWallCandidates({...stair,x:0},w,{along:2},{x:0,z:2},()=>0,{autoRotate:false,surfaces:[{l:-.5,r:.5,t:4.91,b:6,top:2.865}]});
+ const p=options.find(v=>Math.abs(v.x)<1e-6);assert.ok(p);near(stairs.stairPort(p,'upper').z,4.91);near(p.h,2.865);
+ assert.ok(c.stairPlacementValid(p));
+ const wrong=stairs.stairWallCandidates({...stair,angle:Math.PI},w,{along:2},{x:0,z:2},()=>0,{autoRotate:false});assert.ok(wrong.every(v=>v.z>5),'lower port cannot enter the wall on the near side');
+});
+test('the actual grid placement path attaches a stair to a wall even without a roof',()=>{
+ const c=context();c.add(wall);
+ Object.assign(c,{gridOrigin:()=>({x:0,z:0}),heldItem:null,roofSupports:()=>[wallSegment],buildPlacementValid:d=>c.stairPlacementValid(d)});
+ vm.runInContext(cut('gridBuildPosition','smartBuildSnap'),c);
+ const placed=c.gridBuildPosition({...stair,x:.49,z:2.5,h:2.65});near(placed.x,.59);near(placed.z,2.5);assert.ok(c.stairPlacementValid(placed));
+ const clear=c.gridBuildPosition({...stair,x:3.5,z:2.5,h:2.65});near(clear.x,3.5);
+});
+test('a real low slab rejects the stair, while a high slab above the bottom steps does not',()=>{
+ const c=context();c.add({...slab,x:stair.x,z:.5,y:.8});assert.equal(c.stairPlacementValid(stair),false);
+ c.movableItems=[];c.add({...slab,x:stair.x,z:.5,y:2.65});assert.equal(c.stairPlacementValid(stair),true);
+});
+test('compact contextual buttons use an icon row with no scroll or manual return control',()=>{
+ const row=html.match(/<div id="carryTools">.*?<\/div>/s)[0];assert.match(row,/id="deleteAction"[^>]+aria-label="Excluir/);assert.match(row,/id="rotateAction"[^>]+aria-label="Girar/);assert.doesNotMatch(row,/returnAction|>Devolver<|>Girar<|>Excluir</);
+ assert.match(html,/#carryTools\{[^}]*flex-direction:row[^}]*overflow:visible/);assert.match(html,/#carryTools #deleteAction\{[^}]*background:#713a3c/);assert.match(html,/\['deleteAction','trash'\],\['rotateAction','rotate'\]/);
+ assert.match(html,/#carryActions #petAction,#placementHud #buildConfirm\{[^}]*height:var\(--action-height\)/);assert.match(html,/if\(open&&\(heldItem\|\|heldPet\)\)returnCarried\(\)/,'safely return item when changing mode');
+});

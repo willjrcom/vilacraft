@@ -114,23 +114,76 @@ export function stairSnapCandidates(d,surfaces,origin,dir,reach,baseAt,{autoRota
  }
  const seen=new Set();return result.sort((a,b)=>a.score-b.score).map(r=>r.candidate).filter(c=>{const key=[c.x,c.y,c.z,c.h,Math.sin(c.angle),Math.cos(c.angle)].map(v=>v.toFixed(4)).join(',');if(seen.has(key))return false;seen.add(key);return true});
 }
-// Align either side of a staircase exactly to the wall's physical face.
-// The wall endpoint defines the metre grid; elevation follows its top.
-export function stairWallCandidates(d,w,hit,origin,baseAt,{autoRotate=true}={}){
- const dx=w.c-w.a,dz=w.d-w.b,len=Math.hypot(dx,dz);if(len<.25)return [];
- const ux=dx/len,uz=dz/len,nx=-uz,nz=ux,side=Math.sign((origin.x-w.a)*nx+(origin.z-w.b)*nz)||1;
+// Match a stair's edge to the physical wall face, not its centreline or
+// collision clearance. A 1m stair keeps its 1m footprint. When a slab is
+// already present, use its actual top (including its thin floor covering).
+const horizontalExtent=(d,angle=d.angle)=>({x:(Math.abs(Math.cos(angle))*d.w+Math.abs(Math.sin(angle))*d.d)/2,z:(Math.abs(Math.sin(angle))*d.w+Math.abs(Math.cos(angle))*d.d)/2});
+const containing=(surfaces,x,z)=>surfaces.filter(s=>x>=s.l-.004&&x<=s.r+.004&&z>=s.t-.004&&z<=s.b+.004);
+function landingAt(p,surfaces,reference,width=1){
+ const x=p.x+p.dx*.055,z=p.z+p.dz*.055;
+ const heights=containing(surfaces,x,z).filter(s=>Math.abs(s.top-reference)<=.38).map(s=>s.top).sort((a,b)=>b-a);
+ return heights.find(h=>[-width/2+.12,0,width/2-.12].every(span=>containing(surfaces,x-p.dz*span,z+p.dx*span).some(s=>Math.abs(s.top-h)<.045)))??null;
+}
+function wallFrame(w){
+ const dx=w.c-w.a,dz=w.d-w.b,len=Math.hypot(dx,dz);if(len<.25)return null;
+ return {len,ux:dx/len,uz:dz/len,nx:-dz/len,nz:dx/len};
+}
+export function stairWallCandidates(d,w,hit,origin,baseAt,{autoRotate=true,surfaces=[]}={}){
+ const f=wallFrame(w);if(!f)return [];
+ const {len,ux,uz,nx,nz}=f,side=Math.sign((origin.x-w.a)*nx+(origin.z-w.b)*nz)||1;
+ const radius=len+Math.hypot(d.w,d.d)+2;surfaces=surfaces.filter(s=>w.a>=s.l-radius&&w.a<=s.r+radius&&w.b>=s.t-radius&&w.b<=s.b+radius&&Math.abs(s.top-w.y)<=.38);
  const angles=autoRotate?[0,Math.PI/2,Math.PI,Math.PI*1.5]:[d.angle],out=[];
  for(const angle of angles){
-  const ex=Math.abs(Math.cos(angle))*d.w+Math.abs(Math.sin(angle))*d.d,ez=Math.abs(Math.sin(angle))*d.w+Math.abs(Math.cos(angle))*d.d;
-  const alongHalf=Math.abs(ux)*ex/2+Math.abs(uz)*ez/2,acrossHalf=Math.abs(nx)*ex/2+Math.abs(nz)*ez/2;
-  // A straight flight follows the wall, rather than obstructing it.
-  if(d.type!=='stairsl'&&alongHalf<acrossHalf)continue;
+  const e=horizontalExtent(d,angle),alongHalf=Math.abs(ux)*e.x+Math.abs(uz)*e.z,acrossHalf=Math.abs(nx)*e.x+Math.abs(nz)*e.z;
   for(const sign of [side,-side]){
-   const along=Math.round(hit.along-alongHalf)+alongHalf;
-   const x=w.a+along*ux+nx*sign*(acrossHalf+(w.thickness??.18)/2+.005),z=w.b+along*uz+nz*sign*(acrossHalf+(w.thickness??.18)/2+.005);
-   const cand={...d,angle,x,z};const bottom=stairPort(cand,'lower'),base=baseAt(bottom.x+bottom.dx*.07,bottom.z+bottom.dz*.07,w.y-.36),rise=w.y-base;
-   if(Number.isFinite(base)&&rise>=.38&&rise<=5)out.push({...cand,y:base,h:rise});
+   const raw=Math.round(hit.along-alongHalf)+alongHalf,clamp=a=>len>=alongHalf*2?Math.max(alongHalf,Math.min(len-alongHalf,a)):Math.max(0,Math.min(len,a));
+   const positions=[clamp(raw)],port=stairPort({...d,x:0,z:0,angle},'upper');
+   // When aiming at a wall below a real landing, use that landing's actual
+   // centre rather than a nearby but incompatible metre-grid centre.
+   if(port.dx*nx*sign+port.dz*nz*sign<-.9)for(const slab of surfaces){
+    if(Math.abs(slab.top-w.y)>.38)continue;
+    const along=((slab.l+slab.r)/2-w.a-port.x)*ux+((slab.t+slab.b)/2-w.b-port.z)*uz;
+    if(Math.abs(along-hit.along)<=1.05&&Math.abs(clamp(along)-along)<.005&&!positions.some(a=>Math.abs(a-along)<.005))positions.push(along);
+   }
+   for(const along of positions){
+    const x=w.a+along*ux+nx*sign*(acrossHalf+(w.thickness??.18)/2),z=w.b+along*uz+nz*sign*(acrossHalf+(w.thickness??.18)/2);
+    const cand={...d,angle,x,z},bottom=stairPort(cand,'lower'),top=stairPort(cand,'upper');
+    const roof=landingAt(top,surfaces,w.y,stairGeometry(d).width),height=roof??w.y,base=baseAt(bottom.x+bottom.dx*.07,bottom.z+bottom.dz*.07,height-.36),rise=height-base;
+    if(Number.isFinite(base)&&rise>=.38&&rise<=5){
+     const lowerIntoWall=bottom.dx*nx*sign+bottom.dz*nz*sign<-.9;
+     if(lowerIntoWall&&base<w.y-.04)continue;
+     out.push({candidate:{...cand,y:base,h:rise},score:Math.abs(Math.atan2(Math.sin(angle-d.angle),Math.cos(angle-d.angle)))+.1*Number(sign!==side)+Math.abs(along-hit.along)*.06-(roof!==null?.35:0)});
+    }
+   }
   }
  }
- return out.sort((a,b)=>Math.abs(Math.atan2(Math.sin(a.angle-d.angle),Math.cos(a.angle-d.angle)))-Math.abs(Math.atan2(Math.sin(b.angle-d.angle),Math.cos(b.angle-d.angle))));
+ return out.sort((a,b)=>a.score-b.score).map(o=>o.candidate);
+}
+// A slab snap uses a metre grid. A neighbouring wall can occupy half of the
+// grid border. Slide the flight sideways by that half-thickness, preserving
+// the upper/lower port's edge and height; sample the usable landing width.
+export function stairSideSnapCandidates(candidates,walls,surfaces,baseAt,{requireLanding=true}={}){
+ const out=[],seen=new Set();
+ for(const d of candidates){
+  const e=horizontalExtent(d),upper=stairPort(d,'upper'),width=stairGeometry(d).width;
+  for(const w of walls){
+   const f=wallFrame(w);if(!f)continue;
+   const {len,ux,uz,nx,nz}=f,along=(d.x-w.a)*ux+(d.z-w.b)*uz,alongHalf=Math.abs(ux)*e.x+Math.abs(uz)*e.z;
+   if(along+alongHalf<.04||along-alongHalf>len-.04||d.y+d.h<w.bottom-.02||d.y>w.y+.02)continue;
+   // A lateral adjustment may not pull the upper connector off its edge.
+   if(requireLanding&&Math.abs(upper.dx*nx+upper.dz*nz)>.01)continue;
+   const across=(d.x-w.a)*nx+(d.z-w.b)*nz,half=Math.abs(nx)*e.x+Math.abs(nz)*e.z,desired=(half+(w.thickness??.18)/2)*(Math.sign(across)||1),shift=desired-across;
+   if(Math.abs(shift)>.24)continue;
+   const next={...d,x:d.x+nx*shift,z:d.z+nz*shift},port=stairPort(next,'upper'),lower=stairPort(next,'lower');
+   // A 9cm wall overlap at the slab border is not a 1m gap. Preserve the
+   // central, walkable landing strip; never shift onto unsupported space.
+   const supports=(p,height)=>[-width/2+.12,0,width/2-.12].every(span=>containing(surfaces,p.x+p.dx*.055-p.dz*span,p.z+p.dz*.055+p.dx*span).some(s=>Math.abs(s.top-height)<.045));
+   if(requireLanding&&!supports(port,port.y))continue;
+   if(!requireLanding&&lower.dx*nx*Math.sign(across)+lower.dz*nz*Math.sign(across)<-.9&&d.y<w.y-.04)continue;
+   const base=baseAt(lower.x+lower.dx*.07,lower.z+lower.dz*.07,port.y-.36);if(!Number.isFinite(base)||Math.abs(base-d.y)>.08)continue;
+   next.y=base;next.h=port.y-base;const key=[next.x,next.z,next.y,next.h,next.angle].map(v=>v.toFixed(4)).join(',');
+   if(seen.has(key))continue;seen.add(key);out.push(next);
+  }
+ }
+ return out;
 }
