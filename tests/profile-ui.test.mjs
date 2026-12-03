@@ -32,7 +32,7 @@ test('pick, place and drop use one identical bottom-right action slot',()=>{
  assert.ok(carry.indexOf('id="rotateAction"')<carry.indexOf('id="petAction"'));
  const placement=html.match(/<div id="placementHud" hidden>[\s\S]+?<dialog id="avatarCropDialog"/)[0];
  assert.ok(placement.indexOf('id="buildRotate"')<placement.indexOf('id="buildConfirm"'));
- assert.match(placement,/<\/div><div class="placement-actions"><button id="buildConfirm"/);
+ assert.match(placement,/<\/div>\s*<div class="placement-actions"><button id="buildConfirm"/);
  assert.match(html,/#carryActions #petAction,#placementHud #buildConfirm\{[^}]*height:var\(--action-height\)/);
  assert.match(html,/#placementHud:not\(\[hidden\]\)\{[^}]*right:var\(--action-right\);top:auto;bottom:var\(--action-bottom\)/);
  assert.match(html,/#carryActions,body.placing-held #carryActions\{[^}]*margin-top:auto/);

@@ -412,7 +412,7 @@ body.selfie-mode :is(#wardrobeAction,#panel,#villageBtn,#buildBtn,#networkStatus
 
 /* Construction tools stay together at the right, leaving the world visible. */
 #builder{top:max(6px,env(safe-area-inset-top));z-index:15}
-#placementHud{left:auto;right:max(8px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 48px);bottom:auto;transform:none;width:min(164px,34vw);min-width:0;max-height:calc(100dvh - 150px);overflow:auto;padding:8px;text-align:left}
+#placementHud{left:auto;right:max(8px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 48px);bottom:auto;transform:none;width:min(164px,34vw);min-width:0;padding:8px;text-align:left}
 #placementHud strong{font-size:13px}#buildStatus{font-size:11px;margin:3px 0 6px}#placementHud button{width:100%;min-height:32px;padding:5px;font-size:12px}#placementHud #buildRotate{position:static;margin:4px 0;z-index:auto}#placementHud .placement-actions{flex-direction:column}#placementHud .placement-actions button{flex:none}#buildScaleRow{display:block;font-size:12px}#buildScaleValue{float:right}#buildScale{display:block;width:100%;margin:4px 0;accent-color:#55c882}#buildDetails,#buildSignEdit{margin:3px 0!important}
 body.placing-held #rotateAction,body.placing-held #deleteAction{position:static;top:auto;right:auto;pointer-events:auto}
 #objectDetails .object-size-label,#objectDetails .object-size-controls,#objectDetails .object-size-caption{display:none}
@@ -420,7 +420,6 @@ body.placing-held #rotateAction,body.placing-held #deleteAction{position:static;
 
 /* Construction actions use the space formerly reserved for movement buttons. */
 
-#placementHud{bottom:auto;max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)) - 48px);overflow-y:auto}
 #placementHud #buildStatus{display:none}
 #placementHud:has(#buildConfirm:disabled) #buildStatus{display:block}
 @media(max-height:450px){#placementHud{padding:6px}#placementHud button{min-height:29px;padding:3px}#placementHud .placement-actions{gap:4px}#buildScale{margin:2px 0}}
@@ -641,9 +640,10 @@ input[data-game-color]{display:none!important}
 #carryTools #deleteAction{background:#713a3c;color:#ffb8b1;border-color:#aa6668}
 #carryTools button:focus-visible{outline:2px solid #96c9ea;outline-offset:1px}
 #carryTools:not(:has(button:not([hidden]))){display:none}
-#placementHud:not([hidden]){left:auto;right:var(--action-right);top:auto;bottom:var(--action-bottom);transform:none;width:var(--action-width);min-width:0;max-height:calc(100dvh - var(--catalog-top,70px) - var(--action-bottom) - 5px);display:flex;flex-direction:column;gap:7px;overflow:hidden;padding:var(--action-padding)}
+#placementHud:not([hidden]){left:auto;right:var(--action-right);top:auto;bottom:var(--action-bottom);transform:none;width:var(--action-width);min-width:0;max-height:none;display:flex;flex-direction:column;gap:6px;overflow:visible;padding:var(--action-padding)}
 #placementHud:not([hidden]):has(#modularLength:not([hidden]),#modularDepthRow:not([hidden]),#buildScaleRow:not([hidden])){width:var(--placement-width)}
-.placement-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.placement-dimensions{display:grid;gap:5px}
+.placement-dimensions:not(:has(>div:not([hidden]))){display:none}
 #placementHud .placement-actions{flex:none;width:calc(var(--action-width) - var(--action-padding) - var(--action-padding) - 2px);align-self:flex-end}
 #buildTools{display:flex;flex:none;flex-wrap:wrap;gap:6px;align-items:center;margin-top:5px}
 #placementHud #buildTools #buildRotate{margin:0!important}
@@ -728,12 +728,13 @@ body.placing-held.drop-invalid #carryActions #petAction{background:#73857e;color
  .facade-options{grid-template-columns:repeat(2,minmax(0,1fr))}
  #profileTabs button{font-size:11px}
 }
-.build-object-heading{display:flex;align-items:center;gap:5px;min-width:0}
-#placementHud #buildBack{width:28px;height:28px;min-height:28px;padding:3px;flex:none;display:grid;place-items:center}
+.build-object-heading{display:grid;gap:4px;min-width:0}
+.placement-nav{display:flex;justify-content:flex-end;gap:5px;grid-row:1}
+#placementHud .placement-nav button{width:32px;height:32px;min-height:32px;padding:0;flex:none;display:grid;place-items:center}
 #placementHud #buildBack[hidden]{display:none}
-#buildBack .ui-icon{width:20px;height:20px;margin:0;background:transparent;color:inherit}
-#buildBack svg{width:19px;height:19px}
-.build-object-heading strong{min-width:0;overflow-wrap:anywhere}
+.placement-nav .ui-icon{width:20px;height:20px;margin:0;background:transparent;color:inherit}
+.placement-nav svg{width:19px;height:19px}
+.build-object-heading strong{min-width:0;overflow-wrap:anywhere;line-height:1.2}
  /* Batch selection shares the contextual action area without moving jump/run. */
 #bulkHud{flex:none;width:min(172px,39vw);padding:8px;display:grid;gap:5px;border:1px solid #657c8780;border-radius:13px;background:#17282ff5;pointer-events:auto}
 #bulkStart{width:100%;margin:0 0 5px;padding:6px;min-height:32px;font-weight:650;background:#284b45;color:#bde6cb;border-color:#679384}
@@ -749,6 +750,51 @@ body.placing-held.drop-invalid #carryActions #petAction{background:#73857e;color
 body.selfie-mode #bulkHud,body.catalog-open #bulkHud{display:none!important}
 @media(max-height:380px) and (orientation:landscape){#bulkHud{width:min(200px,40vw);grid-template-columns:1fr 1fr;padding:5px}#bulkHud header,#bulkHud p,#bulkOpenEditor{grid-column:1/-1}#bulkHud button{min-height:30px;padding:4px}#bulkHud p{display:none}}
 
+/* Editing owns the right-hand HUD. Free the header space instead of clipping
+   placement controls to the normal navigation row. */
+body.playing:has(#placementHud:not([hidden]),#builder:not([hidden]),#bulkHud:not([hidden])) :is(#buildBtn,#villageBtn,#selfieBtn,#worldMapBtn),
+body.playing.placing-held :is(#buildBtn,#villageBtn,#selfieBtn,#worldMapBtn){display:none!important}
+body.playing:has(#builder:not([hidden])) #builder{top:var(--safe-ui-top)!important;max-height:calc(100dvh - var(--safe-ui-top) - var(--safe-ui-bottom))}
+body.playing:is(.placing-held,.bulk-selecting) #rightHud{--hud-top:var(--safe-ui-top)}
+#placementHud #buildStatus{margin:0;line-height:1.3;overflow-wrap:anywhere}
+#placementHud #buildTools{margin:0}
+#placementHud #buildTools:not(:has(button:not([hidden]))){display:none}
+#placementHud #buildScaleRow:not([hidden]){display:grid;grid-template-columns:1fr auto;gap:2px;align-items:center}
+#placementHud #buildScale{margin:0;grid-column:1/-1}
+@media(max-height:450px) and (orientation:landscape){
+ #placementHud:not([hidden]),#placementHud:not([hidden]):has(#modularLength:not([hidden]),#modularDepthRow:not([hidden]),#buildScaleRow:not([hidden])){
+  width:min(184px,38vw);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center;padding:6px;
+ }
+ /* Two independent dimensions or three tools need one wider row; all
+    other items retain a compact width. */
+ #placementHud:not([hidden]):has(#modularDepthRow:not([hidden]),#buildSignEdit:not([hidden])){width:min(240px,44vw)}
+ #placementHud .build-object-heading{grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ #placementHud .placement-nav{grid-column:2;grid-row:1;gap:4px}
+ #placementHud .placement-nav button{width:30px;height:30px;min-height:30px}
+ #placementHud #buildStatus,#placementHud .placement-dimensions,#placementHud #buildScaleRow{grid-column:1/-1}
+ #placementHud .placement-dimensions:has(#modularDepthRow:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #placementHud :is(#modularLength,#modularDepthRow){gap:2px;font-size:11px;min-width:0}
+ #placementHud :is(#modularLength,#modularDepthRow) button{width:28px;min-height:30px;padding:0}
+ #placementHud :is(#modularLength,#modularDepthRow) output{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:center}
+ #placementHud .placement-dimensions:has(#modularDepthRow:not([hidden])) #modularWidth::before{content:'Larg.';display:block;font-size:9px;color:#b7cbd0}
+ #placementHud #modularDepth::before{content:'Prof.';display:block;font-size:9px;color:#b7cbd0}
+ #placementHud #buildScaleRow:not([hidden]){grid-template-columns:auto minmax(0,1fr) auto;gap:5px}
+ #placementHud #buildScaleValue{grid-column:3;grid-row:1;float:none}
+ #placementHud #buildScale{grid-column:2;grid-row:1;min-width:0;height:28px}
+ #placementHud #buildTools{grid-column:1;grid-row:auto;flex-wrap:nowrap;gap:4px}
+ #placementHud #buildTools button{flex:1 1 0;min-width:0;height:36px;min-height:36px}
+ #placementHud .placement-actions{grid-column:2;justify-self:end;align-self:end}
+ #placementHud #buildConfirm{height:var(--action-height);min-height:var(--action-height)}
+ #placementHud:not(:has(#buildTools button:not([hidden]))) .placement-actions{grid-column:1/-1}
+}
+@media(max-height:330px) and (orientation:landscape){
+ /* An invalid-position hint stays legible beside the panel on very short
+    screens, without reducing the space for interactive controls. */
+ #placementHud #buildStatus{position:absolute;right:calc(100% + 6px);top:0;width:max-content;max-width:min(150px,24vw);padding:6px 8px;border:1px solid #9c6c65;border-radius:8px;background:#3f2a2bea;color:#ffe0d8;pointer-events:none}
+ #placementHud .placement-nav button{width:28px;height:28px;min-height:28px}
+ #placementHud #buildTools button{height:34px;min-height:34px}
+}
+
 </style>
 <div id="view"></div>
 <section id="startMenu" aria-label="Menu inicial">
@@ -757,7 +803,7 @@ body.selfie-mode #bulkHud,body.catalog-open #bulkHud{display:none!important}
    <div class="start-art"><img src="./assets/vilacraft-share-v2.jpg" width="1200" height="630" alt="VilaCraft — Sua vila, suas regras"></div>
    <div class="start-utilitybar">
     <div class="start-utilities"><button id="appUpdate" hidden>Atualizar VilaCraft</button><button id="appRetry" hidden>Tentar novamente</button><button id="installApp" hidden>Instalar VilaCraft</button></div>
-    <div id="appBuildVersion">Build 1.1.44</div>
+    <div id="appBuildVersion">Build 1.1.45</div>
    </div>
   </aside>
   <div class="start-access">
@@ -853,17 +899,18 @@ body.selfie-mode #bulkHud,body.catalog-open #bulkHud{display:none!important}
  <div class="catalog-history"><button id="buildUndo" title="Desfazer">↶ Desfazer</button><button id="buildRedo" title="Refazer">↷ Refazer</button></div>
 </aside>
 <div id="placementHud" hidden>
- <div class="placement-scroll">
- <div><div class="build-object-heading"><button id="buildBack" type="button" aria-label="Voltar à categoria" title="Voltar à categoria"></button><strong id="buildObjectName"></strong></div><p id="buildStatus" role="status">Mire no chão para posicionar.</p></div>
+ <header class="build-object-heading"><strong id="buildObjectName"></strong><div class="placement-nav"><button id="buildBack" type="button" aria-label="Voltar à categoria" title="Voltar à categoria"></button><button id="buildCancel" type="button" aria-label="Fechar" title="Fechar"></button></div></header>
+ <p id="buildStatus" role="status">Mire no chão para posicionar.</p>
+ <div class="placement-dimensions">
  <div id="modularLength" hidden><button type="button" id="shortenBuild" aria-label="Diminuir 1 metro">−</button><output id="modularWidth">1 m</output><button type="button" id="extendBuild" aria-label="Aumentar 1 metro">+</button></div>
  <div id="modularDepthRow" hidden><button type="button" id="shortenDepth" aria-label="Diminuir profundidade em 1 metro">−</button><output id="modularDepth">1 m</output><button type="button" id="extendDepth" aria-label="Aumentar profundidade em 1 metro">+</button></div>
- <label id="buildScaleRow" for="buildScale">Tamanho <output id="buildScaleValue" for="buildScale">100%</output><input id="buildScale" type="range" min="50" max="200" step="10" value="100"></label>
+ </div>
+ <label id="buildScaleRow" for="buildScale"><span>Tamanho</span> <output id="buildScaleValue" for="buildScale">100%</output><input id="buildScale" type="range" min="50" max="200" step="10" value="100"></label>
  <div id="buildTools">
   <button id="buildDetails" type="button" aria-label="Cor e acabamento" title="Cor e acabamento"></button><button id="buildSignEdit" hidden type="button" aria-label="Editar texto da placa" title="Editar texto da placa"></button>
-  <button id="buildCancel" type="button" aria-label="Cancelar" title="Cancelar"></button>
   <button id="buildRotate" hidden type="button" aria-label="Girar 90 graus" title="Girar (R)"></button>
  </div>
- </div><div class="placement-actions"><button id="buildConfirm" type="button" class="build-primary" aria-label="Colocar" title="Colocar (E)" disabled></button></div>
+ <div class="placement-actions"><button id="buildConfirm" type="button" class="build-primary" aria-label="Colocar" title="Colocar (E)" disabled></button></div>
 </div>
 <dialog id="avatarCropDialog" aria-labelledby="avatarCropTitle"><h3 id="avatarCropTitle">Ajustar rosto</h3><p id="avatarCropHint"></p><canvas id="avatarCropPreview" width="256" height="256" style="display:block;width:min(180px,45vw);aspect-ratio:1;border-radius:50%;margin:8px auto;background:#32464b"></canvas><label class="profile-field">Aproximar<input id="avatarCropZoom" type="range" min="100" max="300" value="100"></label><label class="profile-field">Mover para os lados<input id="avatarCropX" type="range" min="0" max="1000" value="500"></label><label class="profile-field">Mover para cima ou para baixo<input id="avatarCropY" type="range" min="0" max="1000" value="500"></label><div class="village-actions"><button id="avatarCropCancel" type="button">Cancelar</button><button id="avatarCropApply" class="profile-primary" type="button">Usar foto</button></div></dialog>
 <dialog id="gameColorDialog" aria-labelledby="gameColorTitle"><header class="dialog-head"><h2 id="gameColorTitle">Selecionar cor</h2><button id="gameColorCancel" type="button" aria-label="Cancelar">×</button></header><div class="game-color-layout"><section><h3>Paleta</h3><div id="gameColorPalette"></div></section><section><h3>Cor personalizada</h3><div id="gameColorSample"></div><label>Matiz<input id="gameHue" type="range" min="0" max="359" step="any"></label><label>Saturação<input id="gameSat" type="range" min="0" max="100" step="any"></label><label>Brilho<input id="gameVal" type="range" min="0" max="100" step="any"></label><label>HEX<input id="gameColorHex" maxlength="7" spellcheck="false" autocomplete="off"></label></section></div><footer class="game-dialog-footer"><button id="gameColorApply" class="profile-primary" type="button">Aplicar cor</button></footer></dialog>
@@ -4260,8 +4307,8 @@ function smartBuildSnap(d,ignore=null){
  if(kind==='wall')return chooseStructuralSnap(d,[...neighbors,...buildingWallAnchors(lot,d.y)],valid,{radius:Math.max(1.4,Math.min(3,d.w*.8)),autoRotate:ignore?!ignore.rotationLocked:!buildManualRotation,autoFit:modularTypes.has(d.type)||fenceTypes.has(d.type)});
  return chooseSnap(d,neighbors,valid,.65);
 }
-function setBuildCancel(done=false){
- const b=$('buildCancel'),icon=done?'check':'close',label=done?'Concluir':'Cancelar';
+function setBuildCancel(){
+ const b=$('buildCancel'),icon='close',label='Fechar';
  if(b.dataset.icon!==icon){b.replaceChildren(uiIcon(icon));b.dataset.icon=icon}
  b.title=label;b.setAttribute('aria-label',label);
 }
@@ -4758,7 +4805,7 @@ function confirmBuild(){
  if(!floorChanges)return;recordChange();if(buildEditSource){const old=buildEditSource;buildEditSource=null;removeBuildItem(old)}applyFloorReplacement(floorChanges);addBuildItem(d);
  const lot=lotAt(d.x,d.z),placed=movableItems.filter(i=>i.custom&&(!village?.player||lotAt(i.animal?i.home.x:i.group.position.x,i.animal?i.home.z:i.group.position.z)?.id===lot?.id));
  const atLimit=!isLevelFloor(d.type)&&placed.length>=MAX_OBJECTS||!!catalog[d.type].animal&&placed.filter(i=>i.animal).length>=MAX_ANIMALS;
- if(repeat&&!atLimit){buildDraft.id=genId();setBuildCancel(true);finishChange('Peça colocada. Mire para colocar outra.');updateBuildAim()}
+ if(repeat&&!atLimit){buildDraft.id=genId();finishChange('Peça colocada. Mire para colocar outra.');updateBuildAim()}
  else{clearBuildSelection();finishChange(atLimit?'Limite de objetos atingido.':'Objeto salvo neste mapa.')}
  document.activeElement?.blur();
 }

@@ -65,3 +65,5 @@ Publicar somente quando Will autorizar expressamente o próximo push.
 - [x] Ripado com réguas de 45 × 65 mm e travessas discretas; construção em sequência para todos os itens do catálogo e seta de retorno à categoria (1.1.43).
 
 - [x] Reconexão por cinco minutos, retorno à casa após expiração e vistas 2D/3D centradas no próprio terreno (1.1.44).
+
+- [x] Controles de colocação sem rolagem interna, menu superior direito oculto durante edição e botão X fixo ao lado de voltar (1.1.45).

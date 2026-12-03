@@ -47,12 +47,34 @@ test('pick, carry, invalid drop and release change icons and labels without repe
  c.heldItem=null;c.updatePetAction();assert.equal($('carryNotice').hidden,true);assert.equal(c.petAction.icon,'hand');assert.equal(c.petAction.replacements,3);
 });
 
-test('repeat placement changes cancel to a confirmation icon while retaining the same control',()=>{
+test('placement has a permanent close icon at the right of back, independent of repeat placement',()=>{
  const b={dataset:{},title:'',attributes:{},replacements:0,replaceChildren(icon){this.icon=icon;this.replacements++},setAttribute(k,v){this.attributes[k]=v}};
  const c={$:()=>b,uiIcon:n=>n};vm.createContext(c);
  vm.runInContext(source('setBuildCancel','function clearBuildSelection'),c);
- c.setBuildCancel();assert.equal(b.icon,'close');assert.equal(b.attributes['aria-label'],'Cancelar');
- c.setBuildCancel(true);assert.equal(b.icon,'check');assert.equal(b.attributes['aria-label'],'Concluir');
- c.setBuildCancel(true);assert.equal(b.replacements,2);
- c.setBuildCancel();assert.equal(b.icon,'close');
+ c.setBuildCancel();assert.equal(b.icon,'close');assert.equal(b.attributes['aria-label'],'Fechar');
+ c.setBuildCancel(true);assert.equal(b.icon,'close');assert.equal(b.attributes['aria-label'],'Fechar');
+ c.setBuildCancel();assert.equal(b.replacements,1);
+ const header=html.match(/<header class="build-object-heading">([\s\S]*?)<\/header>/)[1];
+ assert.match(header,/<div class="placement-nav"><button id="buildBack"[^]*?<button id="buildCancel"[^>]*aria-label="Fechar"/);
+ assert.match(html,/\$\('buildCancel'\)\.onclick=\(\)=>\{clearBuildSelection\(\)/);
+ assert.match(html,/\$\('buildBack'\)\.onclick=\(\)=>\{const section=catalogSection;clearBuildSelection\(\);setBuilder\(true\)/);
+ assert.doesNotMatch(html,/setBuildCancel\(true\)/);
+});
+test('editing frees the upper right navigation area and lets the placement panel grow without internal scrolling',()=>{
+ assert.match(html,/body\.playing:has\(#placementHud:not\(\[hidden\]\),#builder:not\(\[hidden\]\),#bulkHud:not\(\[hidden\]\)\) :is\(#buildBtn,#villageBtn,#selfieBtn,#worldMapBtn\)/);
+ assert.match(html,/body\.playing\.placing-held :is\(#buildBtn,#villageBtn,#selfieBtn,#worldMapBtn\)\{display:none!important\}/);
+ assert.match(html,/#placementHud:not\(\[hidden\]\)\{[^}]*bottom:var\(--action-bottom\)[^}]*max-height:none[^}]*overflow:visible/);
+ assert.doesNotMatch(html,/placement-scroll/);
+ assert.match(html,/body\.playing:has\(#builder:not\(\[hidden\]\)\) #builder\{top:var\(--safe-ui-top\)!important/);
+ assert.match(html,/#jump\{right:var\(--action-right\);bottom:calc\(var\(--move-bottom\) \+ var\(--run-size\) \+ var\(--move-gap\)\)/);
+ assert.match(html,/#run\{right:var\(--action-right\);bottom:var\(--move-bottom\)/);
+});
+test('short landscape uses one row for placement tools and confirm, and two columns for width/depth without clipping',()=>{
+ const compact=html.slice(html.indexOf('@media(max-height:450px) and (orientation:landscape){',html.indexOf('/* Editing owns')),html.indexOf('</style>'));
+ assert.match(compact,/#placementHud:not\(\[hidden\]\)[^}]*display:grid;grid-template-columns:minmax\(0,1fr\) auto/);
+ assert.match(compact,/\.placement-dimensions:has\(#modularDepthRow:not\(\[hidden\]\)\)\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ assert.match(compact,/#placementHud #buildTools\{grid-column:1;[^}]*flex-wrap:nowrap/);
+ assert.match(compact,/#placementHud \.placement-actions\{grid-column:2/);
+ assert.match(compact,/#placementHud #buildScale\{grid-column:2;grid-row:1/);
+ assert.match(compact,/#placementHud #buildStatus\{position:absolute;right:calc\(100% \+ 6px\)/);
 });
