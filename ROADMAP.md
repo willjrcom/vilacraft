@@ -35,4 +35,7 @@
 - [ ] Validação de desempenho de veículos e terrenos densos em aparelhos físicos.
 - [ ] Segurança, desempenho gráfico e testes em dispositivos reais.
 
+- [x] Substituir os 19 modelos do catálogo e os pets originais por malhas low-poly articuladas; exploração autônoma, pausas variáveis, movimentos de cabeça/cauda, geometria compartilhada e busca de destinos com orçamento de tempo.
+- [ ] Conferir a versão 1.1.35 em celulares físicos, vila populosa e sessões simultâneas.
+
 Publicar somente quando Will autorizar expressamente o próximo push.
