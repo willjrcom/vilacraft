@@ -15,7 +15,7 @@ test('profile has a read-only overview and an initially hidden editor',()=>{
  for(const id of ['profileViewName','profileViewUsername','profileViewColor','profileViewPlot'])assert.ok(overview.includes('id="'+id+'"'));
  assert.doesNotMatch(overview,/<input\b/);
  assert.match(profile,/<div id="profileEditor" hidden>/);
- assert.match(profile,/id="cancelProfile"/);assert.match(profile,/id="saveColor"/);
+ assert.match(profile,/id="cancelProfile"/);assert.match(html,/<footer[^>]*id="profileSaveFooter"[^>]*><button id="saveColor"[^>]*form="profileForm"/);
 });
 test('boot success is published only after the initial 3D frame',()=>{
  assert.ok(html.lastIndexOf('window.vilaBooted=true')>html.lastIndexOf('frame();'));

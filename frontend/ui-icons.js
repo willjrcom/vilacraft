@@ -20,3 +20,23 @@ const shapes={
  arrow:'<path d="m9 6 6 6-6 6"/>'
 };
 export function uiIcon(name){const wrap=document.createElement('span');wrap.className='ui-icon';wrap.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(shapes[name]||shapes.furniture)+'</svg>';return wrap}
+Object.assign(shapes,{
+ chair:'<path d="M7 13V4h10v9M5 13h14v4H5zM6 17v4m12-4v4"/>',
+ table:'<path d="M3 8h18v4H3zM5 12v9m14-9v9M5 17h14"/>',
+ tv:'<rect x="3" y="3" width="18" height="12" rx="2"/><path d="M12 15v3m-5 0h10M3 21h18"/>',
+ bed:'<path d="M3 21V5m18 16v-7M3 17h18M3 10h5a3 3 0 0 1 3 3v1m0-4h8a2 2 0 0 1 2 2v2H3"/>',
+ wardrobe:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18m-3-10v3m6-3v3"/>',
+ night:'<rect x="5" y="5" width="14" height="14" rx="1"/><path d="M5 12h14M10 8h4m-4 8h4M7 19v2m10-2v2"/>',
+ fridge:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M6 9h12M9 5v2m0 5v4"/>',
+ stove:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M7 6h2m6 0h2M7 13h10v5H7z"/>',
+ counter:'<path d="M3 6h18v3H3zM5 9v12h14V9M12 9v12M7 12h3m4 0h3"/>',
+ sink:'<path d="M3 10h18c0 5-4 7-9 7s-9-2-9-7zM12 10V5a3 3 0 0 1 6 0m-9 12v4m6-4v4"/>',
+ toilet:'<path d="M3 4h7v8H3zM5 12h16c0 4-3 6-8 6h-2l-2 3H5l1-4"/>',
+ shower:'<path d="M5 21V7a4 4 0 0 1 8 0v1m-4 3h8m-7 3v2m3-2v2m3-2v2m-7 3v1m4-1v1m4-1v1"/>',
+ lounger:'<path d="m3 7 6 9h12M5 17h14M7 17l-2 4m12-4 2 4"/>',
+ planter:'<path d="M7 14h10l-2 7H9zM12 14V5m0 6C5 11 4 6 4 5c6 0 8 3 8 6zm0-2c0-4 4-6 8-6 0 4-3 6-8 6z"/>',
+ stairs:'<path d="M3 21v-5h6v-5h6V6h6v15z"/>',
+ tree:'<path d="M12 21v-6m-6 6h12M7 15a5 5 0 0 1-3-9 5 5 0 0 1 8-3 5 5 0 0 1 8 4 5 5 0 0 1-3 8z"/>',
+ pencil:'<path d="m4 16 12-12 4 4L8 20H4zM13 7l4 4"/>'
+});
+export function catalogIcon(type,category){const aliases={single:'bed',outdoorsofa:'furniture',poolside:'lounger',poolladder:'stairs',buildstairs:'stairs',planterbox:'planter',bench:'chair',picnic:'table'};return uiIcon(aliases[type]||(Object.hasOwn(shapes,type)?type:category))}
