@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log"
 	"net"
 	"net/http"
 	"os"
@@ -31,16 +32,42 @@ type adminAuth struct {
 }
 
 func newAdminAuth(password string, dev bool) *adminAuth {
-	if (!dev && len(password) < 12) || len(password) > 72 { return nil }
+	if (!dev && adminPasswordProblem(password) != "") || len(password) > 72 { return nil }
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil { return nil }
 	return &adminAuth{hash: hash, dev: dev, tokens: make(map[[32]byte]time.Time)}
 }
 
+// Report configuration failures without ever printing the configured password.
+func adminPasswordProblem(password string) string {
+	if strings.TrimSpace(password) == "" { return "ADMIN_PASSWORD não foi definida no ambiente da aplicação." }
+	if len(password) < 12 { return "ADMIN_PASSWORD precisa ter pelo menos 12 bytes (12 caracteres ASCII)." }
+	if len(password) > 72 { return "ADMIN_PASSWORD não pode ultrapassar 72 bytes." }
+	return ""
+}
+
 func loadAdminAuth() *adminAuth {
-	if password := os.Getenv("ADMIN_PASSWORD"); password != "" { return newAdminAuth(password, false) }
+	if password := os.Getenv("ADMIN_PASSWORD"); password != "" {
+		if problem := adminPasswordProblem(password); problem != "" {
+			log.Print("Painel administrativo desativado: ", problem)
+			return nil
+		}
+		ad := newAdminAuth(password, false)
+		if ad == nil { log.Print("Painel administrativo desativado: falha ao inicializar a autenticação.") } else { log.Print("Painel administrativo habilitado em /admin.") }
+		return ad
+	}
 	if os.Getenv("ADMIN_DEV_MODE") == "1" { return newAdminAuth("admin", true) }
+	log.Print("Painel administrativo desativado: ADMIN_PASSWORD não foi definida no ambiente da aplicação.")
 	return nil
+}
+
+func (a *app) adminUnavailableMessage() string {
+	if a.admin != nil && a.admin.dev {
+		return "Painel desativado. O modo de teste ADMIN_DEV_MODE só funciona diretamente em localhost."
+	}
+	problem := adminPasswordProblem(os.Getenv("ADMIN_PASSWORD"))
+	if problem == "" { problem = "Não foi possível inicializar a autenticação administrativa." }
+	return "Painel desativado. " + problem + " No Dokploy, salve Environment e faça um novo Deploy da aplicação."
 }
 
 func (ad *adminAuth) enabled(r *http.Request) bool {
@@ -71,7 +98,7 @@ func setAdminCookie(w http.ResponseWriter, r *http.Request, value string, age in
 
 func (a *app) adminLogin(w http.ResponseWriter, r *http.Request) {
 	if !sameOrigin(r) { fail(w, 403, "Origem inválida."); return }
-	if !a.admin.enabled(r) { fail(w, 503, "Painel desativado. Configure a senha administrativa no servidor."); return }
+	if !a.admin.enabled(r) { fail(w, 503, a.adminUnavailableMessage()); return }
 	var c credentials
 	if !read(w, r, &c) { return }
 	if !permitAuth(r, ":admin-panel:") { fail(w, 429, "Muitas tentativas. Aguarde um minuto."); return }
@@ -94,7 +121,7 @@ func (a *app) adminLogin(w http.ResponseWriter, r *http.Request) {
 func (a *app) adminOnly(fn http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter,r *http.Request){
 		if !sameOrigin(r) { fail(w,403,"Origem inválida.");return }
-		if !a.admin.enabled(r) { fail(w,503,"Painel desativado. Configure a senha administrativa no servidor.");return }
+		if !a.admin.enabled(r) { fail(w,503,a.adminUnavailableMessage());return }
 		if !a.admin.valid(r) { fail(w,401,"Entre no painel administrativo.");return }
 		fn(w,r)
 	}

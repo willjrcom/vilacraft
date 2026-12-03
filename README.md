@@ -90,12 +90,20 @@ como segredo de ambiente.
 
 ### Painel administrativo — /admin
 
-O painel é separado do jogo. Configure `ADMIN_PASSWORD` no ambiente da aplicação
-(12–72 bytes, segredo exclusivo) e acesse `/admin` com usuário `admin` e essa senha.
-Sem configuração, o painel fica desativado. Para testes locais diretos via localhost,
-`ADMIN_DEV_MODE=1` sem `ADMIN_PASSWORD` permite `admin/admin`; não use esse modo em produção.
+O painel é separado do jogo. No Dokploy, abra a própria aplicação VilaCraft (não
+o banco de dados), em **Environment**, defina `ADMIN_PASSWORD` com uma senha privada
+de 12–72 bytes (prefira pelo menos 12 caracteres ASCII, não use `admin`) e salve.
+Faça um novo **Deploy** para recriar o contêiner com a variável atualizada: apenas
+recarregar a página ou reiniciar o contêiner existente pode não aplicar a mudança.
+Acesse `/admin` com usuário `admin` e a senha configurada, exatamente como foi salva.
+Sem uma senha válida, o painel permanece desativado; a tela e os logs indicam o
+motivo (variável ausente, curta demais ou longa demais), sem revelar seu valor.
+Para testes locais diretos via localhost, `ADMIN_DEV_MODE=1` sem `ADMIN_PASSWORD`
+permite `admin/admin`; não use esse modo em produção.
 
-- A lista mostra todos os jogadores, o terreno, a construção e o acesso à Casa do Gazalzão.
+- A aba **Casa principal** mostra todos os jogadores e permite liberar ou bloquear
+  visitas à Casa do Gazalzão por um controle individual com confirmação.
+- A aba **Terrenos e construções** separa as ações de atribuição, transferência e exclusão.
 - A casa principal fica no terreno N3 da vila original; o proprietário mantém acesso.
   A migração preserva os acessos existentes uma única vez. Novos moradores só entram
   nela mediante autorização explícita no painel. Revogar também remove convites

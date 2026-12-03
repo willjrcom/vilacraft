@@ -16,6 +16,36 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+func TestAdminConfigurationDiagnostics(t *testing.T) {
+	t.Setenv("ADMIN_DEV_MODE", "")
+	for _, tc := range []struct{ password, want string }{
+		{"", "não foi definida"},
+		{"admin", "pelo menos 12 bytes"},
+		{strings.Repeat(" ", 15), "não foi definida"},
+		{strings.Repeat("x", 73), "72 bytes"},
+	} {
+		t.Setenv("ADMIN_PASSWORD", tc.password)
+		a := &app{admin:loadAdminAuth()}
+		if a.admin != nil {t.Fatal("invalid credentials enabled the panel")}
+		h := a.handler(t.TempDir())
+		for _, path := range []string{"/api/admin/session", "/api/admin/login"} {
+			method := http.MethodGet
+			if path == "/api/admin/login" {method = http.MethodPost}
+			req := httptest.NewRequest(method, "https://example.test"+path, nil)
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, req)
+			var body map[string]string
+			if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {t.Fatal(err)}
+			if rec.Code != 503 || !strings.Contains(body["error"], tc.want) || !strings.Contains(body["error"], "novo Deploy") {
+				t.Fatalf("unexpected diagnostic: %d %s", rec.Code, rec.Body.String())
+			}
+			if tc.password != "" && len(tc.password) > 12 && strings.Contains(body["error"], tc.password) {t.Fatal("credential leaked")}
+		}
+	}
+	t.Setenv("ADMIN_PASSWORD", "test-only-long-password")
+	if loadAdminAuth() == nil {t.Fatal("valid explicit password did not enable admin")}
+}
+
 func TestAdminSessionIsolation(t *testing.T) {
 	t.Setenv("ADMIN_PASSWORD", "")
 	t.Setenv("ADMIN_DEV_MODE", "")

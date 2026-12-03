@@ -85,3 +85,27 @@ test('profile edits are centralized and saving identity never resets wardrobe co
  assert.match(html,/village\.outfit\(wardrobeDraft,wardrobeTop\)/);
  assert.doesNotMatch(html,/\$\('(?:avatarMenu|avatarMenuToggle|avatarChoose|avatarRemove|playerColor|profileViewColor|profileColorSwatch)'\)/);
 });
+
+test('short landscape account dialog fills the safe viewport and uses one navigation row',()=>{
+ const layout=html.split('/* Account dialogs use the real viewport, not the reserved in-game HUD area. */')[1].split('</style>')[0];
+ assert.match(layout,/@media \(max-height:500px\) and \(orientation:landscape\)/);
+ assert.match(layout,/#villageDialog\[open\]\{[^}]*position:fixed;[^}]*inset:calc\(env\(safe-area-inset-top,0px\) \+ 4px\)[^}]*max-height:none!important;margin:0!important;[^}]*grid-template-rows:auto minmax\(0,1fr\) auto auto/);
+ assert.match(layout,/#villageDialog \.profile-header\{display:contents\}/);
+ assert.match(layout,/#profileTabs\{grid-column:1;grid-row:1/);
+ assert.match(layout,/#villageClose\{grid-column:2;grid-row:1/);
+ assert.match(layout,/#villageDialog\[open\] \.profile-scroll\{grid-row:2;grid-column:1\/-1;min-height:0;max-height:none/);
+ assert.match(layout,/#profileFooter\{grid-row:4;grid-column:1\/-1/);
+ assert.match(layout,/#profileFooter button\{min-height:36px/);
+});
+test('compact facade preserves the preview, tabs, independent scroll and full-width save footer',()=>{
+ const layout=html.split('/* Account dialogs use the real viewport, not the reserved in-game HUD area. */')[1].split('</style>')[0];
+ assert.match(layout,/\.villa-image\{display:grid;[^}]*grid-template-rows:minmax\(0,1fr\) auto/);
+ assert.match(layout,/\.villa-preview-frame\{grid-column:1\/-1;grid-row:1/);
+ assert.match(layout,/\.villa-preview-tools\{grid-column:2;grid-row:2/);
+ assert.match(layout,/#myPlot\{grid-column:1;grid-row:2/);
+ assert.match(layout,/#facadePanel\{display:flex;flex-direction:column;flex:1;min-height:0/);
+ assert.match(layout,/\.facade-tabs\{flex:none;position:static/);
+ assert.match(layout,/#facadeWall,#facadeGate,#facadeSign\{flex:1;min-height:0;overflow-y:auto/);
+ assert.match(layout,/\.facade-options\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+ assert.match(layout,/max-width:650px\)\{\s*\.facade-options\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+});

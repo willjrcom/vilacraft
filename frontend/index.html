@@ -683,6 +683,51 @@ body.placing-held.drop-invalid #carryActions #petAction{background:#73857e;color
 #photoPreview .game-dialog-footer{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px;border-top:1px solid #42615e}
 #photoShare{background:#cfe5d2;color:#17352c;font-weight:700}
 @media(max-height:450px){#photoPreview .dialog-head{padding:4px 10px}#photoPreview .dialog-head h2{font-size:15px}#photoPreviewFrame{margin:6px 10px}#photoPreviewCanvas{max-height:min(52dvh,400px)}#photoPreview .game-dialog-footer{padding:5px 10px}#photoPreview .game-dialog-footer button{min-height:32px;padding:4px 8px;font-size:12px}}
+/* Account dialogs use the real viewport, not the reserved in-game HUD area. */
+@media (max-height:500px) and (orientation:landscape){
+ #villageDialog[open]{
+  position:fixed;box-sizing:border-box;inset:calc(env(safe-area-inset-top,0px) + 4px) calc(env(safe-area-inset-right,0px) + 4px) calc(env(safe-area-inset-bottom,0px) + 4px) calc(env(safe-area-inset-left,0px) + 4px);
+  width:auto;max-width:none;height:auto;max-height:none!important;margin:0!important;border-radius:12px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto auto;
+ }
+ #villageDialog .profile-header{display:contents}
+ #villageDialog .profile-header>div{grid-column:1;grid-row:1;align-self:center;padding:4px 10px;min-width:0}
+ #villageDialog:has(#profileTabs:not([hidden])) .profile-header>div{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #villageClose{grid-column:2;grid-row:1;align-self:center;width:36px;min-height:36px;margin:4px 5px 4px 0}
+ #profileTabs{grid-column:1;grid-row:1;align-items:stretch;gap:4px;padding:4px 5px;border:0;min-width:0}
+ #profileTabs button{min-height:36px;padding:3px 4px;gap:4px;font-size:12px;border-radius:8px}
+ #profileTabs .ui-icon{width:23px;height:23px;border-radius:6px}
+ #profileTabs .ui-icon svg{width:17px;height:17px}
+ #villageDialog[open] .profile-scroll{grid-row:2;grid-column:1/-1;min-height:0;max-height:none;padding:6px 8px;border-top:1px solid #34504f}
+ #villageMessage{grid-row:3;grid-column:1/-1}
+ #villageMessage:not(:empty){padding:3px 8px}
+ #profileFooter{grid-row:4;grid-column:1/-1;padding:4px 7px}
+ #profileFooter button{min-height:36px;padding:4px 8px;font-size:12px}
+ .villa-workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .villa-image{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;gap:4px}
+ .villa-preview-frame{grid-column:1/-1;grid-row:1;border-radius:9px}
+ #editTerrain{top:4px;right:4px;padding:3px 7px;min-height:32px}
+ .villa-preview-tools{grid-column:2;grid-row:2;gap:3px}
+ .villa-preview-tools span{display:none}
+ .villa-preview-tools button{min-width:30px;min-height:30px;padding:2px 6px}
+ #myPlot{grid-column:1;grid-row:2;align-self:center;font-size:11px}
+ .villa-controls{overflow:hidden;display:flex;flex-direction:column}
+ #facadePanel{display:flex;flex-direction:column;flex:1;min-height:0;padding:0}
+ .facade-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .facade-tabs{flex:none;position:static;gap:4px;margin:0 0 4px;padding:0}
+ .facade-tabs button{min-height:33px;font-size:12px;padding:3px 4px}
+ #facadeWall,#facadeGate,#facadeSign{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:1px 3px 3px 1px}
+ .facade-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .facade-options button{align-items:center;text-align:center;min-height:59px;padding:4px;gap:3px;font-size:11px;line-height:1.15;border-radius:8px}
+ .facade-options svg{height:29px}
+ .facade-options small{font-size:10px;line-height:1.15}
+ .facade-color{margin:5px 0}
+ #facadeLocalRow{flex:none;margin-bottom:4px}
+}
+@media (max-height:500px) and (orientation:landscape) and (max-width:650px){
+ .facade-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #profileTabs button{font-size:11px}
+}
 </style>
 <div id="view"></div>
 <section id="startMenu" aria-label="Menu inicial">
@@ -691,7 +736,7 @@ body.placing-held.drop-invalid #carryActions #petAction{background:#73857e;color
    <div class="start-art"><img src="./assets/vilacraft-share-v2.jpg" width="1200" height="630" alt="VilaCraft — Sua vila, suas regras"></div>
    <div class="start-utilitybar">
     <div class="start-utilities"><button id="appUpdate" hidden>Atualizar VilaCraft</button><button id="appRetry" hidden>Tentar novamente</button><button id="installApp" hidden>Instalar VilaCraft</button></div>
-    <div id="appBuildVersion">Build 1.1.38</div>
+    <div id="appBuildVersion">Build 1.1.40</div>
    </div>
   </aside>
   <div class="start-access">

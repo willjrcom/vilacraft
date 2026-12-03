@@ -48,3 +48,8 @@ Publicar somente quando Will autorizar expressamente o próximo push.
 
 - [x] Painel administrativo independente (/admin), com controle de visita à casa principal, troca de terrenos e exclusão confirmada com backup (1.1.38).
 - [ ] Configurar senha administrativa no ambiente de produção e validar integração PostgreSQL antes de liberar o painel.
+
+- [x] Aproveitar toda a altura útil de Minha vila no celular deitado, com navegação compacta, prévia ampliada, catálogo rolável separado e Salvar fachada fixo (1.1.39).
+- [x] Informar a causa da desativação do painel administrativo (variável ausente ou inválida) na interface e nos logs, sem divulgar credenciais (1.1.39).
+
+- [x] Reorganizar painel admin em abas Casa principal e Terrenos e construções, com controle de acesso liga/desliga por jogador, filtros independentes, confirmação das ações e lista compacta responsiva (1.1.40).
