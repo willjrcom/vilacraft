@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import * as T from '../frontend/vendor/three.module.js?v=__BUILD_ID__';
 import * as snap from '../frontend/construction-snap.js';
 import {thirdPersonOrbit} from '../frontend/camera-orbit.js';
-import {stairGeometry,stairPort,stairSnapCandidates,STAIR_RUN_METRES} from '../frontend/stairs.js';
+import {stairGeometry,stairPort,stairSnapCandidates,stairWallCandidates,STAIR_RUN_METRES} from '../frontend/stairs.js';
 import {drawMinimap,MAP_COLORS,plotStatus} from '../frontend/minimap.js';
 import {characterFilesForOutfit} from '../frontend/character-models.js';
 import {createFacade} from '../frontend/facade-render.js';
@@ -104,4 +104,16 @@ test('new stairs have an integer footprint and connect their entire upper edge t
   near(port.z,slab.t);near(port.y,slab.top);near(port.x,slab.l+2.5);near(best.y,.014);
   assert.equal(best.w%1,0);assert.equal(best.d%1,0);
  }
+});
+
+test('aiming at the lower landing joins the same stairs to the upper slab',()=>{
+ const rec={...d,d:5},lower={l:-1,r:1,t:-4,b:0,top:.08},upper={l:-1,r:1,t:5,b:7,top:2.95};
+ const baseAt=(x,z)=>z<.001&&z>=-4?.08:0;
+ for(const [origin,dir] of [[{x:-.5,y:1.6,z:-2},{x:0,y:-.7,z:1}],[{x:-.5,y:4.5,z:6},{x:0,y:-1,z:-.6}]]){
+  const candidates=stairSnapCandidates(rec,[lower,upper],origin,dir,10,baseAt);
+  assert.ok(candidates.some(c=>Math.abs(c.z-2.5)<1e-8&&Math.abs(c.y-.08)<1e-8&&Math.abs(c.h-2.87)<1e-8));
+ }
+ const wall={a:-1,b:0,c:-1,d:5,y:2.95,thickness:.2};
+ const choices=stairWallCandidates(rec,wall,{along:2.5},{x:1,z:2.5},()=>.08);
+ assert.ok(choices.some(c=>Math.abs(c.x+.395)<1e-8&&Math.abs(c.z-2.5)<1e-8&&Math.abs(c.y+c.h-2.95)<1e-8));
 });

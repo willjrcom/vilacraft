@@ -657,7 +657,7 @@ input[data-game-color]{display:none!important}
    <div class="start-art"><img src="./assets/vilacraft-share-v2.jpg" width="1200" height="630" alt="VilaCraft — Sua vila, suas regras"></div>
    <div class="start-utilitybar">
     <div class="start-utilities"><button id="appUpdate" hidden>Atualizar VilaCraft</button><button id="appRetry" hidden>Tentar novamente</button><button id="installApp" hidden>Instalar VilaCraft</button></div>
-    <div id="appBuildVersion">Build 1.1.30</div>
+    <div id="appBuildVersion">Build 1.1.31</div>
    </div>
   </aside>
   <div class="start-access">
@@ -938,7 +938,7 @@ input[data-game-color]{display:none!important}
  }
 })();
 </script><script type="importmap">{"imports":{"three":"./vendor/three.module.js?v=__BUILD_ID__"}}</script><script type="module">
-import {WALL_STYLES,GATE_STYLES,SIGN_STYLES,normalizeFacade,isLegacyEntryGate,frontage} from './facade.js?v=__BUILD_ID__';import {createFacade} from './facade-render.js?v=__BUILD_ID__';import {installColorPickers} from './color-picker.js?v=__BUILD_ID__';import {dirtyGridCells,reconcileRecords,navigationPath} from './navigation-grid.js?v=__BUILD_ID__';import {uiIcon,catalogIcon} from './ui-icons.js?v=__BUILD_ID__';import {thirdPersonOrbit} from './camera-orbit.js?v=__BUILD_ID__';import {bikePedalPhase,bikePedalTargets,BIKE_CRANK,BIKE_SEAT,BIKE_HANDLE,BIKE_RIDER_SCALE} from './bike-rig.js?v=__BUILD_ID__';import {drawMinimap} from './minimap.js?v=__BUILD_ID__';import {streetSurfaces,containsPoint,ROAD_TOP,SIDEWALK_TOP} from './road-surfaces.js?v=__BUILD_ID__';import {createFrameGuard} from './frame-guard.js?v=__BUILD_ID__';let characterModulePromise,characterModuleValue;function characterModule(){return characterModulePromise||=(import('./character-models.js?v=__BUILD_ID__').then(module=>characterModuleValue=module).catch(error=>{characterModulePromise=null;throw error}))}import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseStructuralSnap,modularPosition,modularWidth,modularTypes,splitStructuralBlock,BUILD_UNIT,FENCE_UNIT,fenceTypes,linearTypes,roofTypes,openingTypes,structuralOverlap,roofEdgeContact,chooseRoofEdgeSnap,roofWallAim,roofRayTime,gridTypes,rectangularTypes,floorTypes,gridOrigin,solidWallRecord,subtractFloor,splitFloorBlock,clipGridRect,trimFloorAtObstacle,footprintBounds,FLOOR_CLEARANCE,stairTypes} from './construction-snap.js?v=__BUILD_ID__';import {stairGeometry,stairPort,stairSnapCandidates,STAIR_RUN_METRES} from './stairs.js?v=__BUILD_ID__';import {roofPrism} from './roof-geometry.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import {PRANK_TOOLS,PrankStore,isTrap} from './pranks.js?v=__BUILD_ID__';import {PrankRenderer} from './prank-render.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
+import {WALL_STYLES,GATE_STYLES,SIGN_STYLES,normalizeFacade,isLegacyEntryGate,frontage} from './facade.js?v=__BUILD_ID__';import {createFacade} from './facade-render.js?v=__BUILD_ID__';import {installColorPickers} from './color-picker.js?v=__BUILD_ID__';import {dirtyGridCells,reconcileRecords,navigationPath} from './navigation-grid.js?v=__BUILD_ID__';import {uiIcon,catalogIcon} from './ui-icons.js?v=__BUILD_ID__';import {thirdPersonOrbit} from './camera-orbit.js?v=__BUILD_ID__';import {bikePedalPhase,bikePedalTargets,walkAnimation,BIKE_CRANK,BIKE_SEAT,BIKE_HANDLE,BIKE_RIDER_SCALE} from './bike-rig.js?v=__BUILD_ID__';import {drawMinimap} from './minimap.js?v=__BUILD_ID__';import {streetSurfaces,containsPoint,ROAD_TOP,SIDEWALK_TOP} from './road-surfaces.js?v=__BUILD_ID__';import {createFrameGuard} from './frame-guard.js?v=__BUILD_ID__';let characterModulePromise,characterModuleValue;function characterModule(){return characterModulePromise||=(import('./character-models.js?v=__BUILD_ID__').then(module=>characterModuleValue=module).catch(error=>{characterModulePromise=null;throw error}))}import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseStructuralSnap,modularPosition,modularWidth,modularTypes,splitStructuralBlock,BUILD_UNIT,FENCE_UNIT,fenceTypes,linearTypes,roofTypes,openingTypes,structuralOverlap,roofEdgeContact,chooseRoofEdgeSnap,roofWallAim,roofRayTime,gridTypes,rectangularTypes,floorTypes,gridOrigin,solidWallRecord,subtractFloor,splitFloorBlock,clipGridRect,trimFloorAtObstacle,footprintBounds,FLOOR_CLEARANCE,stairTypes} from './construction-snap.js?v=__BUILD_ID__';import {stairGeometry,stairPort,stairSnapCandidates,stairWallCandidates,STAIR_RUN_METRES} from './stairs.js?v=__BUILD_ID__';import {roofPrism} from './roof-geometry.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleFootprint,vehicleOverlaps,vehicleOverlapsRect,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import {PRANK_TOOLS,PrankStore,isTrap} from './pranks.js?v=__BUILD_ID__';import {PrankRenderer} from './prank-render.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
 const $=id=>document.getElementById(id),scene=new T.Scene();scene.background=new T.Color(0xd4e5ef);let r;try{r=new T.WebGLRenderer({antialias:true})}catch(error){$("err").textContent="O navegador não conseguiu iniciar o 3D. Abra em uma versão atual do Chrome, Edge ou Safari com WebGL habilitado.";$("startStatus").textContent=$("err").textContent;throw error;}r.setSize(innerWidth,innerHeight);const touchDevice=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&matchMedia('(max-width:1100px)').matches);r.setPixelRatio(Math.min(devicePixelRatio,touchDevice?1.25:1.75));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;r.outputColorSpace=T.SRGBColorSpace;$('view').appendChild(r.domElement);$('err').remove();const cam=new T.PerspectiveCamera(55,innerWidth/innerHeight,.05,500);const orbit=new OrbitControls(cam,r.domElement);orbit.enableDamping=true;orbit.zoomToCursor=true;const ambientLight=new T.HemisphereLight(0xf8faff,0xd2c3ad,1.65);scene.add(ambientLight);const sun=new T.DirectionalLight(0xfff1dd,2.6);sun.position.set(-12,27,14);sun.castShadow=true;sun.shadow.mapSize.set(touchDevice?1024:2048,touchDevice?1024:2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:24,bottom:-24,near:.5,far:70});sun.shadow.bias=-.0002;sun.shadow.normalBias=.025;scene.add(sun);const fill=new T.DirectionalLight(0xe5efff,.45);fill.position.set(10,12,-10);scene.add(fill);
 let originalHouse=true;const houseRoot=new T.Group();scene.add(houseRoot);const levels=[new T.Group(),new T.Group()],roof=new T.Group(),outside=new T.Group();houseRoot.add(...levels,roof,outside);const walls=[],solids=[],openingGroups=[],doorLintels=[],originalDoorItems=[],furnitureObstacles=[],structuralSurfaces=[],mountWalls=[];let furnitureVisible=true;const HOUSE_BASE=.12, LEVEL_HEIGHT=2.9, EYE_HEIGHT=1.52, PLAYER_BODY=1.38, CROUCH_BODY=1.10;const scale=.0335;const X=x=>(x-375)*scale,Z=z=>(z-510)*scale;const STAIR={lowerX:390,upperX:381,half:13,steps:16,holeLeft:381,holeRight:454,top:392,holeBottom:535};
 let solariumMode=true;
@@ -2751,7 +2751,7 @@ function refreshPetMaps(full=false){
 }
 function pickupFurniture(item){if(item.fixedEntry)return;markPetDirty(item);resetCartoonDefeat(item);
  const pos=item.group.position;item.lastPosition={x:pos.x,y:pos.y,z:pos.z,level:item.level,sol:item.sol,stacked:!!item.stacked,yaw:item.yaw,mounted:item.wallMounted};
- item.rotationLocked=false;item.holdingYaw=item.wallMounted?item.yaw:Math.round(yaw/(Math.PI/2))*Math.PI/2;
+ item.rotationLocked=true;item.holdingYaw=Number.isFinite(item.yaw)?item.yaw:0;
  heldItem=item;item.held=true;carryMessageUntil=0;scene.add(item.group);if(item.group.userData.doorRig){const rig=item.group.userData.doorRig;rig.open=false;doorPose(rig,0,1)}
  enableCarriedPreview(item);item.lastPreviewPosition={x:pos.x,y:pos.y,z:pos.z,yaw:item.yaw};item.group.scale.setScalar(1);item.group.visible=true;if(item.custom&&isBuiltPool(item.buildType))refreshPoolMask();refreshPetMaps();
 }
@@ -2824,7 +2824,7 @@ function findACDrop(item){
 }
 function findFurnitureDrop(item){
  lastDropCandidate=null;if(item.wallMounted){const p=findACDrop(item);lastDropCandidate=p;return p}
- if(!item.rotationLocked)item.holdingYaw=Math.round(yaw/(Math.PI/2))*Math.PI/2;
+ // Existing objects retain their stored orientation; only Girar changes it.
  if(item.custom&&(item.structure||catalog[item.buildType].aquatic)){
   const d={type:item.buildType,w:item.size.x,h:item.size.y,d:item.size.z,angle:item.holdingYaw};
   const p=aimBuildRecord(d);if(!p)return null;const {snapped,...position}=p;Object.assign(d,position);const aligned=snapped?null:smartBuildSnap(d,item);if(aligned)Object.assign(d,aligned);else if(!snapped&&gridTypes.has(d.type)&&!roofTypes.has(d.type))Object.assign(d,gridBuildPosition(d));lastDropCandidate={x:d.x,y:d.y,z:d.z,yaw:d.angle,w:d.w,d:d.d,h:d.h};
@@ -4057,7 +4057,7 @@ function startBuild(type,template=null,editSource=null){
  const c=catalog[type];if(!c)return;
  if(!editSource&&!village?.player&&!isLevelFloor(type)&&movableItems.filter(i=>i.custom).length>=MAX_OBJECTS){alert('Limite de '+MAX_OBJECTS+' objetos adicionados.');return}
  if(!editSource&&!village?.player&&c.animal&&movableItems.filter(i=>i.animal).length>=MAX_ANIMALS){alert('Limite de '+MAX_ANIMALS+' novos animais por mapa para manter o desempenho.');return}
- setBuilder(false);clearBuildSelection();buildManualRotation=false;
+ setBuilder(false);clearBuildSelection();buildManualRotation=!!template;
  if(!furnitureVisible){furnitureVisible=true;updateVisibility()}
  buildDraft={id:genId(),type,x:cam.position.x,z:cam.position.z,y:feetY,w:c.dims[0],h:c.dims[1],d:c.dims[2],angle:Math.round(yaw/(Math.PI/2))*Math.PI/2,color:c.color};
  if(template)Object.assign(buildDraft,{w:template.w,h:template.h,d:template.d,color:template.color,finish:normalizeFinish(template.finish),angle:template.angle,...(c.sign?{text:template.text}: {})});
@@ -4266,8 +4266,11 @@ function stairPlacementValid(d,ignore=null){
  if(!lot||!fitsLot(d.x,d.z,e.x/2,e.z/2)||d.y<-.02||d.y>10)return false;
  const proxy=ignore?{...ignore,size:{x:d.w,y:d.h,z:d.d},yaw:d.angle,holdingYaw:d.angle}:{size:{x:d.w,y:d.h,z:d.d},yaw:d.angle,held:false};
  if(!validateItemDrop(proxy,d.x,d.z,d.y,0,null,d))return false;
- const lower=stairPort(d,'lower'),x=lower.x+lower.dx*.10,z=lower.z+lower.dz*.10;
- if(inPool(x/scale+375,z/scale+510)||customPoolAt(x,z)||Math.abs(buildSurface(x,z,d.y+.12)-d.y)>.12)return false;
+ const lower=stairPort(d,'lower'),width=stairGeometry(d).width;
+ for(const span of [-width/2+.04,0,width/2-.04]){
+  const x=lower.x+lower.dx*.10-lower.dz*span,z=lower.z+lower.dz*.10+lower.dx*span;
+  if(inPool(x/scale+375,z/scale+510)||customPoolAt(x,z)||Math.abs(buildSurface(x,z,d.y+.08)-d.y)>.06)return false;
+ }
  for(const step of stairGeometry(d).steps){
   const c=Math.cos(d.angle),s=Math.sin(d.angle),x=d.x+step.x*c+step.z*s,z=d.z-step.x*s+step.z*c;
   if(structureBands(x,z).some(b=>b.bottom<d.y+step.top+PLAYER_BODY&&b.top>d.y+step.top+.03))return false;
@@ -4328,8 +4331,12 @@ function aimBuildRecord(d){
  if(catalog[d.type]?.elevated)return roofSnap(d,cam.position,direction,reach,heldItem);
  if(isLevelFloor(d.type))return aimFloor(d,cam.position,direction,reach,heldItem);
  if(stairTypes.has(d.type)){
-  const candidates=stairSnapCandidates(d,floorTargets(heldItem),cam.position,direction,reach,(x,z,limit)=>Math.round(buildSurface(x,z,limit)*1000)/1000,{autoRotate:heldItem?!heldItem.rotationLocked:!buildManualRotation,resize:true});
+  const baseAt=(x,z,limit)=>Math.round(buildSurface(x,z,limit)*1000)/1000,autoRotate=heldItem?!heldItem.rotationLocked:!buildManualRotation;
+  const walls=roofSupports().map(w=>({w,hit:roofWallAim(w,cam.position,direction,reach)})).filter(v=>v.hit).sort((a,b)=>a.hit.t-b.hit.t);
+  const wallHits=walls.slice(0,1).map(({hit})=>({x:cam.position.x+direction.x*hit.t,z:cam.position.z+direction.z*hit.t}));
+  const candidates=stairSnapCandidates(d,floorTargets(heldItem),cam.position,direction,reach,baseAt,{autoRotate,resize:true,wallHits});
   for(const candidate of candidates)if(buildPlacementValid(candidate,heldItem))return {...candidate,snapped:true};
+  if(walls.length){const {w,hit}=walls[0];for(const candidate of stairWallCandidates(d,w,hit,cam.position,baseAt,{autoRotate}))if(buildPlacementValid(candidate,heldItem))return {...candidate,snapped:true}}
   if(candidates.length)return {...candidates[0],snapped:true};
  }
  // Aiming directly at an existing wall also attracts the preview to its nearest end.
@@ -5311,8 +5318,8 @@ function closeSelfie(){
 }
 function updateSelfieCamera(){
  if(!selfie)return;
- const foot=ride?(ride.model.g.position.y||0):feetY+jumpY;selfie.root.position.set(cam.position.x,foot,cam.position.z);selfie.root.rotation.y=yaw;photoArea.position.set(cam.position.x,foot+.035,cam.position.z);photoArea.visible=true;
- const turn=selfieAngle,front=new T.Vector3(-Math.sin(yaw+turn),0,-Math.cos(yaw+turn)),target=selfie.root.position.clone().add(new T.Vector3(0,ride?1.1:1.37,0));
+ const foot=ride?(ride.model.g.position.y||0):feetY+jumpY;selfie.root.position.set(cam.position.x,foot,cam.position.z);selfie.root.rotation.y=ride?.yaw??yaw;photoArea.position.set(cam.position.x,foot+.035,cam.position.z);photoArea.visible=true;
+ const turn=selfieAngle,heading=ride?.yaw??yaw,front=new T.Vector3(-Math.sin(heading+turn),0,-Math.cos(heading+turn)),target=selfie.root.position.clone().add(new T.Vector3(0,ride?1.1:1.37,0));
  // Keep the camera in front of the avatar, shortening the arm if a wall is close.
  const maxDistance=ride?(ride.kind==='car'?4.8:3.2):2.3;let distance=maxDistance;for(let d=.38;d<=maxDistance;d+=.1){if(wallBlocked(target.x+front.x*d,target.z+front.z*d,target.y-.07,.14)){distance=Math.max(.34,d-.12);break}}
  photoCamera.position.copy(target).addScaledVector(front,distance);photoCamera.position.y+=.13+Math.sin(selfieElevation)*distance;photoCamera.aspect=cam.aspect;photoCamera.updateProjectionMatrix();photoCamera.lookAt(target);
@@ -5385,13 +5392,13 @@ window.addEventListener('online',()=>{if(village.player)village.connect();syncOn
 function renderThirdPerson(dt){
  const p=wardrobePlayer(),sig=avatarSignature(p);
  if(!thirdAvatar||thirdSignature!==sig){void prepareLocalAvatar();r.render(scene,cam);return}
- const model=thirdAvatar,foot=ride?(ride.model.g.position.y||0):feetY+jumpY;model.root.position.set(cam.position.x,foot,cam.position.z);model.root.rotation.y=yaw;model.body.visible=ride?.kind!=='car';model.body.position.set(0,ride?.kind==='bike'?.2:0,ride?.kind==='bike'?.3:0);model.body.scale.setScalar(ride?.kind==='bike'?BIKE_RIDER_SCALE:1);
- const moving=!!(keys.w||keys.a||keys.s||keys.d||Math.hypot(joystick.x,joystick.y)>.08),step=moving?Math.sin(performance.now()*.011)*.5:0,group=photoGroupAt(cam.position.x,cam.position.z);if(group&&!ride)poseAvatar(model,group);else model.limbs.forEach((limb,i)=>{limb.rotation.z=0;limb.rotation.x=ride?.kind==='bike'?(i%2?1.05:.85+step*.2):step*(i===0||i===3?1:-1)});
+ const model=thirdAvatar,foot=ride?(ride.model.g.position.y||0):feetY+jumpY;model.root.position.set(cam.position.x,foot,cam.position.z);model.root.rotation.y=ride?.yaw??yaw;model.body.visible=ride?.kind!=='car';model.body.position.set(0,ride?.kind==='bike'?.2:0,ride?.kind==='bike'?.3:0);model.body.scale.setScalar(ride?.kind==='bike'?BIKE_RIDER_SCALE:1);
+ const moving=ride?Math.abs(ride.speed)>.025:walkingMotion.moving,step=moving?Math.sin(performance.now()*.011)*.5:0,group=photoGroupAt(cam.position.x,cam.position.z);if(group&&!ride)poseAvatar(model,group);else model.limbs.forEach((limb,i)=>{limb.rotation.z=0;limb.rotation.x=ride?.kind==='bike'?(i%2?1.05:.85+step*.2):step*(i===0||i===3?1:-1)});
  const car=ride?.kind==='car',target=new T.Vector3(cam.position.x,foot+(car?1.12:Math.min(1.52,playerEyeHeight())),cam.position.z),max=car?5:3.2;
  const orbit=thirdPersonOrbit(target,yaw,pitch,max,({x,y,z})=>y-.10<Math.max(playerGround(0,x,z),sidewalkSupport(x,z,y+.10))||wallBlocked(x,z,y-.10,.20)||structureBands(x,z).some(b=>b.bottom<y+.10&&b.top>y-.10),car?0:ride?.kind==='bike'?.7:.95);
  // The visual camera converges with the player's interaction ray at normal reach.
- const aim=car?target:cam.position.clone().addScaledVector(cam.getWorldDirection(new T.Vector3()),3.8);
- if(model.modern){if(ride?.kind==='bike')animateBikeRider(model,ride.pedalPhase,dt,0);else{model.modern.play(group?'Idle':moving?((keys.s||joystick.y>.2)&&!(keys.w||joystick.y<-.2)?'Run_Back':'Walk'):'Idle');model.modern.update(dt);model.modern.pose(group)}}thirdCamera.position.set(orbit.x,orbit.y,orbit.z);thirdCamera.aspect=cam.aspect;thirdCamera.fov=cam.fov;thirdCamera.updateProjectionMatrix();thirdCamera.lookAt(aim);model.root.visible=orbit.distance>.55;r.render(scene,thirdCamera);model.root.visible=false;
+ const aim=ride?target:cam.position.clone().addScaledVector(cam.getWorldDirection(new T.Vector3()),3.8);
+ if(model.modern){if(ride?.kind==='bike')animateBikeRider(model,ride.pedalPhase,dt,0);else{model.modern.play(group?'Idle':walkingMotion.clip);model.modern.update(dt);model.modern.pose(group)}}thirdCamera.position.set(orbit.x,orbit.y,orbit.z);thirdCamera.aspect=cam.aspect;thirdCamera.fov=cam.fov;thirdCamera.updateProjectionMatrix();thirdCamera.lookAt(aim);model.root.visible=orbit.distance>.55;r.render(scene,thirdCamera);model.root.visible=false;
 }
 let profilePreviewToken=0;
 function renderProfileCharacter(){
@@ -5538,10 +5545,10 @@ function tickVillage(dt){
    p.pedalPhase=bikePedalPhase(p.pedalPhase,Math.abs(travel)<.002?0:travel);
    updateBikePedals(p.vehicleModel,p.pedalPhase);animateBikeRider(p,p.pedalPhase,dt,p.photo);
    for(const w of p.vehicleModel.wheels)w.rotation.x-=travel/.34;
-  }else{if(p.modern){p.modern.play(group?'Idle':p.moving?(p.running?'Run':'Walk'):'Idle');p.modern.update(dt);p.modern.pose(group)}if(p.vehicleModel&&p.moving)for(const w of p.vehicleModel.wheels)w.rotation.x-=dt*12;}
+  }else{if(p.modern){const motion=walkAnimation(p.root.position.x-beforeX,p.root.position.z-beforeZ,p.root.rotation.y,dt);p.modern.play(group?'Idle':motion.clip);p.modern.update(dt);p.modern.pose(group)}if(p.vehicleModel&&p.moving)for(const w of p.vehicleModel.wheels)w.rotation.x-=dt*12;}
  }
  poseClock+=dt;
- if(poseClock>=.1&&mode==='walk') {poseClock=0;village.send({x:cam.position.x,y:feetY+jumpY,z:cam.position.z,yaw,moving:!!(keys.w||keys.a||keys.s||keys.d||Math.hypot(joystick.x,joystick.y)>.08),running:!!(keys.shift||touchRun),carry:currentCarryPose(),vehicle:ride?.kind||'',photo:selfie?selfiePose:0})}
+ if(poseClock>=.1&&mode==='walk') {poseClock=0;village.send({x:cam.position.x,y:feetY+jumpY,z:cam.position.z,yaw:ride?.yaw??yaw,moving:ride?Math.abs(ride.speed)>.025:walkingMotion.moving,running:!ride&&walkingMotion.running,carry:currentCarryPose(),vehicle:ride?.kind||'',photo:selfie?selfiePose:0})}
 }
 
 installColorPickers();
@@ -5589,28 +5596,65 @@ function vehicleModel(kind,color=0x5795b4){
 }
 function updateBikePedals(model,phase){if(!model?.pedals?.length)return;bikePedalTargets(phase).forEach((target,i)=>{const {crank,pedal}=model.pedals[i];crank.rotation.x=target.angle;pedal.position.set(target.x,target.y,target.z)})}
 function animateBikeRider(avatar,phase,dt,photo=0){if(!avatar.modern)return;avatar.modern.play('Idle');avatar.modern.update(dt);avatar.modern.bikePose(avatar.root,phase,photo)}
-function driveBlocked(x,z,kind){return wallBlocked(x,z,0,VEHICLES[kind].height)}
+// Use the full rotated vehicle footprint, not just the player's collision
+// radius. Low floors and curbs are driveable; walls and furniture are not.
+function driveContext(kind,x,z){
+ const radius=Math.hypot(VEHICLES[kind].width,VEHICLES[kind].length)/2+1;
+ const items=movableItems.filter(i=>activeItemCollision(i)&&itemNearPoint(i,x,z,radius));
+ const barriers=solids.filter(s=>!s.passable&&(originalHouse||s.public)&&(s.variant!=='solarium'||solariumMode)&&x>=Math.min(s.x1,s.x2)-radius&&x<=Math.max(s.x1,s.x2)+radius&&z>=Math.min(s.z1,s.z2)-radius&&z<=Math.max(s.z1,s.z2)+radius);
+ return {items,barriers,restricted:lots.filter(l=>village.lots.get(l.id)?.visitable===false)};
+}
+function drivePose(kind,x,z,heading,context=driveContext(kind,x,z)){
+ const spec=VEHICLES[kind];if(!spec||!canDriveAt(kind,x,z,heading))return null;
+ if(context.restricted.some(l=>vehicleOverlapsRect(kind,x,z,heading,l.l,l.r,l.t,l.b)))return null;
+ const points=vehicleFootprint(kind,x,z,heading);let ground=0;
+ for(const p of points){
+  if(playerWaterAt(p.x,p.z))return null;
+  ground=Math.max(ground,playerGround(0,p.x,p.z),sidewalkSupport(p.x,p.z,.30));
+ }
+ for(const i of context.items)if(isLevelFloor(i.buildType)){
+  const p=i.group.position,e=itemExtent(i),top=p.y+i.size.y;
+  if(top<=.30&&vehicleOverlapsRect(kind,x,z,heading,p.x-e.x/2,p.x+e.x/2,p.z-e.z/2,p.z+e.z/2))ground=Math.max(ground,top);
+ }
+ const hits=(l,r,b,t,n,f)=>ground<t-.025&&ground+spec.height>b+.02&&vehicleOverlapsRect(kind,x,z,heading,l,r,n,f);
+ for(const s of context.barriers){
+  if(ground>=s.y+(s.height||2.65)-.02||ground+spec.height<=s.y+.02)continue;
+  const dx=s.x2-s.x1,dz=s.z2-s.z1,len=Math.hypot(dx,dz),thick=len<.001?(s.radius||.22)*2:(s.thickness||.18);
+  if(vehicleOverlaps(kind,x,z,heading,(s.x1+s.x2)/2,(s.z1+s.z2)/2,Math.max(len,thick),thick,-Math.atan2(dz,dx)))return null;
+ }
+ for(const i of context.items)if(itemParts(i,hits,!i.group.userData.doorRig?.open))return null;
+ if(originalHouse){
+  if(originalDoorItems.some(i=>!i.group.userData.doorRig.open&&itemNearPoint(i,x,z,spec.length)&&doorCollisionParts(i,hits)))return null;
+  for(const p of points)if(stairRailBlocked(p.x,p.z,ground,spec.height)||structureBands(p.x,p.z).some(b=>ground<b.top-.035&&ground+spec.height>b.bottom+.02))return null;
+ }
+ return ground;
+}
 function vehicleAction(){if(ride){stopRide();return}if(!canRent())return;keys={};resetJoystick();$('vehicleError').textContent='';$('vehicleDialog').showModal()}
 function canRent(){return mode==='walk'&&$('startMenu').hidden&&!builderOpen&&!buildDraft&&!heldItem&&!heldPet&&grounded&&Math.abs(feetY+jumpY)<.15&&roadPoint(cam.position.x,cam.position.z,.45)}
 function rentVehicle(kind){
  if(!canRent())return;
- let heading=yaw;const x=cam.position.x,z=cam.position.z,blocked=(a,b)=>driveBlocked(a,b,kind);
- if(!canDriveAt(kind,x,z,heading,blocked)){const alt=Math.round(heading/(Math.PI/2))*Math.PI/2;if(!canDriveAt(kind,x,z,alt,blocked)){$('vehicleError').textContent='Aproxime-se do centro da rua para entrar.';return}heading=alt}
- const model=vehicleModel(kind,village.player?.color||0x5795b4);scene.add(model.g);ride={kind,x,z,yaw:heading,speed:0,model,pedalPhase:0};yaw=heading;pitch=-.08;feetY=jumpY=jumpV=0;grounded=true;keys={};resetJoystick();$('vehicleDialog').close();document.body.classList.add('driving');$('jumpText').textContent='FREAR';$('jump').setAttribute('aria-label','Frear');$('vehicleBtn').textContent='Sair do veículo · V';
+ let heading=yaw;const x=cam.position.x,z=cam.position.z,context=driveContext(kind,x,z);
+ let ground=drivePose(kind,x,z,heading,context);
+ if(ground===null){heading=Math.round(heading/(Math.PI/2))*Math.PI/2;ground=drivePose(kind,x,z,heading,context)}
+ if(ground===null){$('vehicleError').textContent='Aproxime-se de um espaço livre para entrar.';return}
+ const model=vehicleModel(kind,village.player?.color||0x5795b4);scene.add(model.g);ride={kind,x,z,yaw:heading,speed:0,model,pedalPhase:0,ground};model.g.position.set(x,ground,z);yaw=heading;pitch=-.08;feetY=ground;jumpY=jumpV=0;grounded=true;keys={};resetJoystick();$('vehicleDialog').close();document.body.classList.add('driving');$('jumpText').textContent='FREAR';$('jump').setAttribute('aria-label','Frear');$('vehicleBtn').textContent='Sair do veículo · V';
 }
 function stopRide(){
  if(!ride)return;
- ride.model.g.removeFromParent();ride=null;document.body.classList.remove('driving');$('jumpText').textContent='PULAR';$('jump').setAttribute('aria-label','Pular');$('driveHud').hidden=true;$('vehicleBtn').textContent='🚲 Veículos';keys={};resetJoystick();
+ ride.model.g.removeFromParent();feetY=ride.ground??0;cam.position.y=feetY+playerEyeHeight();ride=null;document.body.classList.remove('driving');$('jumpText').textContent='PULAR';$('jump').setAttribute('aria-label','Pular');$('driveHud').hidden=true;$('vehicleBtn').textContent='🚲 Veículos';keys={};resetJoystick();
 }
 $('vehicleBtn').onclick=vehicleAction;$('vehicleClose').onclick=()=>$('vehicleDialog').close();$('rentCar').onclick=()=>rentVehicle('car');$('rentBike').onclick=()=>rentVehicle('bike');$('vehicleDialog').addEventListener('close',()=>{keys={};resetJoystick();document.activeElement?.blur()});
 function updateRide(dt,paused){
  const hud=$('driveHud');$('vehicleBtn').hidden=!(ride||canRent())||paused;hud.hidden=!ride;if(!ride)return;
  const old=ride,input=paused?{brake:true}:{throttle:(keys.w?1:0)-(keys.s?1:0)-joystick.y,steer:(keys.d?1:0)-(keys.a?1:0)+joystick.x,brake:keys.space||performance.now()<(old.brakeUntil||0)};
- const next=vehicleStep(old,input,dt,(x,z)=>driveBlocked(x,z,old.kind));ride=next;
- cam.position.x=next.x;cam.position.z=next.z;yaw=next.yaw;if(cameraPerspective!=='third')pitch=-.13;cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0);feetY=jumpY=jumpV=0;grounded=true;const ground=next.kind==='bike'&&!roadPoint(next.x,next.z,0)?.065:0;next.model.g.position.y=T.MathUtils.lerp(next.model.g.position.y,ground,Math.min(1,dt*8));cam.position.y=VEHICLES[next.kind].eye+next.model.g.position.y;
+ let ground=old.ground??0;
+ const context=old.speed||input.throttle?driveContext(old.kind,old.x,old.z):null;
+ const next=vehicleStep(old,input,dt,undefined,(kind,x,z,a)=>{const y=drivePose(kind,x,z,a,context||undefined);if(y===null)return false;ground=y;return true});next.ground=ground;ride=next;
+ cam.position.x=next.x;cam.position.z=next.z;yaw+=Math.atan2(Math.sin(next.yaw-old.yaw),Math.cos(next.yaw-old.yaw));cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0);feetY=ground;jumpY=jumpV=0;grounded=true;next.model.g.position.y=T.MathUtils.lerp(next.model.g.position.y,ground,Math.min(1,dt*8));cam.position.y=Math.min(VEHICLES[next.kind].eye+next.model.g.position.y,overhead(next.x,next.z,ground)-.07);
  next.model.g.position.set(next.x,next.model.g.position.y,next.z);next.model.g.rotation.y=next.yaw;
- for(const w of next.model.wheels)w.rotation.x-=next.speed*dt/.34;
- if(next.kind==='bike'){next.pedalPhase=bikePedalPhase(old.pedalPhase,next.speed*dt);updateBikePedals(next.model,next.pedalPhase)}
+ const travel=-(next.x-old.x)*Math.sin(next.yaw)-(next.z-old.z)*Math.cos(next.yaw);
+ for(const w of next.model.wheels)w.rotation.x-=travel/.34;
+ if(next.kind==='bike'){next.pedalPhase=bikePedalPhase(old.pedalPhase,travel);updateBikePedals(next.model,next.pedalPhase)}
  hud.textContent=VEHICLES[next.kind].name+' · '+Math.round(Math.abs(next.speed)*3.6)+' km/h · V sair';
 }
 function syncRemoteVehicle(p,kind){
@@ -5634,7 +5678,7 @@ function updateMinimap(dt){
  for(const i of movableItems)if(i.custom&&!i.editorRemoved&&!i.held&&!i.facadeDormant&&['walls','roofs','doors','windows'].includes(catalog[i.buildType]?.cat)){const l=lotAt(i.group.position.x,i.group.position.z);if(l)built.add(l.id)}
  const players=[...remotePlayers.values()].map(p=>p.root.position);
  $('mapOnlineCount').textContent=(onlinePlayers.length+1)+' online';
- drawMinimap(canvas.getContext('2d'),canvas.width,canvas.height,{bounds:condo,roads:ROADS,lots,states:village.lots,playerId:village.player?.id,built,players,self:{x:cam.position.x,z:cam.position.z,yaw},legend:false,pixelRatio:dpr});
+ drawMinimap(canvas.getContext('2d'),canvas.width,canvas.height,{bounds:condo,roads:ROADS,lots,states:village.lots,playerId:village.player?.id,built,players,self:{x:cam.position.x,z:cam.position.z,yaw:ride?.yaw??yaw},legend:false,pixelRatio:dpr});
 }
 const frameGuard=createFrameGuard();
 let clock=new T.Clock(),frameFailureCount=0,frameRetryAt=0,graphicsLost=false;
@@ -5666,18 +5710,20 @@ function frame(){
   if(frameFailureCount>=2)showGraphicsRecovery('O jogo encontrou um problema nos gráficos ou na simulação. Estamos tentando recuperar automaticamente.');
  }
 }
+let walkingMotion={moving:false,running:false,clip:"Idle"};
 function gameFrame(dt){
  if($('startMenu').hidden&&!gameOnline()){if(!$('onlineBlock').open)syncOnlineUI();return}
  if($('onlineBlock').open)syncOnlineUI();
  frameGuard.run('doors',animateDoors,dt);
  if(mode==='walk'){
+  const startX=cam.position.x,startZ=cam.position.z;
   if(!ride)updateCrouch();const paused=$('worldMapDialog').open||$('wardrobeDialog').open||!!selfie||$('plotDialog').open||$('villageDialog').open||config.open||$('mapDialog').open||$('signDialog').open||$('deleteDialog').open||$('objectDetails').open||$('vehicleDialog').open||$('fullscreenHelp').open||builderOpen;const input=controlInput(paused?{}:keys,yaw,pitch,dt,onStair,paused?{x:0,y:0}:joystick);yaw=input.heading;pitch=input.vertical;cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0);
   if(performance.now()<prankSlipUntil&&!ride){input.dx*=.22;input.dz*=.22;cam.rotation.z=Math.sin(performance.now()*.012)*.10}
   if(ride)updateRide(dt,paused);else if(!paused){
    const n=Math.max(1,Math.ceil(dt/.016)),step=dt/n;
    for(let k=0;k<n;k++)if(!advanceSlide(step,input.dx/n,input.dz/n)){advanceMovement(input.dx/n,input.dz/n);advanceVertical(step)}
   }
-  if(!ride)updateSwimButton();
+  if(!ride){walkingMotion=walkAnimation(cam.position.x-startX,cam.position.z-startZ,yaw,dt);updateSwimButton()}
   if(!ride)cam.position.y=T.MathUtils.lerp(cam.position.y,feetY+playerEyeHeight()+jumpY,Math.min(1,dt*22));if(!ride)cam.position.y=Math.min(cam.position.y,overhead(cam.position.x,cam.position.z,feetY+jumpY)-.07)
  }else orbit.update();if(!ride)updateRide(dt,mode!=='walk'||!$('startMenu').hidden||builderOpen||!!buildDraft||config.open||$('vehicleDialog').open||$('plotDialog').open||$('villageDialog').open);texture('water').offset.x+=dt*.012;
  frameGuard.run('pets',animatePets,dt);frameGuard.run('added animals',animateAddedAnimals,dt);frameGuard.run('NPCs',animatePeople,dt);

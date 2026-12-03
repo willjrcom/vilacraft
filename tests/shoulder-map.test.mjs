@@ -12,7 +12,7 @@ test('shoulder camera follows yaw and pitch, above and to the right of the chara
  const high=thirdPersonOrbit(target,0,-.6,3.2,undefined,offset),low=thirdPersonOrbit(target,0,.5,3.2,undefined,offset);
  assert.ok(high.y>eye.y&&low.y<eye.y);
  assert.match(html,/car\?0:ride\?\.kind==='bike'\?\.7:\.95/);
- assert.match(html,/const aim=car\?target:cam\.position\.clone\(\)\.addScaledVector\(cam\.getWorldDirection/);
+ assert.match(html,/const aim=ride\?target:cam\.position\.clone\(\)\.addScaledVector\(cam\.getWorldDirection/);
  assert.match(html,/thirdCamera\.lookAt\(aim\)/);
 });
 test('shoulder camera falls back to centered in a narrow passage and respects a rear wall',()=>{

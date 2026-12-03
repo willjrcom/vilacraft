@@ -43,7 +43,7 @@ export function composeCharacter(models){
   part.visible=false;arm.add(part);return slots[key]=part;
  }
  model.rotation.y=Math.PI;model.scale.setScalar(.94);const mixer=new T.AnimationMixer(model);let action=null,animation='';
- function play(name){const clip=models.casual.animations.find(c=>c.name===name)||models.casual.animations.find(c=>c.name==='Idle');if(!clip||animation===clip.name)return;animation=clip.name;const next=mixer.clipAction(clip);if(action)action.fadeOut(.15);action=next;next.reset().fadeIn(.15).play()}
+ function play(name){const clip=models.casual.animations.find(c=>c.name===name)||models.casual.animations.find(c=>c.name==='Idle');if(!clip||animation===clip.name)return;animation=clip.name;const next=mixer.clipAction(clip);if(action){action.fadeOut(.15);next.reset().fadeIn(.15).play()}else next.reset().setEffectiveWeight(1).play();action=next}
  function appearance(o,shirtColor){
   const female=o.sex==='female',{body,legs,head,feet}=characterSlots(o);
   // Keep the last fully dressed model visible while a new pack downloads.
@@ -59,11 +59,15 @@ export function composeCharacter(models){
  // Pose in character space, not the imported bone's arbitrary local axes.
  // Aim each segment at an anatomical direction after the animation mixer.
  const poseBones=[...bones].filter(([name])=>/^(UpperArm|LowerArm|Wrist|Index[1-4]|Middle[1-4]|Ring[1-4]|Pinky[1-4]|Thumb[1-3])\.?[LR]$/.test(name));
- const rest=new Map(poseBones.map(([name,bone])=>[name,bone.quaternion.clone()]));
  const bikeBones=[...bones].filter(([name])=>/^(Body|Abdomen|Torso|Chest|Neck|UpperLeg[LR]|LowerLeg[LR]|Foot[LR])$/.test(name));
  const bikeRest=new Map(bikeBones.map(([name,bone])=>[name,{position:bone.position.clone(),quaternion:bone.quaternion.clone()}]));
- let elapsed=0;
- function update(dt){elapsed+=dt;for(const [name,bone] of poseBones)bone.quaternion.copy(rest.get(name));for(const [name,bone] of bikeBones){const saved=bikeRest.get(name);bone.position.copy(saved.position);bone.quaternion.copy(saved.quaternion)}mixer.update(dt)}
+ // Keep the mixer's actual animated transform intact. Three caches unchanged
+ // tracks: resetting bones to bind/idle each frame discards the cached pose.
+ const layers=[...poseBones,...bikeBones].map(([,bone])=>({bone,position:bone.position.clone(),quaternion:bone.quaternion.clone()}));
+ let elapsed=0,overridden=false;
+ function clearOverrides(){if(!overridden)return;for(const l of layers){l.bone.position.copy(l.position);l.bone.quaternion.copy(l.quaternion)}overridden=false}
+ function captureOverrides(){if(overridden)return;for(const l of layers){l.position.copy(l.bone.position);l.quaternion.copy(l.bone.quaternion)}overridden=true}
+ function update(dt){clearOverrides();elapsed+=dt;mixer.update(dt)}
  const vec=(x,y,z)=>new T.Vector3(x,y,z);
  function aim(name,childName,direction,world=false){
   const b=bones.get(name),child=bones.get(childName);if(!b||!child)return;
@@ -128,8 +132,8 @@ export function composeCharacter(models){
   aimAt('Thumb2'+side,'Thumb3'+side,vec(s*.002,1.350+bob,.315));
   curl(side,['Middle','Ring','Pinky']);
  }
- function pose(id){
-  if(id<2||id>6)return;
+ function pose(id,nested=false){
+  if(!nested)clearOverrides();if(id<2||id>6)return;captureOverrides();
   const wave=Math.sin(elapsed*3.6),bob=Math.sin(elapsed*2.4)*.018;
   if(id===2){aimArm('R',[-.78,.40,.36],[-.03,.96,.20],[-.18+wave*.36,.96,.12]);return}
   for(const side of ['L','R']){
@@ -160,13 +164,22 @@ export function composeCharacter(models){
   const bend=vec(side==='L'?.14:-.14,0,1);bend.addScaledVector(axis,-bend.dot(axis)).normalize();
   const t=(l1*l1-l2*l2+distance*distance)/(2*distance),height=Math.sqrt(Math.max(0,l1*l1-t*t)),knee=hip.clone().addScaledVector(axis,t).addScaledVector(bend,height);
   aimAt(upper,lower,knee);aimAxis(lower,vec(0,1,0),ankle.clone().sub(joint(lower)));
-  setJoint(shoe,foot);bones.get(shoe).quaternion.copy(bikeRest.get(shoe).quaternion);
+  setJoint(shoe,foot);bones.get(shoe).quaternion.copy(bikeRest.get(shoe).quaternion);aimAxis(shoe,vec(0,1,0),vec(0,0,1));
  }
  function bikePose(frame,phase=0,photo=0){
+  clearOverrides();captureOverrides();
   const local=(x,y,z)=>model.worldToLocal(frame.localToWorld(vec(x,y,z)));
-  setJoint('Body',local(0,BIKE_SEAT.y,BIKE_SEAT.z));
+  setJoint('Body',local(0,BIKE_SEAT.y,BIKE_SEAT.z));bones.get('Body').quaternion.identity();
   const lean=photo>1?.24:.82,up=Math.sqrt(1-lean*lean);
-  aim('Abdomen','Torso',vec(0,up,lean));aim('Torso','Chest',vec(0,up,lean));aim('Chest','Neck',vec(0,.88,.48));aim('Neck','Head',vec(0,.98,.15));
+  aim('Abdomen','Torso',vec(0,up,lean));aim('Torso','Chest',vec(0,up,lean));aim('Chest','Neck',vec(0,.88,.48));
+  // Remove the idle torso's twist so both shoulders can reach the bar.
+  const chest=bones.get('Chest'),upAxis=joint('Neck').sub(joint('Chest')).normalize();
+  const across=joint('UpperArmL').sub(joint('UpperArmR'));across.addScaledVector(upAxis,-across.dot(upAxis)).normalize();
+  const targetAcross=vec(1,0,0);targetAcross.addScaledVector(upAxis,-targetAcross.dot(upAxis)).normalize();
+  const twist=Math.atan2(upAxis.dot(across.clone().cross(targetAcross)),across.dot(targetAcross));
+  chest.parent.updateWorldMatrix(true,false);const chestAxis=upAxis.clone().transformDirection(model.matrixWorld).transformDirection(chest.parent.matrixWorld.clone().invert());
+  chest.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(chestAxis,twist)).normalize();
+  aim('Neck','Head',vec(0,.98,.15));
   for(const pedal of bikePedalTargets(phase)){
    const side=pedal.side<0?'L':'R',sign=side==='L'?1:-1;
    legTo(side,local(pedal.x,pedal.y+.028,pedal.z+.025));
@@ -175,7 +188,7 @@ export function composeCharacter(models){
     orientHand(side,vec(0,-.13,1),vec(sign,0,0));curl(side,['Index','Middle','Ring','Pinky']);
    }
   }
-  if(photo>1)pose(photo);
+  if(photo>1)pose(photo,true);
  }
  play('Idle');update(0);return {model,head:bones.get('Head'),appearance,play,pose,update,isolatePart,bikePose};
 }

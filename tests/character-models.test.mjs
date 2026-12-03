@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {GLTFLoader} from '../frontend/vendor/loaders/GLTFLoader.js?v=__BUILD_ID__';
 import * as T from '../frontend/vendor/three.module.js?v=__BUILD_ID__';
-import {bikePedalPhase,bikePedalTargets,BIKE_RIDER_SCALE,BIKE_SEAT,BIKE_HANDLE} from '../frontend/bike-rig.js';
+import {bikePedalPhase,bikePedalTargets,walkAnimation,BIKE_RIDER_SCALE,BIKE_SEAT,BIKE_HANDLE} from '../frontend/bike-rig.js';
+import {clone as cloneRig} from '../frontend/vendor/utils/SkeletonUtils.js?v=__BUILD_ID__';
 import {composeCharacter} from '../frontend/character-models.js';
 const files={casual:'Casual_2',hoodie:'Casual_Hoodie',beach:'Beach',worker:'Worker',long:'Female_Casual',maleSuit:'Male_Suit',malePunk:'Male_Punk',femaleFormal:'Female_Formal',femalePunk:'Female_Punk',femaleWorker:'Female_Worker'};
 test('modular character meshes bind to one rig and swap clothing',async()=>{
@@ -68,4 +69,29 @@ test('real bike rig stays seated, tracks opposing crank pedals, and holds handle
   }
  }
  avatar.update(0);avatar.play('Walk');avatar.update(.2);assert.ok(pos('Body').distanceTo(new T.Vector3(0,BIKE_SEAT.y,BIKE_SEAT.z))>.04,'leaving bicycle restores the normal rig');
+});
+
+test('walking uses the untouched native animation and restores it after custom poses',async()=>{
+ const b=readFileSync(new URL('../frontend/assets/characters/Casual_2.glb',import.meta.url));
+ const g=await new Promise((r,j)=>new GLTFLoader().parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'',r,j));
+ const avatar=composeCharacter({casual:g}),reference=cloneRig(g.scene),mixer=new T.AnimationMixer(reference);
+ const idle=mixer.clipAction(g.animations.find(c=>c.name==='Idle')).play();mixer.update(0);
+ const walk=mixer.clipAction(g.animations.find(c=>c.name==='Walk'));idle.fadeOut(.15);walk.reset().fadeIn(.15).play();avatar.play('Walk');
+ for(let frame=0;frame<100;frame++){
+  avatar.update(.016);mixer.update(.016);
+  if(frame%5===0)avatar.pose(1);
+  for(const name of ['UpperArmR','LowerArmL','Body','UpperLegL','LowerLegR','FootL','FootR']){
+   const a=avatar.model.getObjectByName(name),r=reference.getObjectByName(name);
+   assert.ok(a.position.distanceTo(r.position)<1e-6,name+' translation');
+   assert.ok(1-Math.abs(a.quaternion.dot(r.quaternion))<1e-6,name+' rotation');
+  }
+  if(frame%10===0)avatar.pose(2);
+ }
+ assert.equal(walkAnimation(0,0,0,.016).clip,'Idle');
+ assert.equal(walkAnimation(0,-.064,0,.016).clip,'Walk');
+ assert.equal(walkAnimation(0,.064,0,.016).clip,'Run_Back');
+ assert.equal(walkAnimation(.064,0,0,.016).clip,'Run_Right');
+ assert.equal(walkAnimation(0,-.11,0,.016).clip,'Run');
+ assert.ok(bikePedalTargets(bikePedalPhase(0,.05))[0].z<bikePedalTargets(0)[0].z);
+ assert.ok(bikePedalTargets(bikePedalPhase(0,-.05))[0].z>bikePedalTargets(0)[0].z);
 });

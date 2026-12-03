@@ -254,7 +254,7 @@ func (a *app) socket(w http.ResponseWriter, r *http.Request, p player) {
 		if time.Since(policyChecked)>time.Second {
   var err error;restricted,err=a.restrictedLots(r.Context(),p);if err!=nil{continue};policyChecked=time.Now()
  }
- if forbiddenPosition(restricted,s.X,s.Z){continue}
+ if forbiddenPosition(restricted,s.X,s.Z)||vehicleTouchesRestricted(s,restricted){continue}
  if s.Photo < 0 || s.Photo > 6 {
 			s.Photo = 0
 		}

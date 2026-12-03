@@ -373,12 +373,12 @@ func TestSharedWorldIntegration(t *testing.T) {
 	if position["x"] != float64(2) || position["z"] != float64(1) {
 		t.Fatalf("position not saved: %v", position)
 	}
-	// Vehicles are ephemeral and accepted only on the shared public roads.
+	// Vehicles are ephemeral and accepted on roads and accessible lots.
 	for _, v := range []struct {
 		z                 float64
 		vehicle, expected string
 	}{
-		{22, "car", "car"}, {22, "bike", "bike"}, {0, "car", ""},
+		{22, "car", "car"}, {22, "bike", "bike"}, {0, "car", "car"},
 	} {
 		time.Sleep(90 * time.Millisecond)
 		if err := wa.WriteJSON(pose{X: 2, Z: v.z, Yaw: 1.5707963267948966, Vehicle: v.vehicle}); err != nil {

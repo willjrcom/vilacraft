@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {createFrameGuard} from '../frontend/frame-guard.js';
+import {walkAnimation} from '../frontend/bike-rig.js';
 import {navigationPath} from '../frontend/navigation-grid.js';
 
 const html=readFileSync(new URL('../frontend/index.html',import.meta.url),'utf8');
@@ -73,7 +74,7 @@ test('a real gameFrame still processes movement and renders when animal animatio
   frameGuard:guard,animateDoors:no,mode:'walk',ride:null,updateCrouch:no,keys:{w:true},
   yaw:0,pitch:0,onStair:false,joystick:{x:0,y:0},selfie:null,config:{open:false},builderOpen:false,
   controlInput:()=>({heading:0,vertical:0,dx:.03,dz:0}),cam:camera,performance:{now:()=>time},prankSlipUntil:0,
-  updateRide:no,advanceSlide:()=>false,advanceMovement:(x)=>{camera.position.x+=x;moved++},advanceVertical:no,
+  walkingMotion:{},walkAnimation,updateRide:no,advanceSlide:()=>false,advanceMovement:(x)=>{camera.position.x+=x;moved++},advanceVertical:no,
   updateSwimButton:no,T:{MathUtils:{lerp:(a,b,t)=>a+(b-a)*t}},feetY:0,jumpY:0,playerEyeHeight:()=>1.7,overhead:()=>Infinity,
   texture:()=>({offset:{x:0}}),animatePets:()=>{throw Error('simulated pet failure')},animateAddedAnimals:no,animatePeople:no,
   syncActors:no,syncRemoteCarry:no,updateDropMarker:no,buildDraft:null,tickVillage:()=>network++,updatePranks:no,

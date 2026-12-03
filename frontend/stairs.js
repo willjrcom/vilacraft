@@ -27,39 +27,110 @@ export function stairGeometry(rec){
 }
 const rotate=(x,z,a)=>({x:x*Math.cos(a)+z*Math.sin(a),z:-x*Math.sin(a)+z*Math.cos(a)});
 export function stairPort(rec,end){
- const p=stairGeometry(rec)[end],v=rotate(p.x,p.z,rec.angle),dir=rotate(p.dx,p.dz,rec.angle);
+ const {w,d,type}=rec,turn=type==='stairsl',width=turn?Math.min(1,w/2,d/2):w;
+ const p=end==='upper'?(turn?{x:w/2,z:d/2-width/2,dx:1,dz:0}:{x:0,z:d/2,dx:0,dz:1}):(turn?{x:-w/2+width/2,z:-d/2,dx:0,dz:-1}:{x:0,z:-d/2,dx:0,dz:-1}),v=rotate(p.x,p.z,rec.angle),dir=rotate(p.dx,p.dz,rec.angle);
  return {x:rec.x+v.x,z:rec.z+v.z,y:rec.y+(end==='upper'?rec.h:0),dx:dir.x,dz:dir.z};
 }
 // Prefer a directly aimed slab edge, automatic orientation, and a supported
 // lower landing. This also permits joining stairs to an intermediate terrace.
 export const STAIR_RUN_METRES=5;
-export function stairSnapCandidates(d,surfaces,origin,dir,reach,baseAt,{autoRotate=true,resize=true}={}){
+export function stairSnapCandidates(d,surfaces,origin,dir,reach,baseAt,{autoRotate=true,resize=true,wallHits=[]}={}){
  const result=[],angles=autoRotate?[0,Math.PI/2,Math.PI,3*Math.PI/2]:[d.angle],width=stairGeometry(d).width;
+ const radius=reach+Math.hypot(d.w,d.d)+2;surfaces=surfaces.filter(s=>origin.x>=s.l-radius&&origin.x<=s.r+radius&&origin.z>=s.t-radius&&origin.z<=s.b+radius);
+ const at=(x,z)=>surfaces.filter(s=>x>s.l-.002&&x<s.r+.002&&z>s.t-.002&&z<s.b+.002);
+ const rayAt=y=>{const t=Math.abs(dir.y)>.001?(y-origin.y)/dir.y:Infinity;return t>=.1&&t<=reach?{x:origin.x+dir.x*t,z:origin.z+dir.z*t,t}:null};
+ const baseCache=new Map(),readBase=(p,limit)=>{
+  const x=p.x+p.dx*.07,z=p.z+p.dz*.07,key=[x,z,limit].map(v=>v.toFixed(3)).join(',');
+  if(!baseCache.has(key))baseCache.set(key,baseAt(x,z,limit));
+  return baseCache.get(key);
+ };
+ const height=(cand,base,top)=>{const rise=top-base;if(!Number.isFinite(base)||rise<.38||rise>5||!resize&&Math.abs(rise-d.h)>.025)return false;cand.y=base;if(resize)cand.h=rise;return true};
+ // A wall hit can select an upper or lower port even if the ray is not
+ // aimed upward. Floor contact always gets priority over wall-only snapping.
+ const wallScore=cand=>Math.min(Infinity,...wallHits.map(p=>{
+  const dx=p.x-cand.x,dz=p.z-cand.z,c=Math.cos(cand.angle),s=Math.sin(cand.angle);
+  return Math.hypot(Math.max(0,Math.abs(dx*c-dz*s)-cand.w/2),Math.max(0,Math.abs(dx*s+dz*c)-cand.d/2))+.18;
+ }));
  for(const s of surfaces){
-  if(s.top<.36)continue;
   for(const [fixed,edge,sign,lo,hi] of [['x',s.l,-1,s.t,s.b],['x',s.r,1,s.t,s.b],['z',s.t,-1,s.l,s.r],['z',s.b,1,s.l,s.r]]){
-   if(hi-lo<width-.025)continue;const across=fixed==='x'?'z':'x';
-   // Closest point on the finite edge to the crosshair's ray.
-   let t=Math.abs(dir[fixed])>.001?(edge-origin[fixed])/dir[fixed]:Infinity;
-   const topT=Math.abs(dir.y)>.001?(s.top-origin.y)/dir.y:Infinity;
-   // The actual crosshair hit on the top wins over a distant projected
-   // edge; this works from above as well as from the bottom of the stairs.
-   if(topT>=.1&&topT<=reach&&Math.abs(origin[fixed]+dir[fixed]*topT-edge)<1.05&&origin[across]+dir[across]*topT>=lo-.45&&origin[across]+dir[across]*topT<=hi+.45)t=topT;
-   if(t<.1||t>reach)continue;
-   const raw=origin[across]+dir[across]*t,py=origin.y+dir.y*t,lateral=Math.abs(origin[fixed]+dir[fixed]*t-edge);
-   if(raw<lo-.45||raw>hi+.45||Math.abs(py-s.top)>1.2)continue;
-   const along=Math.max(lo+width/2,Math.min(hi-width/2,lo+width/2+Math.round(raw-lo-width/2)));
-   for(const angle of angles){
-    const p=stairPort({...d,x:0,z:0,y:0,angle},'upper');
-    if(p[fixed==='x'?'dx':'dz']*sign>-.99)continue;
-    const cand={...d,angle,x:(fixed==='x'?edge:along)-p.x,z:(fixed==='z'?edge:along)-p.z};
-    const bottom=stairPort(cand,'lower'),base=baseAt(bottom.x+bottom.dx*.12,bottom.z+bottom.dz*.12,s.top-.36);
-    const rise=s.top-base;
-    if(!Number.isFinite(base)||rise<.38||rise>5)continue;
-    if(resize){cand.y=base;cand.h=rise}else{if(Math.abs(rise-d.h)>.23)continue;cand.y=base}
-    result.push({candidate:cand,score:t*.12+Math.abs(py-s.top)*1.3+Math.abs(raw-along)*.65+lateral*2});
+   if(hi-lo<width-.005)continue;const across=fixed==='x'?'z':'x';
+   const tEdge=Math.abs(dir[fixed])>.001?(edge-origin[fixed])/dir[fixed]:Infinity,topRay=rayAt(s.top);
+   let direct=null;
+   if(tEdge>=.1&&tEdge<=reach){
+    const raw=origin[across]+dir[across]*tEdge,py=origin.y+dir.y*tEdge;
+    if(raw>=lo-.50&&raw<=hi+.50&&Math.abs(py-s.top)<.85)direct={raw,score:tEdge*.06+Math.abs(py-s.top)*1.5};
+   }
+   if(topRay&&Math.abs(topRay[fixed]-edge)<=1.05&&topRay[across]>=lo-.50&&topRay[across]<=hi+.50){
+    const score=topRay.t*.06+Math.abs(topRay[fixed]-edge)*1.4;
+    if(!direct||score<direct.score)direct={raw:topRay[across],score};
+   }
+   // Search actual metre cells from the slab's edge. The nearest cell is
+   // selected by the aimed port or the projected bottom of the flight.
+   const positions=[];for(let x=lo+width/2;x<=hi-width/2+.004;x+=1)positions.push(x);
+   if(hi-width/2-positions.at(-1)>.004)positions.push(hi-width/2);
+   for(const along of positions){
+    const px=fixed==='x'?edge:along,pz=fixed==='z'?edge:along;
+    const dx=fixed==='x'?sign:0,dz=fixed==='z'?sign:0;
+    // A covering above a slab is the real walking surface; don't snap
+    // to the hidden underside or to an internal seam between floor cells.
+    const inside=at(px-dx*.05,pz-dz*.05),top=Math.max(s.top,...inside.filter(q=>q.top<=s.top+.30).map(q=>q.top));
+    if(top>s.top+.008)continue;
+    const outside=at(px+dx*.055,pz+dz*.055);
+    if(outside.some(q=>Math.abs(q.top-top)<.035))continue;
+    for(const angle of angles)for(const end of ['upper','lower']){
+     if(end==='upper'&&top<.36)continue;
+     const p=stairPort({...d,x:0,z:0,y:0,angle},end);if(p.dx*dx+p.dz*dz>-.99)continue;
+     const cand={...d,angle,x:px-p.x,z:pz-p.z};
+     if(Math.hypot(cand.x-origin.x,cand.z-origin.z)>radius)continue;
+     let base,upper,score=direct?direct.score+Math.abs(direct.raw-along)*.9:Infinity;
+     if(end==='upper'){
+      const lower=stairPort(cand,'lower');
+      const wall=wallScore(cand);
+      // Reject flights far from the aim before querying scene support.
+      const groundRay=rayAt(Math.max(0,top-d.h));
+      if(score>2.4&&wall>2&&(!groundRay||Math.hypot(groundRay.x-lower.x,groundRay.z-lower.z)>2.6)&&!(dir.y<-.005&&Math.hypot(lower.x-origin.x,lower.z-origin.z)<2.5))continue;
+      base=readBase(lower,top-.36);upper=top;
+      const aim=rayAt(base);if(aim){const dist=Math.hypot(aim.x-lower.x,aim.z-lower.z);if(dist<1.35)score=Math.min(score,.22+aim.t*.06+dist*.8)}
+     }else{
+      base=top;const up=stairPort(cand,'upper'),land=at(up.x+up.dx*.055,up.z+up.dz*.055).filter(q=>q.top-base>=.38&&q.top-base<=5);
+      const heights=land.map(q=>q.top).sort((a,b)=>Math.abs(a-base-d.h)-Math.abs(b-base-d.h));
+      if(!land.length&&(!resize||!direct||base>.36&&origin.y<base+.15))continue;
+      upper=heights[0]??base+d.h;
+      // If the other landing exists, the whole width must meet its edge.
+      if(land.length){
+       const matching=land.some(q=>Math.abs(q.top-upper)<.01&&(Math.abs(up.dx)>.9?Math.abs((up.dx>0?q.l:q.r)-up.x)<.015&&up.z-width/2>=q.t-.015&&up.z+width/2<=q.b+.015:Math.abs((up.dz>0?q.t:q.b)-up.z)<.015&&up.x-width/2>=q.l-.015&&up.x+width/2<=q.r+.015));
+       if(!matching)continue;
+      }
+      score+=land.length?.05:.40;
+     }
+     score=Math.min(score,wallScore(cand)+.40);
+     if(score>2.4||!height(cand,base,upper))continue;
+     // Prefer the current orientation when two edges score equally.
+     score+=Math.abs(Math.atan2(Math.sin(angle-d.angle),Math.cos(angle-d.angle)))*.045;
+     result.push({candidate:cand,score});
+    }
    }
   }
  }
- return result.sort((a,b)=>a.score-b.score).map(r=>r.candidate);
+ const seen=new Set();return result.sort((a,b)=>a.score-b.score).map(r=>r.candidate).filter(c=>{const key=[c.x,c.y,c.z,c.h,Math.sin(c.angle),Math.cos(c.angle)].map(v=>v.toFixed(4)).join(',');if(seen.has(key))return false;seen.add(key);return true});
+}
+// Align either side of a staircase exactly to the wall's physical face.
+// The wall endpoint defines the metre grid; elevation follows its top.
+export function stairWallCandidates(d,w,hit,origin,baseAt,{autoRotate=true}={}){
+ const dx=w.c-w.a,dz=w.d-w.b,len=Math.hypot(dx,dz);if(len<.25)return [];
+ const ux=dx/len,uz=dz/len,nx=-uz,nz=ux,side=Math.sign((origin.x-w.a)*nx+(origin.z-w.b)*nz)||1;
+ const angles=autoRotate?[0,Math.PI/2,Math.PI,Math.PI*1.5]:[d.angle],out=[];
+ for(const angle of angles){
+  const ex=Math.abs(Math.cos(angle))*d.w+Math.abs(Math.sin(angle))*d.d,ez=Math.abs(Math.sin(angle))*d.w+Math.abs(Math.cos(angle))*d.d;
+  const alongHalf=Math.abs(ux)*ex/2+Math.abs(uz)*ez/2,acrossHalf=Math.abs(nx)*ex/2+Math.abs(nz)*ez/2;
+  // A straight flight follows the wall, rather than obstructing it.
+  if(d.type!=='stairsl'&&alongHalf<acrossHalf)continue;
+  for(const sign of [side,-side]){
+   const along=Math.round(hit.along-alongHalf)+alongHalf;
+   const x=w.a+along*ux+nx*sign*(acrossHalf+(w.thickness??.18)/2+.005),z=w.b+along*uz+nz*sign*(acrossHalf+(w.thickness??.18)/2+.005);
+   const cand={...d,angle,x,z};const bottom=stairPort(cand,'lower'),base=baseAt(bottom.x+bottom.dx*.07,bottom.z+bottom.dz*.07,w.y-.36),rise=w.y-base;
+   if(Number.isFinite(base)&&rise>=.38&&rise<=5)out.push({...cand,y:base,h:rise});
+  }
+ }
+ return out.sort((a,b)=>Math.abs(Math.atan2(Math.sin(a.angle-d.angle),Math.cos(a.angle-d.angle)))-Math.abs(Math.atan2(Math.sin(b.angle-d.angle),Math.cos(b.angle-d.angle))));
 }
