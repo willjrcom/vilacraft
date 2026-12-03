@@ -267,18 +267,47 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 .friend-avatar{width:36px;height:36px;flex:none;border-radius:50%;overflow:hidden;position:relative;background:#47695e;display:grid;place-items:center;font-weight:750}.friend-avatar img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
 .friend-info{flex:1;min-width:0}.friend-info strong{display:block;overflow-wrap:anywhere}.friend-info small{color:#b4c8c6;font-size:11px}.friend-online{color:#9ceac0}.friend-offline{color:#c4cecf}
 .profile-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}.profile-badge{font-size:11px;color:#cdebd7;background:#28483e;padding:5px 8px;border-radius:20px;white-space:nowrap}
-#startChoices{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}#startWalk{background:#dcead9;color:#17352c;font-weight:800}
+#startChoices{grid-template-columns:1fr}#startWalk{background:#dcead9;color:#17352c;font-weight:800}
 #villageBtn .profile-pill-avatar{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#cfe5d2;color:#203f36;font-size:12px;font-weight:800}
 #villageBtn img{width:24px;height:24px;object-fit:cover;border-radius:50%}#villageBtn .profile-count{font-size:10px;color:#d2f3df}
 @media(max-width:520px) and (orientation:portrait){.profile-grid{grid-template-columns:1fr}.profile-header{padding:12px 14px 8px}.profile-scroll{padding:12px 14px}.profile-avatar{width:74px;height:74px}.profile-tabs{padding:0 9px 8px}.profile-footer{padding:8px 10px}}
 @media(max-height:460px) and (orientation:landscape){#villageDialog{max-height:calc(100dvh - 12px)}.profile-header{padding:7px 14px 5px}.profile-header h2{font-size:19px}.profile-kicker{display:none}.profile-header button{min-height:32px;width:32px}.profile-tabs{padding:0 10px 6px}.profile-tabs button{min-height:32px;padding:5px}.profile-scroll{padding:9px 12px}.profile-block{padding:9px}.profile-avatar{width:62px;height:62px;font-size:22px}.profile-identity strong{font-size:16px}.profile-footer{padding:6px 10px}.profile-footer button{min-height:34px}.profile-panel p{margin:3px 0 5px;font-size:11px}.profile-field{margin-bottom:6px}}
 
-.friend-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:45%}.friend-actions button{font-size:12px;padding:7px 9px}.profile-field select{width:100%;padding:10px;color:#eaf4ef;background:#263c44;border:1px solid #526d72;border-radius:9px} #startChoices{grid-template-columns:1.6fr 1fr}
+.friend-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:45%}.friend-actions button{font-size:12px;padding:7px 9px}.profile-field select{width:100%;padding:10px;color:#eaf4ef;background:#263c44;border:1px solid #526d72;border-radius:9px}
+
+/* Account overview: no input controls until Edit is selected. */
+#startChoices{grid-template-columns:1fr;gap:8px}#startChoices button{width:100%;min-height:44px}
+#startLogout{background:#20363e;border-color:#49616a;color:#d9e5e4}
+body:has(#startMenu:not([hidden])) :is(#panel,#info,#villageBtn,#networkStatus,#minimap,#buildBtn){visibility:hidden}
+#villageDialog{max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 16px));margin:auto}
+.profile-overview{display:flex;flex-direction:row;align-items:center;text-align:left;gap:13px;border-bottom:1px solid #34504f;padding:4px 0 15px;margin-bottom:6px}
+.profile-overview .profile-avatar{flex:none;width:66px;height:66px}.identity-text{display:grid;gap:4px;flex:1;min-width:0}
+.profile-edit-button{flex:none;min-height:38px;padding:8px 13px;font-size:12px;color:#d8eee1;background:#2b483d;border-color:#6d9580}
+.profile-list{margin:0;display:grid;gap:0}.profile-list>div{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 3px;border-bottom:1px solid #30484c}
+.profile-list>div:last-child{border:0}.profile-list dt{font-size:12px;color:#a8c2bd}.profile-list dd{margin:0;font-size:13px;font-weight:650;display:flex;align-items:center;gap:7px;text-align:right;overflow-wrap:anywhere;min-width:0}
+#profileColorSwatch{display:inline-block;width:18px;height:18px;border:1px solid #9aacaa;border-radius:6px;flex:none}
+.profile-edit-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 8px}.profile-edit-heading h3{margin:0}.profile-edit-heading button{font-size:12px;min-height:32px}
+#profileEditor .profile-photo-actions{justify-content:flex-start}
+@media(max-height:460px) and (orientation:landscape){#villageDialog{width:min(690px,calc(100vw - max(24px,env(safe-area-inset-left) + env(safe-area-inset-right) + 16px)));max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 16px))}.profile-overview{padding:2px 0 8px}.profile-overview .profile-avatar{width:48px;height:48px}.profile-list>div{padding:7px 2px}.profile-footer button{min-height:34px}.profile-edit-button{min-height:34px}}
+@media(max-width:380px){.profile-overview{gap:9px}.profile-overview .profile-avatar{width:50px;height:50px}.profile-edit-button{padding:6px 8px}}
+
+#objectDetails{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 22px);padding:17px 20px}
+#objectDetails .field{margin:10px 0}#detailsApply{width:100%;background:#cfe5d2;color:#19342c;font-weight:750;border-color:#cfe5d2}.object-size-label{display:flex;justify-content:space-between;align-items:center;font-weight:650;font-size:14px;margin:9px 0}.object-size-label output{color:#c9e9d7;background:#29483d;padding:4px 9px;border-radius:7px;font-variant-numeric:tabular-nums}
+.object-size-controls{display:flex;align-items:center;gap:10px}.object-size-controls input[type=range]{flex:1;min-width:0;accent-color:#bce5ce;height:30px;padding:0;border:0;background:transparent;touch-action:pan-x}
+.object-size-caption{display:flex;justify-content:space-between;margin:0 3px 6px;color:#a9bfbd;font-size:10px}
+@media(max-height:460px){#objectDetails{padding:11px 16px}#objectDetails h2{font-size:18px}#objectDetails .field{margin:6px 0}#objectDetails #finishSample{height:20px;margin:4px 0}#objectDetails #detailsApply{min-height:34px;padding:6px 10px}#objectDetails #detailError:empty{display:none}}
+#selfieBtn{display:none;position:fixed;z-index:10;right:calc(max(12px,env(safe-area-inset-right)) + 158px);top:calc(var(--catalog-top,68px) + 5px);width:37px;height:37px;min-height:37px;padding:7px;border-radius:11px;background:#1a343de8;border-color:#9dbdbb85}#selfieBtn svg{width:100%;height:100%}@media(pointer:coarse){#selfieBtn{right:calc(max(12px,env(safe-area-inset-right)) + 125px)}}body.playing #selfieBtn{display:block}body:has(#startMenu:not([hidden])) #selfieBtn,body.driving #selfieBtn,body:has(#placementHud:not([hidden])) #selfieBtn,body:has(#builder:not([hidden])) #selfieBtn{display:none}
+#selfieHud{position:fixed;inset:0;z-index:18;pointer-events:auto;touch-action:none;background:linear-gradient(180deg,#14282f66 0%,transparent 24%,transparent 75%,#14282f77 100%)}#selfieHud[hidden]{display:none}.selfie-header{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;color:white;font-weight:800;letter-spacing:.14em;font-size:12px}.selfie-header button{pointer-events:auto;width:38px;height:38px;padding:0;font-size:22px}.selfie-bottom{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:6px}.selfie-bottom p{font-size:11px;white-space:nowrap;color:white;text-shadow:0 1px 5px #000;margin:0}.selfie-bottom button{pointer-events:auto;width:57px;height:57px;min-height:57px;border-radius:50%;background:#edf8f2;border:3px solid #263e45;padding:5px;box-shadow:0 0 0 2px #fff8}.selfie-bottom button span{display:block;border:2px solid #6f9290;border-radius:50%;width:100%;height:100%}
+body.selfie-mode :is(#panel,#villageBtn,#buildBtn,#networkStatus,#minimap,#move,#jump,#crouch,#run,#selfieBtn,#crosshair,#carryActions,#vehicleBtn,#rotateAction,#deleteAction,#vehicleBtn){display:none!important}
+#loginPortrait{text-align:center;padding:8px 0}#loginPortrait[hidden]{display:none}#loginPortrait strong{display:block;color:#e1f2e6;margin:5px 0 7px;font-size:17px}#loginPortrait p{margin:0 0 12px;font-size:12px}#portraitAction{width:100%;background:#cfe5d2;color:#19342c;border-color:#cfe5d2;font-weight:750}.portrait-phone{font-size:40px;color:#b5e0c6;line-height:1}
+body.login-landscape #accountForm{display:none!important}body.login-landscape #loginPortrait{display:block!important}
+#startMenu{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom));align-items:safe center}
 </style>
 <div id="view"></div>
 <section id="startMenu" aria-label="Menu inicial">
  <div class="start-card"><div class="start-kicker"><img src="./assets/vilacraft-logo.svg" width="30" height="30" alt="" style="vertical-align:middle;margin-right:8px">Bem-vindo à sua vila</div><h1>VilaCraft</h1><p id="startStatus" role="status">Carregando a casa…</p>
- <form id="accountForm" novalidate hidden>
+ <div id="loginPortrait" hidden><div aria-hidden="true" class="portrait-phone">▯</div><strong>Vire o celular para entrar</strong><p>Faça login com a tela em pé. Você poderá deitar a tela ao jogar.</p><button id="portraitAction" type="button">Usar na vertical</button></div>
+<form id="accountForm" novalidate hidden>
  <label>Nome de usuário<input id="accountUser" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="Seu apelido" aria-describedby="accountUserError"><span class="account-field-error" id="accountUserError" hidden aria-live="polite"></span></label>
  <label>Senha<input id="accountPassword" type="password" autocomplete="current-password" required minlength="8" maxlength="72" placeholder="No mínimo 8 caracteres" aria-describedby="accountPasswordError"><span class="account-field-error" id="accountPasswordError" hidden aria-live="polite"></span></label>
  <p id="joinVillaHint" style="font-size:12px;margin:0;color:#c4d4d7"></p><div class="account-actions"><button type="submit" id="accountLogin">Entrar</button><button type="submit" id="accountRegister">Criar conta</button></div><button type="button" id="newPrivateVillage" hidden>Criar uma nova vila privada</button>
@@ -286,8 +315,8 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 </form>
 <div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint" style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><button id="startClaim" style="width:100%;margin-top:6px">Ver mapa de terrenos</button></div>
 <button id="appUpdate" hidden style="width:100%;margin-bottom:8px">Atualizar VilaCraft</button><button id="appRetry" hidden style="width:100%;margin-bottom:8px">Tentar novamente</button><button id="installApp" hidden style="width:100%;margin-bottom:8px">Instalar VilaCraft</button><button id="offlineStart" hidden style="width:100%;margin-bottom:9px">Jogar localmente</button>
-<div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startLogout">Sair</button></div>
-<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.4</div>
+<div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startLogout">Sair <span aria-hidden="true">↗</span></button></div>
+<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.6</div>
  </div>
 </section>
 <div id="panel" aria-label="Visualização do projeto">
@@ -347,13 +376,14 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 <div id="placementHud" hidden>
  <div><strong id="buildObjectName"></strong><p id="buildStatus" role="status">Mire no chão para posicionar.</p></div>
  <div id="buildHeightRow" hidden><button id="lowerBuild" type="button" aria-label="Baixar altura">−</button><span id="buildHeightLabel">Altura 2,65 m</span><button id="raiseBuild" type="button" aria-label="Elevar altura">+</button></div>
- <button id="buildSnap" type="button" aria-pressed="true" hidden style="width:100%;margin:3px 0">Encaixe automático · ligado</button><button id="buildDetails" type="button" style="width:100%;margin:3px 0 7px">Acabamentos e medidas</button><button id="buildSignEdit" hidden type="button" style="width:100%;margin:3px 0 7px">Editar texto da placa</button>
+ <button id="buildSnap" type="button" aria-pressed="true" hidden style="width:100%;margin:3px 0">Encaixe automático · ligado</button><button id="buildDetails" type="button" style="width:100%;margin:3px 0 7px">Tamanho e acabamento</button><button id="buildSignEdit" hidden type="button" style="width:100%;margin:3px 0 7px">Editar texto da placa</button>
  <div class="placement-actions"><button id="buildRotate" type="button" title="Girar (R)">↻ Girar</button><button id="buildCancel" type="button">Cancelar</button><button id="buildConfirm" type="button" class="build-primary" disabled>Colocar</button></div>
 </div>
 <dialog id="objectDetails" aria-labelledby="objectDetailsTitle">
 <div class="dialog-head"><h2 id="objectDetailsTitle">Personalizar objeto</h2><button id="detailsClose" type="button" aria-label="Fechar">×</button></div>
-<p>Medidas em metros. A cor e o acabamento são exibidos na amostra; confirme a posição no cenário.</p>
-<div class="dimension-grid"><label class="field">Largura<input id="detailW" type="number" min=".15" max="12" step=".01"></label><label class="field">Altura<input id="detailH" type="number" min=".05" max="5" step=".01"></label><label class="field">Profundidade<input id="detailD" type="number" min=".15" max="12" step=".01"></label></div>
+<label class="object-size-label" for="detailScale">Tamanho <output id="detailScaleValue" for="detailScale">100%</output></label>
+<div class="object-size-controls"><input id="detailScale" type="range" min="50" max="200" step="1" value="100" aria-describedby="detailScaleValue"></div>
+<div class="object-size-caption"><span>Menor</span><span>Maior</span></div>
 <label class="field">Cor principal<input id="detailColor" type="color"></label><label class="field" id="finishField">Acabamento<select id="detailFinish" aria-label="Acabamento"></select></label><div id="finishSample" aria-label="Amostra de acabamento"></div><p role="alert" id="detailError"></p>
 <button id="detailsApply" type="button">Aplicar à prévia</button>
 </dialog>
@@ -392,19 +422,35 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
  </nav>
  <div class="profile-scroll" id="profileScroll">
  <section id="profilePanel" class="profile-panel" role="tabpanel" aria-labelledby="profileTab">
-  <div class="profile-grid">
-   <div class="profile-block profile-identity">
-    <div class="profile-avatar"><span id="avatarInitial" aria-hidden="true">?</span><img id="avatarPreview" alt="Foto de perfil" hidden></div>
-    <strong id="profileDisplayName">Jogador</strong><small id="profileUsername"></small>
-    <div class="profile-photo-actions"><label>Alterar foto<input type="file" id="avatarFile" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto de perfil"></label><button id="avatarRemove" disabled>Remover</button><button id="avatarSave" disabled>Salvar foto</button></div>
-    <p>Foto opcional, visível apenas na sua vila. Use uma imagem autorizada; crianças devem pedir autorização ao responsável.</p>
-   </div>
-   <div class="profile-block"><h3>Personalizar personagem</h3>
-    <form id="profileForm" novalidate>
-     <label class="profile-field">Nome de exibição<input id="profileName" maxlength="24" autocomplete="off" placeholder="Seu apelido" aria-describedby="profileNameError"><span id="profileNameError" class="account-field-error" aria-live="polite" hidden></span></label>
-     <label class="profile-field">Cor do personagem<input id="playerColor" type="color" value="#496b96"></label>
-     <button id="saveColor" class="profile-primary" type="submit">Salvar perfil</button>
-    </form><p>Seu nome de usuário de login não muda.</p>
+  <div class="profile-identity profile-overview">
+   <div class="profile-avatar"><span id="avatarInitial" aria-hidden="true">?</span><img id="avatarPreview" alt="Foto de perfil" hidden></div>
+   <div class="identity-text"><strong id="profileDisplayName">Jogador</strong><small id="profileUsername"></small></div>
+   <button id="editProfile" type="button" class="profile-edit-button">✎ Editar perfil</button>
+  </div>
+  <div id="profileReadout">
+   <dl class="profile-list">
+    <div><dt>Nome de exibição</dt><dd id="profileViewName">—</dd></div>
+    <div><dt>Nome de usuário</dt><dd id="profileViewUsername">—</dd></div>
+    <div><dt>Cor do personagem</dt><dd><span id="profileColorSwatch" aria-hidden="true"></span><span id="profileViewColor">—</span></dd></div>
+    <div><dt>Terreno</dt><dd id="profileViewPlot">—</dd></div>
+   </dl>
+  </div>
+  <div id="profileEditor" hidden>
+   <div class="profile-edit-heading"><h3>Editar perfil</h3><button type="button" id="cancelProfile">Cancelar</button></div>
+   <div class="profile-grid">
+    <div class="profile-block">
+     <h3>Foto de perfil</h3>
+     <div class="profile-photo-actions"><label>Alterar foto<input type="file" id="avatarFile" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto de perfil"></label><button id="avatarRemove" disabled>Remover</button><button id="avatarSave" disabled>Salvar foto</button></div>
+     <p>Foto opcional, visível apenas na sua vila. Use uma imagem autorizada; crianças devem pedir autorização ao responsável.</p>
+    </div>
+    <div class="profile-block">
+     <form id="profileForm" novalidate>
+      <label class="profile-field">Nome de exibição<input id="profileName" maxlength="24" autocomplete="off" placeholder="Seu apelido" aria-describedby="profileNameError"><span id="profileNameError" class="account-field-error" aria-live="polite" hidden></span></label>
+      <label class="profile-field">Cor do personagem<input id="playerColor" type="color" value="#496b96"></label>
+      <p>Seu nome de usuário de login não muda.</p>
+      <button id="saveColor" class="profile-primary" type="submit">Salvar perfil</button>
+     </form>
+    </div>
    </div>
   </div>
  </section>
@@ -431,6 +477,8 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
  <p id="plotMessage" role="status"></p>
  <footer class="plot-foot"><div><strong id="plotSelection">Nenhum terreno selecionado</strong><p id="plotDetails">Toque em um terreno verde para escolher.</p></div><button id="plotVisit">Visitar vila</button><button id="confirmPlot" disabled>Confirmar terreno</button></footer>
 </dialog>
+<button id="selfieBtn" type="button" aria-label="Modo foto" title="Modo foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h4l2-2h4l2 2h4v14H4z"/><circle cx="12" cy="13" r="4"/></svg></button>
+<div id="selfieHud" hidden><div class="selfie-header"><span>MODO FOTO</span><button id="selfieClose" type="button" aria-label="Sair do modo foto">×</button></div><div class="selfie-bottom"><p id="selfieStatus" role="status">Sua selfie · salve a foto no aparelho</p><button id="selfieCapture" type="button" aria-label="Tirar selfie"><span></span></button></div></div>
 <div id="crosshair" aria-hidden="true"></div>
 
 <div id="rotateNotice"><div class="rotate-card"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="12" y="17" width="28" height="47" rx="5"/><rect x="36" y="34" width="40" height="26" rx="5"/><path d="M51 12a19 19 0 0 1 18 17m-9-6 9 6 4-10"/></svg><h2>Gire o celular</h2><p>Use a tela deitada para caminhar e explorar a casa com mais espaço.</p><button id="rotateFull">Tela cheia e girar</button><p id="rotateHint" aria-live="polite">Se necessário, ative a rotação automática do aparelho.</p><button id="rotateBack">Voltar para 3D</button></div></div><div id="err">Carregando engine 3D…</div><script>
@@ -440,28 +488,48 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;install.hidden=false});
  install.onclick=async()=>{if(!installEvent)return;try{await installEvent.prompt()}finally{installEvent=null;install.hidden=true}};
  window.addEventListener('appinstalled',()=>{install.hidden=true});
- retry.onclick=async()=>{retry.disabled=true;try{if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.unregister()}if('caches' in window){for(const key of await caches.keys())if(key.startsWith('vilacraft-shell-'))await caches.delete(key)}}catch{}finally{location.reload()}};
- setTimeout(()=>{if(!window.vilaBooted){byId('startStatus').textContent='O jogo demorou para iniciar. Tente recuperar a instalação.';retry.hidden=false}},20000);
- // If the engine or one of its imports fails, don't leave an endless loading screen.
+ const showError=message=>{byId('startStatus').textContent=message;retry.hidden=false};
+ retry.onclick=async()=>{
+  retry.disabled=true;
+  try{
+   // Confirm the server is reachable before discarding the last usable offline shell.
+   const response=await fetch('/sw.js?recover='+Date.now(),{cache:'no-store'});
+   if(!response.ok)throw new Error('Servidor indisponível');
+   if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.unregister()}
+   if('caches' in window){for(const key of await caches.keys())if(key.startsWith('vilacraft-shell-'))await caches.delete(key)}
+   location.reload();
+  }catch{showError('Não foi possível recuperar a instalação. Conecte-se à internet e tente novamente.');retry.disabled=false}
+ };
+ setTimeout(()=>{if(!window.vilaBooted)showError('O jogo demorou para iniciar. Tente recuperar a instalação.')},20000);
  window.addEventListener('error',e=>{
-  if((e.target===window||e.target?.tagName==='SCRIPT')&&!byId('startMenu').hidden&&(byId('err')||byId('startStatus').textContent==='Carregando a casa…')){
-   if(byId('startStatus').textContent==='Carregando a casa…')byId('startStatus').textContent='Não foi possível carregar o jogo. Verifique a conexão e tente novamente.';
-   retry.hidden=false;
-  }
+  if(!window.vilaBooted&&(e.target===window||e.target?.tagName==='SCRIPT'))showError('Não foi possível carregar o jogo. Verifique a conexão e tente novamente.');
  },true);
+ window.addEventListener('unhandledrejection',()=>{if(!window.vilaBooted)showError('Não foi possível iniciar o jogo. Tente novamente.')});
+ window.addEventListener('vilacraft-ready',()=>{retry.hidden=true});
  if('serviceWorker' in navigator&&window.isSecureContext){
+  const activate=(reg,manual=false)=>{
+   if(!reg.waiting||reloading||!navigator.serviceWorker.controller||byId('startMenu').hidden)return;
+   if(!manual&&!byId('accountForm').hidden&&(byId('accountUser').value||byId('accountPassword').value))return;
+   reloading=true;update.disabled=true;reg.waiting.postMessage({type:'ACTIVATE_UPDATE'});
+   // Release the UI if activation cannot finish, e.g. if another tab is stale.
+   setTimeout(()=>{if(reloading){reloading=false;update.disabled=false;retry.hidden=false}},12000);
+  };
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading)location.reload()});
   navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(reg=>{
-   const show=()=>{update.hidden=!reg.waiting||!navigator.serviceWorker.controller};
-   const watch=()=>reg.installing?.addEventListener('statechange',show);
+   const show=()=>{update.hidden=!reg.waiting||!navigator.serviceWorker.controller;if(!update.hidden&&!byId('startMenu').hidden)activate(reg)};
+   const watch=()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',show)};
    reg.addEventListener('updatefound',watch);watch();
-   update.onclick=()=>{if(!reg.waiting)return;reloading=true;update.disabled=true;reg.waiting.postMessage({type:'ACTIVATE_UPDATE'})};
-   show();if(reg.waiting&&(!window.vilaBooted||byId('err'))){reloading=true;reg.waiting.postMessage({type:'ACTIVATE_UPDATE'})}
+   update.onclick=()=>activate(reg,true);
+   // Check on launch and when the installed app is brought to the foreground.
+   const check=()=>{show();reg.update().catch(()=>{})};
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+   new MutationObserver(show).observe(byId('startMenu'),{attributes:true,attributeFilter:['hidden']});
+   check();
   }).catch(error=>console.warn('VilaCraft: cache offline indisponível',error));
  }
 })();
 </script><script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script><script type="module">
-import {historyScope,loadHistory,saveHistory,removeHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js';import {chooseSnap} from './construction-snap.js';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js';import {VEHICLES,roadPoint,canDriveAt,vehicleStep} from './vehicles.js';import {FINISHES,normalizeFinish,canFinish} from './finishes.js';import {drawPlotMap} from './plot-map.js';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots} from './village-layout.js';import {VillageClient} from './multiplayer.js';import {validateCredentials} from './auth-form.js';import * as T from 'three';import {OrbitControls} from 'three/addons/OrbitControls.js';
+import {historyScope,loadHistory,saveHistory,removeHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js';import {chooseSnap} from './construction-snap.js';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js';import {VEHICLES,roadPoint,canDriveAt,vehicleStep} from './vehicles.js';import {FINISHES,normalizeFinish,canFinish} from './finishes.js';import {drawPlotMap} from './plot-map.js';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots} from './village-layout.js';import {VillageClient} from './multiplayer.js';import {validateCredentials} from './auth-form.js';import {scaleRange,scaledDimensions} from './object-scale.js';import * as T from 'three';import {OrbitControls} from 'three/addons/OrbitControls.js';
 const $=id=>document.getElementById(id),scene=new T.Scene();scene.background=new T.Color(0xd4e5ef);let r;try{r=new T.WebGLRenderer({antialias:true})}catch(error){$("err").textContent="O navegador não conseguiu iniciar o 3D. Abra em uma versão atual do Chrome, Edge ou Safari com WebGL habilitado.";$("startStatus").textContent=$("err").textContent;throw error;}r.setSize(innerWidth,innerHeight);const touchDevice=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&matchMedia('(max-width:1100px)').matches);r.setPixelRatio(Math.min(devicePixelRatio,touchDevice?1.25:1.75));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;r.outputColorSpace=T.SRGBColorSpace;$('view').appendChild(r.domElement);$('err').remove();const cam=new T.PerspectiveCamera(55,innerWidth/innerHeight,.05,500);const orbit=new OrbitControls(cam,r.domElement);orbit.enableDamping=true;orbit.zoomToCursor=true;const ambientLight=new T.HemisphereLight(0xf8faff,0xd2c3ad,1.65);scene.add(ambientLight);const sun=new T.DirectionalLight(0xfff1dd,2.6);sun.position.set(-12,27,14);sun.castShadow=true;sun.shadow.mapSize.set(touchDevice?1024:2048,touchDevice?1024:2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:24,bottom:-24,near:.5,far:70});sun.shadow.bias=-.0002;sun.shadow.normalBias=.025;scene.add(sun);const fill=new T.DirectionalLight(0xe5efff,.45);fill.position.set(10,12,-10);scene.add(fill);
 let originalHouse=true;const houseRoot=new T.Group();scene.add(houseRoot);const levels=[new T.Group(),new T.Group()],roof=new T.Group(),outside=new T.Group();houseRoot.add(...levels,roof,outside);const walls=[],solids=[],openingGroups=[],doorLintels=[],originalDoorItems=[],furnitureObstacles=[],structuralSurfaces=[],mountWalls=[];let furnitureVisible=true;const HOUSE_BASE=.12, LEVEL_HEIGHT=2.9, EYE_HEIGHT=1.52, PLAYER_BODY=1.38, CROUCH_BODY=1.10;const scale=.0335;const X=x=>(x-375)*scale,Z=z=>(z-510)*scale;const STAIR={lowerX:390,upperX:381,half:13,steps:16,holeLeft:381,holeRight:454,top:392,holeBottom:535};
 let solariumMode=true;
@@ -1268,7 +1336,7 @@ $('closeConfig').onclick=()=>config.close();
 $('done').onclick=()=>{const room=$('room').value;if(originalFilterAllowed()){appliedRoof=$('roof').checked;appliedWalls=+$('walls').value;applyWalls()}furnitureVisible=$('furnitureToggle').checked;updateVisibility();config.close();if(restoreRequested){if(mode==='walk')walk(walkLevel===1?X(306):0,walkLevel===1?Z(378):8,walkLevel);else reset(mode)}if(room!=='')locateRoom(+room);restoreRequested=false};
 config.addEventListener('click',e=>{if(e.target===config)config.close()});
 config.addEventListener('close',()=>{keys={};resetJoystick();cameraPointer=null;drag=false});
-function setMode(next){if(next!=='walk'&&ride)stopRide();if(next!=='walk'&&mode==='walk'&&village?.player){village.send({x:cam.position.x,y:feetY+jumpY,z:cam.position.z,yaw,moving:false,running:false,carry:null})}if(next!=='walk'){slideMotion=null;swimBoost=0;}if(editorReady&&next!=='walk'){setBuilder(false);clearBuildSelection();}if(next!==mode){roofByMode[mode]=appliedRoof;appliedRoof=roofByMode[next]}mode=next;drag=false;keys={};touchCrouch=false;touchRun=false;$('run').setAttribute('aria-pressed','false');crouched=false;$('crouch').setAttribute('aria-pressed','false');document.body.classList.toggle('playing',next==='walk');
+function setMode(next){if(selfie)closeSelfie();if(next!=='walk'&&ride)stopRide();if(next!=='walk'&&mode==='walk'&&village?.player){village.send({x:cam.position.x,y:feetY+jumpY,z:cam.position.z,yaw,moving:false,running:false,carry:null})}if(next!=='walk'){slideMotion=null;swimBoost=0;}if(editorReady&&next!=='walk'){setBuilder(false);clearBuildSelection();}if(next!==mode){roofByMode[mode]=appliedRoof;appliedRoof=roofByMode[next]}mode=next;drag=false;keys={};touchCrouch=false;touchRun=false;$('run').setAttribute('aria-pressed','false');crouched=false;$('crouch').setAttribute('aria-pressed','false');document.body.classList.toggle('playing',next==='walk');
 for(const [id,value] of [['orbit','orbit'],['top','top'],['walk','walk']])$(id).setAttribute('aria-pressed',String(next===value));
 orbit.enabled=next!=='walk';orbit.enableRotate=next==='orbit';
 orbit.mouseButtons.LEFT=next==='top'?T.MOUSE.PAN:T.MOUSE.ROTATE;
@@ -1348,6 +1416,23 @@ function displayFullscreenHelp(manual=false){
  if(manual){$('fullscreenTip').hidden=true;keys={};resetJoystick();cameraPointer=null;drag=false;if(!$('fullscreenHelp').open)$('fullscreenHelp').showModal();return}
  $('fullscreenTip').hidden=false;clearTimeout(fullscreenTipTimer);fullscreenTipTimer=setTimeout(()=>$('fullscreenTip').hidden=true,12500);
 }
+function syncLoginOrientation(){
+ if(selfie&&touchDevice&&innerHeight>innerWidth)closeSelfie();
+ const loginVisible=!$('accountForm').hidden&&!$('startMenu').hidden;
+ const landscape=screen.orientation?.type?.startsWith('landscape')??(screen.width>screen.height);
+ const rotate=touchDevice&&loginVisible&&landscape;
+ document.body.classList.toggle('login-landscape',rotate);$('loginPortrait').hidden=!rotate;
+}
+async function returnPortrait(){
+ if(!touchDevice)return;
+ if(fullscreenElement()){const exit=document.exitFullscreen||document.webkitExitFullscreen;try{await exit?.call(document)}catch{}}
+ try{if(appWindow()&&screen.orientation?.lock)await screen.orientation.lock('portrait');else screen.orientation?.unlock?.()}catch{screen.orientation?.unlock?.()}
+ syncLoginOrientation();
+}
+$('portraitAction').onclick=()=>returnPortrait();
+screen.orientation?.addEventListener?.('change',syncLoginOrientation);window.addEventListener('orientationchange',syncLoginOrientation);
+for(const id of ['accountForm','startMenu'])new MutationObserver(syncLoginOrientation).observe($(id),{attributes:true,attributeFilter:['hidden']});
+syncLoginOrientation();if(touchDevice&&appWindow()&&screen.orientation?.type?.startsWith('landscape'))void returnPortrait();
 async function fullLandscape(manual=false){
  let full=!!fullscreenElement()||appWindow();
  if(!full){
@@ -1357,7 +1442,7 @@ async function fullLandscape(manual=false){
   }
  }
  // Orientation is a separate permission; failure to lock doesn't mean fullscreen failed.
- if(full&&touchDevice&&screen.orientation?.lock){try{await screen.orientation.lock('landscape')}catch(error){$('rotateHint').textContent='Gire o aparelho manualmente e confirme que a rotação automática está ativada.'}}
+ if(full&&touchDevice&&screen.orientation?.lock){try{await screen.orientation.lock('landscape')}catch(error){screen.orientation?.unlock?.();$('rotateHint').textContent='Gire o aparelho manualmente e confirme que a rotação automática está ativada.'}}
  syncFullscreenUI();
  if(!full)displayFullscreenHelp(manual);
  return full;
@@ -1435,7 +1520,7 @@ function jump(){
  if(mode!=='walk'||config.open)return;
  if(swimmingAt(cam.position.x,cam.position.z,feetY+jumpY)){swimBoost=.65;jumpV=Math.max(jumpV,2.5);grounded=false;return}
  if(grounded||slideMotion){slideMotion=null;jumpV=JUMP_SPEED;grounded=false}
-} $('run').onpointerdown=e=>{e.preventDefault();if(mode==='walk'&&!config.open){touchRun=!touchRun;$('run').setAttribute('aria-pressed',String(touchRun))}};$('jump').onpointerdown=e=>{e.preventDefault();jump()};$('crouch').onpointerdown=e=>{e.preventDefault();if(mode==='walk'&&!config.open)touchCrouch=!touchCrouch};onkeydown=e=>{if(!$('plotDialog').open&&!$('villageDialog').open&&!config.open&&!$('mapDialog').open&&!$('signDialog').open&&!$('deleteDialog').open&&!$('objectDetails').open&&!$('vehicleDialog').open&&!$('fullscreenHelp').open&&mode==='walk'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){if(e.key==='Control'){e.preventDefault();keys.control=true;return}if(e.code==='Escape'&&buildDraft){e.preventDefault();clearBuildSelection();return}if(e.code==='KeyR'&&buildDraft){e.preventDefault();if(!e.repeat)rotateDraft();return}if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)vehicleAction();return}if(ride&&e.code==='KeyE')return;if(e.code==='KeyE'){e.preventDefault();if(!e.repeat){if(buildDraft)confirmBuild();else togglePetAction()}return}if(e.code==='Space'){e.preventDefault();keys.space=true;if(!e.repeat)jump();return}keys[e.key.toLowerCase()]=true;if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()}};onkeyup=e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space')keys.space=false};function restrictedPosition(x,z){return !!(village?.player&&village.lots.get(lotAt(x,z)?.id)?.visitable===false)}
+} $('run').onpointerdown=e=>{e.preventDefault();if(mode==='walk'&&!config.open){touchRun=!touchRun;$('run').setAttribute('aria-pressed',String(touchRun))}};$('jump').onpointerdown=e=>{e.preventDefault();jump()};$('crouch').onpointerdown=e=>{e.preventDefault();if(mode==='walk'&&!config.open)touchCrouch=!touchCrouch};onkeydown=e=>{if(selfie)return;if(!$('plotDialog').open&&!$('villageDialog').open&&!config.open&&!$('mapDialog').open&&!$('signDialog').open&&!$('deleteDialog').open&&!$('objectDetails').open&&!$('vehicleDialog').open&&!$('fullscreenHelp').open&&mode==='walk'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){if(e.key==='Control'){e.preventDefault();keys.control=true;return}if(e.code==='Escape'&&buildDraft){e.preventDefault();clearBuildSelection();return}if(e.code==='KeyR'&&buildDraft){e.preventDefault();if(!e.repeat)rotateDraft();return}if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)vehicleAction();return}if(ride&&e.code==='KeyE')return;if(e.code==='KeyE'){e.preventDefault();if(!e.repeat){if(buildDraft)confirmBuild();else togglePetAction()}return}if(e.code==='Space'){e.preventDefault();keys.space=true;if(!e.repeat)jump();return}keys[e.key.toLowerCase()]=true;if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()}};onkeyup=e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space')keys.space=false};function restrictedPosition(x,z){return !!(village?.player&&village.lots.get(lotAt(x,z)?.id)?.visitable===false)}
 function wallBlocked(x,z,y,body=PLAYER_BODY){if(restrictedPosition(x,z))return true;if(furnitureBlocked(x,z,y,body)||stairRailBlocked(x,z,y,body)||originalDoorBlocked(x,z,y,body))return true;return solids.some(s=>{if(!originalHouse&&!s.public)return false;if(s.variant==='solarium'&&!solariumMode)return false;if(y>=s.y+(s.height||2.65)||y+body<=s.y)return false;let dx=s.x2-s.x1,dz=s.z2-s.z1,t=Math.max(0,Math.min(1,((x-s.x1)*dx+(z-s.z1)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-s.x1-t*dx,z-s.z1-t*dz)<(s.radius||.22)})}
 // The stair is geometry, not a movement mode. Feet use the nearest real
 // support below them, whether it is a tread, slab, furniture or sloped roof.
@@ -3395,10 +3480,13 @@ $('editObjectAction').onclick=()=>{const i=heldItem;if(!i?.custom||village?.play
 for(const [value,f] of Object.entries(FINISHES))$('detailFinish').add(new Option(f.label,value));
 function updateFinishSample(){const f=FINISHES[$('detailFinish').value]||FINISHES[''],el=$('finishSample');el.style.backgroundColor=$('detailColor').value;el.style.backgroundImage=f.pattern?'url('+finishTexture(f.pattern).image.toDataURL()+')':'none';el.style.backgroundBlendMode='multiply'}
 $('detailFinish').onchange=()=>{const f=FINISHES[$('detailFinish').value];if(f?.color)$('detailColor').value='#'+f.color.toString(16).padStart(6,'0');updateFinishSample()};$('detailColor').oninput=updateFinishSample;
-$('buildDetails').onclick=()=>{if(!buildDraft)return;keys={};resetJoystick();const d=buildDraft;$('detailW').value=d.w;$('detailH').value=d.h;$('detailD').value=d.d;$('detailColor').value='#'+d.color.toString(16).padStart(6,'0');$('detailFinish').value=normalizeFinish(d.finish);$('finishField').hidden=!!catalog[d.type].animal||!canFinish(d.type);updateFinishSample();$('detailError').textContent='';$('objectDetails').showModal()};
+let detailBase=null;
+function updateObjectScale(){$('detailScaleValue').textContent=$('detailScale').value+'%'}
+$('detailScale').oninput=updateObjectScale;
+$('buildDetails').onclick=()=>{if(!buildDraft)return;keys={};resetJoystick();const d=buildDraft;detailBase={w:d.w,h:d.h,d:d.d};const range=scaleRange(detailBase);Object.assign($('detailScale'),{min:range.min,max:range.max,value:100});updateObjectScale();$('detailColor').value='#'+d.color.toString(16).padStart(6,'0');$('detailFinish').value=normalizeFinish(d.finish);$('finishField').hidden=!!catalog[d.type].animal||!canFinish(d.type);updateFinishSample();$('detailError').textContent='';$('objectDetails').showModal()};
 $('detailsClose').onclick=()=>$('objectDetails').close();
 $('objectDetails').addEventListener('close',()=>{keys={};document.activeElement?.blur()});
-$('detailsApply').onclick=()=>{if(!buildDraft)return;const w=+$('detailW').value,h=+$('detailH').value,d=+$('detailD').value;if(![w,h,d].every(Number.isFinite)||w<.15||w>12||h<.05||h>5||d<.15||d>12){$('detailError').textContent='Confira as medidas: largura e profundidade de 0,15 a 12 m; altura de 0,05 a 5 m.';return}Object.assign(buildDraft,{w,h,d,color:parseInt($('detailColor').value.slice(1),16),finish:$('finishField').hidden?'':normalizeFinish($('detailFinish').value)});clearGhost();ghostBuild=makeBuildModel(buildDraft,true);scene.add(ghostBuild.group);$('objectDetails').close();updateBuildAim()};
+$('detailsApply').onclick=()=>{if(!buildDraft||!detailBase)return;const {w,h,d}=scaledDimensions(detailBase,$('detailScale').value);Object.assign(buildDraft,{w,h,d,color:parseInt($('detailColor').value.slice(1),16),finish:$('finishField').hidden?'':normalizeFinish($('detailFinish').value)});clearGhost();ghostBuild=makeBuildModel(buildDraft,true);scene.add(ghostBuild.group);$('objectDetails').close();updateBuildAim()};
 let signTarget=null;
 function openSignEditor(kind){
  const item=kind==='draft'?buildDraft:heldItem;
@@ -3985,23 +4073,33 @@ $('confirmPlot').onclick=async()=>{
  catch(e){$('plotMessage').textContent=e.message;try{await village.enter()}catch{}}
  finally{plotBusy=false;renderPlotPicker()}
 };
-let profileDirty=false;
+let profileDirty=false,profileEditing=false,profileSaving=false,avatarSelection=0;
 function profileInitial(name){return [...(name||'?').trim()][0]?.toUpperCase()||'?'}
 function renderProfileFields(force=false){
  const p=village.player;if(!p)return;
  $('profileDisplayName').textContent=p.name;$('profileUsername').textContent='@'+p.username;
+ $('profileViewName').textContent=p.name;$('profileViewUsername').textContent='@'+p.username;
+ const color='#'+p.color.toString(16).padStart(6,'0');$('profileColorSwatch').style.background=color;$('profileViewColor').textContent=color.toUpperCase();
+ const own=[...village.lots.values()].find(l=>l.owner===p.id);$('profileViewPlot').textContent=own?(lotById.get(own.id)?.name||own.id):'Nenhum terreno';
  $('avatarInitial').textContent=profileInitial(p.name);$('avatarInitial').parentElement.style.background='#'+p.color.toString(16).padStart(6,'0');
  if(!profileDirty||force){$('profileName').value=p.name;$('playerColor').value='#'+p.color.toString(16).padStart(6,'0')}
 }
+function setProfileEditing(edit){
+ profileEditing=edit;profileDirty=false;avatarSelection++;avatarDraft=null;$('avatarFile').value='';$('profileNameError').hidden=true;
+ $('profileReadout').hidden=edit;$('profileEditor').hidden=!edit;$('editProfile').hidden=edit;
+ renderProfileFields(true);renderAvatarPreview();
+}
+$('editProfile').onclick=()=>{setProfileEditing(true);$('profileName').focus({preventScroll:true})};
+$('cancelProfile').onclick=()=>{if(!profileSaving){setProfileEditing(false);$('villageMessage').textContent='';$('editProfile').focus({preventScroll:true})}};
 $('profileName').oninput=$('playerColor').oninput=()=>{profileDirty=true;$('profileNameError').hidden=true};
 $('profileForm').onsubmit=async e=>{
  e.preventDefault();if(!village.player)return;
  const name=$('profileName').value.trim(),error=$('profileNameError');
  if(!/^[\p{L}\p{N}_-][\p{L}\p{N} _-]{1,23}$/u.test(name)){error.textContent='Use 2 a 24 caracteres: letras, números, espaços, hífen ou _.';error.hidden=false;$('profileName').focus();return}
- error.hidden=true;$('saveColor').disabled=true;
- try{await village.profile({name,color:parseInt($('playerColor').value.slice(1),16)});profileDirty=false;renderProfileFields(true);$('villageMessage').textContent='Perfil atualizado.'}
+ error.hidden=true;profileSaving=true;$('saveColor').disabled=true;$('cancelProfile').disabled=true;
+ try{await village.profile({name,color:parseInt($('playerColor').value.slice(1),16)});if(avatarDraft)await village.avatar(avatarDraft);setProfileEditing(false);$('villageMessage').textContent='Perfil atualizado.'}
  catch(err){$('villageMessage').textContent=err.message}
- finally{$('saveColor').disabled=false}
+ finally{profileSaving=false;$('saveColor').disabled=false;$('cancelProfile').disabled=false}
 };
 function avatarURL(id,version){return '/api/avatar/'+encodeURIComponent(id)+'?v='+version}
 function renderAvatarPreview(){
@@ -4011,8 +4109,8 @@ function renderAvatarPreview(){
 }
 $('avatarPreview').onerror=()=>{$('avatarPreview').hidden=true};
 $('avatarFile').onchange=async()=>{
- const f=$('avatarFile').files[0];if(!f)return;
- try{if(f.size>10*1024*1024)throw new Error('Escolha uma imagem de até 10 MB.');const bitmap=await createImageBitmap(f);const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const ctx=canvas.getContext('2d'),side=Math.min(bitmap.width,bitmap.height);ctx.fillStyle='white';ctx.fillRect(0,0,128,128);ctx.drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,128,128);bitmap.close();avatarDraft=canvas.toDataURL('image/jpeg',.84).split(',')[1];renderAvatarPreview();$('villageMessage').textContent='Confira o recorte antes de salvar.'}
+ const f=$('avatarFile').files[0];if(!f)return;const selection=++avatarSelection;
+ try{if(f.size>10*1024*1024)throw new Error('Escolha uma imagem de até 10 MB.');const bitmap=await createImageBitmap(f);const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const ctx=canvas.getContext('2d'),side=Math.min(bitmap.width,bitmap.height);ctx.fillStyle='white';ctx.fillRect(0,0,128,128);ctx.drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,128,128);bitmap.close();if(!profileEditing||selection!==avatarSelection)return;avatarDraft=canvas.toDataURL('image/jpeg',.84).split(',')[1];renderAvatarPreview();$('villageMessage').textContent='Confira o recorte antes de salvar.'}
  catch(e){$('villageMessage').textContent=e.message||'Imagem inválida.'}
 };
 $('avatarSave').onclick=()=>villageAction(async()=>{if(!avatarDraft)return;await village.avatar(avatarDraft);avatarDraft=null;$('avatarFile').value='';renderAvatarPreview()});
@@ -4034,6 +4132,7 @@ $('shareVillage').onclick=()=>villageAction(async()=>{
 });
 const profileTabs=['profile','friends','villa'];
 function selectProfileTab(tab){
+ if(tab!=='profile'&&profileEditing&&!profileSaving)setProfileEditing(false);
  profileTabs.forEach(key=>{const active=key===tab;$(key+'Tab').setAttribute('aria-selected',String(active));$(key+'Tab').tabIndex=active?0:-1;$(key+'Panel').hidden=!active});
  $('villageTitle').textContent=({profile:'Meu perfil',friends:'Meus amigos',villa:'Minha vila'})[tab];$('profileScroll').scrollTop=0;$('villageMessage').textContent='';
 }
@@ -4042,7 +4141,7 @@ function openProfile(){
  setBuilder(false);clearBuildSelection();if(heldItem||heldPet)returnCarried();keys={};resetJoystick();cameraPointer=null;drag=false;
  const logged=!!village.player;$('profileTabs').hidden=!logged;$('localProfile').hidden=logged;$('logoutVillage').hidden=!logged;
  $('backMainMenu').textContent=$('startMenu').hidden?'← Voltar ao menu principal':'← Continuar no menu';
- if(logged){selectProfileTab('profile');renderVillage()}else{for(const tab of profileTabs)$(tab+'Panel').hidden=true;$('villageTitle').textContent='Menu do jogador'}
+ if(logged){setProfileEditing(false);selectProfileTab('profile');renderVillage()}else{for(const tab of profileTabs)$(tab+'Panel').hidden=true;$('villageTitle').textContent='Menu do jogador'}
  $('villageDialog').showModal();
 }
 $('logoutVillage').onclick=async()=>{if(!village.player)return;$('logoutVillage').disabled=true;try{await village.logout()}catch(e){$('villageMessage').textContent=e.message;$('logoutVillage').disabled=false}};
@@ -4050,10 +4149,10 @@ $('startLogout').onclick=async()=>{if(!village.player){$('startChoices').hidden=
 $('releasePlot').onclick=async()=>{const own=[...village.lots.values()].find(l=>l.owner===village.player?.id);if(!own||!confirm('Abandonar o terreno? Sua construção será guardada para o próximo terreno. Os acessos concedidos serão revogados.'))return;$('releasePlot').disabled=true;try{await village.release(own);$('villageMessage').textContent='Terreno liberado. Sua construção, se houver, está guardada.'}catch(e){$('villageMessage').textContent=e.message}finally{$('releasePlot').disabled=false}};
 $('villageBtn').onclick=openProfile;
 $('villageClose').onclick=()=>$('villageDialog').close();
-$('villageDialog').addEventListener('close',()=>{keys={};resetJoystick();cameraPointer=null;drag=false;document.activeElement?.blur()});
+$('villageDialog').addEventListener('close',()=>{if(profileEditing&&!profileSaving)setProfileEditing(false);keys={};resetJoystick();cameraPointer=null;drag=false;document.activeElement?.blur()});
 $('backMainMenu').onclick=()=>{
  if(mode==='walk'&&$('startMenu').hidden){if(ride)stopRide();savedWalkPosition={x:cam.position.x,y:feetY+jumpY,z:cam.position.z,yaw};reset('orbit')}
- $('villageDialog').close();$('startMenu').hidden=false;keys={};resetJoystick();
+ $('villageDialog').close();$('startMenu').hidden=false;keys={};resetJoystick();void returnPortrait();
  if(!village.player){$('accountForm').hidden=false;$('offlineStart').hidden=false;$('startChoices').hidden=true;$('startStatus').textContent='Entre na sua vila ou jogue localmente.'}
 };
 $('offlineStart').onclick=()=>{$('accountForm').hidden=true;$('offlineStart').hidden=true;$('startChoices').hidden=false;$('villageBtn').hidden=false;$('villageBtn').textContent='Menu';$('startStatus').textContent='Modo local · alterações ficam neste aparelho.'};
@@ -4070,8 +4169,8 @@ function playerLabel(name){
  ctx.font='bold 25px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(name.slice(0,24),128,32,238);
  const tex=new T.CanvasTexture(canvas);const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false}));sprite.scale.set(1.35,.34,1);sprite.position.y=1.94;sprite.renderOrder=8;return sprite;
 }
-function createRemote(data){
- const root=new T.Group(),body=new T.Group();root.add(body);remoteRoot.add(root);
+function makePlayerAvatar(data){
+ const root=new T.Group(),body=new T.Group();root.add(body);
  const skin=new T.MeshStandardMaterial({color:0xd3a47b}),shirt=new T.MeshStandardMaterial({color:data.color}),pants=new T.MeshStandardMaterial({color:0x243646});
  const shape=(geom,mat,x,y,z,parent=body)=>{const m=new T.Mesh(geom,mat);m.position.set(x,y,z);parent.add(m);return m};
  const hair=new T.MeshStandardMaterial({color:0x40312a}),shoe=new T.MeshStandardMaterial({color:0x202b32});
@@ -4088,8 +4187,12 @@ function createRemote(data){
   const leg=new T.Group();leg.position.set(side*.11,.67,0);body.add(leg);ell(pants,0,-.16,0,.09,.20,.093,leg);ell(pants,0,-.40,0,.073,.18,.078,leg);ell(shoe,0,-.61,-.034,.09,.065,.145,leg);
   const arm=new T.Group();arm.position.set(side*.245,1.22,0);body.add(arm);ell(shirt,0,-.06,0,.087,.13,.09,arm);ell(skin,0,-.24,0,.057,.16,.058,arm);ell(skin,0,-.40,0,.063,.072,.05,arm);limbs.push(leg,arm);
  }
+ return {root,body,limbs,face,eyes,color:shirt,avatarVersion:-1};
+}
+function createRemote(data){
+ const avatar=makePlayerAvatar(data),{root}=avatar;remoteRoot.add(root);
  const label=playerLabel(data.name);root.add(label);root.position.set(data.x,data.y,data.z);root.rotation.y=data.yaw;
- const remote={root,body,limbs,face,eyes,label,avatarVersion:-1,target:new T.Vector3(data.x,data.y,data.z),yaw:data.yaw,seen:performance.now(),name:data.name,color:shirt,moving:false};remotePlayers.set(data.id,remote);refreshOnlinePlayers();return remote;
+ const remote={...avatar,label,target:new T.Vector3(data.x,data.y,data.z),yaw:data.yaw,seen:performance.now(),name:data.name,moving:false};remotePlayers.set(data.id,remote);refreshOnlinePlayers();return remote;
 }
 function receivePose(data){const p=remotePlayers.get(data.id)||createRemote(data);if(p.name!==data.name){p.label.removeFromParent();p.label.material.map?.dispose();p.label.material.dispose();p.label=playerLabel(data.name);p.root.add(p.label);p.name=data.name}p.target.set(data.x,data.y,data.z);p.yaw=data.yaw;p.seen=performance.now();p.moving=data.moving;p.running=data.running;p.carry=data.carry||null;p.color.color.setHex(data.color);syncRemoteVehicle(p,data.vehicle);updateRemoteFace(p,data)}
 function updateRemoteFace(p,data){
@@ -4101,6 +4204,34 @@ function updateRemoteFace(p,data){
   texture.colorSpace=T.SRGBColorSpace;p.face.material.map=texture;p.face.material.needsUpdate=true;p.face.visible=true;p.eyes.forEach(e=>e.visible=false)
  },undefined,()=>{});
 }
+const photoCamera=new T.PerspectiveCamera(48,1,.045,500);
+var selfie=null;
+function disposeAvatar(avatar){const geometries=new Set(),materials=new Set();avatar.root.removeFromParent();avatar.root.traverse(o=>{if(o.geometry&&!geometries.has(o.geometry)){geometries.add(o.geometry);o.geometry.dispose()}if(o.material&&!materials.has(o.material)){materials.add(o.material);o.material.map?.dispose();o.material.dispose()}})}
+function closeSelfie(){
+ if(!selfie)return;disposeAvatar(selfie);selfie=null;document.body.classList.remove('selfie-mode');$('selfieHud').hidden=true;keys={};resetJoystick();cameraPointer=null;drag=false;
+}
+function updateSelfieCamera(){
+ if(!selfie)return;
+ const foot=feetY+jumpY;selfie.root.position.set(cam.position.x,foot,cam.position.z);selfie.root.rotation.y=yaw;
+ const front=new T.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),target=selfie.root.position.clone().add(new T.Vector3(0,1.37,0));
+ // Keep the camera in front of the avatar, shortening the arm if a wall is close.
+ let distance=1.65;for(let d=.38;d<=1.65;d+=.1){if(wallBlocked(target.x+front.x*d,target.z+front.z*d,target.y-.07,.14)){distance=Math.max(.34,d-.12);break}}
+ photoCamera.position.copy(target).addScaledVector(front,distance);photoCamera.position.y+=.13;photoCamera.aspect=cam.aspect;photoCamera.updateProjectionMatrix();photoCamera.lookAt(target);
+}
+function openSelfie(){
+ if(selfie||mode!=='walk'||ride||buildDraft||heldItem||heldPet)return;
+ keys={};resetJoystick();cameraPointer=null;drag=false;touchRun=false;touchCrouch=false;
+ const p=village.player||{color:0x496b96};const avatar=makePlayerAvatar(p);selfie=avatar;scene.add(avatar.root);
+ if(p.hasAvatar)new T.TextureLoader().load(avatarURL(p.id,p.avatarVersion),tex=>{if(selfie!==avatar){tex.dispose();return}tex.colorSpace=T.SRGBColorSpace;avatar.face.material.map=tex;avatar.face.material.needsUpdate=true;avatar.face.visible=true;avatar.eyes.forEach(e=>e.visible=false)},undefined,()=>{});
+ document.body.classList.add('selfie-mode');$('selfieHud').hidden=false;$('selfieStatus').textContent='Sua selfie · salve a foto no aparelho';updateSelfieCamera();
+}
+$('selfieBtn').onclick=openSelfie;$('selfieClose').onclick=closeSelfie;
+$('selfieCapture').onclick=()=>{
+ if(!selfie)return;updateSelfieCamera();r.render(scene,photoCamera);
+ const button=$('selfieCapture');button.disabled=true;
+ try{r.domElement.toBlob(blob=>{button.disabled=false;if(!blob){$('selfieStatus').textContent='Não foi possível salvar a foto.';return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='vilacraft-selfie-'+Date.now()+'.jpg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);$('selfieStatus').textContent='Selfie salva no aparelho!'},'image/jpeg',.92)}catch{button.disabled=false;$('selfieStatus').textContent='Não foi possível salvar a foto.'}
+};
+window.addEventListener('keydown',e=>{if(selfie&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeSelfie()}},true);
 function removeRemote(id){const p=remotePlayers.get(id);if(!p)return;p.vehicleModel?.g.removeFromParent();remoteRoot.remove(p.root);const disposed=new Set();p.root.traverse(o=>{if(o.geometry&&!disposed.has(o.geometry)){o.geometry.dispose();disposed.add(o.geometry)}if(o.material&&!disposed.has(o.material)){o.material.map?.dispose();o.material.dispose();disposed.add(o.material)}});remotePlayers.delete(id);refreshOnlinePlayers()}
 function restoreWalkPosition(){
  const s=savedWalkPosition;savedWalkPosition=null;if(!s||![s.x,s.y,s.z,s.yaw].every(Number.isFinite))return;
@@ -4161,7 +4292,7 @@ function measureCatalog(){
 }
 const hudResize=new ResizeObserver(measureCatalog);for(const id of ['panel','buildBtn','villageBtn'])hudResize.observe($(id));
 window.addEventListener('resize',measureCatalog);measureCatalog();
-window.vilaBooted=true;void initVillage();
+
 
 const vehicleGeo={box:new T.BoxGeometry(1,1,1),wheel:new T.CylinderGeometry(1,1,1,16),ring:new T.TorusGeometry(1,.075,7,16)};
 function vehicleModel(kind,color=0x5795b4){
@@ -4235,18 +4366,19 @@ function updateMinimap(dt){
 let clock=new T.Clock();function frame(){requestAnimationFrame(frame);let dt=Math.min(clock.getDelta(),.05);
  animateDoors(dt);
  if(mode==='walk'){
-  if(!ride)updateCrouch();const paused=$('plotDialog').open||$('villageDialog').open||config.open||$('mapDialog').open||$('signDialog').open||$('deleteDialog').open||$('objectDetails').open||$('vehicleDialog').open||$('fullscreenHelp').open||builderOpen||(touchDevice&&innerHeight>innerWidth);const input=controlInput(paused?{}:keys,yaw,pitch,dt,onStair,paused?{x:0,y:0}:joystick);yaw=input.heading;pitch=input.vertical;cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0);
+  if(!ride)updateCrouch();const paused=!!selfie||$('plotDialog').open||$('villageDialog').open||config.open||$('mapDialog').open||$('signDialog').open||$('deleteDialog').open||$('objectDetails').open||$('vehicleDialog').open||$('fullscreenHelp').open||builderOpen||(touchDevice&&innerHeight>innerWidth);const input=controlInput(paused?{}:keys,yaw,pitch,dt,onStair,paused?{x:0,y:0}:joystick);yaw=input.heading;pitch=input.vertical;cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0);
   if(ride)updateRide(dt,paused);else if(!paused){
    const n=Math.max(1,Math.ceil(dt/.016)),step=dt/n;
    for(let k=0;k<n;k++)if(!advanceSlide(step,input.dx/n,input.dz/n)){advanceMovement(input.dx/n,input.dz/n);advanceVertical(step)}
   }
   if(!ride)updateSwimButton();
   if(!ride)cam.position.y=T.MathUtils.lerp(cam.position.y,feetY+playerEyeHeight()+jumpY,Math.min(1,dt*22));if(!ride)cam.position.y=Math.min(cam.position.y,overhead(cam.position.x,cam.position.z,feetY+jumpY)-.07)
- }else orbit.update();if(!ride)updateRide(dt,mode!=='walk'||!$('startMenu').hidden||builderOpen||!!buildDraft||config.open||$('vehicleDialog').open||$('plotDialog').open||$('villageDialog').open);texture('water').offset.x+=dt*.012;animatePets(dt);animateAddedAnimals(dt);animatePeople(dt);syncActors(dt);syncRemoteCarry(dt);updateDropMarker(dt);if(mode==='walk'&&buildDraft){aimTime+=dt;if(aimTime>=.085){aimTime=0;updateBuildAim()}}tickVillage(dt);updateDistanceLOD(dt);updateMinimap(dt);r.render(scene,cam)
+ }else orbit.update();if(!ride)updateRide(dt,mode!=='walk'||!$('startMenu').hidden||builderOpen||!!buildDraft||config.open||$('vehicleDialog').open||$('plotDialog').open||$('villageDialog').open);texture('water').offset.x+=dt*.012;animatePets(dt);animateAddedAnimals(dt);animatePeople(dt);syncActors(dt);syncRemoteCarry(dt);updateDropMarker(dt);if(mode==='walk'&&buildDraft){aimTime+=dt;if(aimTime>=.085){aimTime=0;updateBuildAim()}}tickVillage(dt);updateDistanceLOD(dt);updateMinimap(dt);if(selfie){updateSelfieCamera();r.render(scene,photoCamera)}else r.render(scene,cam)
 }
 function resizeGameViewport(){
  const el=$('view'),w=Math.max(1,el.clientWidth||innerWidth),h=Math.max(1,el.clientHeight||innerHeight);
  resetJoystick();cameraPointer=null;drag=false;cam.aspect=w/h;cam.updateProjectionMatrix();r.setSize(w,h);
 }
 frame();window.addEventListener('resize',resizeGameViewport);window.visualViewport?.addEventListener('resize',resizeGameViewport);window.addEventListener('orientationchange',resizeGameViewport);resizeGameViewport();
+window.vilaBooted=true;window.dispatchEvent(new Event('vilacraft-ready'));void initVillage();
 </script></html>

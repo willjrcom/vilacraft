@@ -10,15 +10,19 @@ export class VillageClient {
     this.refreshNeeded = false;
   }
   async request(path, method = 'GET', data) {
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timeout = controller ? setTimeout(() => controller.abort(),15000) : null;
+    try {
     const response = await fetch('/api/' + path, {
-      method, credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(15000),
+      method, credentials: 'same-origin', cache: 'no-store', ...(controller ? {signal:controller.signal} : {}),
       ...(data ? {headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)} : {})
     });
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
       throw Object.assign(new Error(body.error || 'Servidor indisponível.'), {status: response.status});
     }
-    return response.json();
+    return await response.json();
+    } finally { if(timeout!==null)clearTimeout(timeout); }
   }
   enqueue(run) {
     const result = this.pending.then(run, run);
