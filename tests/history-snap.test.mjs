@@ -66,3 +66,17 @@ test('wall snapping joins a perpendicular wall at its corner',async()=>{
  assert.ok(Math.abs(p.x-1.59)<1e-8);assert.ok(Math.abs(p.z-1.59)<1e-8);
  assert.equal(chooseWallSnap(d,[n],()=>false),null);
 });
+
+test('wall attraction reaches the neighboring end from a wider aiming area',async()=>{
+ const {chooseWallSnap}=await import('../frontend/construction-snap.js');
+ const neighbor={x:0,z:0,w:3,d:.18,angle:0};
+ const draft={x:1.1,z:.15,w:2,d:.18,angle:0};
+ const result=chooseWallSnap(draft,[neighbor],()=>true,1.8);
+ assert.equal(result.x,2.5);assert.equal(result.z,0);
+});
+test('history migration keeps old snapshots and runs only once',async()=>{
+ const {migrateStoredHistory}=await import('../frontend/editor-history.js');const s=storage(),scope=historyScope(null,'old-map');
+ saveHistory(s,scope,[{objects:[{id:'chair',x:42}],original:[]}],[]);
+ migrateStoredHistory(s);migrateStoredHistory(s);
+ assert.equal(loadHistory(s,scope,snapshotShape).undo[0].objects[0].x,54);
+});

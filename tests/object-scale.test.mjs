@@ -21,5 +21,6 @@ test('customization has one proportional slider, no dimension inputs',()=>{
  assert.equal((dialog.match(/type="range"/g)||[]).length,1);
  assert.doesNotMatch(dialog,/type="number"/);
  assert.match(html,/makePlayerAvatar\(p\)/);assert.match(html,/r\.render\(scene,photoCamera\)/);
- assert.match(html,/screen\.orientation\.lock\('landscape'\)/);
+ assert.doesNotMatch(html,/screen\.orientation\.lock\('landscape'\)/);
+ assert.doesNotMatch(html,/<div id="rotateNotice"/);
 });

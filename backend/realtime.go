@@ -18,6 +18,7 @@ type pose struct {
 	Running      bool
 	Carry        *carryPose `json:"carry,omitempty"`
 	Vehicle      string     `json:"vehicle,omitempty"`
+	Photo        int        `json:"photo,omitempty"`
 }
 type peer struct {
 	p   player
@@ -214,7 +215,10 @@ func (a *app) socket(w http.ResponseWriter, r *http.Request, p player) {
   var err error;restricted,err=a.restrictedLots(r.Context(),p);if err!=nil{continue};policyChecked=time.Now()
  }
  if forbiddenPosition(restricted,s.X,s.Z){continue}
- if !validVehiclePose(s) {
+ if s.Photo < 0 || s.Photo > 3 {
+			s.Photo = 0
+		}
+		if !validVehiclePose(s) {
 			s.Vehicle = ""
 		}
 		if s.Vehicle != "" {
@@ -241,7 +245,7 @@ func (a *app) socket(w http.ResponseWriter, r *http.Request, p player) {
 			a.savePosition(p, s, latestAt)
 			lastSave = latestAt
 		}
-		a.hub.broadcast(p.Condo, map[string]any{"type": "pose", "id": p.ID, "name": p.Name, "color": p.Color, "avatarVersion": p.AvatarVersion, "hasAvatar": p.HasAvatar, "x": s.X, "y": s.Y, "z": s.Z, "yaw": s.Yaw, "moving": s.Moving, "running": s.Running, "carry": s.Carry, "vehicle": s.Vehicle}, p.ID)
+		a.hub.broadcast(p.Condo, map[string]any{"type": "pose", "id": p.ID, "name": p.Name, "color": p.Color, "avatarVersion": p.AvatarVersion, "hasAvatar": p.HasAvatar, "x": s.X, "y": s.Y, "z": s.Z, "yaw": s.Yaw, "moving": s.Moving, "running": s.Running, "carry": s.Carry, "vehicle": s.Vehicle, "photo": s.Photo}, p.ID)
 	}
 }
 

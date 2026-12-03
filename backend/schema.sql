@@ -99,3 +99,34 @@ CREATE UNIQUE INDEX IF NOT EXISTS friendships_pair ON friendships(condo_id,least
 ALTER TABLE players ADD COLUMN IF NOT EXISTS outfit jsonb NOT NULL DEFAULT '{"shirt":"tee","pants":"jeans","hair":"short","hat":"none","glasses":"none","pantsColor":2373190,"hairColor":4206890,"hatColor":4216972}'::jsonb;
 ALTER TABLE players ADD COLUMN IF NOT EXISTS character_ready boolean NOT NULL DEFAULT true;
 ALTER TABLE players ALTER COLUMN character_ready SET DEFAULT false;
+
+-- One-time layout migration: keep a durable snapshot before moving buildings.
+CREATE TABLE IF NOT EXISTS layout_migrations (
+ name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS layout_migration_backups (
+ migration text NOT NULL, source text NOT NULL, record jsonb NOT NULL
+);
+DO $layout_migration$
+BEGIN
+ PERFORM pg_advisory_xact_lock(726455324);
+ IF NOT EXISTS (SELECT 1 FROM layout_migrations WHERE name='parallel_streets_v2') THEN
+  INSERT INTO layout_migration_backups(migration,source,record)
+   SELECT 'parallel_streets_v2','lots',to_jsonb(l) FROM lots l WHERE l.lot_id ~ '^[ANSB](5|6|7|8|9|10)$';
+  INSERT INTO layout_migration_backups(migration,source,record)
+   SELECT 'parallel_streets_v2','archives',to_jsonb(a) FROM lot_archives a WHERE a.source_lot ~ '^[ANSB](5|6|7|8|9|10)$';
+  INSERT INTO layout_migration_backups(migration,source,record)
+   SELECT 'parallel_streets_v2','positions',to_jsonb(p) FROM player_positions p WHERE p.x>=32.06;
+  UPDATE lots l SET objects=COALESCE((SELECT jsonb_agg(
+   CASE WHEN jsonb_typeof(item->'x')='number' THEN jsonb_set(item,'{x}',to_jsonb((item->>'x')::numeric + CASE WHEN substring(l.lot_id from 2)::int>8 THEN 24 ELSE 12 END)) ELSE item END ORDER BY ord)
+   FROM jsonb_array_elements(l.objects) WITH ORDINALITY a(item,ord)),'[]'::jsonb), revision=l.revision+1
+   WHERE l.lot_id ~ '^[ANSB](5|6|7|8|9|10)$';
+  UPDATE lot_archives a SET objects=COALESCE((SELECT jsonb_agg(
+   CASE WHEN jsonb_typeof(item->'x')='number' THEN jsonb_set(item,'{x}',to_jsonb((item->>'x')::numeric + CASE WHEN substring(a.source_lot from 2)::int>8 THEN 24 ELSE 12 END)) ELSE item END ORDER BY ord)
+   FROM jsonb_array_elements(a.objects) WITH ORDINALITY e(item,ord)),'[]'::jsonb)
+   WHERE a.source_lot ~ '^[ANSB](5|6|7|8|9|10)$';
+  UPDATE player_positions SET x=x+CASE WHEN x>=112.06 THEN 24 ELSE 12 END WHERE x>=32.06;
+  INSERT INTO layout_migrations(name) VALUES('parallel_streets_v2');
+ END IF;
+END;
+$layout_migration$;

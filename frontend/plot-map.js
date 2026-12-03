@@ -7,7 +7,7 @@ const points=(corners)=>corners.map(c=>project(...c).join(',')).join(' ');
 const polygon=(parent,corners,attrs)=>parent.appendChild(element('polygon',{points:points(corners),...attrs}));
 const rect=(parent,{l,r,t,b},attrs,h=0)=>polygon(parent,[[l,t,h],[r,t,h],[r,b,h],[l,b,h]],attrs);
 export function drawPlotMap(svg,states,selected,onSelect,originalHouse=true){
- svg.replaceChildren();svg.setAttribute('viewBox','74 28 1058 305');
+ svg.replaceChildren();svg.setAttribute('viewBox','74 28 '+Math.ceil((CONDO.r-CONDO.l)*3.7+(CONDO.b-CONDO.t)*.93+120)+' 305');
 const defs=element('defs'),pattern=element('pattern',{id:'plotGrass',width:11,height:11,patternUnits:'userSpaceOnUse'});
  pattern.append(element('rect',{width:11,height:11,fill:'#526c47'}),element('path',{d:'M2 3h2 M8 7h2 M4 10h1',stroke:'#84a375','stroke-width':1,opacity:.6}));defs.append(pattern);svg.append(defs);
  rect(svg,CONDO,{fill:'url(#plotGrass)',stroke:'#c4c7af','stroke-width':2.6});
