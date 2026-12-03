@@ -217,6 +217,30 @@ func TestSharedWorldIntegration(t *testing.T) {
 	bad["original"] = []any{map[string]any{"id": "unknown", "x": 0, "y": 0, "z": 0}}
 	call(alice, "PUT", "lots/N3", bad, 400)
 	call(bob, "PUT", "lots/N3", state, 409)
+	// Outfits are limited to the catalog and stored only for the authenticated player.
+	if call(alice, "GET", "me", nil, 200)["characterReady"] != false {
+		t.Fatal("new player onboarding missing")
+	}
+	look := map[string]any{"shirt": "hoodie", "pants": "shorts", "hair": "curly", "hat": "cap", "glasses": "square", "pantsColor": 123, "hairColor": 456, "hatColor": 789}
+	call(alice, "POST", "outfit", map[string]any{"outfit": look, "color": -1}, 400)
+	call(alice, "POST", "outfit", map[string]any{"outfit": look, "color": 123456}, 200)
+	me := call(alice, "GET", "me", nil, 200)
+	if me["characterReady"] != true || me["outfit"].(map[string]any)["shirt"] != "hoodie" {
+		t.Fatal("appearance not saved")
+	}
+	sharedAppearance := false
+	for _, raw := range call(bob, "GET", "world", nil, 200)["members"].([]any) {
+		member := raw.(map[string]any)
+		if member["username"] == "alice" && member["outfit"].(map[string]any)["hat"] == "cap" {
+			sharedAppearance = true
+		}
+	}
+	if !sharedAppearance {
+		t.Fatal("appearance not shared")
+	}
+	if call(bob, "GET", "me", nil, 200)["characterReady"] != false {
+		t.Fatal("other account was modified")
+	}
 	// An independent session can log in and read the persisted state.
 	other := client()
 	call(other, "POST", "auth/login", map[string]string{"username": "alice", "password": "testpassword"}, 200)
@@ -234,33 +258,56 @@ func TestSharedWorldIntegration(t *testing.T) {
 	call(other, "POST", "auth/logout", map[string]any{}, 200)
 	call(other, "GET", "world", nil, 401)
 	// Social invitations and visit access are private to the same village.
-	call(alice, "POST", "friends", map[string]string{"username":"stranger","action":"invite"},404)
-	call(alice, "POST", "friends", map[string]string{"username":"bob","action":"invite"},200)
-	friends := call(bob,"GET","world",nil,200)["friends"].([]any)
-	if len(friends)!=1 || friends[0].(map[string]any)["kind"]!="received" { t.Fatal("friend invitation missing") }
-	call(bob,"POST","friends",map[string]string{"username":"alice","action":"accept"},200)
-	friends = call(alice,"GET","world",nil,200)["friends"].([]any)
-	if len(friends)!=1 || friends[0].(map[string]any)["kind"]!="accepted" { t.Fatal("friend acceptance missing") }
-	findLot := func(c *http.Client,id string) map[string]any {
-		for _,raw:=range call(c,"GET","world",nil,200)["lots"].([]any) { l:=raw.(map[string]any);if l["id"]==id{return l} }
-		t.Fatal("lot not found");return nil
+	call(alice, "POST", "friends", map[string]string{"username": "stranger", "action": "invite"}, 404)
+	call(alice, "POST", "friends", map[string]string{"username": "bob", "action": "invite"}, 200)
+	friends := call(bob, "GET", "world", nil, 200)["friends"].([]any)
+	if len(friends) != 1 || friends[0].(map[string]any)["kind"] != "received" {
+		t.Fatal("friend invitation missing")
 	}
-	call(bob,"POST","visitors",map[string]string{"action":"invited"},200)
-	if findLot(alice,"N4")["visitable"]!=false {t.Fatal("restricted visit allowed")}
-	call(bob,"POST","visitors",map[string]string{"action":"allow","username":"alice"},200)
-	if findLot(alice,"N4")["visitable"]!=true {t.Fatal("visit grant missing")}
+	call(bob, "POST", "friends", map[string]string{"username": "alice", "action": "accept"}, 200)
+	friends = call(alice, "GET", "world", nil, 200)["friends"].([]any)
+	if len(friends) != 1 || friends[0].(map[string]any)["kind"] != "accepted" {
+		t.Fatal("friend acceptance missing")
+	}
+	findLot := func(c *http.Client, id string) map[string]any {
+		for _, raw := range call(c, "GET", "world", nil, 200)["lots"].([]any) {
+			l := raw.(map[string]any)
+			if l["id"] == id {
+				return l
+			}
+		}
+		t.Fatal("lot not found")
+		return nil
+	}
+	call(bob, "POST", "visitors", map[string]string{"action": "invited"}, 200)
+	if findLot(alice, "N4")["visitable"] != false {
+		t.Fatal("restricted visit allowed")
+	}
+	call(bob, "POST", "visitors", map[string]string{"action": "allow", "username": "alice"}, 200)
+	if findLot(alice, "N4")["visitable"] != true {
+		t.Fatal("visit grant missing")
+	}
 	// Move then archive and restore a real object without losing its configuration.
-	bobObject := map[string]any{"id":"chair-b","type":"chair","x":22.06,"y":0,"z":0,"w":.5,"h":.9,"d":.5,"angle":0,"color":1}
-	call(bob,"PUT","lots/N4",map[string]any{"revision":0,"objects":[]any{bobObject},"original":[]any{}},200)
-	call(bob,"POST","lots/relocate",map[string]any{"from":"N4","lot":"N5","revision":1},200)
-	moved := findLot(bob,"N5"); obj := moved["objects"].([]any)[0].(map[string]any)
-	if obj["id"]!="chair-b" || obj["x"].(float64)<42.059 || obj["x"].(float64)>42.061 || moved["visitMode"]!="invited" {t.Fatalf("move failed: %v",moved)}
-	if len(findLot(bob,"N4")["objects"].([]any))!=0 {t.Fatal("old lot not cleared")}
-	call(bob,"POST","lots/relocate",map[string]any{"from":"N5","lot":"","revision":moved["revision"]},200)
-	if call(bob,"GET","world",nil,200)["archivedConstruction"]!=true {t.Fatal("construction not archived")}
-	call(bob,"POST","lots/claim",map[string]string{"lot":"N4"},200)
-	restored:=findLot(bob,"N4")["objects"].([]any)
-	if len(restored)!=1 || restored[0].(map[string]any)["id"]!="chair-b" {t.Fatal("construction not restored")}
+	bobObject := map[string]any{"id": "chair-b", "type": "chair", "x": 22.06, "y": 0, "z": 0, "w": .5, "h": .9, "d": .5, "angle": 0, "color": 1}
+	call(bob, "PUT", "lots/N4", map[string]any{"revision": 0, "objects": []any{bobObject}, "original": []any{}}, 200)
+	call(bob, "POST", "lots/relocate", map[string]any{"from": "N4", "lot": "N5", "revision": 1}, 200)
+	moved := findLot(bob, "N5")
+	obj := moved["objects"].([]any)[0].(map[string]any)
+	if obj["id"] != "chair-b" || obj["x"].(float64) < 42.059 || obj["x"].(float64) > 42.061 || moved["visitMode"] != "invited" {
+		t.Fatalf("move failed: %v", moved)
+	}
+	if len(findLot(bob, "N4")["objects"].([]any)) != 0 {
+		t.Fatal("old lot not cleared")
+	}
+	call(bob, "POST", "lots/relocate", map[string]any{"from": "N5", "lot": "", "revision": moved["revision"]}, 200)
+	if call(bob, "GET", "world", nil, 200)["archivedConstruction"] != true {
+		t.Fatal("construction not archived")
+	}
+	call(bob, "POST", "lots/claim", map[string]string{"lot": "N4"}, 200)
+	restored := findLot(bob, "N4")["objects"].([]any)
+	if len(restored) != 1 || restored[0].(map[string]any)["id"] != "chair-b" {
+		t.Fatal("construction not restored")
+	}
 	// Browser-equivalent cookie authentication for two independent connections.
 	dial := func(c *http.Client) *websocket.Conn {
 		u, _ := url.Parse(srv.URL)

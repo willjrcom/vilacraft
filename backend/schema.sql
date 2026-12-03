@@ -94,3 +94,8 @@ CREATE TABLE IF NOT EXISTS friendships (
  PRIMARY KEY(condo_id,requester_id,recipient_id)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS friendships_pair ON friendships(condo_id,least(requester_id,recipient_id),greatest(requester_id,recipient_id));
+
+-- Existing players retain their appearance; only new accounts need onboarding.
+ALTER TABLE players ADD COLUMN IF NOT EXISTS outfit jsonb NOT NULL DEFAULT '{"shirt":"tee","pants":"jeans","hair":"short","hat":"none","glasses":"none","pantsColor":2373190,"hairColor":4206890,"hatColor":4216972}'::jsonb;
+ALTER TABLE players ADD COLUMN IF NOT EXISTS character_ready boolean NOT NULL DEFAULT true;
+ALTER TABLE players ALTER COLUMN character_ready SET DEFAULT false;

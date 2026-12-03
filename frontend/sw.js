@@ -1,7 +1,7 @@
 // Cache a complete public shell per deployment. Never cache API, avatars or portraits.
 // Docker substitutes the content hash, so every frontend change installs a new shell.
 const CACHE='vilacraft-shell-v5-__BUILD_ID__';
-const SHELL=['/','/index.html','/manifest.webmanifest','/assets/vilacraft-192.png','/assets/vilacraft-512.png','/assets/vilacraft-maskable.png','/assets/vilacraft-logo.svg','/editor-history.js','/construction-snap.js','/scene-distance.js','/finishes.js','/vehicles.js','/auth-form.js','/object-scale.js','/multiplayer.js','/village-layout.js','/plot-map.js','/vendor/three.module.js','/vendor/OrbitControls.js'];
+const SHELL=['/','/index.html','/manifest.webmanifest','/assets/vilacraft-192.png','/assets/vilacraft-512.png','/assets/vilacraft-maskable.png','/assets/vilacraft-logo.svg','/editor-history.js','/construction-snap.js','/scene-distance.js','/finishes.js','/vehicles.js','/auth-form.js','/object-scale.js','/outfits.js','/multiplayer.js','/village-layout.js','/plot-map.js','/vendor/three.module.js','/vendor/OrbitControls.js'];
 const publicPaths=new Set(SHELL);
 
 self.addEventListener('install',event=>event.waitUntil((async()=>{
