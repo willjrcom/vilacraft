@@ -76,3 +76,33 @@ export function chooseHomeRest({plot,beds=[],safe,publicPoints=[]}){
  }
  return {spawn,sleep};
 }
+
+// The server publishes the remaining lifetime rather than an absolute time,
+// so a different clock on the browser cannot change the initial grace period.
+export const RECONNECT_GRACE_MS=5*60*1000;
+export function positionLease(pose,now,remainingMs=pose?.remainingMs){
+ if(!pose||![pose.x,pose.y,pose.z,pose.yaw,now,remainingMs].every(Number.isFinite)||remainingMs<=0)return null;
+ return {x:pose.x,y:pose.y,z:pose.z,yaw:pose.yaw,until:now+Math.min(remainingMs,RECONNECT_GRACE_MS)};
+}
+export function recentPosition(lease,now){return lease&&lease.until>now?lease:null}
+export function mergePositionLease(current,incoming,now){
+ const next=positionLease(incoming,now);
+ return next&&(!current||next.until>current.until)?next:recentPosition(current,now);
+}
+// Keep the exact horizontal coordinates whenever still safe, including
+// streets, stairs, upper floors and swimming. Search locally only if blocked.
+export function chooseResumeSpawn(pose,safe){
+ if(!pose)return null;
+ const exact=safe(pose.x,pose.z,pose.y);
+ if(exact!==null&&Number.isFinite(exact))return {x:pose.x,z:pose.z,y:exact,yaw:pose.yaw};
+ for(let radius=.35;radius<=1.41;radius+=.35)for(let i=0;i<8;i++){
+  const a=i*Math.PI/4,x=pose.x+Math.cos(a)*radius,z=pose.z+Math.sin(a)*radius,y=safe(x,z,pose.y);
+  if(y!==null&&Number.isFinite(y)&&Math.abs(y-pose.y)<.45)return {x,z,y,yaw:pose.yaw};
+ }
+ return null;
+}
+export function ownOverview(plots,states,playerId,bounds){
+ const owned=playerId&&plots.find(p=>states.get(p.id)?.owner===playerId);
+ const area=owned||bounds;
+ return {id:owned?.id??null,x:(area.l+area.r)/2,z:(area.t+area.b)/2,width:area.r-area.l,depth:area.b-area.t};
+}

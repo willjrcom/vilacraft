@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bedRest,bedWakeCandidates,chooseHomeRest,publicCandidates,inside} from '../frontend/resting.js';
+import {bedRest,bedWakeCandidates,chooseHomeRest,publicCandidates,inside,RECONNECT_GRACE_MS,positionLease,recentPosition,mergePositionLease,chooseResumeSpawn,ownOverview} from '../frontend/resting.js';
+import {createLots,CONDO} from '../frontend/village-layout.js';
 import {VillageClient} from '../frontend/multiplayer.js';
 import {readFileSync} from 'node:fs';
 import * as T from '../frontend/vendor/three.module.js?v=__BUILD_ID__';
@@ -75,8 +76,61 @@ test('real 3D avatar curls on its side with hands near face, centered and ground
 test('online transition removes sleeping avatar and menu never sends active poses',()=>{
  const html=readFileSync(new URL('../frontend/index.html',import.meta.url),'utf8');
  assert.match(html,/function receivePose\(data\)\{[^\n]*removeSleepingAvatar\(data.id\)/);
- assert.match(html,/village\.sleep\(\);lastActivePose=null;clearSleepingPlayers\(\)/);
+ assert.match(html,/village\.sleep\(\);lastActivePose=null;lastActivePoseSentAt=0;clearSleepingPlayers\(\)/);
  assert.match(html,/if\(poseClock>=\.1&&\$\('startMenu'\)\.hidden\)/);
- assert.match(html,/\$\('startMenu'\)\.hidden=true;spawnAtHome\(\)/);
+ assert.match(html,/\$\('startMenu'\)\.hidden=true;resumeGame\(\)/);
  assert.doesNotMatch(html,/restoreWalkPosition|savedWalkPosition/);
+});
+
+test('reconnect lease is valid for less than five minutes, not at expiry',()=>{
+ const pose={x:15,y:2.9,z:40,yaw:.7},now=100000;
+ const lease=positionLease(pose,now,RECONNECT_GRACE_MS);
+ assert.equal(lease.until,now+300000);
+ assert.deepEqual(recentPosition(lease,now+299999),lease);
+ assert.equal(recentPosition(lease,now+300000),null);
+ assert.equal(positionLease(pose,now,0),null);
+ assert.equal(positionLease({...pose,x:NaN},now,1000),null);
+});
+test('server-relative TTL does not refresh an older saved position',()=>{
+ const p={x:10,y:0,z:22,yaw:1};
+ const lease=positionLease(p,1000,300000);
+ assert.deepEqual(mergePositionLease(lease,{...p,x:7,remainingMs:1000},2000),lease);
+ assert.equal(mergePositionLease(null,{...p,remainingMs:1200},900000).until,901200);
+ assert.equal(mergePositionLease(lease,{...p,remainingMs:0},301000),null);
+});
+test('reconnect restores exact road or upper-floor coordinates and heading',()=>{
+ for(const p of [{x:20,y:0,z:22,yaw:2},{x:55,y:5.8,z:35,yaw:1.5}]){
+  assert.deepEqual(chooseResumeSpawn(p,(_,__,height)=>height),p);
+ }
+});
+test('reconnect searches nearby when blocked and falls back home if no safe spot',()=>{
+ const p={x:20,y:2.9,z:35,yaw:2};
+ const nearby=chooseResumeSpawn(p,(x,z)=>x===p.x&&z===p.z?null:2.9);
+ assert.ok(nearby);assert.equal(nearby.y,p.y);assert.ok(Math.hypot(nearby.x-p.x,nearby.z-p.z)<=1.41);
+ assert.equal(chooseResumeSpawn(p,()=>null),null);
+ assert.equal(chooseResumeSpawn(p,(x,z)=>x===p.x&&z===p.z?null:0),null);
+ assert.equal(chooseResumeSpawn(null,()=>0),null);
+});
+test('2D and 3D both frame the owned lot, never another player’s principal house',()=>{
+ const plots=createLots(),states=new Map([['N3',{owner:'other'}],['S3',{owner:'will'}]]);
+ const own=plots.find(p=>p.id==='S3');
+ assert.deepEqual(ownOverview(plots,states,'will',CONDO),{id:'S3',x:(own.l+own.r)/2,z:(own.t+own.b)/2,width:own.r-own.l,depth:own.b-own.t});
+ assert.equal(ownOverview(plots,states,'other',CONDO).id,'N3');
+ const fallback=ownOverview(plots,states,'unassigned',CONDO);
+ assert.equal(fallback.id,null);assert.equal(fallback.x,(CONDO.l+CONDO.r)/2);
+ const html=readFileSync(new URL('../frontend/index.html',import.meta.url),'utf8');
+ assert.match(html,/ownOverview\(villageLots,village\?\.lots\|\|new Map\(\),village\?\.player\?\.id,condo\)/);
+ assert.match(html,/if\(mode!=='walk'&&\(!incremental\|\|ownChanged\)\)reset\(mode\)/);
+ assert.match(html,/\$\('orbit'\)\.onclick=\(\)=>reset\('orbit'\);\$\('top'\)\.onclick=\(\)=>reset\('top'\)/);
+});
+test('only sent poses extend the local grace period',()=>{
+ const last=globalThis.WebSocket;globalThis.WebSocket={OPEN:1};
+ try{
+  const messages=[],c=new VillageClient(()=>{},()=>{},()=>{},()=>{});
+  c.socket={readyState:1,bufferedAmount:0,send:msg=>messages.push(JSON.parse(msg))};
+  assert.equal(c.send({x:1}),true);
+  c.socket.bufferedAmount=8192;assert.equal(c.send({x:2}),false);
+  c.socket.readyState=0;assert.equal(c.send({x:3}),false);
+  assert.deepEqual(messages,[{x:1}]);
+ }finally{if(last===undefined)delete globalThis.WebSocket;else globalThis.WebSocket=last}
 });

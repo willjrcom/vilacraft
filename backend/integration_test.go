@@ -373,7 +373,7 @@ func TestSharedWorldIntegration(t *testing.T) {
 		t.Fatalf("unexpected pose: %v", msg)
 	}
 	position := call(alice, "GET", "world", nil, 200)["position"].(map[string]any)
-	if position["x"] != float64(2) || position["z"] != float64(1) {
+	if position["x"] != float64(2) || position["z"] != float64(1) || position["remainingMs"].(float64) <= 0 || position["remainingMs"].(float64) > 300000 {
 		t.Fatalf("position not saved: %v", position)
 	}
 	// Vehicles are ephemeral and accepted on roads and accessible lots.
@@ -421,7 +421,33 @@ func TestSharedWorldIntegration(t *testing.T) {
 			}
 	}
 	waitPlaying(false)
-	time.Sleep(90 * time.Millisecond)
+ position = call(alice, "GET", "world", nil, 200)["position"].(map[string]any)
+ if position["z"] != float64(0) || position["remainingMs"].(float64) <= 0 {
+  t.Fatalf("menu did not save latest position: %v", position)
+ }
+ memberPosition := func() map[string]any {
+  t.Helper()
+  for _, entry := range call(bob, "GET", "world", nil, 200)["members"].([]any) {
+   member := entry.(map[string]any)
+   if member["id"] == a1["id"] {
+    if saved, ok := member["position"].(map[string]any); ok { return saved }
+    return nil
+   }
+  }
+  t.Fatal("resident missing")
+  return nil
+ }
+ if saved := memberPosition(); saved == nil || saved["z"] != float64(0) {
+  t.Fatalf("recent resident position missing: %v", saved)
+ }
+ if _, err := db.Exec(ctx, `UPDATE player_positions SET updated_at=now()-interval '5 minutes' WHERE player_id=$1`, a1["id"]); err != nil {
+  t.Fatal(err)
+ }
+ position = call(alice, "GET", "world", nil, 200)["position"].(map[string]any)
+ if position["remainingMs"] != float64(0) || memberPosition() != nil {
+  t.Fatalf("expired position remained resumable: %v", position)
+ }
+ time.Sleep(90 * time.Millisecond)
 	if err := wa.WriteJSON(pose{X: 2, Z: 1}); err != nil { t.Fatal(err) }
 	waitPlaying(true)
 	// Only the elected leader may send actor transforms; authorized carries

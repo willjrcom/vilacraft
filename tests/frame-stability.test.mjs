@@ -71,7 +71,7 @@ test('a real gameFrame still processes movement and renders when animal animatio
  const no=()=>{},guard=createFrameGuard({now:()=>time,onError:no});
  const context=vm.createContext({
   $:()=>({open:false,hidden:true}),gameOnline:()=>true,syncOnlineUI:no,
-  frameGuard:guard,animateDoors:no,mode:'walk',ride:null,updateCrouch:no,keys:{w:true},
+  lastActivePose:null,lastActivePoseSentAt:0,frameGuard:guard,animateDoors:no,mode:'walk',ride:null,updateCrouch:no,keys:{w:true},
   yaw:0,pitch:0,onStair:false,joystick:{x:0,y:0},selfie:null,config:{open:false},builderOpen:false,
   controlInput:()=>({heading:0,vertical:0,dx:.03,dz:0}),cam:camera,performance:{now:()=>time},prankSlipUntil:0,
   walkingMotion:{},walkAnimation,updateRide:no,advanceSlide:()=>false,advanceMovement:(x)=>{camera.position.x+=x;moved++},advanceVertical:no,

@@ -757,7 +757,7 @@ body.selfie-mode #bulkHud,body.catalog-open #bulkHud{display:none!important}
    <div class="start-art"><img src="./assets/vilacraft-share-v2.jpg" width="1200" height="630" alt="VilaCraft — Sua vila, suas regras"></div>
    <div class="start-utilitybar">
     <div class="start-utilities"><button id="appUpdate" hidden>Atualizar VilaCraft</button><button id="appRetry" hidden>Tentar novamente</button><button id="installApp" hidden>Instalar VilaCraft</button></div>
-    <div id="appBuildVersion">Build 1.1.43</div>
+    <div id="appBuildVersion">Build 1.1.44</div>
    </div>
   </aside>
   <div class="start-access">
@@ -1051,7 +1051,7 @@ body.selfie-mode #bulkHud,body.catalog-open #bulkHud{display:none!important}
  }
 })();
 </script><script type="importmap">{"imports":{"three":"./vendor/three.module.js?v=__BUILD_ID__"}}</script><script type="module">
-import {WALL_STYLES,GATE_STYLES,SIGN_STYLES,normalizeFacade,isLegacyEntryGate,frontage} from './facade.js?v=__BUILD_ID__';import {createFacade} from './facade-render.js?v=__BUILD_ID__';import {installColorPickers} from './color-picker.js?v=__BUILD_ID__';import {dirtyGridCells,reconcileRecords,navigationPath} from './navigation-grid.js?v=__BUILD_ID__';import {uiIcon,catalogIcon} from './ui-icons.js?v=__BUILD_ID__';import {thirdPersonOrbit} from './camera-orbit.js?v=__BUILD_ID__';import {bikePedalPhase,bikePedalTargets,walkAnimation,BIKE_CRANK,BIKE_SEAT,BIKE_HANDLE,BIKE_RIDER_SCALE} from './bike-rig.js?v=__BUILD_ID__';import {drawMinimap} from './minimap.js?v=__BUILD_ID__';import {streetSurfaces,containsPoint,ROAD_TOP,SIDEWALK_TOP} from './road-surfaces.js?v=__BUILD_ID__';import {createFrameGuard} from './frame-guard.js?v=__BUILD_ID__';let characterModulePromise,characterModuleValue;function characterModule(){return characterModulePromise||=(import('./character-models.js?v=__BUILD_ID__').then(module=>characterModuleValue=module).catch(error=>{characterModulePromise=null;throw error}))}import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseStructuralSnap,modularPosition,modularWidth,modularTypes,splitStructuralBlock,BUILD_UNIT,FENCE_UNIT,fenceTypes,linearTypes,roofTypes,openingTypes,structuralOverlap,roofEdgeContact,chooseRoofEdgeSnap,roofWallAim,roofRayTime,gridTypes,rectangularTypes,floorTypes,gridOrigin,solidWallRecord,subtractFloor,splitFloorBlock,clipGridRect,trimFloorAtObstacle,footprintBounds,FLOOR_CLEARANCE,FLOOR_SURFACE_THICKNESS,stairTypes,slabLinearCandidates,bulkCategory,sameBulkLayer,connectedBuildRecords} from './construction-snap.js?v=__BUILD_ID__';import {stairGeometry,stairPort,stairSnapCandidates,stairWallCandidates,stairSideSnapCandidates,STAIR_RUN_METRES} from './stairs.js?v=__BUILD_ID__';import {roofPrism} from './roof-geometry.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleFootprint,vehicleOverlaps,vehicleOverlapsRect,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {createJoystickTaps} from './touch-controls.js?v=__BUILD_ID__';import {copyPhotoFrame,photoFile,fileSharingAvailable} from './photo-capture.js?v=__BUILD_ID__';import {createAnimalModel,releaseAnimalModel,animateAnimalRig,resetAnimalJoints} from './animal-models.js?v=__BUILD_ID__';import {animalPause,chooseAnimalGoal,animalPace} from './animal-wander.js?v=__BUILD_ID__';import {settleSleepingModel} from './sleep-pose.js?v=__BUILD_ID__';import {chooseHomeRest,publicCandidates} from './resting.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import {PRANK_TOOLS,PrankStore,isTrap} from './pranks.js?v=__BUILD_ID__';import {PrankRenderer} from './prank-render.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
+import {WALL_STYLES,GATE_STYLES,SIGN_STYLES,normalizeFacade,isLegacyEntryGate,frontage} from './facade.js?v=__BUILD_ID__';import {createFacade} from './facade-render.js?v=__BUILD_ID__';import {installColorPickers} from './color-picker.js?v=__BUILD_ID__';import {dirtyGridCells,reconcileRecords,navigationPath} from './navigation-grid.js?v=__BUILD_ID__';import {uiIcon,catalogIcon} from './ui-icons.js?v=__BUILD_ID__';import {thirdPersonOrbit} from './camera-orbit.js?v=__BUILD_ID__';import {bikePedalPhase,bikePedalTargets,walkAnimation,BIKE_CRANK,BIKE_SEAT,BIKE_HANDLE,BIKE_RIDER_SCALE} from './bike-rig.js?v=__BUILD_ID__';import {drawMinimap} from './minimap.js?v=__BUILD_ID__';import {streetSurfaces,containsPoint,ROAD_TOP,SIDEWALK_TOP} from './road-surfaces.js?v=__BUILD_ID__';import {createFrameGuard} from './frame-guard.js?v=__BUILD_ID__';let characterModulePromise,characterModuleValue;function characterModule(){return characterModulePromise||=(import('./character-models.js?v=__BUILD_ID__').then(module=>characterModuleValue=module).catch(error=>{characterModulePromise=null;throw error}))}import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseStructuralSnap,modularPosition,modularWidth,modularTypes,splitStructuralBlock,BUILD_UNIT,FENCE_UNIT,fenceTypes,linearTypes,roofTypes,openingTypes,structuralOverlap,roofEdgeContact,chooseRoofEdgeSnap,roofWallAim,roofRayTime,gridTypes,rectangularTypes,floorTypes,gridOrigin,solidWallRecord,subtractFloor,splitFloorBlock,clipGridRect,trimFloorAtObstacle,footprintBounds,FLOOR_CLEARANCE,FLOOR_SURFACE_THICKNESS,stairTypes,slabLinearCandidates,bulkCategory,sameBulkLayer,connectedBuildRecords} from './construction-snap.js?v=__BUILD_ID__';import {stairGeometry,stairPort,stairSnapCandidates,stairWallCandidates,stairSideSnapCandidates,STAIR_RUN_METRES} from './stairs.js?v=__BUILD_ID__';import {roofPrism} from './roof-geometry.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleFootprint,vehicleOverlaps,vehicleOverlapsRect,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {createJoystickTaps} from './touch-controls.js?v=__BUILD_ID__';import {copyPhotoFrame,photoFile,fileSharingAvailable} from './photo-capture.js?v=__BUILD_ID__';import {createAnimalModel,releaseAnimalModel,animateAnimalRig,resetAnimalJoints} from './animal-models.js?v=__BUILD_ID__';import {animalPause,chooseAnimalGoal,animalPace} from './animal-wander.js?v=__BUILD_ID__';import {settleSleepingModel} from './sleep-pose.js?v=__BUILD_ID__';import {chooseHomeRest,publicCandidates,RECONNECT_GRACE_MS,positionLease,recentPosition,mergePositionLease,chooseResumeSpawn,ownOverview} from './resting.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import {PRANK_TOOLS,PrankStore,isTrap} from './pranks.js?v=__BUILD_ID__';import {PrankRenderer} from './prank-render.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
 import {insertedWindowTypes,windowHostTypes,windowSupports,windowsOverlap,aimWindow,wallWindowCuts,wallRectangles,clipRectangle} from './window-inserts.js?v=__BUILD_ID__';
 const $=id=>document.getElementById(id),scene=new T.Scene();scene.background=new T.Color(0xd4e5ef);let r;try{r=new T.WebGLRenderer({antialias:true})}catch(error){$("err").textContent="O navegador não conseguiu iniciar o 3D. Abra em uma versão atual do Chrome, Edge ou Safari com WebGL habilitado.";$("startStatus").textContent=$("err").textContent;throw error;}r.setSize(innerWidth,innerHeight);const touchDevice=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&matchMedia('(max-width:1100px)').matches);r.setPixelRatio(Math.min(devicePixelRatio,touchDevice?1.25:1.75));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;r.outputColorSpace=T.SRGBColorSpace;$('view').appendChild(r.domElement);$('err').remove();const cam=new T.PerspectiveCamera(55,innerWidth/innerHeight,.05,500);const orbit=new OrbitControls(cam,r.domElement);orbit.enableDamping=true;orbit.zoomToCursor=true;const ambientLight=new T.HemisphereLight(0xf8faff,0xd2c3ad,1.65);scene.add(ambientLight);const sun=new T.DirectionalLight(0xfff1dd,2.6);sun.position.set(-12,27,14);sun.castShadow=true;sun.shadow.mapSize.set(touchDevice?1024:2048,touchDevice?1024:2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:24,bottom:-24,near:.5,far:70});sun.shadow.bias=-.0002;sun.shadow.normalBias=.025;scene.add(sun);const fill=new T.DirectionalLight(0xe5efff,.45);fill.position.set(10,12,-10);scene.add(fill);
 let originalHouse=true;const houseRoot=new T.Group();scene.add(houseRoot);const levels=[new T.Group(),new T.Group()],roof=new T.Group(),outside=new T.Group();houseRoot.add(...levels,roof,outside);const walls=[],solids=[],openingGroups=[],doorLintels=[],originalDoorItems=[],furnitureObstacles=[],structuralSurfaces=[],mountWalls=[];let furnitureVisible=true;const HOUSE_BASE=.12, LEVEL_HEIGHT=2.9, EYE_HEIGHT=1.52, PLAYER_BODY=1.38, CROUCH_BODY=1.10;const scale=.0335;const X=x=>(x-375)*scale,Z=z=>(z-510)*scale;const STAIR={lowerX:390,upperX:381,half:13,steps:16,holeLeft:381,holeRight:454,top:392,holeBottom:535};
@@ -1865,7 +1865,7 @@ $('closeConfig').onclick=()=>config.close();
 $('done').onclick=()=>{cameraPerspective=$('cameraPerspective').value;try{localStorage.setItem('vilacraft-perspective',cameraPerspective)}catch{}const room=$('room').value;if(originalFilterAllowed()){appliedRoof=$('roof').checked;appliedWalls=+$('walls').value;applyWalls()}furnitureVisible=$('furnitureToggle').checked;updateVisibility();config.close();if(restoreRequested){if(mode==='walk')walk(walkLevel===1?X(306):0,walkLevel===1?Z(378):8,walkLevel);else reset(mode)}if(room!=='')locateRoom(+room);restoreRequested=false};
 config.addEventListener('click',e=>{if(e.target===config)config.close()});
 config.addEventListener('close',()=>{keys={};resetJoystick();cameraPointer=null;drag=false});
-function setMode(next){if(next!=='walk')clearBulkSelection();if(next!=='walk')clearPrankTool();if(selfie)closeSelfie();if(next!=='walk'&&ride)stopRide();if(next!=='walk'&&mode==='walk'&&village?.player&&$('startMenu').hidden){lastActivePose={x:cam.position.x,y:feetY+jumpY,z:cam.position.z,yaw,moving:false,running:false,carry:null};village.send(lastActivePose)}if(next!=='walk'){slideMotion=null;swimBoost=0;}if(editorReady&&next!=='walk'){setBuilder(false);clearBuildSelection();}if(next!==mode){roofByMode[mode]=appliedRoof;appliedRoof=roofByMode[next]}mode=next;drag=false;keys={};touchCrouch=false;touchRun=false;$('run').setAttribute('aria-pressed','false');crouched=false;pad.classList.remove('crouched');document.body.classList.toggle('playing',next==='walk');
+function setMode(next){if(next!=='walk')clearBulkSelection();if(next!=='walk')clearPrankTool();if(selfie)closeSelfie();if(next!=='walk'&&ride)stopRide();if(next!=='walk'&&mode==='walk'&&village?.player&&$('startMenu').hidden){lastActivePose={x:cam.position.x,y:feetY+jumpY,z:cam.position.z,yaw,moving:false,running:false,carry:null};sendActivePose(lastActivePose)}if(next!=='walk'){slideMotion=null;swimBoost=0;}if(editorReady&&next!=='walk'){setBuilder(false);clearBuildSelection();}if(next!==mode){roofByMode[mode]=appliedRoof;appliedRoof=roofByMode[next]}mode=next;drag=false;keys={};touchCrouch=false;touchRun=false;$('run').setAttribute('aria-pressed','false');crouched=false;pad.classList.remove('crouched');document.body.classList.toggle('playing',next==='walk');
 for(const [id,value] of [['orbit','orbit'],['top','top'],['walk','walk']])$(id).setAttribute('aria-pressed',String(next===value));
 orbit.enabled=next!=='walk';orbit.enableRotate=next==='orbit';
 orbit.mouseButtons.LEFT=next==='top'?T.MOUSE.PAN:T.MOUSE.ROTATE;
@@ -1879,7 +1879,12 @@ function isUpperHole(px,pz){return px>STAIR.holeLeft&&px<STAIR.holeRight&&pz>STA
 function playerGround(level,x,z){return level===1?(solariumMode&&onSolarium(x/scale+375,z/scale+510)?(solariumStep(x/scale+375,z/scale+510)&&z/scale+510<491?HOUSE_BASE+LEVEL_HEIGHT+.23:SOLARIUM_Y):HOUSE_BASE+LEVEL_HEIGHT):inPool(x/scale+375,z/scale+510)?-POOL.depth:(customPoolAt(x,z)?.bottom??(inHouse(x,z)?HOUSE_BASE:0))}
 function walkInfo(){const loc=onStair?'Na escada':walkLevel===1?'Pavimento superior':inPool(cam.position.x/scale+375,cam.position.z/scale+510)?'Piscina · 1,45 m':'Térreo';$('info').innerHTML=touchDevice?'Jogar • '+loc+'<br>Arraste para olhar · Dois toques no analógico: agachar':'Jogar • '+loc+' · WASD para andar · Shift para correr<br>Setas para olhar · Espaço para pular · Ctrl para agachar.'}
 function reset(next='orbit'){document.body.classList.remove('overview');setMode(next);const y=selectedLevel()*LEVEL_HEIGHT;
-const own=originalHouse?null:lots?.find?.(l=>village?.lots?.get(l.id)?.owner===village?.player?.id),x=own?(own.l+own.r)/2:0,z=own?(own.t+own.b)/2:0;orbit.target.set(x,y,z);if(next==='top')cam.position.set(x,y+43,z+.01);else cam.position.set(x+27,y+30,z+32);orbit.update();updateVisibility()}
+const {x,z,width,depth}=ownOverview(villageLots,village?.lots||new Map(),village?.player?.id,condo);
+ const fit=Math.max(depth/2,width/(2*Math.max(.36,cam.aspect)))/Math.tan(cam.fov*Math.PI/360)*1.22;
+ const damping=orbit.enableDamping;orbit.enableDamping=false;orbit.update();
+ orbit.target.set(x,y,z);if(next==='top')cam.position.set(x,y+Math.max(24,fit),z+.01);
+ else {const span=Math.max(width,depth,fit);cam.position.set(x+span*.72,y+span*.90,z+span*.85)}
+ orbit.update();orbit.enableDamping=damping;updateVisibility()}
 reset();$('reset').onclick=()=>{restoreRequested=!restoreRequested;$('reset').textContent=restoreRequested?'✓ Restaurar ao concluir':'Restaurar câmera'};
 $('orbit').onclick=()=>reset('orbit');$('top').onclick=()=>reset('top');
 function updateVisibility(){for(const g of furnishings)g.visible=furnitureVisible||!originalFilterAllowed();for(const item of movableItems)item.group.visible=!item.editorRemoved&&!item.remoteHeld&&item!==buildEditSource&&itemFilterVisible(item)&&(!item.custom||mode==='walk'||$('floor').value==='all'||($('floor').value==='1')===(item.level===1));for(const m of doorLintels)m.visible=mode!=='top'&&!m.userData.wallCutHidden;let v=$('floor').value;
@@ -1933,7 +1938,7 @@ function walk(x=0,z=8,level=selectedLevel()){if(ride)stopRide();slideMotion=null
   }
  }
  feetY=playerGround(level,x,z);cam.position.set(x,feetY+EYE_HEIGHT,z);yaw=0;pitch=0;updateVisibility();walkInfo()}
-$('walk').onclick=()=>walk();
+$('walk').onclick=()=>{if(mode!=='walk'&&gameOnline())resumeGame()};
 
 function appWindow(){return !!(navigator.standalone||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches)}
 function fullscreenElement(){return document.fullscreenElement||document.webkitFullscreenElement||null}
@@ -3150,7 +3155,7 @@ function animatePets(dt){
  }
  updatePetAction();
 }
-$('startWalk').onclick=()=>{if(!gameOnline()||!worldReady||!preparedLocalAvatar()||localAvatarPending||localAvatarFailed)return;if(village?.player&&!plotOffered&&![...village.lots.values()].some(l=>l.owner===village.player.id)&&[...village.lots.values()].some(l=>!l.owner)){plotOffered=true;openPlotPicker();return}if(village?.player?.characterReady===false&&[...village.lots.values()].some(l=>l.owner===village.player.id)){openWardrobe(true);return}if(touchDevice)screen.orientation?.unlock?.();$('startMenu').hidden=true;spawnAtHome()};
+$('startWalk').onclick=()=>{if(!gameOnline()||!worldReady||!preparedLocalAvatar()||localAvatarPending||localAvatarFailed)return;if(village?.player&&!plotOffered&&![...village.lots.values()].some(l=>l.owner===village.player.id)&&[...village.lots.values()].some(l=>!l.owner)){plotOffered=true;openPlotPicker();return}if(village?.player?.characterReady===false&&[...village.lots.values()].some(l=>l.owner===village.player.id)){openWardrobe(true);return}if(touchDevice)screen.orientation?.unlock?.();$('startMenu').hidden=true;resumeGame()};
 
 
 
@@ -4950,7 +4955,31 @@ function animateAddedAnimals(dt){
 // Multiplayer bridge: the existing renderer and physics remain client-side.
 const remotePlayers=new Map(),remoteRoot=new T.Group();scene.add(remoteRoot);
 const sleepingPlayers=new Map(),activePlayers=new Set(),restPlans=new Map();
-let restClock=0,presenceKnown=false,lastActivePose=null;
+const recentPositions=new Map(),recentLotIds=new Map();
+let restClock=0,presenceKnown=false,lastActivePose=null,lastActivePoseSentAt=0,recentScope=null;
+function sendActivePose(pose){
+ if(!village.player||!village.send(pose))return;
+ const now=Date.now(),lease=positionLease(pose,now,RECONNECT_GRACE_MS);
+ if(lease){recentPositions.set(village.player.id,lease);lastActivePoseSentAt=now}
+}
+function mergeWorldResume(world){
+ const scope=JSON.stringify([world.player.id,world.player.condo]);
+ const first=scope!==recentScope;
+ if(first){recentScope=scope;recentPositions.clear();recentLotIds.clear();lastActivePoseSentAt=0}
+ const now=Date.now(),owners=new Map(world.lots.filter(l=>l.owner).map(l=>[l.owner,l.id]));
+ const residents=new Map((world.members||[]).map(m=>[m.id,m.position]));
+ residents.set(world.player.id,world.position);
+ let ownChanged=first;
+ for(const [id,position] of residents){
+  const lot=owners.get(id)||null,changed=recentLotIds.has(id)&&recentLotIds.get(id)!==lot;
+  recentLotIds.set(id,lot);
+  if(changed){recentPositions.delete(id);if(id===world.player.id){ownChanged=true;lastActivePoseSentAt=0}continue}
+  const lease=mergePositionLease(recentPositions.get(id),position,now);
+  if(lease)recentPositions.set(id,lease);else recentPositions.delete(id);
+ }
+ for(const id of recentLotIds.keys())if(!residents.has(id)){recentLotIds.delete(id);recentPositions.delete(id)}
+ return ownChanged;
+}
 const sleepRoot=new T.Group();scene.add(sleepRoot);
 let sharedUndo=[],sharedRedo=[],sharedHistoryScope=null;
 function restoreSharedHistory(){const scope=historyScope(village.player);if(scope===sharedHistoryScope)return;sharedHistoryScope=scope;let h={undo:[],redo:[]};try{h=loadHistory(localStorage,scope,sharedEntryShape)}catch{}sharedUndo=h.undo;sharedRedo=h.redo}
@@ -5201,7 +5230,7 @@ function applySharedWorld(world){
   if(propertyEditItem&&lotAt(propertyEditItem.group.position.x,propertyEditItem.group.position.z)?.id==='N3'&&$('objectDetails').open)$('objectDetails').close();
  }
  if(heldItem||heldPet||buildDraft||sharedPending){sharedRefresh=true;return false}
- flushLocalStore();const incremental=worldReady&&originalHouse===(world.player.originalVilla!==false);
+ flushLocalStore();const incremental=worldReady&&originalHouse===(world.player.originalVilla!==false),ownChanged=mergeWorldResume(world);
  worldReady=true;sharedRefresh=false;sharedPermissions=world.permissions||[];friendships=world.friends||[];visitAccess=world.visitors||[];archivedConstruction=!!world.archivedConstruction;villageMembers=world.members||[];for(const member of villageMembers){const remote=remotePlayers.get(member.id);if(remote)applyAvatarOutfit(remote,member.outfit,member.color)}invalidateRestPlans();
  originalHouse=world.player.originalVilla!==false;houseRoot.visible=originalHouse;vacantN3.visible=!originalHouse;
  const objects=world.lots.flatMap(l=>l.objects.map(cleanBuild).filter(Boolean));
@@ -5213,6 +5242,7 @@ function applySharedWorld(world){
  applyEditorData({objects,original,variant:true,lot:own?.id||'N3'},incremental);
  if(bulkSelection)updateBulkHud();
  renderVillage();
+ if(mode!=='walk'&&(!incremental||ownChanged))reset(mode);
  if(mode==='walk'&&restrictedPosition(cam.position.x,cam.position.z)){const lot=lotAt(cam.position.x,cam.position.z);walk((lot.l+lot.r)/2,lot.t-.6,0)}
  return true;
 }
@@ -5556,8 +5586,8 @@ $('villageBtn').onclick=openProfile;
 $('villageClose').onclick=()=>$('villageDialog').close();
 $('villageDialog').addEventListener('close',()=>{disposeVillaPreview();facadeDirty=false;facadeDraft=null;villaAngle=0;villaZoom=1;if(profileEditing&&!profileSaving)setProfileEditing(false);keys={};resetJoystick();cameraPointer=null;drag=false;document.activeElement?.blur()});
 $('backMainMenu').onclick=()=>{
- if(mode==='walk'&&$('startMenu').hidden){if(ride)stopRide();reset('orbit')}
- village.sleep();lastActivePose=null;clearSleepingPlayers();
+ if($('startMenu').hidden){if(ride)stopRide();reset('orbit')}
+ village.sleep();lastActivePose=null;lastActivePoseSentAt=0;clearSleepingPlayers();
  $('villageDialog').close();$('startMenu').hidden=false;keys={};resetJoystick();void returnToMenuOrientation();
  if(!village.player){$('accountForm').hidden=false;$('startChoices').hidden=true;window.setVilaStartState('login','Entre na sua vila para jogar online.')}else void prepareLocalAvatar();
 };
@@ -5659,7 +5689,7 @@ function createRemote(data){
  const label=playerLabel(data.name);root.add(label);root.position.set(data.x,data.y,data.z);root.rotation.y=data.yaw;
  const remote=Object.assign(avatar,{label,target:new T.Vector3(data.x,data.y,data.z),yaw:data.yaw,seen:performance.now(),name:data.name,moving:false});remotePlayers.set(data.id,remote);refreshOnlinePlayers();return remote;
 }
-function receivePose(data){if(data.id===village.player?.id)return;activePlayers.add(data.id);removeSleepingAvatar(data.id);const p=remotePlayers.get(data.id)||createRemote(data);if(p.name!==data.name){p.label.removeFromParent();p.label.material.map?.dispose();p.label.material.dispose();p.label=playerLabel(data.name);p.root.add(p.label);p.name=data.name}p.target.set(data.x,data.y,data.z);p.yaw=data.yaw;p.seen=performance.now();p.moving=data.moving;p.running=data.running;p.photo=Number.isInteger(data.photo)&&data.photo>=1&&data.photo<=6?data.photo:0;p.carry=data.carry||null;p.color.color.setHex(data.color);syncRemoteVehicle(p,data.vehicle);updateRemoteFace(p,data)}
+function receivePose(data){if(data.id===village.player?.id)return;const lease=positionLease(data,Date.now(),RECONNECT_GRACE_MS);if(lease)recentPositions.set(data.id,lease);activePlayers.add(data.id);removeSleepingAvatar(data.id);const p=remotePlayers.get(data.id)||createRemote(data);if(p.name!==data.name){p.label.removeFromParent();p.label.material.map?.dispose();p.label.material.dispose();p.label=playerLabel(data.name);p.root.add(p.label);p.name=data.name}p.target.set(data.x,data.y,data.z);p.yaw=data.yaw;p.seen=performance.now();p.moving=data.moving;p.running=data.running;p.photo=Number.isInteger(data.photo)&&data.photo>=1&&data.photo<=6?data.photo:0;p.carry=data.carry||null;p.color.color.setHex(data.color);syncRemoteVehicle(p,data.vehicle);updateRemoteFace(p,data)}
 function updateRemoteFace(p,data){
  const version=data.avatarVersion||0;if(p.avatarVersion===version)return;p.avatarVersion=version;
  p.face.material.map?.dispose();p.face.material.map=null;p.face.visible=false;p.nose.visible=true;p.eyes.forEach(e=>e.visible=true);
@@ -5939,14 +5969,32 @@ function homeRest(member,lot=homeLot(member)){
  const plan=chooseHomeRest({plot,beds:plot?homeBeds(plot):[],safe:restSafe,publicPoints:publicCandidates(member.id,streets.sidewalks,plot)});
  restPlans.set(member.id,{lot:lot?.id,plan});return plan;
 }
+function resumeSafe(x,z,height){
+ if(x<condo.l+.25||x>condo.r-.25||z<condo.t+.25||z>condo.b-.25||restrictedPosition(x,z))return null;
+ const water=swimmingAt(x,z,height);
+ if(water)return Math.max(water.bottom,Math.min(height,water.y-.08));
+ const y=surfaceSupport(x,z,height+.10),low=bodyHeightAt(x,z,y,true);
+ if(!Number.isFinite(y)||y>height+.12||wallBlocked(x,z,y,low)||overhead(x,z,y)<y+low+.035)return null;
+ return y;
+}
+function resumeGame(){
+ const pose=recentPosition(recentPositions.get(village.player?.id),Date.now());
+ const spawn=chooseResumeSpawn(pose,resumeSafe);
+ if(spawn)placeSpawn(spawn);else spawnAtHome();
+}
 function spawnAtHome(){
  const spawn=village.player?homeRest(village.player).spawn:null;
- if(!spawn){walk();return}
- // Bypass the original house's hard-coded second-floor room check for
- // custom builds: restSafe has already validated the actual supporting slab.
+ if(!spawn){walk((condo.l+condo.r)/2,(condo.streetT+condo.streetB)/2,0);return}
+ placeSpawn(spawn);
+}
+function placeSpawn(spawn){
+ // Use the actual supporting slab, including custom upper floors.
  if(ride)stopRide();slideMotion=null;swimBoost=0;setMode('walk');document.activeElement?.blur();
- feetY=spawn.y;walkLevel=levelAt(feetY);onStair=stairAt(spawn.x,spawn.z,feetY);jumpY=jumpV=0;grounded=true;
- cam.position.set(spawn.x,feetY+EYE_HEIGHT,spawn.z);yaw=spawn.yaw;pitch=0;cam.rotation.order='YXZ';cam.rotation.set(0,yaw,0);updateVisibility();walkInfo();lastActivePose={x:spawn.x,y:spawn.y,z:spawn.z,yaw:spawn.yaw,moving:false,running:false};poseClock=.1;
+ feetY=spawn.y;walkLevel=levelAt(feetY);onStair=stairAt(spawn.x,spawn.z,feetY);jumpY=jumpV=0;grounded=!swimmingAt(spawn.x,spawn.z,feetY);
+ cam.position.set(spawn.x,feetY+EYE_HEIGHT,spawn.z);
+ const stand=bodyHeightAt(spawn.x,spawn.z,feetY,false);
+ crouched=!swimmingAt(spawn.x,spawn.z,feetY)&&(overhead(spawn.x,spawn.z,feetY)<feetY+stand+.035||wallBlocked(spawn.x,spawn.z,feetY,stand));pad.classList.toggle('crouched',crouched);
+ cam.position.y=feetY+playerEyeHeight();yaw=spawn.yaw;pitch=0;cam.rotation.order='YXZ';cam.rotation.set(0,yaw,0);updateVisibility();walkInfo();lastActivePose={x:spawn.x,y:spawn.y,z:spawn.z,yaw:spawn.yaw,moving:false,running:false};poseClock=.1;sendActivePose(lastActivePose);
 }
 function removeSleepingAvatar(id){const avatar=sleepingPlayers.get(id);if(!avatar)return;sleepingPlayers.delete(id);disposeAvatar(avatar)}
 function clearSleepingPlayers(){for(const id of sleepingPlayers.keys())removeSleepingAvatar(id)}
@@ -5971,13 +6019,21 @@ function syncSleepingPlayers(dt){
  let created=0,planned=0;const loading=[...sleepingPlayers.values()].some(a=>!a.modern);
  for(const member of villageMembers){
   if(member.id===village.player.id||activePlayers.has(member.id))continue;
-  const lot=homeLot(member),plot=lotById.get(lot?.id);
-  if(lot?.visitable===false){removeSleepingAvatar(member.id);continue}
-  if(plot&&Math.hypot(Math.max(plot.l-x,0,x-plot.r),Math.max(plot.t-z,0,z-plot.b))>32)continue;
-  if(restPlans.get(member.id)?.lot!==lot?.id||!restPlans.has(member.id)){if(planned>=2)continue;planned++}
-  const plan=homeRest(member,lot),sleep=plan.sleep;
+  const recent=recentPosition(recentPositions.get(member.id),Date.now());
+  let sleep,waiting=!!recent;
+  if(recent){
+   if(!near(recent)||restrictedPosition(recent.x,recent.z)){removeSleepingAvatar(member.id);continue}
+   sleep=recent;
+  }else{
+   recentPositions.delete(member.id);
+   const lot=homeLot(member),plot=lotById.get(lot?.id);
+   if(lot?.visitable===false){removeSleepingAvatar(member.id);continue}
+   if(plot&&Math.hypot(Math.max(plot.l-x,0,x-plot.r),Math.max(plot.t-z,0,z-plot.b))>32){removeSleepingAvatar(member.id);continue}
+   if(restPlans.get(member.id)?.lot!==lot?.id||!restPlans.has(member.id)){if(planned>=2)continue;planned++}
+   sleep=homeRest(member,lot).sleep;
+  }
   if(!sleep||!near(sleep)){removeSleepingAvatar(member.id);continue}
-  const signature=JSON.stringify([avatarSignature(member),sleep,member.name]),previous=sleepingPlayers.get(member.id);
+  const signature=JSON.stringify([avatarSignature(member),waiting,sleep,member.name]),previous=sleepingPlayers.get(member.id);
   if(previous?.restSignature===signature)continue;
   removeSleepingAvatar(member.id);
   // Limit cloning/skinning to one nearby avatar per interval; never load every
@@ -5988,9 +6044,13 @@ function syncSleepingPlayers(dt){
   avatar.root.visible=false;sleepRoot.add(avatar.root);sleepingPlayers.set(member.id,avatar);
   avatar.ready.then(ok=>{
    if(sleepingPlayers.get(member.id)!==avatar)return;if(!ok){removeSleepingAvatar(member.id);return}
-   const {head}=settleSleepingModel(avatar.root,avatar.body,avatar.modern,sleep);
-   const bubble=sleepBubble(member.name);bubble.position.copy(head);bubble.position.y+=.43;avatar.root.add(bubble);
-   avatar.sleepBubble=bubble;avatar.sleepBubbleY=bubble.position.y;avatar.sleepScale=sleep.scale;
+   if(waiting){
+    avatar.modern.play('Idle');avatar.modern.update(0);avatar.root.add(playerLabel(member.name));
+   }else{
+    const {head}=settleSleepingModel(avatar.root,avatar.body,avatar.modern,sleep);
+    const bubble=sleepBubble(member.name);bubble.position.copy(head);bubble.position.y+=.43;avatar.root.add(bubble);
+    avatar.sleepBubble=bubble;avatar.sleepBubbleY=bubble.position.y;avatar.sleepScale=sleep.scale;
+   }
    avatar.root.visible=true;applyPlayerTexture(avatar,member,()=>sleepingPlayers.get(member.id)===avatar);
   }).catch(error=>{if(sleepingPlayers.get(member.id)===avatar)removeSleepingAvatar(member.id);console.warn('VilaCraft · descanso',error)});
  }
@@ -6052,7 +6112,7 @@ function tickVillage(dt){
  if(poseClock>=.1&&$('startMenu').hidden) {
   poseClock=0;
   if(mode==='walk')lastActivePose={x:cam.position.x,y:feetY+jumpY,z:cam.position.z,yaw:ride?.yaw??yaw,moving:ride?Math.abs(ride.speed)>.025:walkingMotion.moving,running:!ride&&walkingMotion.running,carry:currentCarryPose(),vehicle:ride?.kind||'',photo:selfie?selfiePose:0};
-  if(lastActivePose)village.send(lastActivePose);
+  if(lastActivePose)sendActivePose(lastActivePose);
  }
 }
 
@@ -6219,6 +6279,14 @@ let walkingMotion={moving:false,running:false,clip:"Idle"};
 function gameFrame(dt){
  if($('startMenu').hidden&&!gameOnline()){if(!$('onlineBlock').open)syncOnlineUI();return}
  if($('onlineBlock').open)syncOnlineUI();
+ // A long interruption in the same tab follows the same rule as a new login.
+ if($('startMenu').hidden&&lastActivePose&&lastActivePoseSentAt&&Date.now()-lastActivePoseSentAt>=RECONNECT_GRACE_MS){
+  lastActivePoseSentAt=0;recentPositions.delete(village.player.id);
+  if(mode==='walk')spawnAtHome();else{
+   const spawn=homeRest(village.player).spawn;
+   if(spawn){lastActivePose={...spawn,moving:false,running:false};sendActivePose(lastActivePose)}else spawnAtHome()
+  }
+ }
  const viewingPhoto=$('photoPreview').open;
  frameGuard.run('doors',animateDoors,dt);
  if(mode==='walk'){

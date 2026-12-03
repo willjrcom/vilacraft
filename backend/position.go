@@ -9,11 +9,29 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
+const reconnectGrace = 5 * time.Minute
+
+// Return a server-relative TTL; never trust a browser clock for the expiry.
+func resumeRemaining(at, now time.Time) int64 {
+	if at.IsZero() {
+		return 0
+	}
+	age := now.Sub(at)
+	if age < 0 {
+		age = 0
+	}
+	if age >= reconnectGrace {
+		return 0
+	}
+	return (reconnectGrace - age).Milliseconds()
+}
+
 type savedPosition struct {
-	X   float64 `json:"x"`
-	Y   float64 `json:"y"`
-	Z   float64 `json:"z"`
-	Yaw float64 `json:"yaw"`
+	X           float64 `json:"x"`
+	Y           float64 `json:"y"`
+	Z           float64 `json:"z"`
+	Yaw         float64 `json:"yaw"`
+	RemainingMS int64 `json:"remainingMs"`
 }
 
 func validPose(s pose) bool {
@@ -26,13 +44,15 @@ func validPose(s pose) bool {
 }
 func (a *app) loadPosition(ctx context.Context, p player) (*savedPosition, error) {
 	var s savedPosition
-	err := a.db.QueryRow(ctx, `SELECT x,y,z,yaw FROM player_positions WHERE player_id=$1 AND condo_id=$2`, p.ID, p.Condo).Scan(&s.X, &s.Y, &s.Z, &s.Yaw)
+	var at time.Time
+	err := a.db.QueryRow(ctx, `SELECT x,y,z,yaw,updated_at FROM player_positions WHERE player_id=$1 AND condo_id=$2`, p.ID, p.Condo).Scan(&s.X, &s.Y, &s.Z, &s.Yaw, &at)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
+	s.RemainingMS = resumeRemaining(at, time.Now())
 	return &s, nil
 }
 func (a *app) savePosition(p player, s pose, at time.Time) {

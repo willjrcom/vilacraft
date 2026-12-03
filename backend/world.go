@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"time"
 )
 
 type player struct {
@@ -264,10 +265,11 @@ type villageMember struct {
 	HasAvatar     bool   `json:"hasAvatar"`
 	AvatarVersion int64  `json:"avatarVersion"`
 	Outfit        outfit `json:"outfit"`
+	Position      *savedPosition `json:"position,omitempty"`
 }
 
 func (a *app) members(r *http.Request, p player) ([]villageMember, error) {
-	rows, err := a.db.Query(r.Context(), `SELECT u.id,u.username,u.display_name,u.color,u.avatar IS NOT NULL,u.avatar_version,u.outfit FROM players u JOIN memberships m ON m.player_id=u.id WHERE m.condo_id=$1 ORDER BY u.display_name,u.username`, p.Condo)
+	rows, err := a.db.Query(r.Context(), `SELECT u.id,u.username,u.display_name,u.color,u.avatar IS NOT NULL,u.avatar_version,u.outfit,COALESCE(pos.x,0),COALESCE(pos.y,0),COALESCE(pos.z,0),COALESCE(pos.yaw,0),COALESCE(pos.updated_at,'epoch'::timestamptz) FROM players u JOIN memberships m ON m.player_id=u.id LEFT JOIN player_positions pos ON pos.player_id=u.id AND pos.condo_id=m.condo_id WHERE m.condo_id=$1 ORDER BY u.display_name,u.username`, p.Condo)
 	if err != nil {
 		return nil, err
 	}
@@ -275,8 +277,14 @@ func (a *app) members(r *http.Request, p player) ([]villageMember, error) {
 	list := []villageMember{}
 	for rows.Next() {
 		var member villageMember
-		if err := rows.Scan(&member.ID, &member.Username, &member.Name, &member.Color, &member.HasAvatar, &member.AvatarVersion, &member.Outfit); err != nil {
+		var position savedPosition
+		var at time.Time
+		if err := rows.Scan(&member.ID, &member.Username, &member.Name, &member.Color, &member.HasAvatar, &member.AvatarVersion, &member.Outfit, &position.X, &position.Y, &position.Z, &position.Yaw, &at); err != nil {
 			return nil, err
+		}
+		position.RemainingMS = resumeRemaining(at, time.Now())
+		if position.RemainingMS > 0 {
+			member.Position = &position
 		}
 		list = append(list, member)
 	}

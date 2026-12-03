@@ -206,6 +206,12 @@ func (a *app) socket(w http.ResponseWriter, r *http.Request, p player) {
 			continue
 		}
 		if envelope.Type == "sleep" {
+			// Save immediately on returning to the menu, not only on socket close.
+			// Repeated sleep messages do not extend the last valid activity time.
+			if latestAt.After(lastSave) {
+				a.savePosition(p, latest, latestAt)
+				lastSave = latestAt
+			}
 			a.hub.setPlaying(peer, false)
 			continue
 		}

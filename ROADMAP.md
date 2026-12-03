@@ -63,3 +63,5 @@ Publicar somente quando Will autorizar expressamente o próximo push.
 - [x] Encaixe de paredes, portas e cercas sobre lajes/pisos elevados, com apoio integral e compensação da espessura nas bordas, inclusive acima de piscinas (1.1.43).
 - [x] Seleção múltipla pela mira, parede inteira ou área de piso conectada, com cor/acabamento em uma única operação e respeitando terreno, altura e permissões (1.1.43).
 - [x] Ripado com réguas de 45 × 65 mm e travessas discretas; construção em sequência para todos os itens do catálogo e seta de retorno à categoria (1.1.43).
+
+- [x] Reconexão por cinco minutos, retorno à casa após expiração e vistas 2D/3D centradas no próprio terreno (1.1.44).
