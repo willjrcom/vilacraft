@@ -244,14 +244,14 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 .profile-tabs{display:flex;gap:5px;padding:0 16px 10px;border-bottom:1px solid #34504f;flex:none}
 .profile-tabs button{flex:1;min-width:0;padding:8px 7px;font-size:13px;font-weight:700;border:1px solid transparent;min-height:40px;background:transparent;color:#bfcece;border-radius:10px}
 .profile-tabs button[aria-selected=true]{background:#cfe5d2;color:#18332b;border-color:#d4e9d9}
-.profile-tabs button:hover{border-color:#73968d}.profile-scroll{overflow:auto;overscroll-behavior:contain;padding:18px 20px 12px;min-height:0}
+.profile-tabs button:hover{border-color:#73968d}.profile-scroll{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:18px 20px 12px;min-height:0;max-height:calc(100dvh - 150px)}
 .profile-panel[hidden],.profile-scroll [hidden],#profileTabs[hidden],#logoutVillage[hidden]{display:none!important}
 .profile-panel h3{font-size:15px;margin:0 0 8px;color:#e8f0ee}.profile-panel p{color:#b7ccc8;font-size:12px;line-height:1.45;margin:5px 0 10px}
 .profile-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px;align-items:start}
 .profile-block{border:1px solid #3d595a;border-radius:14px;background:#1a353c;padding:14px;min-width:0}
 .profile-identity{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
 .profile-avatar{width:88px;height:88px;border-radius:50%;position:relative;background:#47695e;border:3px solid #a1c6b0;display:grid;place-items:center;overflow:hidden;font-size:28px;font-weight:800;color:#fff}
-.profile-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.profile-avatar-wrap{position:relative;flex:none}.profile-avatar-edit{position:absolute;right:0;bottom:0;z-index:2;width:25px;min-height:25px;padding:0;border-radius:50%;background:#14282fcc;border:1px solid #d7e8df9c;font-size:12px;line-height:1}.profile-avatar-menu{position:absolute;top:100%;left:0;z-index:20;display:grid;gap:4px;padding:5px;background:#203b40;border:1px solid #76918c;border-radius:9px;box-shadow:0 5px 18px #0008}.profile-avatar-menu[hidden]{display:none!important}.profile-avatar-menu button{min-height:32px;white-space:nowrap;font-size:12px;padding:5px 10px}.profile-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
 .profile-identity strong{font-size:18px;overflow-wrap:anywhere;max-width:100%}.profile-identity small{color:#aac0bc;font-size:12px}
 .profile-photo-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:5px}
 .profile-panel button:disabled{opacity:.44;cursor:not-allowed}.profile-photo-actions button,.profile-photo-actions label{min-height:34px;font-size:12px;padding:7px 9px}
@@ -288,7 +288,7 @@ body:has(#startMenu:not([hidden])) :is(#panel,#info,#villageBtn,#networkStatus,#
 .profile-list>div:last-child{border:0}.profile-list dt{font-size:12px;color:#a8c2bd}.profile-list dd{margin:0;font-size:13px;font-weight:650;display:flex;align-items:center;gap:7px;text-align:right;overflow-wrap:anywhere;min-width:0}
 #profileColorSwatch{display:inline-block;width:18px;height:18px;border:1px solid #9aacaa;border-radius:6px;flex:none}
 .profile-edit-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 8px}.profile-edit-heading h3{margin:0}.profile-edit-heading button{font-size:12px;min-height:32px}
-#profileEditor .profile-photo-actions{justify-content:flex-start}
+#profileEditor .profile-grid{grid-template-columns:1fr}
 @media(max-height:460px) and (orientation:landscape){#villageDialog{width:min(690px,calc(100vw - max(24px,env(safe-area-inset-left) + env(safe-area-inset-right) + 16px)));max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 16px))}.profile-overview{padding:2px 0 8px}.profile-overview .profile-avatar{width:48px;height:48px}.profile-list>div{padding:7px 2px}.profile-footer button{min-height:34px}.profile-edit-button{min-height:34px}}
 @media(max-width:380px){.profile-overview{gap:9px}.profile-overview .profile-avatar{width:50px;height:50px}.profile-edit-button{padding:6px 8px}}
 
@@ -297,8 +297,8 @@ body:has(#startMenu:not([hidden])) :is(#panel,#info,#villageBtn,#networkStatus,#
 .object-size-controls{display:flex;align-items:center;gap:10px}.object-size-controls input[type=range]{flex:1;min-width:0;accent-color:#bce5ce;height:30px;padding:0;border:0;background:transparent;touch-action:pan-x}
 .object-size-caption{display:flex;justify-content:space-between;margin:0 3px 6px;color:#a9bfbd;font-size:10px}
 @media(max-height:460px){#objectDetails{padding:11px 16px}#objectDetails h2{font-size:18px}#objectDetails .field{margin:6px 0}#objectDetails #finishSample{height:20px;margin:4px 0}#objectDetails #detailsApply{min-height:34px;padding:6px 10px}#objectDetails #detailError:empty{display:none}}
-#selfieBtn{display:none;position:fixed;z-index:10;right:calc(max(12px,env(safe-area-inset-right)) + 158px);top:calc(var(--catalog-top,68px) + 5px);width:37px;height:37px;min-height:37px;padding:7px;border-radius:11px;background:#1a343de8;border-color:#9dbdbb85}#selfieBtn svg{width:100%;height:100%}@media(pointer:coarse){#selfieBtn{right:calc(max(12px,env(safe-area-inset-right)) + 125px)}}body.playing #selfieBtn{display:block}body:has(#startMenu:not([hidden])) #selfieBtn,body.driving #selfieBtn,body:has(#placementHud:not([hidden])) #selfieBtn,body:has(#builder:not([hidden])) #selfieBtn{display:none}
-#selfieHud{position:fixed;inset:0;z-index:18;pointer-events:auto;touch-action:none;background:linear-gradient(180deg,#14282f66 0%,transparent 24%,transparent 75%,#14282f77 100%)}#selfieHud[hidden]{display:none}.selfie-header{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;color:white;font-weight:800;letter-spacing:.14em;font-size:12px}.selfie-header button{pointer-events:auto;width:38px;height:38px;padding:0;font-size:22px}.selfie-bottom{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:6px}.selfie-bottom p{font-size:11px;white-space:nowrap;color:white;text-shadow:0 1px 5px #000;margin:0}.selfie-bottom button{pointer-events:auto;width:57px;height:57px;min-height:57px;border-radius:50%;background:#edf8f2;border:3px solid #263e45;padding:5px;box-shadow:0 0 0 2px #fff8}.selfie-bottom button span{display:block;border:2px solid #6f9290;border-radius:50%;width:100%;height:100%}
+#selfieBtn{display:none;position:fixed;z-index:10;right:calc(max(12px,env(safe-area-inset-right)) + 158px);top:calc(var(--catalog-top,68px) + 5px);width:37px;height:37px;min-height:37px;padding:7px;border-radius:11px;background:#1a343de8;border-color:#9dbdbb85}#selfieBtn svg{width:100%;height:100%}@media(pointer:coarse){#selfieBtn{right:calc(max(12px,env(safe-area-inset-right)) + 125px)}}body.playing #selfieBtn{display:block}body:has(#startMenu:not([hidden])) #selfieBtn,body:has(#placementHud:not([hidden])) #selfieBtn,body:has(#builder:not([hidden])) #selfieBtn{display:none}
+#selfieHud{position:fixed;inset:0;z-index:18;pointer-events:auto;touch-action:none;background:linear-gradient(180deg,#14282f66 0%,transparent 24%,transparent 75%,#14282f77 100%)}#selfieHud[hidden]{display:none}.selfie-header{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;color:white;font-weight:800;letter-spacing:.14em;font-size:12px}.selfie-header button{pointer-events:auto;width:38px;height:38px;padding:0;font-size:22px}.selfie-bottom{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:6px}.selfie-bottom p{font-size:11px;white-space:nowrap;color:white;text-shadow:0 1px 5px #000;margin:0}.selfie-angles{display:flex;gap:6px}.selfie-bottom .selfie-angles button{width:auto;min-width:62px;height:32px;min-height:32px;border-radius:9px;background:#183039dc;border:1px solid #c1d8cf88;color:#fff;padding:4px 8px;font-size:12px;box-shadow:none}.selfie-bottom .selfie-angles button[aria-pressed=true]{background:#cfe5d2;color:#17352c}.selfie-bottom #selfieCapture{pointer-events:auto;width:57px;height:57px;min-height:57px;border-radius:50%;background:#edf8f2;border:3px solid #263e45;padding:5px;box-shadow:0 0 0 2px #fff8}.selfie-bottom button span{display:block;border:2px solid #6f9290;border-radius:50%;width:100%;height:100%}
 body.selfie-mode :is(#wardrobeAction,#panel,#villageBtn,#buildBtn,#networkStatus,#minimap,#move,#jump,#crouch,#run,#selfieBtn,#crosshair,#carryActions,#vehicleBtn,#rotateAction,#deleteAction,#vehicleBtn){display:none!important}
 #loginPortrait{text-align:center;padding:8px 0}#loginPortrait[hidden]{display:none}#loginPortrait strong{display:block;color:#e1f2e6;margin:5px 0 7px;font-size:17px}#loginPortrait p{margin:0 0 12px;font-size:12px}#portraitAction{width:100%;background:#cfe5d2;color:#19342c;border-color:#cfe5d2;font-weight:750}.portrait-phone{font-size:40px;color:#b5e0c6;line-height:1}
 body.login-landscape #accountForm{display:none!important}body.login-landscape #loginPortrait{display:block!important}
@@ -330,7 +330,7 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
 <div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint" style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><button id="startClaim" style="width:100%;margin-top:6px">Ver mapa de terrenos</button></div>
 <button id="appUpdate" hidden style="width:100%;margin-bottom:8px">Atualizar VilaCraft</button><button id="appRetry" hidden style="width:100%;margin-bottom:8px">Tentar novamente</button><button id="installApp" hidden style="width:100%;margin-bottom:8px">Instalar VilaCraft</button><button id="offlineStart" hidden style="width:100%;margin-bottom:9px">Jogar localmente</button>
 <div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startLogout">Sair <span aria-hidden="true">↗</span></button></div>
-<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.10</div>
+<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.11</div>
  </div>
 </section>
 <div id="panel" aria-label="Visualização do projeto">
@@ -439,7 +439,7 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
  <div class="profile-scroll" id="profileScroll">
  <section id="profilePanel" class="profile-panel" role="tabpanel" aria-labelledby="profileTab">
   <div class="profile-identity profile-overview">
-   <div class="profile-avatar"><span id="avatarInitial" aria-hidden="true">?</span><img id="avatarPreview" alt="Foto de perfil" hidden></div>
+   <div class="profile-avatar-wrap"><div class="profile-avatar"><span id="avatarInitial" aria-hidden="true">?</span><img id="avatarPreview" alt="Foto de perfil" hidden></div><button id="avatarMenuToggle" class="profile-avatar-edit" type="button" aria-label="Editar foto" aria-expanded="false">✎</button><div id="avatarMenu" class="profile-avatar-menu" hidden><button id="avatarChoose" type="button">Alterar foto</button><button id="avatarRemove" type="button">Remover foto</button></div></div>
    <div class="identity-text"><strong id="profileDisplayName">Jogador</strong><small id="profileUsername"></small></div>
    <button id="editProfile" type="button" class="profile-edit-button">✎ Editar perfil</button>
   </div>
@@ -451,14 +451,9 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
     <div><dt>Terreno</dt><dd id="profileViewPlot">—</dd></div><div><dt>Visual</dt><dd><button id="profileWardrobe" type="button">Personalizar personagem</button></dd></div>
    </dl>
   </div>
-  <div id="profileEditor" hidden>
+  <div id="profileEditor" hidden><input type="file" id="avatarFile" accept="image/jpeg,image/png,image/webp" hidden>
    <div class="profile-edit-heading"><h3>Editar perfil</h3><button type="button" id="cancelProfile">Cancelar</button></div>
    <div class="profile-grid">
-    <div class="profile-block">
-     <h3>Foto de perfil</h3>
-     <div class="profile-photo-actions"><label>Alterar foto<input type="file" id="avatarFile" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto de perfil"></label><button id="avatarRemove" disabled>Remover</button></div>
-     <p>Foto opcional, visível apenas na sua vila. Use uma imagem autorizada; crianças devem pedir autorização ao responsável.</p>
-    </div>
     <div class="profile-block">
      <form id="profileForm" novalidate>
       <label class="profile-field">Nome de exibição<input id="profileName" maxlength="24" autocomplete="off" placeholder="Seu apelido" aria-describedby="profileNameError"><span id="profileNameError" class="account-field-error" aria-live="polite" hidden></span></label>
@@ -501,7 +496,7 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
  <footer class="plot-foot"><div><strong id="plotSelection">Nenhum terreno selecionado</strong><p id="plotDetails">Toque em um terreno verde para escolher.</p></div><button id="plotVisit">Visitar vila</button><button id="confirmPlot" disabled>Confirmar terreno</button></footer>
 </dialog>
 <button id="selfieBtn" type="button" aria-label="Modo foto" title="Modo foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h4l2-2h4l2 2h4v14H4z"/><circle cx="12" cy="13" r="4"/></svg></button>
-<div id="selfieHud" hidden><div class="selfie-header"><span>MODO FOTO</span><button id="selfieClose" type="button" aria-label="Sair do modo foto">×</button></div><div class="selfie-bottom"><p id="selfieStatus" role="status">Sua selfie · salve a foto no aparelho</p><button id="selfieCapture" type="button" aria-label="Tirar selfie"><span></span></button></div></div>
+<div id="selfieHud" hidden><div class="selfie-header"><span>MODO FOTO</span><button id="selfieClose" type="button" aria-label="Sair do modo foto">×</button></div><div class="selfie-bottom"><div class="selfie-angles" role="group" aria-label="Posição da câmera"><button type="button" data-photo-angle="0" aria-pressed="true">Frente</button><button type="button" data-photo-angle="1" aria-pressed="false">Lateral</button><button type="button" data-photo-angle="2" aria-pressed="false">Atrás</button></div><p id="selfieStatus" role="status">Sua selfie · salve a foto no aparelho</p><button id="selfieCapture" type="button" aria-label="Tirar selfie"><span></span></button></div></div>
 <div id="crosshair" aria-hidden="true"></div>
 
 <div id="rotateNotice"><div class="rotate-card"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="12" y="17" width="28" height="47" rx="5"/><rect x="36" y="34" width="40" height="26" rx="5"/><path d="M51 12a19 19 0 0 1 18 17m-9-6 9 6 4-10"/></svg><h2>Gire o celular</h2><p>Use a tela deitada para caminhar e explorar a casa com mais espaço.</p><button id="rotateFull">Tela cheia e girar</button><p id="rotateHint" aria-live="polite">Se necessário, ative a rotação automática do aparelho.</p><button id="rotateBack">Voltar para 3D</button></div></div><div id="err">Carregando engine 3D…</div><script>
@@ -4133,7 +4128,7 @@ function renderProfileFields(force=false){
  if(!profileDirty||force){$('profileName').value=p.name;$('playerColor').value='#'+p.color.toString(16).padStart(6,'0')}
 }
 function setProfileEditing(edit){
- profileEditing=edit;profileDirty=false;avatarSelection++;avatarDraft=null;avatarRemoved=false;$('avatarFile').value='';$('profileNameError').hidden=true;
+ $('avatarMenu').hidden=true;$('avatarMenuToggle').setAttribute('aria-expanded','false');profileEditing=edit;profileDirty=false;avatarSelection++;avatarDraft=null;avatarRemoved=false;$('avatarFile').value='';$('profileNameError').hidden=true;
  $('profileReadout').hidden=edit;$('profileEditor').hidden=!edit;$('editProfile').hidden=edit;
  renderProfileFields(true);renderAvatarPreview();
 }
@@ -4155,13 +4150,15 @@ function renderAvatarPreview(){
  if(!preview.hidden){const src=avatarDraft?'data:image/jpeg;base64,'+avatarDraft:avatarURL(p.id,p.avatarVersion);if(preview.getAttribute('src')!==src)preview.src=src}else preview.removeAttribute('src');
  $('avatarRemove').disabled=avatarRemoved||(!avatarDraft&&!p?.hasAvatar);
 }
+$('avatarMenuToggle').onclick=()=>{const menu=$('avatarMenu');menu.hidden=!menu.hidden;$('avatarMenuToggle').setAttribute('aria-expanded',String(!menu.hidden))};
+$('avatarChoose').onclick=()=>{if(!profileEditing)setProfileEditing(true);$('avatarMenu').hidden=true;$('avatarMenuToggle').setAttribute('aria-expanded','false');$('avatarFile').click()};
 $('avatarPreview').onerror=()=>{$('avatarPreview').hidden=true};
 $('avatarFile').onchange=async()=>{
  const f=$('avatarFile').files[0];if(!f)return;const selection=++avatarSelection;
  try{if(f.size>10*1024*1024)throw new Error('Escolha uma imagem de até 10 MB.');const bitmap=await createImageBitmap(f);const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const ctx=canvas.getContext('2d');let side=Math.min(bitmap.width,bitmap.height),sx=(bitmap.width-side)/2,sy=(bitmap.height-side)/2,detected=false;try{if('FaceDetector' in window){const faces=await new FaceDetector({fastMode:true,maxDetectedFaces:1}).detect(bitmap);if(faces.length){const box=faces[0].boundingBox;side=Math.min(Math.max(box.width,box.height)*1.45,bitmap.width,bitmap.height);sx=Math.max(0,Math.min(bitmap.width-side,box.x+box.width/2-side/2));sy=Math.max(0,Math.min(bitmap.height-side,box.y+box.height/2-side/2));detected=true}}}catch{}ctx.drawImage(bitmap,sx,sy,side,side,0,0,128,128);bitmap.close();if(!profileEditing||selection!==avatarSelection)return;avatarDraft=canvas.toDataURL('image/jpeg',.84).split(',')[1];avatarRemoved=false;profileDirty=true;renderAvatarPreview();$('villageMessage').textContent=detected?'Rosto identificado. Confira a foto e salve o perfil.':'Recorte central aplicado. Confira a foto e salve o perfil.'}
  catch(e){$('villageMessage').textContent=e.message||'Imagem inválida.'}
 };
-$('avatarRemove').onclick=()=>{avatarSelection++;avatarDraft=null;avatarRemoved=true;profileDirty=true;$('avatarFile').value='';renderAvatarPreview()};
+$('avatarRemove').onclick=()=>{if(!profileEditing)setProfileEditing(true);$('avatarMenu').hidden=true;$('avatarMenuToggle').setAttribute('aria-expanded','false');avatarSelection++;avatarDraft=null;avatarRemoved=true;profileDirty=true;$('avatarFile').value='';renderAvatarPreview()};
 
 function renderVisitors(){const own=[...village.lots.values()].find(l=>l.owner===village.player?.id);$('visitMode').value=own?.visitMode||'open';$('visitMode').disabled=!own}
 $('visitMode').onchange=()=>villageAction(()=>village.visitor('', $('visitMode').value)).then(renderVisitors);
@@ -4281,26 +4278,27 @@ function updateRemoteFace(p,data){
  },undefined,()=>{});
 }
 const photoCamera=new T.PerspectiveCamera(48,1,.045,500);
-var selfie=null;
+var selfie=null;let selfieAngle=0;
 function disposeAvatar(avatar){const geometries=new Set(),materials=new Set();avatar.root.removeFromParent();avatar.root.traverse(o=>{if(o.geometry&&!geometries.has(o.geometry)){geometries.add(o.geometry);o.geometry.dispose()}if(o.material&&!materials.has(o.material)){materials.add(o.material);o.material.map?.dispose();o.material.dispose()}})}
 function closeSelfie(){
  if(!selfie)return;disposeAvatar(selfie);selfie=null;document.body.classList.remove('selfie-mode');$('selfieHud').hidden=true;keys={};resetJoystick();cameraPointer=null;drag=false;
 }
 function updateSelfieCamera(){
  if(!selfie)return;
- const foot=feetY+jumpY;selfie.root.position.set(cam.position.x,foot,cam.position.z);selfie.root.rotation.y=yaw;
- const front=new T.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),target=selfie.root.position.clone().add(new T.Vector3(0,1.37,0));
+ const foot=ride?(ride.model.g.position.y||0):feetY+jumpY;selfie.root.position.set(cam.position.x,foot,cam.position.z);selfie.root.rotation.y=yaw;
+ const turn=[0,Math.PI/2,Math.PI][selfieAngle],front=new T.Vector3(-Math.sin(yaw+turn),0,-Math.cos(yaw+turn)),target=selfie.root.position.clone().add(new T.Vector3(0,ride?1.1:1.37,0));
  // Keep the camera in front of the avatar, shortening the arm if a wall is close.
- let distance=1.65;for(let d=.38;d<=1.65;d+=.1){if(wallBlocked(target.x+front.x*d,target.z+front.z*d,target.y-.07,.14)){distance=Math.max(.34,d-.12);break}}
+ const maxDistance=ride?(ride.kind==='car'?4.8:3.2):2.3;let distance=maxDistance;for(let d=.38;d<=maxDistance;d+=.1){if(wallBlocked(target.x+front.x*d,target.z+front.z*d,target.y-.07,.14)){distance=Math.max(.34,d-.12);break}}
  photoCamera.position.copy(target).addScaledVector(front,distance);photoCamera.position.y+=.13;photoCamera.aspect=cam.aspect;photoCamera.updateProjectionMatrix();photoCamera.lookAt(target);
 }
 function openSelfie(){
- if(selfie||mode!=='walk'||ride||buildDraft||heldItem||heldPet)return;
+ if(selfie||mode!=='walk'||buildDraft||heldItem||heldPet)return;
  keys={};resetJoystick();cameraPointer=null;drag=false;touchRun=false;touchCrouch=false;
- const p=wardrobePlayer();const avatar=makePlayerAvatar(p);selfie=avatar;scene.add(avatar.root);
+ const p=wardrobePlayer();const avatar=makePlayerAvatar(p);selfie=avatar;selfieAngle=0;if(ride){ride.speed=0;avatar.body.position.set(0,ride.kind==='bike'?.27:.18,ride.kind==='bike'?.24:.15);avatar.body.scale.setScalar(ride.kind==='bike'?.88:.8);avatar.limbs.forEach((limb,i)=>limb.rotation.x=i%2?1.05:.85)}scene.add(avatar.root);document.querySelectorAll('[data-photo-angle]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.photoAngle==='0')));
  if(p.hasAvatar)new T.TextureLoader().load(avatarURL(p.id,p.avatarVersion),tex=>{if(selfie!==avatar){tex.dispose();return}tex.colorSpace=T.SRGBColorSpace;avatar.face.material.map=tex;avatar.face.material.needsUpdate=true;avatar.face.visible=true;avatar.nose.visible=false;avatar.eyes.forEach(e=>e.visible=false)},undefined,()=>{});
  document.body.classList.add('selfie-mode');$('selfieHud').hidden=false;$('selfieStatus').textContent='Sua selfie · salve a foto no aparelho';updateSelfieCamera();
 }
+document.querySelectorAll('[data-photo-angle]').forEach(b=>b.onclick=()=>{selfieAngle=Number(b.dataset.photoAngle);document.querySelectorAll('[data-photo-angle]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));updateSelfieCamera()});
 $('selfieBtn').onclick=openSelfie;$('selfieClose').onclick=closeSelfie;
 $('selfieCapture').onclick=()=>{
  if(!selfie)return;updateSelfieCamera();r.render(scene,photoCamera);
@@ -4461,8 +4459,8 @@ function updateRide(dt,paused){
  const hud=$('driveHud');$('vehicleBtn').hidden=!(ride||canRent())||paused;hud.hidden=!ride;if(!ride)return;
  const old=ride,input=paused?{brake:true}:{throttle:(keys.w?1:0)-(keys.s?1:0)-joystick.y,steer:(keys.d?1:0)-(keys.a?1:0)+joystick.x,brake:keys.space||performance.now()<(old.brakeUntil||0)};
  const next=vehicleStep(old,input,dt,(x,z)=>driveBlocked(x,z,old.kind));ride=next;
- cam.position.x=next.x;cam.position.z=next.z;yaw=next.yaw;pitch=-.13;cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0);feetY=jumpY=jumpV=0;grounded=true;cam.position.y=VEHICLES[next.kind].eye;
- next.model.g.position.set(next.x,0,next.z);next.model.g.rotation.y=next.yaw;
+ cam.position.x=next.x;cam.position.z=next.z;yaw=next.yaw;pitch=-.13;cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0);feetY=jumpY=jumpV=0;grounded=true;const ground=next.kind==='bike'&&!roadPoint(next.x,next.z,0)?.065:0;next.model.g.position.y=T.MathUtils.lerp(next.model.g.position.y,ground,Math.min(1,dt*8));cam.position.y=VEHICLES[next.kind].eye+next.model.g.position.y;
+ next.model.g.position.set(next.x,next.model.g.position.y,next.z);next.model.g.rotation.y=next.yaw;
  for(const w of next.model.wheels)w.rotation.x-=next.speed*dt/.34;
  hud.textContent=VEHICLES[next.kind].name+' · '+Math.round(Math.abs(next.speed)*3.6)+' km/h · V sair';
 }

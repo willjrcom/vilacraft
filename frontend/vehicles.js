@@ -12,7 +12,7 @@ export function vehicleFootprint(kind,x,z,yaw){
   const u=a*spec.width,v=b*spec.length;points.push({x:x+u*c+v*s,z:z-u*s+v*c})
  }return points;
 }
-export function canDriveAt(kind,x,z,yaw,blocked=()=>false){const p=vehicleFootprint(kind,x,z,yaw);return p.length>0&&p.every(q=>roadPoint(q.x,q.z,0)&&!blocked(q.x,q.z))}
+export function canDriveAt(kind,x,z,yaw,blocked=()=>false){const p=vehicleFootprint(kind,x,z,yaw);return p.length>0&&p.every(q=>roadPoint(q.x,q.z,kind==='bike'?-1.5:0)&&!blocked(q.x,q.z))}
 export function vehicleStep(state,input,dt,blocked=()=>false){
  const spec=VEHICLES[state.kind];if(!spec)return state;
  dt=Math.max(0,Math.min(.05,dt));

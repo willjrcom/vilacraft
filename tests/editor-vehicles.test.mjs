@@ -26,3 +26,11 @@ test('distance visibility uses plot edges and hysteresis',()=>{
  assert.equal(lotVisible(l,l.r+56,0,'low',true),true);
  assert.equal(lotVisible(l,l.r+56,0,'low',false),false);
 });
+test('bike can cross the curb onto the sidewalk but not ride through obstacles',()=>{
+ assert.ok(canDriveAt('bike',0,18.15,-Math.PI/2));
+ assert.equal(canDriveAt('car',0,18.15,-Math.PI/2),false);
+ assert.equal(canDriveAt('bike',0,18.15,-Math.PI/2,()=>true),false);
+ let bike={kind:'bike',x:0,z:18.9,yaw:0,speed:2};
+ for(let i=0;i<10;i++)bike=vehicleStep(bike,{throttle:1},.05);
+ assert.ok(bike.z<18.683);
+});
