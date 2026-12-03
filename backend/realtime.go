@@ -29,6 +29,8 @@ type hub struct {
 	mu      sync.Mutex
 	rooms   map[string]map[string]*peer
 	leaders map[string]string
+	pranks map[string][]prankEvent
+	prankSequence uint64
 }
 
 func (h *hub) broadcast(room string, data any, except string) {
@@ -66,6 +68,7 @@ func (h *hub) add(p *peer) {
 		old.c.Close()
 	}
 	room[p.p.ID] = p
+	h.prankSnapshotLocked(p, time.Now().UnixMilli())
 	if h.leaders == nil {
 		h.leaders = map[string]string{}
 	}
@@ -101,6 +104,7 @@ func (h *hub) remove(p *peer) {
 	if len(h.rooms[p.p.Condo]) == 0 {
 		delete(h.rooms, p.p.Condo)
 		delete(h.leaders, p.p.Condo)
+		delete(h.pranks, p.p.Condo)
 	} else if h.leaders[p.p.Condo] == p.p.ID {
 		ids := []string{}
 		for id := range h.rooms[p.p.Condo] {
@@ -160,7 +164,7 @@ func (a *app) socket(w http.ResponseWriter, r *http.Request, p player) {
 		}
 	}()
 	last := time.Time{}
-	var lastActors time.Time
+	var lastActors, lastPrank time.Time
 	var carryKey string
 	var carryAllowed bool
 	var carryChecked time.Time
@@ -182,6 +186,42 @@ func (a *app) socket(w http.ResponseWriter, r *http.Request, p player) {
 			Type string `json:"type"`
 		}
 		if json.Unmarshal(raw, &envelope) != nil {
+			continue
+		}
+		if envelope.Type == "prank" {
+			now := time.Now()
+			if latestAt.IsZero() || now.Sub(latestAt) > 3*time.Second || now.Sub(lastPrank) < 115*time.Millisecond || latest.Vehicle != "" {
+				continue
+			}
+			lastPrank = now
+			var message struct {
+				Action prankRequest `json:"action"`
+			}
+			if json.Unmarshal(raw, &message) != nil {
+				continue
+			}
+			if now.Sub(policyChecked) > time.Second {
+				var policyErr error
+				restricted, policyErr = a.restrictedLots(r.Context(), p)
+				if policyErr != nil {
+					continue
+				}
+				policyChecked = now
+			}
+			if forbiddenPosition(restricted, latest.X, latest.Z) {
+				continue
+			}
+			var own *box
+			if message.Action.Kind == "cleanlot" {
+				var id string
+				if a.db.QueryRow(r.Context(), `SELECT lot_id FROM lots WHERE condo_id=$1 AND owner_id=$2`, p.Condo, p.ID).Scan(&id) != nil {
+					continue
+				}
+				if b, ok := lotBounds(id); ok {
+					own = &b
+				}
+			}
+			a.hub.applyPrank(peer, message.Action, latest, own, restricted, now)
 			continue
 		}
 		if envelope.Type == "actors" {

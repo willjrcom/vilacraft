@@ -1,7 +1,7 @@
 /* Same-origin client. A session is kept only in the HttpOnly cookie. */
 export class VillageClient {
-  constructor(onWorld, onPose, onLeave, onStatus, onPresence = () => {}, onActors = () => {}) {
-    Object.assign(this, {onWorld, onPose, onLeave, onStatus, onPresence, onActors});
+  constructor(onWorld, onPose, onLeave, onStatus, onPresence = () => {}, onActors = () => {}, onPrank = () => {}) {
+    Object.assign(this, {onWorld, onPose, onLeave, onStatus, onPresence, onActors, onPrank});
     this.player = null;
     this.lots = new Map();
     this.pending = Promise.resolve();
@@ -127,12 +127,14 @@ export class VillageClient {
     this.socket = socket;
     socket.onopen = () => { this.onStatus('Conectado'); this.onWorld(null); };
     socket.onmessage = event => {
+      if (this.socket !== socket) return;
       let data; try {data = JSON.parse(event.data);} catch {return;}
       if (data.type === 'presence') {this.leader = data.leader; this.onPresence(data.players);}
       if (data.type === 'actors' && data.leader === this.leader) this.onActors(data.actors);
       if (data.type === 'pose') this.onPose(data);
       if (data.type === 'leave') this.onLeave(data.id);
       if (data.type === 'world') this.onWorld(null);
+      if (['prank','prank-state','prank-remove','prank-trigger'].includes(data.type)) this.onPrank(data);
     };
     socket.onclose = event => {
       if (this.socket !== socket) return;
@@ -146,6 +148,11 @@ export class VillageClient {
   send(pose) {
     if (this.socket?.readyState === WebSocket.OPEN && this.socket.bufferedAmount < 8192)
       this.socket.send(JSON.stringify(pose));
+  }
+  sendPrank(action) {
+    if (this.socket?.readyState !== WebSocket.OPEN || this.socket.bufferedAmount >= 8192) return false;
+    this.socket.send(JSON.stringify({type:"prank",action}));
+    return true;
   }
   sendActors(actors) {
     if (this.socket?.readyState === WebSocket.OPEN && this.socket.bufferedAmount < 8192 && actors.length) this.socket.send(JSON.stringify({type: "actors", actors}));

@@ -427,6 +427,33 @@ func TestSharedWorldIntegration(t *testing.T) {
 	if msg["carry"] != nil {
 		t.Fatal("unauthorized carry was relayed")
 	}
+	// Bob may prank Alice's visitable lot even though Bob cannot edit/carry
+	// Alice's furniture. The owner sees the mark without a lot revision.
+	if err := wb.WriteJSON(map[string]any{"type": "prank", "action": prankRequest{Kind: "spray", X: 1, Y: 1, NX: 1, Surface: true, Color: 0xff00ff}}); err != nil {
+		t.Fatal(err)
+	}
+	wa.SetReadDeadline(time.Now().Add(5 * time.Second))
+	for {
+		msg = nil
+		if err := wa.ReadJSON(&msg); err != nil { t.Fatal(err) }
+		if msg["type"] == "prank" {
+			e := msg["event"].(map[string]any)
+			if e["kind"] != "spray" || e["actor"] == a1["id"] || e["color"] != float64(0xff00ff) {
+				t.Fatalf("unexpected visitor prank: %v", msg)
+			}
+			break
+		}
+	}
+	if revision := findLot(alice, "N3")["revision"]; revision != float64(2) {
+		t.Fatalf("prank changed persistent lot revision: %v", revision)
+	}
+	time.Sleep(150 * time.Millisecond)
+	if err := wb.WriteJSON(map[string]any{"type": "prank", "action": prankRequest{Kind: "clean", X: 1, Y: 1, NX: 1, Surface: true}}); err != nil { t.Fatal(err) }
+	for {
+		msg = nil
+		if err := wa.ReadJSON(&msg); err != nil { t.Fatal(err) }
+		if msg["type"] == "prank-remove" { break }
+	}
 	// Simulate an upgrade from the old twenty-lot schema without touching occupied lots.
 	if _, err := db.Exec(ctx, `DELETE FROM lots WHERE condo_id=$1 AND left(lot_id,1) IN ('A','B')`, a1["condo"]); err != nil {
 		t.Fatal(err)
