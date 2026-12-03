@@ -12,5 +12,9 @@ test('modular character meshes bind to one rig and swap clothing',async()=>{
  const arm=avatar.model.getObjectByName('CharacterArmature');
  for(const [name,visible] of [['Casual_Body',true],['Beach_Legs',true],['Casual2_Body',false],['Casual2_Legs',false]])assert.ok(arm.children.some(n=>n.name===name&&n.visible===visible),name);
  for(const [shirt,pants,shoes,hair] of [['tank','formal','formal','styled'],['formal','punk','boots','ponytail'],['punk','work','summer','punk']]){avatar.appearance({...opts,shirt,pants,shoes,hair},0x337755);assert.ok(arm.children.some(n=>n.name.endsWith('_Body')&&n.visible));assert.ok(arm.children.some(n=>n.name.endsWith('_Legs')&&n.visible));assert.ok(arm.children.some(n=>n.name.endsWith('_Feet')&&n.visible));assert.ok(arm.children.some(n=>n.name.endsWith('_Head')&&n.visible))}
+ avatar.play('Idle');avatar.update(0);
+ const armBone=avatar.model.getObjectByName('UpperArmR');const neutral=armBone.quaternion.clone();
+ for(const pose of [4,5,6]){avatar.update(0);avatar.pose(pose);assert.ok(1-Math.abs(armBone.quaternion.dot(neutral))>.001,`pose ${pose} must move the arm`);const once=armBone.quaternion.clone();avatar.update(0);avatar.pose(pose);assert.ok(1-Math.abs(armBone.quaternion.dot(once))<1e-8,`pose ${pose} must not accumulate`)}
+ avatar.update(0);assert.ok(1-Math.abs(armBone.quaternion.dot(neutral))<1e-8,'natural restores the arm');
  avatar.play('Walk');avatar.update(.1);
 });

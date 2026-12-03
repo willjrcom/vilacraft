@@ -215,7 +215,7 @@ func (a *app) socket(w http.ResponseWriter, r *http.Request, p player) {
   var err error;restricted,err=a.restrictedLots(r.Context(),p);if err!=nil{continue};policyChecked=time.Now()
  }
  if forbiddenPosition(restricted,s.X,s.Z){continue}
- if s.Photo < 0 || s.Photo > 3 {
+ if s.Photo < 0 || s.Photo > 6 {
 			s.Photo = 0
 		}
 		if !validVehiclePose(s) {

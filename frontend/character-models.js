@@ -38,6 +38,16 @@ export function composeCharacter(models){
   for(const key of active){const [name,slot]=key.split(':');ensurePart(name,slot)}
   for(const [key,part] of Object.entries(slots))if(part){part.visible=active.has(key);if(part.visible)part.traverse(mesh=>{if(!mesh.isMesh)return;for(const mat of (Array.isArray(mesh.material)?mesh.material:[mesh.material])){if(!mat?.color)continue;const name=mat.name||'';if(key.endsWith(':Body')&&!/skin|eye|hair/i.test(name))mat.color.setHex(shirtColor);if(key.endsWith(':Legs')&&!/skin|eye|hair/i.test(name))mat.color.setHex(o.pantsColor);if(key.endsWith(':Head')&&(/hair/i.test(name)||head==='femaleWorker'&&/^(DarkBrown|Brown)$/.test(name)||head==='femaleFormal'&&name==='Brown'||head==='malePunk'&&/^Red/.test(name))){mat.visible=o.hair!=='bald';mat.color.setHex(o.hairColor)}}})}
  }
- function pose(id){if(id!==3)return;const left=bones.get('UpperArm.L'),right=bones.get('UpperArm.R');if(left)left.rotation.z+=1.8;if(right)right.rotation.z-=1.8}
- play('Idle');mixer.update(0);return {model,head:bones.get('Head'),appearance,play,pose,update:dt=>mixer.update(dt)};
+ // Reset pose bones before evaluating animation so offsets never accumulate.
+ const poseBones=[...bones].filter(([name])=>/^(UpperArm|LowerArm|Wrist|Index[1-4]|Middle[1-4]|Thumb[1-3])\.?[LR]$/.test(name));
+ const rest=new Map(poseBones.map(([name,bone])=>[name,bone.quaternion.clone()]));
+ function update(dt){for(const [name,bone] of poseBones)bone.quaternion.copy(rest.get(name));mixer.update(dt)}
+ function turn(name,x=0,y=0,z=0){const b=bones.get(name)||bones.get(name.replace('.', ''));if(!b)return;b.rotateX(x);b.rotateY(y);b.rotateZ(z)}
+ function pose(id){
+  if(id===3){turn('UpperArm.L',0,0,1.8);turn('UpperArm.R',0,0,-1.8)}
+  if(id===4){turn('UpperArm.L',0,0,1.25);turn('UpperArm.R',0,0,-1.25);turn('LowerArm.L',0,0,1.1);turn('LowerArm.R',0,0,-1.1)}
+  if(id===5){turn('UpperArm.R',0,0,-1.65);turn('LowerArm.R',0,0,-.8);turn('Wrist.R',0,.3,0);turn('Thumb1.R',0,0,.8);turn('Index1.R',0,0,-.18);turn('Middle1.R',0,0,.18)}
+  if(id===6){turn('UpperArm.L',0,0,1.05);turn('UpperArm.R',0,0,-1.05);turn('LowerArm.L',0,0,-1.3);turn('LowerArm.R',0,0,1.3);turn('Wrist.L',0,.45,0);turn('Wrist.R',0,-.45,0);turn('Thumb1.L',0,0,.6);turn('Thumb1.R',0,0,-.6)}
+ }
+ play('Idle');update(0);return {model,head:bones.get('Head'),appearance,play,pose,update};
 }

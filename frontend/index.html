@@ -345,6 +345,15 @@ body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#
 #perspectiveChoices button{flex:1;min-width:0;padding:8px;font-size:13px}
 #perspectiveChoices button[aria-pressed=true]{background:#cfe5d2;color:#19342c;border-color:#cfe5d2;font-weight:700}
 
+
+.selfie-controls{position:relative;display:flex;justify-content:center;align-items:center;width:57px}
+#selfiePosesToggle{position:absolute;left:calc(100% + 18px);width:auto;min-height:38px;padding:6px 12px;white-space:nowrap;background:#183039e8;border:1px solid #c1d8cf88;color:#fff;border-radius:10px}
+.selfie-pose-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:min(320px,85vw);padding:7px;background:#183039ef;border:1px solid #c1d8cf88;border-radius:12px}
+.selfie-pose-menu[hidden]{display:none}
+.selfie-pose-menu button{min-height:34px;padding:5px;font-size:12px;background:#25434a;color:#fff}
+.selfie-pose-menu button[aria-pressed=true]{background:#cfe5d2;color:#17352c}
+@media(max-height:380px){.selfie-pose-menu{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px}.selfie-pose-menu button{min-height:28px;padding:3px;font-size:11px}.selfie-bottom{gap:3px}}
+
 </style>
 <div id="view"></div>
 <section id="startMenu" aria-label="Menu inicial">
@@ -359,7 +368,7 @@ body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#
 <div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint" style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><button id="startClaim" style="width:100%;margin-top:6px">Ver mapa de terrenos</button></div>
 <button id="appUpdate" hidden style="width:100%;margin-bottom:8px">Atualizar VilaCraft</button><button id="appRetry" hidden style="width:100%;margin-bottom:8px">Tentar novamente</button><button id="installApp" hidden style="width:100%;margin-bottom:8px">Instalar VilaCraft</button><button id="offlineStart" hidden style="width:100%;margin-bottom:9px">Jogar localmente</button>
 <div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startLogout">Sair <span aria-hidden="true">↗</span></button></div>
-<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.17</div>
+<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.18</div>
  </div>
 </section>
 <div id="panel" aria-label="Visualização do projeto">
@@ -526,7 +535,7 @@ body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#
  <footer class="plot-foot"><div><strong id="plotSelection">Nenhum terreno selecionado</strong><p id="plotDetails">Toque em um terreno verde para escolher.</p></div><button id="plotVisit">Visitar vila</button><button id="confirmPlot" disabled>Confirmar terreno</button></footer>
 </dialog>
 <button id="selfieBtn" type="button" aria-label="Modo foto" title="Modo foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h4l2-2h4l2 2h4v14H4z"/><circle cx="12" cy="13" r="4"/></svg></button>
-<div id="selfieHud" hidden><div class="selfie-header"><span>MODO FOTO</span><button id="selfieClose" type="button" aria-label="Sair do modo foto">×</button></div><div class="selfie-bottom"><label class="selfie-pose">Pose <select id="selfiePose" aria-label="Escolher pose"><option value="1">Natural</option><option value="2">Acenar</option><option value="3">Braços para cima</option></select></label><p id="selfieStatus" role="status">Sua selfie · salve a foto no aparelho</p><button id="selfieCapture" type="button" aria-label="Tirar selfie"><span></span></button></div></div>
+<div id="selfieHud" hidden><div class="selfie-header"><span>MODO FOTO</span><button id="selfieClose" type="button" aria-label="Sair do modo foto">×</button></div><div class="selfie-bottom"><div id="selfiePoses" class="selfie-pose-menu" hidden aria-label="Escolher pose"><button type="button" data-pose="1" aria-pressed="true">Natural</button><button type="button" data-pose="2" aria-pressed="false">Acenar</button><button type="button" data-pose="3" aria-pressed="false">Comemorar</button><button type="button" data-pose="4" aria-pressed="false">Força 💪</button><button type="button" data-pose="5" aria-pressed="false">Paz ✌</button><button type="button" data-pose="6" aria-pressed="false">Coração ♡</button></div><p id="selfieStatus" role="status">Arraste para girar a câmera</p><div class="selfie-controls"><button id="selfieCapture" type="button" aria-label="Tirar selfie"><span></span></button><button id="selfiePosesToggle" type="button" aria-expanded="false" aria-controls="selfiePoses">Poses</button></div></div></div>
 <div id="crosshair" aria-hidden="true"></div>
 
 <div id="err">Carregando engine 3D…</div><script>
@@ -4386,7 +4395,7 @@ function createRemote(data){
  const label=playerLabel(data.name);root.add(label);root.position.set(data.x,data.y,data.z);root.rotation.y=data.yaw;
  const remote={...avatar,label,target:new T.Vector3(data.x,data.y,data.z),yaw:data.yaw,seen:performance.now(),name:data.name,moving:false};remotePlayers.set(data.id,remote);refreshOnlinePlayers();return remote;
 }
-function receivePose(data){const p=remotePlayers.get(data.id)||createRemote(data);if(p.name!==data.name){p.label.removeFromParent();p.label.material.map?.dispose();p.label.material.dispose();p.label=playerLabel(data.name);p.root.add(p.label);p.name=data.name}p.target.set(data.x,data.y,data.z);p.yaw=data.yaw;p.seen=performance.now();p.moving=data.moving;p.running=data.running;p.photo=Number.isInteger(data.photo)&&data.photo>=1&&data.photo<=3?data.photo:0;p.carry=data.carry||null;p.color.color.setHex(data.color);syncRemoteVehicle(p,data.vehicle);updateRemoteFace(p,data)}
+function receivePose(data){const p=remotePlayers.get(data.id)||createRemote(data);if(p.name!==data.name){p.label.removeFromParent();p.label.material.map?.dispose();p.label.material.dispose();p.label=playerLabel(data.name);p.root.add(p.label);p.name=data.name}p.target.set(data.x,data.y,data.z);p.yaw=data.yaw;p.seen=performance.now();p.moving=data.moving;p.running=data.running;p.photo=Number.isInteger(data.photo)&&data.photo>=1&&data.photo<=6?data.photo:0;p.carry=data.carry||null;p.color.color.setHex(data.color);syncRemoteVehicle(p,data.vehicle);updateRemoteFace(p,data)}
 function updateRemoteFace(p,data){
  const version=data.avatarVersion||0;if(p.avatarVersion===version)return;p.avatarVersion=version;
  p.face.material.map?.dispose();p.face.material.map=null;p.face.visible=false;p.nose.visible=true;p.eyes.forEach(e=>e.visible=true);
@@ -4399,9 +4408,10 @@ function updateRemoteFace(p,data){
 const photoCamera=new T.PerspectiveCamera(48,1,.045,500);
 var selfie=null;let selfieAngle=0,selfieElevation=.08,selfiePointer=null,selfiePose=1;
 const photoRadius=4,photoArea=new T.Mesh(new T.RingGeometry(photoRadius-.08,photoRadius,64),new T.MeshBasicMaterial({color:0x52e59a,transparent:true,opacity:.8,depthWrite:false,side:T.DoubleSide}));photoArea.rotation.x=-Math.PI/2;photoArea.visible=false;scene.add(photoArea);
-function poseAvatar(avatar,pose){for(const limb of avatar.limbs){limb.rotation.x=0;limb.rotation.z=0}if(pose===2){avatar.limbs[1].rotation.z=-2.3;avatar.limbs[3].rotation.z=.18}else if(pose===3){avatar.limbs[1].rotation.z=-2.4;avatar.limbs[3].rotation.z=2.4}}
+function poseAvatar(avatar,pose){for(const limb of avatar.limbs){limb.rotation.x=0;limb.rotation.z=0}if(pose===2){avatar.limbs[1].rotation.z=-2.3;avatar.limbs[3].rotation.z=.18}else if(pose===3||pose===4||pose===6){avatar.limbs[1].rotation.z=-2.0;avatar.limbs[3].rotation.z=2.0}else if(pose===5){avatar.limbs[1].rotation.z=-2.1}}
 function photoGroupAt(x,z,exclude=null){if(selfie&&Math.hypot(x-cam.position.x,z-cam.position.z)<=photoRadius)return selfiePose;for(const [id,p] of remotePlayers)if(id!==exclude&&p.photo&&Math.abs((feetY+jumpY)-p.root.position.y)<2.5&&Math.hypot(x-p.root.position.x,z-p.root.position.z)<=photoRadius)return p.photo;return 0}
-$('selfiePose').onchange=()=>{selfiePose=Number($('selfiePose').value)||1;if(selfie&&!ride)poseAvatar(selfie,selfiePose)};
+$('selfiePosesToggle').onclick=()=>{const menu=$('selfiePoses');menu.hidden=!menu.hidden;$('selfiePosesToggle').setAttribute('aria-expanded',String(!menu.hidden))};
+document.querySelectorAll('#selfiePoses [data-pose]').forEach(button=>button.onclick=()=>{selfiePose=Number(button.dataset.pose);document.querySelectorAll('#selfiePoses [data-pose]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));$('selfiePoses').hidden=true;$('selfiePosesToggle').setAttribute('aria-expanded','false');if(selfie&&!ride)poseAvatar(selfie,selfiePose)});
 function disposeAvatar(avatar){avatar.alive=false;const geometries=new Set(),materials=new Set();avatar.root.removeFromParent();avatar.root.traverse(o=>{if(o.geometry&&!geometries.has(o.geometry)){geometries.add(o.geometry);o.geometry.dispose()}if(o.material&&!materials.has(o.material)){materials.add(o.material);o.material.map?.dispose();o.material.dispose()}})}
 function closeSelfie(){
  if(!selfie)return;disposeAvatar(selfie);selfie=null;photoArea.visible=false;document.body.classList.remove('selfie-mode');$('selfieHud').hidden=true;keys={};resetJoystick();cameraPointer=null;drag=false;
@@ -4417,7 +4427,7 @@ function updateSelfieCamera(){
 function openSelfie(){
  if(selfie||mode!=='walk'||buildDraft||heldItem||heldPet)return;
  keys={};resetJoystick();cameraPointer=null;drag=false;touchRun=false;touchCrouch=false;
- const p=wardrobePlayer();const avatar=makePlayerAvatar(p);selfie=avatar;selfieAngle=0;selfieElevation=.08;selfiePose=1;$('selfiePose').value='1';if(ride){ride.speed=0;avatar.body.position.set(0,ride.kind==='bike'?.27:.18,ride.kind==='bike'?.24:.15);avatar.body.scale.setScalar(ride.kind==='bike'?.88:.8);avatar.limbs.forEach((limb,i)=>limb.rotation.x=i%2?1.05:.85)}scene.add(avatar.root);if(!ride)poseAvatar(avatar,selfiePose);
+ const p=wardrobePlayer();const avatar=makePlayerAvatar(p);selfie=avatar;selfieAngle=0;selfieElevation=.08;selfiePose=1;$('selfiePoses').hidden=true;$('selfiePosesToggle').setAttribute('aria-expanded','false');document.querySelectorAll('#selfiePoses [data-pose]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pose==='1')));if(ride){ride.speed=0;avatar.body.position.set(0,ride.kind==='bike'?.27:.18,ride.kind==='bike'?.24:.15);avatar.body.scale.setScalar(ride.kind==='bike'?.88:.8);avatar.limbs.forEach((limb,i)=>limb.rotation.x=i%2?1.05:.85)}scene.add(avatar.root);if(!ride)poseAvatar(avatar,selfiePose);
  if(p.hasAvatar)new T.TextureLoader().load(avatarURL(p.id,p.avatarVersion),tex=>{if(selfie!==avatar){tex.dispose();return}setAvatarFace(avatar,tex,()=>selfie===avatar)},undefined,()=>{});
  document.body.classList.add('selfie-mode');$('selfieHud').hidden=false;$('selfieStatus').textContent='Arraste para girar a câmera';updateSelfieCamera();
 }

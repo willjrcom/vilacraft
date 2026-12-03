@@ -17,6 +17,6 @@ test('group photo sends a bounded pose and preview accepts vertical gestures',()
  const server=readFileSync(new URL('../backend/realtime.go',import.meta.url),'utf8');
  assert.match(html,/#villaPreview\{touch-action:pan-y!important/);
  assert.match(html,/photo:selfie\?selfiePose:0/);
- assert.match(server,/s\.Photo < 0 \|\| s\.Photo > 3/);
+ assert.match(server,/s\.Photo < 0 \|\| s\.Photo > 6/);
  assert.match(server,/"photo": s\.Photo/);
 });
