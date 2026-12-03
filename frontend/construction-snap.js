@@ -52,8 +52,11 @@ export function chooseWallSnap(d,neighbors,isValid,radius=1.2){
  return null;
 }
 
-// The grid is logical: a whole run is still rendered as one object.
-export const BUILD_UNIT=.25;
+// All structural runs use one-metre grid cells; existing records retain their dimensions.
+export const BUILD_UNIT=1;
+export const MIN_LEGACY_GAP=.15;
+export const WALL_HEIGHT=2.65, WALL_THICKNESS=.18;
+export const FLOOR_CLEARANCE=.035;
 const EPS=1e-6;
 export function modularWidth(width){return Math.max(BUILD_UNIT,Math.min(12,Math.round(width/BUILD_UNIT)*BUILD_UNIT))}
 export const FENCE_UNIT=1;
@@ -62,59 +65,82 @@ export const modularTypes=new Set(['wall','shortwall','brickwall','lowwall','gla
 export const openingTypes=new Set(['door','doorwood','doorwhite','doordark','doorglass','doordouble','doorfrench','doorbarn','sliding','window','widewindow','gatewood','gatemetal','doorsaloon','gatedouble','gatehousemetal','gatehousewood']);
 export const linearTypes=new Set([...modularTypes,...fenceTypes,...openingTypes,'column']);
 export const roofTypes=new Set(['cover','gable','shedroof','roofmetal','glassroof','roofpergola']);
+export const floorTypes=new Set(['floor','woodfloor','tilefloor','stonefloor','grassfloor','deck','path']);
+export const rectangularTypes=new Set([...roofTypes,...floorTypes,'raisedfloor']);
+export const gridTypes=new Set([...linearTypes,...rectangularTypes,'buildstairs']);
+export const gridOrigin=lot=>({x:(lot.l+lot.r)/2,z:(lot.t+lot.b)/2});
 const axis=a=>({x:Math.cos(a),z:-Math.sin(a)});
 const dot=(a,b)=>a.x*b.x+a.z*b.z;
 const add=(p,u,t)=>({x:p.x+u.x*t,z:p.z+u.z*t});
 const quarter=a=>Math.round(a/(Math.PI/2))*Math.PI/2;
 const angleDistance=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
 function facing(a,reference){return angleDistance(a,reference)<=angleDistance(a+Math.PI,reference)?a:a+Math.PI}
-export function modularPosition(d){
- const u=axis(d.angle),v=axis(d.angle-Math.PI/2);
- const along=Math.round((dot(d,u)-d.w/2)/BUILD_UNIT)*BUILD_UNIT+d.w/2;
- const across=Math.round(dot(d,v)/BUILD_UNIT)*BUILD_UNIT;
- return {...d,x:u.x*along+v.x*across,z:u.z*along+v.z*across};
+export function modularPosition(d,origin={x:0,z:0}){
+ const u=axis(d.angle),v=axis(d.angle-Math.PI/2),local={x:d.x-origin.x,z:d.z-origin.z};
+ const along=Math.round((dot(local,u)-d.w/2)/BUILD_UNIT)*BUILD_UNIT+d.w/2;
+ const offset=rectangularTypes.has(d.type)||d.type==='buildstairs'||d.type==='column'?d.d/2:0;
+ const across=Math.round((dot(local,v)-offset)/BUILD_UNIT)*BUILD_UNIT+offset;
+ return {...d,x:origin.x+u.x*along+v.x*across,z:origin.z+u.z*along+v.z*across};
 }
 
+// Fixed architectural walls expose their true geometry rather than the
+// inflated walking clearance radius. Their inside faces are valid anchors.
+export function solidWallRecord(s){
+ const dx=s.x2-s.x1,dz=s.z2-s.z1,w=Math.hypot(dx,dz);
+ if(w<.28||Math.min(Math.abs(dx),Math.abs(dz))>.005)return null;
+ return {type:'wall',boundary:true,x:(s.x1+s.x2)/2,z:(s.z1+s.z2)/2,y:s.y,w,d:s.thickness??.20,h:s.height||2.65,angle:quarter(-Math.atan2(dz,dx))};
+}
 // Evaluate all three outgoing directions at each endpoint. The turn is an
 // output of the candidate, not a prerequisite for connecting it.
 export function chooseStructuralSnap(d,neighbors,isValid,{radius=1.2,autoRotate=true,autoFit=false}={}){
  const candidates=[],seen=new Set();
- const push=(p,angle,w=d.w,fit=false)=>{
-  const candidate={...d,...p,w,angle};
-  const dist=Math.hypot(p.x-d.x,p.z-d.z);
+ const push=(p,angle,w=d.w,fit=false,y=d.y)=>{
+  const candidate={...d,...p,w,angle,y},dist=Math.hypot(p.x-d.x,p.z-d.z);
   if(dist>radius)return;
-  const key=[p.x,p.z,w,Math.sin(angle),Math.cos(angle)].map(v=>v.toFixed(5)).join(',');
+  const key=[p.x,p.z,w,y,Math.sin(angle),Math.cos(angle)].map(v=>v.toFixed(5)).join(',');
   if(seen.has(key))return;seen.add(key);
-  candidates.push({candidate,score:dist+(angleDistance(angle,d.angle)>.01?.035:0)-(fit?.20:0),fit});
+  candidates.push({candidate,score:dist+(angleDistance(angle,d.angle)>.01?.035:0)-(fit?.24:0),fit});
  };
  for(const n of neighbors){
   const a=quarter(n.angle),u=axis(a),v=axis(a-Math.PI/2);
-  if(Math.hypot(n.x-d.x,n.z-d.z)>radius+n.w/2+Math.max(d.w,autoFit?12:0)/2+d.d)continue;
+  if(Math.hypot(n.x-d.x,n.z-d.z)>radius+n.w/2+d.w+1)continue;
   const parallel=autoRotate?facing(a,d.angle):d.angle,perpendicular=autoRotate?facing(a+Math.PI/2,d.angle):d.angle;
   for(const sign of [-1,1]){
    const end=add(n,u,sign*n.w/2);
-   if(Math.abs(Math.sin(parallel-a))<.01)push(add(end,u,sign*d.w/2),parallel);
-   if(Math.abs(Math.cos(perpendicular-a))<.01){
-    // Align the outside faces at a corner; the two pieces share an edge
-    // instead of overlapping or only touching at a mathematical point.
-    for(const side of [-1,1]){
-     const corner=add(end,u,-sign*d.d/2);
-     push(add(corner,v,side*(n.d+d.w)/2),perpendicular);
+   if(Math.abs(Math.sin(parallel-a))<.01)push(add(end,u,sign*d.w/2),parallel,d.w,false,n.boundary?d.y:n.y??d.y);
+   if(Math.abs(Math.cos(perpendicular-a))<.01&&!n.boundary){
+    // Shared centreline endpoints keep every corner on the same 1m grid.
+    for(const side of [-1,1])push(add(end,v,side*d.w/2),perpendicular,d.w,false,n.y??d.y);
+   }
+   if(autoFit&&Math.abs(Math.sin(parallel-a))<.01&&!n.boundary){
+    for(const other of neighbors){
+     if(other===n)continue;
+     const delta={x:other.x-end.x,z:other.z-end.z};
+     const same=Math.abs(Math.sin(other.angle-a))<.01;
+     if(same?Math.abs(dot(delta,v))>.025:Math.abs(dot(delta,v))>other.w/2+.025)continue;
+     // An end can terminate against another end or the exact near face of
+     // a perpendicular wall, including the fixed perimeter of a lot.
+     const tangent=dot(delta,v);
+     const centerContact=!same&&!other.boundary&&(Math.abs(Math.abs(tangent)-other.w/2)<.005||!openingTypes.has(other.type)&&Math.abs((tangent+other.w/2)-Math.round(tangent+other.w/2))<.005);
+     const gap=sign*dot(delta,u)-(same?other.w/2:centerContact?0:other.d/2);
+     if(gap<MIN_LEGACY_GAP-EPS||gap>Math.min(12,d.w)+EPS)continue;
+     if(autoFit==='opening'&&Math.abs(gap-d.w)>.005)continue;
+     const center=add(end,u,sign*gap/2);
+     if(Math.abs(dot({x:d.x-center.x,z:d.z-center.z},u))>gap/2+.5)continue;
+     push(center,parallel,gap,true,n.y??d.y);
     }
    }
-   if(autoFit&&Math.abs(Math.sin(parallel-a))<.01){
-    for(const other of neighbors){
-     if(other===n||Math.abs(Math.sin(other.angle-a))>.01)continue;
-     const delta={x:other.x-end.x,z:other.z-end.z};
-     if(Math.abs(dot(delta,v))>.025)continue;
-     const gap=sign*dot(delta,u)-other.w/2;
-     if(gap<BUILD_UNIT-EPS||gap>12+EPS)continue;
-     // Wall runs may fit shorter gaps or extend by a block. A doorway or
-     // window can only adjust slightly to fill its intended opening.
-     if(autoFit==='opening'?Math.abs(gap-d.w)>.15+EPS:gap>d.w+BUILD_UNIT+EPS)continue;
-     const center=add(end,u,sign*gap/2);
-     if(Math.abs(dot({x:d.x-center.x,z:d.z-center.z},u))>gap/2+BUILD_UNIT)continue;
-     push(center,parallel,gap,true); // exact legacy gaps are retained
+  }
+  if(Math.abs(Math.cos(perpendicular-a))<.01){
+   // Join a perpendicular run at a wall's inside face. Use one-metre
+   // offsets from the wall end, plus its true end on older structures.
+   const local=dot({x:d.x-n.x,z:d.z-n.z},u);
+   const desired=Math.max(-n.w/2,Math.min(n.w/2,local));
+   const grid=Math.max(-n.w/2,Math.min(n.w/2,-n.w/2+Math.round((desired+n.w/2)/BUILD_UNIT)*BUILD_UNIT));
+   for(const along of n.boundary?[desired,grid]:[grid,-n.w/2,n.w/2]){
+    if(!n.boundary&&openingTypes.has(n.type)&&Math.abs(Math.abs(along)-n.w/2)>.01)continue;
+    for(const side of [-1,1]){
+     push(add(add(n,u,along),v,side*(d.w/2+(n.boundary?n.d/2:0))),perpendicular,d.w,false,n.boundary?d.y:n.y??d.y);
     }
    }
   }
@@ -124,7 +150,7 @@ export function chooseStructuralSnap(d,neighbors,isValid,{radius=1.2,autoRotate=
  return null;
 }
 
-// Remove a logical wall cell (25 cm) or legacy fence module (1 m) from its endpoint;
+// Remove one metre from a run (or the final smaller legacy residual);
 // don't move the remaining walls, even if they predate the modular grid.
 export function splitStructuralBlock(rec,point){
  const unit=fenceTypes.has(rec.type)?FENCE_UNIT:BUILD_UNIT;
@@ -133,7 +159,7 @@ export function splitStructuralBlock(rec,point){
  const local=Math.max(0,Math.min(rec.w-EPS,dot({x:point.x-start.x,z:point.z-start.z},u)));
  let lo=Math.floor(local/unit)*unit,hi=Math.min(rec.w,lo+unit);
  if(lo<.15){lo=0;hi=unit}
- if(rec.w-hi<.15){hi=rec.w;lo=hi-unit}
+ if(rec.w-hi<.15){hi=rec.w;if(hi-lo<.15)lo=Math.max(0,hi-unit)}
  if(lo>EPS&&lo<.15)return null;
  const result=[];
  for(const [a,b] of [[0,lo],[hi,rec.w]])if(b-a>=.15)result.push({...rec,...add(start,u,(a+b)/2),w:b-a});
@@ -144,7 +170,64 @@ export function splitStructuralBlock(rec,point){
 // Unlike the walking clearance, this ignores the swing of an animated door.
 export function structuralOverlap(a,b,tolerance=.015){
  const p=extent(a),q=extent(b);
- return Math.abs(a.x-b.x)<p.x+q.x-tolerance&&Math.abs(a.z-b.z)<p.z+q.z-tolerance&&a.y<b.y+b.h-tolerance&&a.y+a.h>b.y+tolerance;
+ const overlap=Math.abs(a.x-b.x)<p.x+q.x-tolerance&&Math.abs(a.z-b.z)<p.z+q.z-tolerance&&a.y<b.y+b.h-tolerance&&a.y+a.h>b.y+tolerance;
+ if(!overlap)return false;
+ if(!a.boundary&&!b.boundary&&linearTypes.has(a.type)&&linearTypes.has(b.type)&&a.type!=='column'&&b.type!=='column'&&Math.abs(Math.cos(a.angle-b.angle))<.01){
+  const joint=(first,second)=>{
+   const u=axis(second.angle),v=axis(second.angle-Math.PI/2);
+   for(const side of [-1,1]){
+    const p=add(first,axis(first.angle),side*first.w/2),delta={x:p.x-second.x,z:p.z-second.z},along=dot(delta,u);
+    if(Math.abs(dot(delta,v))>.005||Math.abs(along)>second.w/2+.005)continue;
+    if(Math.abs(Math.abs(along)-second.w/2)<.005||!openingTypes.has(second.type)&&Math.abs((along+second.w/2)-Math.round(along+second.w/2))<.005)return true;
+   }return false;
+  };
+  if(joint(a,b)||joint(b,a))return false;
+ }
+ return true;
+}
+export function footprintBounds(rec){
+ const e=extent(rec);return {l:rec.x-e.x,r:rec.x+e.x,t:rec.z-e.z,b:rec.z+e.z};
+}
+// Replace only the covered area of an existing floor; retain its remaining
+// rectangular pieces, rotation, colour and finish. Never silently lose a sliver.
+export function clipGridRect(rec,lot,inset=.091){
+ const a=footprintBounds(rec),l=Math.max(a.l,lot.l+inset),r=Math.min(a.r,lot.r-inset),t=Math.max(a.t,lot.t+inset),b=Math.min(a.b,lot.b-inset);
+ if(r-l<MIN_LEGACY_GAP-EPS||b-t<MIN_LEGACY_GAP-EPS)return rec;
+ const swapped=Math.abs(Math.sin(rec.angle))>.5;
+ return {...rec,x:(l+r)/2,z:(t+b)/2,w:swapped?b-t:r-l,d:swapped?r-l:b-t};
+}
+// If the selected cell touches a pool rim, preserve the strip on the
+// side where the crosshair actually points. Do not cover water or the rim.
+export function trimFloorAtObstacle(rec,obstacle,aim){
+ const a=footprintBounds(rec),o=obstacle;
+ if(a.r<=o.l+EPS||a.l>=o.r-EPS||a.b<=o.t+EPS||a.t>=o.b-EPS)return rec;
+ if(aim.x>o.l&&aim.x<o.r&&aim.z>o.t&&aim.z<o.b)return rec;
+ const choices=[];
+ if(aim.x<=o.l)choices.push({...a,r:Math.min(a.r,o.l)});
+ if(aim.x>=o.r)choices.push({...a,l:Math.max(a.l,o.r)});
+ if(aim.z<=o.t)choices.push({...a,b:Math.min(a.b,o.t)});
+ if(aim.z>=o.b)choices.push({...a,t:Math.max(a.t,o.b)});
+ const area=b=>(b.r-b.l)*(b.b-b.t);
+ choices.sort((a,b)=>area(b)-area(a));
+ const b=choices.find(b=>b.r-b.l>=MIN_LEGACY_GAP&&b.b-b.t>=MIN_LEGACY_GAP);if(!b)return rec;
+ const swapped=Math.abs(Math.sin(rec.angle))>.5;
+ return {...rec,x:(b.l+b.r)/2,z:(b.t+b.b)/2,w:swapped?b.b-b.t:b.r-b.l,d:swapped?b.r-b.l:b.b-b.t};
+}
+export function subtractFloor(old,cover){
+ const a=footprintBounds(old),b=footprintBounds(cover),l=Math.max(a.l,b.l),r=Math.min(a.r,b.r),t=Math.max(a.t,b.t),end=Math.min(a.b,b.b);
+ if(r-l<EPS||end-t<EPS)return [old];
+ const rects=[[a.l,l,a.t,a.b],[r,a.r,a.t,a.b],[l,r,a.t,t],[l,r,end,a.b]],swapped=Math.abs(Math.sin(old.angle))>.5,out=[];
+ for(const [x1,x2,z1,z2] of rects){const x=x2-x1,z=z2-z1;if(x<EPS||z<EPS)continue;if(x<MIN_LEGACY_GAP-EPS||z<MIN_LEGACY_GAP-EPS)return null;
+  out.push({...old,x:(x1+x2)/2,z:(z1+z2)/2,w:swapped?z:x,d:swapped?x:z});
+ }
+ return out;
+}
+export function splitFloorBlock(rec,point){
+ if(!rectangularTypes.has(rec.type)||rec.w<=1+EPS&&rec.d<=1+EPS)return null;
+ if(roofTypes.has(rec.type)&&['gable','shedroof'].includes(rec.type))return null;
+ const a=footprintBounds(rec),x=Math.max(a.l,Math.min(a.r-EPS,point.x)),z=Math.max(a.t,Math.min(a.b-EPS,point.z));
+ const l=a.l+Math.floor(x-a.l),t=a.t+Math.floor(z-a.t),w=Math.min(1,a.r-l),d=Math.min(1,a.b-t);
+ return subtractFloor(rec,{x:l+w/2,z:t+d/2,w,d,angle:0});
 }
 export function roofEdgeContact(a,b,tolerance=.025){
  if(Math.abs(a.y-b.y)>.05)return false;
@@ -178,7 +261,9 @@ export function roofEdgeCandidates(d,neighbors,origin,dir,reach,{autoRotate=true
    for(const [k,j] of [['x','z'],['z','x']]){
     // Preserve full alignment when dimensions match; when sizes differ,
     // align centers or either endpoint of the shared edge.
-    const offsets=[n[j],n[j]-b[j]+a[j],n[j]+b[j]-a[j]];
+    const from=n[j]-b[j]+a[j],to=n[j]+b[j]-a[j];
+    const aligned=from+Math.round((aim[j]-from)/BUILD_UNIT)*BUILD_UNIT;
+    const offsets=[Math.max(Math.min(from,to),Math.min(Math.max(from,to),aligned)),from,to];
     for(const sign of [-1,1])for(const along of offsets){
      const c={...d,angle,y:n.y,[k]:n[k]+sign*(b[k]+a[k]),[j]:along};
      if(!roofEdgeContact(c,n))continue;

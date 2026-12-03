@@ -17,17 +17,17 @@ const item=rec=>({custom:true,buildType:rec.type,group:{position:{x:rec.x,y:rec.
 function cut(from,to){const a=html.indexOf('function '+from+'('),b=html.indexOf('function '+to+'(',a);assert.ok(a>=0&&b>a,from);return html.slice(a,b)}
 // Exercise the actual game validation and aiming functions, not just the
 // mathematical helper. A mock scene supplies dimensions and ground only.
-function scene(records=[],{camera={x:0,y:1.52,z:4},obstructed=false}={}){
+function scene(records=[],{camera={x:0,y:1.52,z:4},obstructed=false,fixedWalls=[]}={}){
  const lot={id:'test',l:-20,r:20,t:-20,b:20};
  const catalog=Object.fromEntries([...linearTypes,...roofTypes].map(type=>[type,{elevated:roofTypes.has(type),structure:true}]));
- const ctx={...snap,camera,cam:{position:camera},feetY:0,jumpY:0,EYE_HEIGHT:1.52,village:null,condo:lot,lotAt:(x,z)=>x>=lot.l&&x<=lot.r&&z>=lot.t&&z<=lot.b?lot:null,buildEditSource:null,buildManualRotation:false,sharedBusy:false,movableItems:records.map(item),originalHouse:false,solids:[],solariumMode:false,scale:.0335,catalog,
+ const ctx={...snap,camera,cam:{position:camera},feetY:0,jumpY:0,EYE_HEIGHT:1.52,village:null,condo:lot,lotAt:(x,z)=>x>=lot.l&&x<=lot.r&&z>=lot.t&&z<=lot.b?lot:null,buildEditSource:null,buildManualRotation:false,sharedBusy:false,movableItems:records.map(item),originalHouse:false,solids:fixedWalls,solariumMode:false,scale:.0335,catalog,
   isBuiltPool:()=>false,isLevelFloor:()=>false,inPool:()=>false,customPoolAt:()=>false,buildSurface:()=>0,carryWallClear:()=>true,structureBands:()=>[],overhead:()=>.25, // walking clearance that falsely blocked adjacent rails
   itemEnabled:i=>!i.held&&!i.editorRemoved&&!i.remoteHeld,rotatedExtent:extent,itemExtent:i=>extent(i.size.x,i.size.z,i.held?i.holdingYaw:i.yaw),rectangleHitsWall:()=>obstructed,
   itemParts:(i,fn)=>{const e=extent(i.size.x,i.size.z,i.yaw),p=i.group.position;return fn(p.x-e.x/2,p.x+e.x/2,p.y,p.y+i.size.y,p.z-e.z/2,p.z+e.z/2)},
   MAX_OBJECTS:300,MAX_ANIMALS:20
  };
  const code=cut('validateItemDrop','findACDrop')+cut('snapCategory','clearBuildSelection')+cut('roofSupports','poolPlacementValid')+cut('fitsLot','updateBuildAim');
- vm.createContext(ctx);vm.runInContext(code,ctx);
+ vm.createContext(ctx);vm.runInContext(code,ctx);if(fixedWalls.length)vm.runInContext(cut('rectangleHitsWall','validateItemDrop'),ctx);
  return ctx;
 }
 test('each fence catalog style is exactly one metre and retains structural connections',()=>{
@@ -62,17 +62,17 @@ test('structural collision rejects genuine overlap and respects plot boundaries'
  assert.equal(c.buildPlacementValid({...fence,x:19.8}),false);
  assert.equal(scene([],{obstructed:true}).buildPlacementValid(fence),false);
  const c2=scene([wall,{...wall,x:4.25}]);const fitted=c2.smartBuildSnap({...door,x:2.12,z:.03});
- assert.ok(fitted);near(fitted.w,1.25);near(fitted.x,2.125);
- // A fence never resizes to fill a legacy gap.
+ assert.ok(fitted);near(fitted.w,1.2);near(fitted.x,2.1);
+ // A final fence fills a smaller legacy gap exactly.
  const c3=scene([fence,{...fence,x:1.75}]);
  const f=c3.smartBuildSnap({...fence,x:.875,z:0});
- assert.ok(!f||Math.abs(f.w-1)<EPS);
+ assert.ok(f);near(f.w,.75);near(f.x,.875);
  const old={...fence,w:3};const split=splitStructuralBlock(old,{x:.1,z:0});
  assert.equal(split.length,2);near(split.reduce((sum,p)=>sum+p.w,0),2);
  assert.equal(splitStructuralBlock(fence,fence),null);
 });
 test('roof placement starts from a wall and continues through unsupported interior',()=>{
- const wallSide={...wall,x:0,z:-1.46};
+ const wallSide={...wall,x:0,z:-1.5};
  const first=scene([wallSide]);assert.equal(first.buildPlacementValid(tile),true);
  const initial=first.roofSnap(tile,{x:0,y:1.52,z:4},{x:0,y:.20,z:-.98},10);
  assert.ok(initial?.snapped);near(initial.z,0);near(initial.y,2.65);
@@ -129,4 +129,23 @@ test('pitched roofs are watertight triangular prisms with matching collision pro
  }
  assert.match(html,/g\.userData\.roofGeometry=geometry/);
  assert.match(html,/g\.userData\.roofGeometry\?\.dispose\(\)/);
+});
+
+test('real placement reaches the inside face of the fixed perimeter with a half-metre fence',()=>{
+ const old={...fence,x:18.91};
+ const boundary={x1:20,z1:-20,x2:20,z2:20,y:0,height:1.7,thickness:.18,radius:.28,public:true};
+ const c=scene([old],{camera:{x:15,y:1.52,z:4},fixedWalls:[boundary]});
+ const p=c.smartBuildSnap({...fence,x:19.66,z:.02});assert.ok(p);near(p.w,.5);near(p.x+p.w/2,19.91);
+ assert.ok(c.buildPlacementValid(p));assert.equal(c.buildPlacementValid({...p,x:19.70}),false);
+});
+test('door, window and wall modules keep the same roof datum and grid',()=>{
+ const pieces=['wall','doorwood','window','wall'].map((type,k)=>({...wall,type,x:k-1.5,z:-1,w:1,h:2.65}));
+ const c=scene(pieces,{camera:{x:-.5,y:1.52,z:2}});
+ const d={...tile,w:1,d:1,h:.28};
+ const first=c.roofSnap(d,{x:-.5,y:1.52,z:2},{x:0,y:.37,z:-1},10);
+ assert.ok(first?.snapped);near(first.x,-.5);near(first.z,-.5);near(first.y,2.65);
+ const roofs=[...pieces,{...d,...first}];
+ const next=scene(roofs);
+ const overDoor=next.roofSnap(d,{x:.5,y:1.52,z:-.5},{x:0,y:1,z:0},10);
+ assert.ok(overDoor?.snapped);near(overDoor.x,.5);near(overDoor.z,-.5);near(overDoor.y,2.65);
 });

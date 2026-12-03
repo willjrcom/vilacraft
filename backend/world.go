@@ -431,7 +431,7 @@ func (a *app) saveLot(w http.ResponseWriter, r *http.Request, p player) {
 		return
 	}
 	var objects []object
-	if json.Unmarshal(in.Objects, &objects) != nil || objects == nil || len(objects) > 160 {
+	if json.Unmarshal(in.Objects, &objects) != nil || objects == nil || len(objects) > 512 {
 		fail(w, 400, "Lista de objetos inválida.")
 		return
 	}
