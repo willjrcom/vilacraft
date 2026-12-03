@@ -20,6 +20,7 @@ type credentials struct {
 	Username string
 	Password string
 	Condo    string
+	Sex      string
 }
 
 var userPattern = regexp.MustCompile(`^[a-z0-9_]{3,24}$`)
@@ -128,6 +129,10 @@ func (a *app) register(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "Use um usuário de 3 a 24 caracteres e uma senha de 8 a 72 caracteres.")
 		return
 	}
+	if c.Sex != "" && c.Sex != "male" && c.Sex != "female" {
+		fail(w, 400, "Escolha um sexo válido para o personagem.")
+		return
+	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(c.Password), bcrypt.DefaultCost)
 	if err != nil {
 		fail(w, 500, "Não foi possível criar a conta.")
@@ -186,6 +191,12 @@ func (a *app) register(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		fail(w, 500, "Não foi possível cadastrar.")
 		return
+	}
+	if c.Sex != "" {
+		if _, err = tx.Exec(ctx, `UPDATE players SET outfit=outfit || jsonb_build_object('sex',$2::text) || CASE WHEN $2::text='female' THEN '{"hair":"long"}'::jsonb ELSE '{}'::jsonb END WHERE id=$1`, id, c.Sex); err != nil {
+			fail(w, 500, "Não foi possível salvar o personagem.")
+			return
+		}
 	}
 	if _, err = tx.Exec(ctx, `INSERT INTO memberships VALUES($1,$2)`, id, condo); err != nil {
 		fail(w, 500, "Não foi possível entrar na vila.")

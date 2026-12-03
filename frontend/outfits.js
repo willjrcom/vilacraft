@@ -10,7 +10,7 @@ export const OUTFITS=Object.freeze({
 export const DEFAULT_OUTFIT=Object.freeze({shirt:'tee',pants:'jeans',shoes:'casual',hair:'short',hat:'none',glasses:'none',earrings:'none',shoesColor:0x343e47,glassesColor:0x273137,earringsColor:0xd2aa59,pantsColor:0x243646,hairColor:0x40312a,hatColor:0x40588c});
 export const DEFAULT_SHIRT=0x496b96;
 export function normalizeOutfit(input={}){
- const o={...DEFAULT_OUTFIT};for(const [key,category] of Object.entries(OUTFITS))if(category.items.some(([id])=>id===input?.[key]))o[key]=input[key];
+ const o={...DEFAULT_OUTFIT};if(input?.sex==='male'||input?.sex==='female')o.sex=input.sex;for(const [key,category] of Object.entries(OUTFITS))if(category.items.some(([id])=>id===input?.[key]))o[key]=input[key];
  for(const key of ['pantsColor','hairColor','hatColor','shoesColor','glassesColor','earringsColor'])if(Number.isInteger(input?.[key])&&input[key]>=0&&input[key]<=0xffffff)o[key]=input[key];
  return o;
 }

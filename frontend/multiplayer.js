@@ -55,9 +55,9 @@ export class VillageClient {
       return world;
     });
   }
-  async login(username, password, register) {
+  async login(username, password, register, sex) {
     await this.request('auth/' + (register ? 'register' : 'login'), 'POST', {
-      username, password, condo: new URLSearchParams(location.search).get('vila') || ''
+      username, password, ...(register && sex ? {sex} : {}), condo: new URLSearchParams(location.search).get('vila') || ''
     });
     await this.enter();
     this.connect();

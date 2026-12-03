@@ -69,3 +69,17 @@ test('profile change sends only display name/color and refreshes the player', as
   assert.equal(c.player.color,42);assert.equal(reconnects,1);
   await c.color(30);assert.equal(c.player.name,'Will da Vila');
 });
+
+test('registration sends the character selection and login does not',async()=>{
+ const c=new VillageClient(()=>true,()=>{},()=>{},()=>{});
+ const old=globalThis.location;globalThis.location={search:'?vila=invite'};
+ try{
+  const requests=[];
+  c.request=async(path,method,data)=>{requests.push({path,method,data});return world(1)};
+  c.connect=()=>{};
+  await c.login('will','testpassword',true,'female');
+  await c.login('will','testpassword',false,'male');
+  assert.deepEqual(requests[0].data,{username:'will',password:'testpassword',sex:'female',condo:'invite'});
+  assert.deepEqual(requests[2].data,{username:'will',password:'testpassword',condo:'invite'});
+ }finally{if(old===undefined)delete globalThis.location;else globalThis.location=old}
+});

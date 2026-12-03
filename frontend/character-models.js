@@ -30,10 +30,12 @@ export function composeCharacter(models){
  model.rotation.y=Math.PI;model.scale.setScalar(.94);const mixer=new T.AnimationMixer(model);let action=null,animation='';
  function play(name){const clip=models.casual.animations.find(c=>c.name===name)||models.casual.animations.find(c=>c.name==='Idle');if(!clip||animation===clip.name)return;animation=clip.name;const next=mixer.clipAction(clip);if(action)action.fadeOut(.15);action=next;next.reset().fadeIn(.15).play()}
  function appearance(o,shirtColor){
-  const body=({hoodie:'hoodie',jacket:'worker',tank:'beach',blouse:'long',formal:'femaleFormal',punk:'malePunk',work:'femaleWorker'})[o.shirt]||'casual';
-  const legs=({shorts:'beach',jogger:'hoodie',formal:'maleSuit',punk:'femalePunk',work:'femaleWorker'})[o.pants]||'casual';
-  const head=({long:'long',curly:'hoodie',ponytail:'femaleWorker',styled:'femaleFormal',punk:'malePunk'})[o.hair]||'casual';
-  const feet=({formal:'maleSuit',boots:'femaleWorker',summer:'beach',flipflops:'beach',sandals:'beach'})[o.shoes]||'casual';
+  const female=o.sex==='female',male=o.sex==='male',base=female?'long':'casual';
+  model.scale.x=female?.88:.94;
+  const body=({hoodie:'hoodie',jacket:'worker',tank:'beach',blouse:'long',formal:male?'maleSuit':'femaleFormal',punk:female?'femalePunk':'malePunk',work:male?'worker':'femaleWorker'})[o.shirt]||base;
+  const legs=({shorts:'beach',jogger:'hoodie',formal:female?'femaleFormal':'maleSuit',punk:male?'malePunk':'femalePunk',work:male?'worker':'femaleWorker'})[o.pants]||base;
+  const head=({long:'long',curly:'hoodie',ponytail:'femaleWorker',styled:'femaleFormal',punk:'malePunk'})[o.hair]||base;
+  const feet=({formal:'maleSuit',boots:'femaleWorker',summer:'beach',flipflops:'beach',sandals:'beach'})[o.shoes]||base;
   const active=new Set([body+':Body',legs+':Legs',head+':Head',feet+':Feet']);
   for(const key of active){const [name,slot]=key.split(':');ensurePart(name,slot)}
   for(const [key,part] of Object.entries(slots))if(part){part.visible=active.has(key);if(part.visible)part.traverse(mesh=>{if(!mesh.isMesh)return;for(const mat of (Array.isArray(mesh.material)?mesh.material:[mesh.material])){if(!mat?.color)continue;const name=mat.name||'';if(key.endsWith(':Body')&&!/skin|eye|hair/i.test(name))mat.color.setHex(shirtColor);if(key.endsWith(':Legs')&&!/skin|eye|hair/i.test(name))mat.color.setHex(o.pantsColor);if(key.endsWith(':Feet')&&!/skin|eye|hair/i.test(name))mat.color.setHex(o.shoesColor??0x343e47);if(key.endsWith(':Head')&&(/hair/i.test(name)||head==='femaleWorker'&&/^(DarkBrown|Brown)$/.test(name)||head==='femaleFormal'&&name==='Brown'||head==='malePunk'&&/^Red/.test(name))){mat.visible=o.hair!=='bald';mat.color.setHex(o.hairColor)}}})}

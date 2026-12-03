@@ -22,3 +22,18 @@ test('boot success is published only after the initial 3D frame',()=>{
  assert.match(html,/reg\.addEventListener\('updatefound',watch\)/);
  assert.match(html,/if\(!manual&&!byId\('accountForm'\)\.hidden/);
 });
+
+test('registration opens a distinct dialog with confirmation and two required choices',()=>{
+ assert.match(html,/<button type="button" id="accountRegister">Criar conta/);
+ const dialog=html.match(/<dialog id="registerDialog"[\s\S]+?<\/dialog>/)[0];
+ assert.match(dialog,/id="registerConfirm"/);
+ assert.deepEqual([...dialog.matchAll(/name="registerSex" value="([^"]+)" required/g)].map(m=>m[1]),['male','female']);
+ assert.match(html,/password!==\$\('registerConfirm'\)\.value/);
+ assert.match(html,/village\.login\(username,password,true,sex\)/);
+ assert.match(html,/id="profileViewSex"/);
+ assert.match(html,/id="profileSex"/);
+});
+test('context actions are anchored to the right rather than the crosshair',()=>{
+ assert.match(html,/#carryActions,body\.placing-held #carryActions\{position:fixed;left:auto;right:/);
+ assert.match(html,/#carryActions button\{position:static;flex:none/);
+});

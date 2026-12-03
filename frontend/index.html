@@ -368,6 +368,22 @@ body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#
 @media(max-width:500px) and (orientation:portrait){.wardrobe-layout{grid-template-columns:minmax(105px,.85fr) minmax(0,1.15fr)}#wardrobeOptions{grid-template-columns:repeat(auto-fill,minmax(67px,1fr))}}
 @media(max-height:460px) and (orientation:landscape){#wardrobeDialog{height:calc(100dvh - 12px)}.wardrobe-preview canvas{max-height:none}#wardrobeOptions{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}}
 
+
+/* Keep all contextual actions away from the crosshair, including before pickup. */
+#carryActions,body.placing-held #carryActions{position:fixed;left:auto;right:max(8px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 48px);bottom:auto;transform:none;width:min(145px,32vw);max-height:calc(100dvh - 125px);display:flex;flex-direction:column;gap:5px;overflow-y:auto;scrollbar-width:thin}
+#carryActions button{position:static;flex:none;min-width:0;width:100%;min-height:32px;font-size:12px;padding:6px 8px;pointer-events:auto}
+#carryActions:has(button:not([hidden])){pointer-events:auto}
+#carryActions #petTarget{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#registerDialog{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 18px);box-sizing:border-box;overflow:auto;overscroll-behavior:contain;background:#182c32;color:#e9f5ee}
+#registerForm{display:grid;gap:10px}#registerForm label{display:grid;gap:5px;font-size:13px;color:#c4d4d7}
+#registerForm input:not([type=radio]){box-sizing:border-box;width:100%;background:#263d46;border:1px solid #617985;border-radius:8px;padding:10px;color:white;font-size:16px}
+#registerForm fieldset{border:0;padding:0;margin:0}#registerForm legend{font-size:13px;margin-bottom:6px}
+#registerForm .sex-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}#registerForm .sex-options label{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #617985;padding:12px 6px;border-radius:10px;cursor:pointer}
+#registerForm .sex-options label:has(input:checked){background:#294a43;border-color:#a9d9b7;color:#e4f4e9}
+#registerForm button{min-height:38px}#registerJoinHint{font-size:12px;margin:0;color:#c4d4d7}#registerMessage{font-size:13px;color:#ffb6ad}#registerMessage:empty{display:none}
+#modularLength{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12px}#modularLength[hidden],#buildScaleRow[hidden],#removeBlock[hidden]{display:none!important}#modularLength button{width:32px;flex:none}
+#modularLength output{font-variant-numeric:tabular-nums}#removeBlock{width:100%;margin-bottom:8px;color:#ffb6ad}
+@media(max-height:460px){#registerForm{gap:6px}#registerForm input:not([type=radio]){padding:6px 9px}#registerForm .sex-options label{padding:8px 5px}#carryActions,body.placing-held #carryActions{max-height:calc(100dvh - 105px)}}
 </style>
 <div id="view"></div>
 <section id="startMenu" aria-label="Menu inicial">
@@ -376,15 +392,27 @@ body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#
 <form id="accountForm" novalidate hidden>
  <label>Nome de usuário<input id="accountUser" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="Seu apelido" aria-describedby="accountUserError"><span class="account-field-error" id="accountUserError" hidden aria-live="polite"></span></label>
  <label>Senha<input id="accountPassword" type="password" autocomplete="current-password" required minlength="8" maxlength="72" placeholder="No mínimo 8 caracteres" aria-describedby="accountPasswordError"><span class="account-field-error" id="accountPasswordError" hidden aria-live="polite"></span></label>
- <p id="joinVillaHint" style="font-size:12px;margin:0;color:#c4d4d7"></p><div class="account-actions"><button type="submit" id="accountLogin">Entrar</button><button type="submit" id="accountRegister">Criar conta</button></div><button type="button" id="newPrivateVillage" hidden>Criar uma nova vila privada</button>
+ <p id="joinVillaHint" style="font-size:12px;margin:0;color:#c4d4d7"></p><div class="account-actions"><button type="submit" id="accountLogin">Entrar</button><button type="button" id="accountRegister">Criar conta</button></div><button type="button" id="newPrivateVillage" hidden>Criar uma nova vila privada</button>
  <div id="accountMessage" role="status" aria-live="polite"></div>
 </form>
 <div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint" style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><button id="startClaim" style="width:100%;margin-top:6px">Ver mapa de terrenos</button></div>
 <button id="appUpdate" hidden style="width:100%;margin-bottom:8px">Atualizar VilaCraft</button><button id="appRetry" hidden style="width:100%;margin-bottom:8px">Tentar novamente</button><button id="installApp" hidden style="width:100%;margin-bottom:8px">Instalar VilaCraft</button><button id="offlineStart" hidden style="width:100%;margin-bottom:9px">Jogar localmente</button>
 <div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startLogout">Sair <span aria-hidden="true">↗</span></button></div>
-<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.19</div>
+<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.20</div>
  </div>
 </section>
+<dialog id="registerDialog" aria-labelledby="registerTitle">
+ <div class="dialog-head"><div><div class="start-kicker">VilaCraft · Cadastro</div><h2 id="registerTitle">Criar conta</h2></div><button type="button" id="registerClose" aria-label="Fechar cadastro">×</button></div>
+ <form id="registerForm" novalidate>
+  <label>Nome de usuário<input id="registerUser" autocomplete="username" maxlength="24" required placeholder="Seu apelido"></label>
+  <label>Senha<input id="registerPassword" type="password" autocomplete="new-password" maxlength="72" placeholder="No mínimo 8 caracteres" required></label>
+  <label>Confirmar senha<input id="registerConfirm" type="password" autocomplete="new-password" maxlength="72" required></label>
+  <fieldset><legend>Sexo do personagem</legend><div class="sex-options"><label><input type="radio" name="registerSex" value="male" required> Masculino</label><label><input type="radio" name="registerSex" value="female" required> Feminino</label></div></fieldset>
+  <p id="registerJoinHint"></p><div id="registerMessage" role="alert" aria-live="polite"></div>
+  <button type="button" id="registerPrivate" hidden>Criar uma nova vila privada</button>
+  <button class="profile-primary" id="registerSubmit" type="submit">Criar minha conta</button><button id="registerBack" type="button">Voltar ao login</button>
+ </form>
+</dialog>
 <div id="panel" aria-label="Visualização do projeto">
   <div id="modeButtons" role="group" aria-label="Modo de visualização">
     <button id="orbit" aria-pressed="true">3D</button>
@@ -443,6 +471,7 @@ body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#
 <div id="placementHud" hidden>
  <div><strong id="buildObjectName"></strong><p id="buildStatus" role="status">Mire no chão para posicionar.</p></div>
  <div id="buildHeightRow" hidden><button id="lowerBuild" type="button" aria-label="Baixar altura">−</button><span id="buildHeightLabel">Altura 2,65 m</span><button id="raiseBuild" type="button" aria-label="Elevar altura">+</button></div>
+ <div id="modularLength" hidden><button type="button" id="shortenBuild" aria-label="Diminuir 25 centímetros">−</button><output id="modularWidth">3 m</output><button type="button" id="extendBuild" aria-label="Aumentar 25 centímetros">+</button></div>
  <label id="buildScaleRow" for="buildScale">Tamanho <output id="buildScaleValue" for="buildScale">100%</output><input id="buildScale" type="range" min="50" max="200" step="10" value="100"></label>
  <button id="buildDetails" type="button">Cor e acabamento</button><button id="buildSignEdit" hidden type="button" style="width:100%;margin:3px 0 7px">Editar texto da placa</button>
  <button id="buildRotate" hidden type="button" title="Girar (R)">↻ Girar</button>
@@ -455,7 +484,7 @@ body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#
 <div class="object-size-controls"><input id="detailScale" type="range" min="50" max="200" step="1" value="100" aria-describedby="detailScaleValue"></div>
 <div class="object-size-caption"><span>Menor</span><span>Maior</span></div>
 <label class="field">Cor principal<input id="detailColor" type="color"></label><label class="field" id="finishField">Acabamento<select id="detailFinish" aria-label="Acabamento"></select></label><div id="finishSample" aria-label="Amostra de acabamento"></div><p role="alert" id="detailError"></p>
-<button id="detailsApply" type="button">Aplicar à prévia</button>
+<button id="removeBlock" type="button" hidden>Remover bloco de 25 cm</button><button id="detailsApply" type="button">Aplicar à prévia</button>
 </dialog>
 <dialog id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteDescription">
  <div class="delete-emblem" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v6M14 10v6"/></svg></div>
@@ -502,7 +531,7 @@ body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#
     <div><dt>Nome de exibição</dt><dd id="profileViewName">—</dd></div>
     <div><dt>Nome de usuário</dt><dd id="profileViewUsername">—</dd></div>
     <div><dt>Cor do personagem</dt><dd><span id="profileColorSwatch" aria-hidden="true"></span><span id="profileViewColor">—</span></dd></div>
-    <div><dt>Terreno</dt><dd id="profileViewPlot">—</dd></div>
+    <div><dt>Sexo do personagem</dt><dd id="profileViewSex">—</dd></div><div><dt>Terreno</dt><dd id="profileViewPlot">—</dd></div>
    </dl>
   </div>
   <div id="profileEditor" hidden><input type="file" id="avatarFile" accept="image/jpeg,image/png,image/webp" hidden>
@@ -512,6 +541,7 @@ body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#
      <form id="profileForm" novalidate>
       <label class="profile-field">Nome de exibição<input id="profileName" maxlength="24" autocomplete="off" placeholder="Seu apelido" aria-describedby="profileNameError"><span id="profileNameError" class="account-field-error" aria-live="polite" hidden></span></label>
       <label class="profile-field">Cor do personagem<input id="playerColor" type="color" value="#496b96"></label>
+      <label class="profile-field">Sexo do personagem<select id="profileSex"><option value="">Não definido</option><option value="male">Masculino</option><option value="female">Feminino</option></select></label>
       <p>Seu nome de usuário de login não muda.</p>
       <button id="saveColor" class="profile-primary" type="submit">Salvar perfil</button>
      </form>
@@ -570,7 +600,7 @@ body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#
  window.addEventListener('vilacraft-ready',()=>{retry.hidden=true});
  if('serviceWorker' in navigator&&window.isSecureContext){
   const activate=(reg,manual=false)=>{
-   if(!reg.waiting||reloading||!navigator.serviceWorker.controller||byId('startMenu').hidden)return;
+   if(!reg.waiting||reloading||!navigator.serviceWorker.controller||byId('startMenu').hidden||document.querySelector('dialog[open]'))return;
    if(!manual&&!byId('accountForm').hidden&&(byId('accountUser').value||byId('accountPassword').value))return;
    reloading=true;update.disabled=true;reg.waiting.postMessage({type:'ACTIVATE_UPDATE'});
    // Release the UI if activation cannot finish, e.g. if another tab is stale.
@@ -604,7 +634,7 @@ body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#
  }
 })();
 </script><script type="importmap">{"imports":{"three":"./vendor/three.module.js?v=__BUILD_ID__"}}</script><script type="module">
-import {loadCharacterModels,composeCharacter} from './character-models.js?v=__BUILD_ID__';import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseWallSnap} from './construction-snap.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
+import {loadCharacterModels,composeCharacter} from './character-models.js?v=__BUILD_ID__';import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseStructuralSnap,modularPosition,modularWidth,modularTypes,splitStructuralBlock,BUILD_UNIT} from './construction-snap.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
 const $=id=>document.getElementById(id),scene=new T.Scene();scene.background=new T.Color(0xd4e5ef);let r;try{r=new T.WebGLRenderer({antialias:true})}catch(error){$("err").textContent="O navegador não conseguiu iniciar o 3D. Abra em uma versão atual do Chrome, Edge ou Safari com WebGL habilitado.";$("startStatus").textContent=$("err").textContent;throw error;}r.setSize(innerWidth,innerHeight);const touchDevice=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&matchMedia('(max-width:1100px)').matches);r.setPixelRatio(Math.min(devicePixelRatio,touchDevice?1.25:1.75));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;r.outputColorSpace=T.SRGBColorSpace;$('view').appendChild(r.domElement);$('err').remove();const cam=new T.PerspectiveCamera(55,innerWidth/innerHeight,.05,500);const orbit=new OrbitControls(cam,r.domElement);orbit.enableDamping=true;orbit.zoomToCursor=true;const ambientLight=new T.HemisphereLight(0xf8faff,0xd2c3ad,1.65);scene.add(ambientLight);const sun=new T.DirectionalLight(0xfff1dd,2.6);sun.position.set(-12,27,14);sun.castShadow=true;sun.shadow.mapSize.set(touchDevice?1024:2048,touchDevice?1024:2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:24,bottom:-24,near:.5,far:70});sun.shadow.bias=-.0002;sun.shadow.normalBias=.025;scene.add(sun);const fill=new T.DirectionalLight(0xe5efff,.45);fill.position.set(10,12,-10);scene.add(fill);
 let originalHouse=true;const houseRoot=new T.Group();scene.add(houseRoot);const levels=[new T.Group(),new T.Group()],roof=new T.Group(),outside=new T.Group();houseRoot.add(...levels,roof,outside);const walls=[],solids=[],openingGroups=[],doorLintels=[],originalDoorItems=[],furnitureObstacles=[],structuralSurfaces=[],mountWalls=[];let furnitureVisible=true;const HOUSE_BASE=.12, LEVEL_HEIGHT=2.9, EYE_HEIGHT=1.52, PLAYER_BODY=1.38, CROUCH_BODY=1.10;const scale=.0335;const X=x=>(x-375)*scale,Z=z=>(z-510)*scale;const STAIR={lowerX:390,upperX:381,half:13,steps:16,holeLeft:381,holeRight:454,top:392,holeBottom:535};
 let solariumMode=true;
@@ -2482,7 +2512,7 @@ function findFurnitureDrop(item){
  if(!item.rotationLocked)item.holdingYaw=Math.round(yaw/(Math.PI/2))*Math.PI/2;
  if(item.custom&&(item.structure||catalog[item.buildType].aquatic)){
   const d={type:item.buildType,w:item.size.x,h:item.size.y,d:item.size.z,angle:item.holdingYaw};
-  const p=aimBuildRecord(d,isLevelFloor(d.type)?floorIndex(cam.position.x,cam.position.z,feetY+jumpY):0);if(!p)return null;Object.assign(d,p);const aligned=smartBuildSnap(d,item);if(aligned)Object.assign(d,aligned);lastDropCandidate={x:d.x,y:d.y,z:d.z,yaw:d.angle};
+  const p=aimBuildRecord(d,isLevelFloor(d.type)?floorIndex(cam.position.x,cam.position.z,feetY+jumpY):0);if(!p)return null;const {snapped,...position}=p;Object.assign(d,position);const aligned=snapped?null:smartBuildSnap(d,item);if(aligned)Object.assign(d,aligned);else if(!snapped&&!item.rotationLocked&&modularTypes.has(d.type))Object.assign(d,modularPosition(d));lastDropCandidate={x:d.x,y:d.y,z:d.z,yaw:d.angle};
   if(!buildPlacementValid(d,item))return null;
   return {x:d.x,y:d.y,z:d.z,yaw:d.angle,level:d.y+(isLevelFloor(d.type)?d.h:0)>=LEVEL_HEIGHT-.05?1:inHouse(d.x,d.z,0)?0:2,sol:false,stacked:false};
  }
@@ -3316,12 +3346,12 @@ function makeBuildModel(rec,ghost=false){
  case 'widewindow':case 'window':part(0,0,0,1,.35,1);part(0,.82,0,1,.18,1);for(const x of [-.43,.43])part(x,.35,0,.14,.47,1);part(0,.35,0,.72,.47,.18,color,true,true);part(0,.35,0,.025,.47,.25,dark,false);break;
  case 'brickwall':part(0,0,0,1,1,.92,0xbaa695);for(let row=0;row<11;row++)for(let j=0;j<8;j++){const x=-.4375+j*.125+(row%2?.025:0);part(Math.min(.4375,x),row/11+.003,0,.119,.083,1,color,false)}break;
  case 'glasswall':for(const x of [-.48,0,.48])part(x,0,0,.035,1,1,dark);for(const y of [0,.98])part(0,y,0,1,.02,1,dark);part(0,.02,0,.96,.96,.16,color,true,true);break;
- case 'partition':case 'fence':for(let i=0;i<12;i++)part(-.47+i*.085,0,0,.045,1,1);for(const y of [.15,.78])part(0,y,0,1,.06,.70,wood);break;
+ case 'partition':case 'fence':{const count=Math.max(1,Math.round(w*4));for(let i=0;i<count;i++)part(-.5+(i+.5)/count,0,0,.54/count,1,1);for(const y of [.15,.78])part(0,y,0,1,.06,.70,wood);break;}
  case 'fencewood':case 'fencewhite':case 'fencemetal':case 'fenceranch':{
   const isMetal=type==='fencemetal',ranch=type==='fenceranch';
-  for(const x of [-.48,.48])part(x,0,0,.04,1,1);
+  const post=Math.min(.16,.12/w);for(const x of [-.5+post/2,.5-post/2])part(x,0,0,post,1,1);
   for(const y of ranch?[.28,.68]:[.18,.76])part(0,y,0,1,.07,.80);
-  if(!ranch){const n=isMetal?15:10;for(let i=0;i<n;i++)part(-.43+i*.86/(n-1),.05,0,isMetal?.012:.045,.90,isMetal?.55:.70)}
+  if(!ranch){const n=Math.max(1,Math.round(w*(isMetal?5:10/3)));for(let i=0;i<n;i++)part(-.5+(i+.5)/n,.05,0,Math.min(.8/n,(isMetal?.036:.135)/w),.90,isMetal?.55:.70)}
   break;
  }
  case 'sliding':case 'doorwood':case 'doorwhite':case 'doordark':case 'doorglass':case 'doordouble':case 'doorfrench':case 'doorbarn':case 'gatehousemetal':case 'gatehousewood':case 'gatewood':case 'gatemetal':case 'doorsaloon':case 'gatedouble':
@@ -3567,7 +3597,7 @@ function installEntryGate(type){
 }
 function clearGhost(){if(ghostBuild){ghostBuild.group.removeFromParent();disposeBuildGeometry(ghostBuild.group);ghostBuild.group.traverse(m=>{if(m.isInstancedMesh)m.dispose()});ghostBuild.previewMat.dispose();ghostBuild=null}}
 var buildEditSource=null;
-let buildScaleBase=null,propertyEditItem=null,buildManualRotation=false;
+let buildScaleBase=null,propertyEditItem=null,propertyEditPoint=null,buildManualRotation=false,buildNominalWidth=0,buildGhostWidth=0;
 function snapCategory(type){const c=catalog[type];return isLevelFloor(type)?'floor':c?.cat==='roofs'?'roof':c?.cat==='walls'||c?.cat==='doors'?'wall':null}
 function smartBuildSnap(d,ignore=null){
  const kind=snapCategory(d.type),lot=lotAt(d.x,d.z);if(!kind||!lot)return null;
@@ -3580,12 +3610,12 @@ function smartBuildSnap(d,ignore=null){
   neighbors.push({x:p.x,z:p.z,w:i.size.x,d:i.size.z,angle:i.yaw});
  }
  const valid=candidate=>buildPlacementValid(candidate,ignore);
- if(kind==='wall'){const radius=Math.max(2.6,d.w*1.1);let best=null,bestDistance=Infinity;for(const n of neighbors){const autoAlign=ignore?!ignore.rotationLocked:!buildManualRotation;const aligned=autoAlign?{...d,angle:n.angle}:d;const candidate=chooseWallSnap(aligned,[n],valid,radius);if(candidate){const distance=Math.hypot(candidate.x-d.x,candidate.z-d.z);if(distance<bestDistance){best=candidate;bestDistance=distance}}}return best}
+ if(kind==='wall')return chooseStructuralSnap(d,neighbors,valid,{radius:Math.max(1.0,Math.min(2.6,d.w*.6)),autoRotate:ignore?!ignore.rotationLocked:!buildManualRotation,autoFit:!ignore&&!buildEditSource&&modularTypes.has(d.type)});
  return chooseSnap(d,neighbors,valid,kind==='roof'?1.5:.65);
 }
 function clearBuildSelection(){
  if(buildEditSource){buildEditSource.held=false;buildEditSource.group.visible=itemFilterVisible(buildEditSource);buildEditSource=null;refreshPoolMask()}
- clearGhost();buildDraft=null;buildValid=false;$('placementHud').hidden=true;$('buildRotate').hidden=true;$('buildCancel').textContent='Cancelar';
+ clearGhost();buildDraft=null;buildValid=false;$('modularLength').hidden=true;$('placementHud').hidden=true;$('buildRotate').hidden=true;$('buildCancel').textContent='Cancelar';
 }
 function startBuild(type,template=null,editSource=null){
  const c=catalog[type];if(!c)return;
@@ -3597,19 +3627,34 @@ function startBuild(type,template=null,editSource=null){
  if(template)Object.assign(buildDraft,{w:template.w,h:template.h,d:template.d,color:template.color,finish:normalizeFinish(template.finish),angle:template.angle,...(c.sign?{text:template.text}: {})});
  if(editSource){buildEditSource=editSource;editSource.lastPosition={...editSource.group.position,level:editSource.level,sol:editSource.sol,stacked:!!editSource.stacked,yaw:editSource.yaw};editSource.held=true;editSource.group.visible=false;buildDraft.id=editSource.id;refreshPoolMask()}
  buildLift=isLevelFloor(type)?floorIndex(cam.position.x,cam.position.z,feetY+jumpY):0;$('buildHeightRow').hidden=!isLevelFloor(type);$('buildSignEdit').hidden=!c.sign;if(c.sign&&!template)buildDraft.text='Minha casa';updateHeightLabel();
+ if(!template&&modularTypes.has(type))buildDraft.w=modularWidth(buildDraft.w);
+ buildNominalWidth=buildDraft.w;buildGhostWidth=buildDraft.w;
+ $('modularLength').hidden=!modularTypes.has(type);$('buildScaleRow').hidden=snapCategory(type)==='wall';updateModularLength();
  buildScaleBase={w:buildDraft.w,h:buildDraft.h,d:buildDraft.d};const limits=scaleRange(buildScaleBase);Object.assign($('buildScale'),{min:Math.min(100,Math.ceil(limits.min/10)*10),max:Math.max(100,Math.floor(limits.max/10)*10),value:100});$('buildScaleValue').textContent='100%';
  ghostBuild=makeBuildModel(buildDraft,true);scene.add(ghostBuild.group);
  $('buildObjectName').textContent=(editSource?'Editando · ':'')+c.name;$('placementHud').hidden=false;$('buildRotate').hidden=false;$('buildDetails').hidden=c.cat==='walls';updateBuildAim();document.activeElement?.blur();if(c.sign&&!template)openSignEditor('draft');
 }
-$('editObjectAction').onclick=()=>{const i=carryTarget()?.item;if(!i?.custom||village?.player&&!canEditItem(i))return;propertyEditItem=i;openObjectDetails(serializeBuild(i),true)};
-$('buildScale').oninput=()=>{if(!buildDraft||!buildScaleBase)return;const percent=Number($('buildScale').value);$('buildScaleValue').textContent=percent+'%';Object.assign(buildDraft,scaledDimensions(buildScaleBase,percent));clearGhost();ghostBuild=makeBuildModel(buildDraft,true);scene.add(ghostBuild.group);updateBuildAim()};
+$('editObjectAction').onclick=()=>{const i=carryTarget()?.item;if(!i?.custom||village?.player&&!canEditItem(i))return;propertyEditItem=i;cam.getWorldDirection(rayDir);itemRay.set(cam.position,rayDir);const hit=itemRay.intersectBox(boundsOfItem(i),itemHit);propertyEditPoint=hit?{x:hit.x,z:hit.z}:null;openObjectDetails(serializeBuild(i),true)};
+$('buildScale').oninput=()=>{if(!buildDraft||!buildScaleBase)return;const percent=Number($('buildScale').value);$('buildScaleValue').textContent=percent+'%';Object.assign(buildDraft,scaledDimensions(buildScaleBase,percent));buildNominalWidth=buildGhostWidth=buildDraft.w;clearGhost();ghostBuild=makeBuildModel(buildDraft,true);scene.add(ghostBuild.group);updateBuildAim()};
 for(const [value,f] of Object.entries(FINISHES))$('detailFinish').add(new Option(f.label,value));
 function updateFinishSample(){const f=FINISHES[$('detailFinish').value]||FINISHES[''],el=$('finishSample');el.style.backgroundColor=$('detailColor').value;el.style.backgroundImage=f.pattern?'url('+finishTexture(f.pattern).image.toDataURL()+')':'none';el.style.backgroundBlendMode='multiply'}
 $('detailFinish').onchange=()=>{const f=FINISHES[$('detailFinish').value];if(f?.color)$('detailColor').value='#'+f.color.toString(16).padStart(6,'0');updateFinishSample()};$('detailColor').oninput=updateFinishSample;
-function openObjectDetails(d,editing=false){keys={};resetJoystick();$('detailColor').value='#'+d.color.toString(16).padStart(6,'0');$('detailFinish').value=normalizeFinish(d.finish);$('finishField').hidden=!!catalog[d.type].animal||!canFinish(d.type);$('detailsApply').textContent=editing?'Salvar':'Aplicar à prévia';updateFinishSample();$('detailError').textContent='';$('objectDetails').showModal()}
+function openObjectDetails(d,editing=false){$('removeBlock').hidden=!(editing&&propertyEditPoint&&splitStructuralBlock(d,propertyEditPoint));keys={};resetJoystick();$('detailColor').value='#'+d.color.toString(16).padStart(6,'0');$('detailFinish').value=normalizeFinish(d.finish);$('finishField').hidden=!!catalog[d.type].animal||!canFinish(d.type);$('detailsApply').textContent=editing?'Salvar':'Aplicar à prévia';updateFinishSample();$('detailError').textContent='';$('objectDetails').showModal()}
 $('buildDetails').onclick=()=>{if(!buildDraft)return;propertyEditItem=null;openObjectDetails(buildDraft)};
 $('detailsClose').onclick=()=>$('objectDetails').close();
-$('objectDetails').addEventListener('close',()=>{propertyEditItem=null;keys={};document.activeElement?.blur()});
+$('objectDetails').addEventListener('close',()=>{propertyEditItem=null;propertyEditPoint=null;keys={};document.activeElement?.blur()});
+$('removeBlock').onclick=async()=>{
+ const item=propertyEditItem,point=propertyEditPoint;if(!item||!point||!movableItems.includes(item)||village?.player&&(!canEditItem(item)||sharedBusy||sharedPending||village.refreshNeeded))return;
+ const rec=serializeBuild(item),pieces=splitStructuralBlock(rec,point);if(!pieces)return;
+ const lot=lotAt(rec.x,rec.z),count=movableItems.filter(i=>i.custom&&(!village?.player||lotAt(i.group.position.x,i.group.position.z)?.id===lot?.id)).length;
+ if(count-1+pieces.length>MAX_OBJECTS){$('detailError').textContent='Limite de objetos do terreno atingido.';return}
+ if(!await confirmAction('Remover trecho de 25 cm?','O restante da parede ou cerca permanecerá no mesmo lugar. Você poderá desfazer a alteração.'))return;
+ if(!movableItems.includes(item)||village?.player&&(!canEditItem(item)||sharedBusy||sharedPending||village.refreshNeeded))return;
+ recordChange();removeBuildItem(item);pieces.forEach((piece,index)=>addBuildItem({...piece,id:index===0?rec.id:genId()}));settleStacks();finishChange('Trecho removido.');$('objectDetails').close();
+};
+function updateModularLength(){if(!buildDraft)return;$('modularWidth').textContent=buildDraft.w.toFixed(2).replace('.',',')+' m';$('shortenBuild').disabled=buildNominalWidth<=BUILD_UNIT;$('extendBuild').disabled=buildNominalWidth>=12}
+function changeModularLength(delta){if(!buildDraft||!modularTypes.has(buildDraft.type))return;buildNominalWidth=modularWidth(buildNominalWidth+delta*BUILD_UNIT);updateBuildAim();document.activeElement?.blur()}
+$('shortenBuild').onclick=()=>changeModularLength(-1);$('extendBuild').onclick=()=>changeModularLength(1);
 $('detailsApply').onclick=()=>{const color=parseInt($('detailColor').value.slice(1),16),finish=$('finishField').hidden?'':normalizeFinish($('detailFinish').value);
  if(propertyEditItem){const i=propertyEditItem;if(!movableItems.includes(i)||village?.player&&!canEditItem(i)){$('detailError').textContent='Você não pode editar este objeto.';return}const rec={...serializeBuild(i),color,finish};recordChange();removeBuildItem(i);addBuildItem(rec);finishChange('Objeto atualizado.');$('objectDetails').close();return}
  if(!buildDraft)return;Object.assign(buildDraft,{color,finish});clearGhost();ghostBuild=makeBuildModel(buildDraft,true);scene.add(ghostBuild.group);$('objectDetails').close();updateBuildAim()};
@@ -3762,11 +3807,14 @@ function buildPlacementValidAtAngle(d,ignore=null){
 }
 function updateBuildAim(){
  if(!buildDraft||!ghostBuild)return;
- const d=buildDraft,hit=aimBuildRecord(d,buildLift);let snapped=false;
+ const d=buildDraft;d.w=buildNominalWidth;const hit=aimBuildRecord(d,buildLift);let snapped=false;
  if(hit){
-  Object.assign(d,hit);const aligned=smartBuildSnap(d);if(aligned){Object.assign(d,aligned);snapped=true}ghostBuild.group.visible=true;ghostBuild.group.userData.hasPreviewPosition=true;ghostBuild.group.position.set(d.x,d.y,d.z);ghostBuild.group.rotation.y=d.angle;
+  const {snapped:directSnap,...position}=hit;Object.assign(d,position);const aligned=directSnap?null:smartBuildSnap(d);if(aligned){Object.assign(d,aligned);snapped=true}else snapped=!!directSnap;
+  if(!snapped&&(modularTypes.has(d.type)||isLevelFloor(d.type))){const grid=modularPosition(d);if(modularTypes.has(d.type)||buildPlacementValid(grid))Object.assign(d,grid)}
+  if(Math.abs(buildGhostWidth-d.w)>1e-6){clearGhost();ghostBuild=makeBuildModel(d,true);scene.add(ghostBuild.group);buildGhostWidth=d.w}
+  updateModularLength();ghostBuild.group.visible=true;ghostBuild.group.userData.hasPreviewPosition=true;ghostBuild.group.position.set(d.x,d.y,d.z);ghostBuild.group.rotation.y=d.angle;
   buildValid=buildPlacementValid(d);
- }else{ghostBuild.group.visible=!!ghostBuild.group.userData.hasPreviewPosition;buildValid=false}
+ }else{d.w=buildGhostWidth;ghostBuild.group.visible=!!ghostBuild.group.userData.hasPreviewPosition;buildValid=false}
  ghostBuild.previewMat.color.setHex(buildValid?0x73d9a1:0xf2766c);
  $('buildConfirm').disabled=!buildValid;
  const message=buildValid?(snapped?'Encaixado automaticamente · E para colocar':catalog[d.type].elevated?'Encaixado no topo da parede · E para colocar':isBuiltPool(d.type)?'Piscina no nível do solo · E para colocar':isLevelFloor(d.type)?'Piso nivelado · E para colocar':'Posição livre · E para colocar'):catalog[d.type].aquatic?'Mire na água de uma piscina com espaço para o animal.':hit?catalog[d.type].elevated?'Encaixe ocupado. Mire em outra parede ou gire.':isLevelFloor(d.type)?'Piso sobreposto ou fora do nível. Escolha outro ponto.':'Sem espaço aqui. Mire em outro ponto.':catalog[d.type].elevated?'Mire na face de uma parede livre. O teto encaixa no topo.':'Mire no chão próximo para posicionar.';
@@ -3781,13 +3829,18 @@ function aimBuildRecord(d,lift=0){
  if(snapCategory(d.type)==='wall'){
   itemRay.set(cam.position,direction);let closest=null,closestDistance=reach;
   for(const i of movableItems){
-   if(!i.custom||!itemEnabled(i)||snapCategory(i.buildType)!=='wall'||i===heldItem)continue;
+   if(!i.custom||!itemEnabled(i)||snapCategory(i.buildType)!=='wall'||i===heldItem||i===buildEditSource)continue;
    const point=itemRay.intersectBox(boundsOfItem(i),itemHit);if(!point)continue;
    const distance=point.distanceTo(cam.position);if(distance>=closestDistance)continue;
    const p=i.group.position;if(Math.abs(p.y-foot)>.25||lotAt(p.x,p.z)?.id!==lotAt(point.x,point.z)?.id)continue;
    closestDistance=distance;closest={point:{x:point.x,z:point.z},wall:{x:p.x,z:p.z,w:i.size.x,d:i.size.z,angle:i.yaw},y:p.y};
   }
-  if(closest){const aimed={...d,...closest.point,y:closest.y,...((heldItem?!heldItem.rotationLocked:!buildManualRotation)?{angle:closest.wall.angle}:{})},snapped=chooseWallSnap(aimed,[closest.wall],candidate=>buildPlacementValid(candidate,heldItem),Math.max(2.6,d.w*1.5));if(snapped)return {x:snapped.x,z:snapped.z,y:snapped.y,angle:snapped.angle}}
+  if(closest){
+   const projected={x:closest.point.x+direction.x*d.w*.5,z:closest.point.z+direction.z*d.w*.5};
+   const aimed={...d,...projected,y:closest.y};
+   const snapped=smartBuildSnap(aimed,heldItem);
+   if(snapped)return {x:snapped.x,z:snapped.z,y:snapped.y,angle:snapped.angle,w:snapped.w,snapped:true};
+  }
  }
  if(catalog[d.type]?.aquatic){
   let best=null,bestT=reach;if(direction.y>=-.035)return null;
@@ -4188,14 +4241,37 @@ function updateJoinHint(){const invited=new URLSearchParams(location.search).has
 $('newPrivateVillage').onclick=()=>{const url=new URL(location.href);url.searchParams.delete('vila');history.replaceState(null,'',url);$('newPrivateVillage').hidden=true;updateJoinHint();setAccountMessage('Agora você pode criar uma vila privada.')};
 updateJoinHint();
 $('accountForm').onsubmit=async e=>{
- e.preventDefault();const submitter=e.submitter;
+ e.preventDefault();
  setAccountMessage();setAccountFieldError('accountUser');setAccountFieldError('accountPassword');
  const errors=validateCredentials($('accountUser').value,$('accountPassword').value);
  if(errors.user||errors.password){setAccountFieldError('accountUser',errors.user);setAccountFieldError('accountPassword',errors.password);$(errors.user?'accountUser':'accountPassword').focus();return}
  $('accountLogin').disabled=$('accountRegister').disabled=true;setAccountMessage('Conectando…');
- try{await village.login($('accountUser').value,$('accountPassword').value,submitter?.id==='accountRegister');$('accountPassword').value=''}
+ try{await village.login($('accountUser').value,$('accountPassword').value,false);$('accountPassword').value=''}
  catch(err){showAccountError(err)}
  finally{$('accountLogin').disabled=$('accountRegister').disabled=false}
+};
+let registerBusy=false;
+function closeRegistration(){if(!registerBusy)$('registerDialog').close()}
+$('accountRegister').onclick=()=>{
+ const form=$('registerForm');form.reset();$('registerUser').value=$('accountUser').value.trim();
+ $('registerJoinHint').textContent=$('joinVillaHint').textContent;$('registerMessage').textContent='';$('registerPrivate').hidden=true;
+ $('registerDialog').showModal();$('registerUser').focus();
+};
+$('registerClose').onclick=$('registerBack').onclick=closeRegistration;
+$('registerDialog').addEventListener('cancel',e=>{if(registerBusy)e.preventDefault()});
+$('registerDialog').addEventListener('close',()=>{$('registerPassword').value=$('registerConfirm').value=''});
+$('registerPrivate').onclick=()=>{$('newPrivateVillage').click();$('registerJoinHint').textContent=$('joinVillaHint').textContent;$('registerPrivate').hidden=true;$('registerMessage').textContent='Agora você pode criar sua vila privada.'};
+$('registerForm').onsubmit=async e=>{
+ e.preventDefault();if(registerBusy)return;
+ const username=$('registerUser').value,password=$('registerPassword').value,sex=new FormData(e.currentTarget).get('registerSex'),errors=validateCredentials(username,password);
+ const message=$('registerMessage');message.textContent='';
+ if(errors.user||errors.password){message.textContent=errors.user||errors.password;$(errors.user?'registerUser':'registerPassword').focus();return}
+ if(password!==$('registerConfirm').value){message.textContent='As senhas precisam ser iguais.';$('registerConfirm').focus();return}
+ if(!['male','female'].includes(sex)){message.textContent='Escolha masculino ou feminino para seu personagem.';e.currentTarget.querySelector('[name=registerSex]').focus();return}
+ registerBusy=true;$('registerSubmit').disabled=$('registerClose').disabled=$('registerBack').disabled=true;message.textContent='Criando conta…';
+ try{await village.login(username,password,true,sex);$('registerDialog').close();$('accountPassword').value=''}
+ catch(err){message.textContent=err.message||'Não foi possível criar a conta.';if(err.status===409&&message.textContent.includes('Condomínio cheio'))$('registerPrivate').hidden=false}
+ finally{registerBusy=false;$('registerSubmit').disabled=$('registerClose').disabled=$('registerBack').disabled=false}
 };
 async function villageAction(fn){$('villageMessage').textContent='';try{await fn();$('villageMessage').textContent='Pronto.'}catch(e){$('villageMessage').textContent=e.message;if(!$('accountForm').hidden)showAccountError(e)}}
 let selectedPlot=null,plotBusy=false,plotScale=1,plotOffered=false;
@@ -4228,10 +4304,11 @@ function renderProfileFields(force=false){
  const p=village.player;if(!p)return;
  $('profileDisplayName').textContent=p.name;$('profileUsername').textContent='@'+p.username;
  $('profileViewName').textContent=p.name;$('profileViewUsername').textContent='@'+p.username;
+ $('profileViewSex').textContent=({male:'Masculino',female:'Feminino'})[p.outfit?.sex]||'Não definido';
  const color='#'+p.color.toString(16).padStart(6,'0');$('profileColorSwatch').style.background=color;$('profileViewColor').textContent=color.toUpperCase();
  const own=[...village.lots.values()].find(l=>l.owner===p.id);$('profileViewPlot').textContent=own?(lotById.get(own.id)?.name||own.id):'Nenhum terreno';
  $('avatarInitial').textContent=profileInitial(p.name);$('avatarInitial').parentElement.style.background='#'+p.color.toString(16).padStart(6,'0');
- if(!profileDirty||force){$('profileName').value=p.name;$('playerColor').value='#'+p.color.toString(16).padStart(6,'0')}
+ if(!profileDirty||force){$('profileName').value=p.name;$('profileSex').value=p.outfit?.sex||'';$('profileSex').options[0].disabled=!!p.outfit?.sex;$('playerColor').value='#'+p.color.toString(16).padStart(6,'0')}
 }
 function setProfileEditing(edit){
  $('avatarMenu').hidden=true;$('avatarMenuToggle').setAttribute('aria-expanded','false');profileEditing=edit;profileDirty=false;avatarSelection++;avatarDraft=null;avatarRemoved=false;$('avatarFile').value='';$('profileNameError').hidden=true;
@@ -4240,13 +4317,13 @@ function setProfileEditing(edit){
 }
 $('editProfile').onclick=()=>{setProfileEditing(true);$('profileName').focus({preventScroll:true})};
 $('cancelProfile').onclick=()=>{if(!profileSaving){setProfileEditing(false);$('villageMessage').textContent='';$('editProfile').focus({preventScroll:true})}};
-$('profileName').oninput=$('playerColor').oninput=()=>{profileDirty=true;$('profileNameError').hidden=true};
+$('profileName').oninput=$('playerColor').oninput=$('profileSex').onchange=()=>{profileDirty=true;$('profileNameError').hidden=true};
 $('profileForm').onsubmit=async e=>{
  e.preventDefault();if(!village.player)return;
  const name=$('profileName').value.trim(),error=$('profileNameError');
  if(!/^[\p{L}\p{N}_-][\p{L}\p{N} _-]{1,23}$/u.test(name)){error.textContent='Use 2 a 24 caracteres: letras, números, espaços, hífen ou _.';error.hidden=false;$('profileName').focus();return}
  error.hidden=true;profileSaving=true;$('saveColor').disabled=true;$('cancelProfile').disabled=true;
- try{await village.profile({name,color:parseInt($('playerColor').value.slice(1),16)});if(avatarDraft||avatarRemoved)await village.avatar(avatarRemoved?'':avatarDraft);setProfileEditing(false);$('villageMessage').textContent='Perfil atualizado.'}
+ try{await village.profile({name,color:parseInt($('playerColor').value.slice(1),16),...($('profileSex').value?{sex:$('profileSex').value}:{})});if(avatarDraft||avatarRemoved)await village.avatar(avatarRemoved?'':avatarDraft);setProfileEditing(false);renderProfileCharacter();$('villageMessage').textContent='Perfil atualizado.'}
  catch(err){$('villageMessage').textContent=err.message}
  finally{profileSaving=false;$('saveColor').disabled=false;$('cancelProfile').disabled=false}
 };
@@ -4400,6 +4477,7 @@ function applyAvatarOutfit(avatar,value,shirtColor){
  const o=normalizeOutfit(value),s=avatar.style,signature=JSON.stringify(o);avatar.appearance=o;
  if(Number.isInteger(shirtColor))avatar.color.color.setHex(shirtColor);if(avatar.modern)avatar.modern.appearance(o,avatar.color.color.getHex());
  if(avatar.outfitSignature===signature)return;avatar.outfitSignature=signature;
+ avatar.legacy.scale.x=o.sex==='female'?.89:1;
  s.pants.color.setHex(o.pantsColor);s.hair.color.setHex(o.hairColor);s.capMat.color.setHex(o.hatColor);
  s.shortHair.visible=o.hair!=='bald'&&o.hat==='none';s.longHair.visible=o.hair==='long';s.curlyHair.visible=o.hair==='curly'&&o.hat==='none';s.cap.visible=o.hat==='cap';s.beanie.visible=o.hat==='beanie';
  s.hood.visible=o.shirt==='hoodie';s.jacket.visible=o.shirt==='jacket';
@@ -4410,7 +4488,7 @@ function applyAvatarOutfit(avatar,value,shirtColor){
 function createRemote(data){
  const member=villageMembers.find(m=>m.id===data.id);const avatar=makePlayerAvatar({...data,outfit:member?.outfit}),{root}=avatar;remoteRoot.add(root);
  const label=playerLabel(data.name);root.add(label);root.position.set(data.x,data.y,data.z);root.rotation.y=data.yaw;
- const remote={...avatar,label,target:new T.Vector3(data.x,data.y,data.z),yaw:data.yaw,seen:performance.now(),name:data.name,moving:false};remotePlayers.set(data.id,remote);refreshOnlinePlayers();return remote;
+ const remote=Object.assign(avatar,{label,target:new T.Vector3(data.x,data.y,data.z),yaw:data.yaw,seen:performance.now(),name:data.name,moving:false});remotePlayers.set(data.id,remote);refreshOnlinePlayers();return remote;
 }
 function receivePose(data){const p=remotePlayers.get(data.id)||createRemote(data);if(p.name!==data.name){p.label.removeFromParent();p.label.material.map?.dispose();p.label.material.dispose();p.label=playerLabel(data.name);p.root.add(p.label);p.name=data.name}p.target.set(data.x,data.y,data.z);p.yaw=data.yaw;p.seen=performance.now();p.moving=data.moving;p.running=data.running;p.photo=Number.isInteger(data.photo)&&data.photo>=1&&data.photo<=6?data.photo:0;p.carry=data.carry||null;p.color.color.setHex(data.color);syncRemoteVehicle(p,data.vehicle);updateRemoteFace(p,data)}
 function updateRemoteFace(p,data){

@@ -33,3 +33,8 @@ test('accessories and their colors support old and new appearances',()=>{
  assert.equal(normalizeOutfit({}).earrings,'none');
  for(const c of ['shoes','glasses','earrings'])assert.ok(wardrobePresets(c).some(p=>Number.isInteger(p.color)));
 });
+
+test('character selection survives normalization while legacy outfits stay unchanged',()=>{
+ for(const sex of ['male','female'])assert.equal(normalizeOutfit({sex,shirt:'hoodie'}).sex,sex);
+ assert.deepEqual(normalizeOutfit({sex:'invalid'}),DEFAULT_OUTFIT);
+});

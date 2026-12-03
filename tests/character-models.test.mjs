@@ -14,6 +14,12 @@ test('modular character meshes bind to one rig and swap clothing',async()=>{
  for(const [shirt,pants,shoes,hair] of [['tank','formal','formal','styled'],['formal','punk','boots','ponytail'],['punk','work','summer','punk']]){avatar.appearance({...opts,shirt,pants,shoes,hair},0x337755);assert.ok(arm.children.some(n=>n.name.endsWith('_Body')&&n.visible));assert.ok(arm.children.some(n=>n.name.endsWith('_Legs')&&n.visible));assert.ok(arm.children.some(n=>n.name.endsWith('_Feet')&&n.visible));assert.ok(arm.children.some(n=>n.name.endsWith('_Head')&&n.visible))}
  const before=arm.children.filter(n=>/_(Body|Legs|Head|Feet)$/.test(n.name)&&n.visible).map(n=>n.name).sort();
  const restore=avatar.isolatePart('Body');const during=arm.children.filter(n=>/_(Body|Legs|Head|Feet)$/.test(n.name)&&n.visible).map(n=>n.name);assert.ok(during.length>0&&during.every(n=>n.endsWith('_Body')),'only the selected garment is visible');restore();assert.deepEqual(arm.children.filter(n=>/_(Body|Legs|Head|Feet)$/.test(n.name)&&n.visible).map(n=>n.name).sort(),before,'thumbnail restores the avatar');
+ const style={...opts,shirt:'tee',pants:'jeans',hair:'short',shoes:'casual'};
+ avatar.appearance({...style,sex:'female'},0x337755);
+ const female=arm.children.filter(n=>n.name.endsWith('_Body')&&n.visible).map(n=>n.name);
+ avatar.appearance({...style,sex:'male'},0x337755);
+ const male=arm.children.filter(n=>n.name.endsWith('_Body')&&n.visible).map(n=>n.name);
+ assert.equal(female.length,1);assert.deepEqual(male,['Casual2_Body']);assert.notDeepEqual(female,male);
  avatar.play('Idle');avatar.update(0);
  const armBone=avatar.model.getObjectByName('UpperArmR');const neutral=armBone.quaternion.clone();
  for(const pose of [4,5,6]){avatar.update(0);avatar.pose(pose);assert.ok(1-Math.abs(armBone.quaternion.dot(neutral))>.001,`pose ${pose} must move the arm`);const once=armBone.quaternion.clone();avatar.update(0);avatar.pose(pose);assert.ok(1-Math.abs(armBone.quaternion.dot(once))<1e-8,`pose ${pose} must not accumulate`)}

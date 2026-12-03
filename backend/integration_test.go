@@ -79,9 +79,14 @@ func TestSharedWorldIntegration(t *testing.T) {
 		return out
 	}
 	call(alice, "GET", "world", nil, 401)
-	a1 := call(alice, "POST", "auth/register", map[string]string{"username": "alice", "password": "testpassword"}, 201)
+	call(client(), "POST", "auth/register", map[string]string{"username": "invalid_sex", "password": "testpassword", "sex": "invalid"}, 400)
+	a1 := call(alice, "POST", "auth/register", map[string]string{"username": "alice", "password": "testpassword", "sex": "female"}, 201)
 	call(bob, "POST", "auth/register", map[string]any{"username": "bob", "password": "testpassword", "condo": a1["condo"]}, 201)
 	world := call(alice, "GET", "world", nil, 200)
+	initialOutfit := world["player"].(map[string]any)["outfit"].(map[string]any)
+	if initialOutfit["sex"] != "female" || initialOutfit["hair"] != "long" {
+		t.Fatal("registration did not save the chosen character")
+	}
 	if world["player"].(map[string]any)["originalVilla"] != true {
 		t.Fatal("first village must be original")
 	}
@@ -93,6 +98,11 @@ func TestSharedWorldIntegration(t *testing.T) {
 	call(alice, "POST", "profile", map[string]any{"name": "<script>"}, 400)
 	call(alice, "POST", "profile", map[string]any{}, 400)
 	call(alice, "POST", "profile", map[string]any{"color": -1}, 400)
+	call(alice, "POST", "profile", map[string]any{"sex": "invalid"}, 400)
+	call(alice, "POST", "profile", map[string]any{"sex": "male"}, 200)
+	if call(alice, "GET", "me", nil, 200)["outfit"].(map[string]any)["sex"] != "male" {
+		t.Fatal("profile did not save character choice")
+	}
 	before := call(alice, "GET", "me", nil, 200)
 	call(alice, "POST", "profile", map[string]any{"name": "Alice da Vila"}, 200)
 	after := call(alice, "GET", "me", nil, 200)
@@ -225,13 +235,13 @@ func TestSharedWorldIntegration(t *testing.T) {
 	call(alice, "POST", "outfit", map[string]any{"outfit": look, "color": -1}, 400)
 	call(alice, "POST", "outfit", map[string]any{"outfit": look, "color": 123456}, 200)
 	me := call(alice, "GET", "me", nil, 200)
-	if me["characterReady"] != true || me["outfit"].(map[string]any)["shirt"] != "hoodie" {
+	if me["characterReady"] != true || me["outfit"].(map[string]any)["shirt"] != "hoodie" || me["outfit"].(map[string]any)["sex"] != "male" {
 		t.Fatal("appearance not saved")
 	}
 	sharedAppearance := false
 	for _, raw := range call(bob, "GET", "world", nil, 200)["members"].([]any) {
 		member := raw.(map[string]any)
-		if member["username"] == "alice" && member["outfit"].(map[string]any)["hat"] == "cap" {
+		if member["username"] == "alice" && member["outfit"].(map[string]any)["hat"] == "cap" && member["outfit"].(map[string]any)["sex"] == "male" {
 			sharedAppearance = true
 		}
 	}

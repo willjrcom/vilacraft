@@ -277,12 +277,13 @@ func (a *app) profile(w http.ResponseWriter, r *http.Request, p player) {
 	var in struct {
 		Color *int
 		Name  *string
+		Sex   *string
 	}
 	if !read(w, r, &in) {
 		return
 	}
-	if in.Color == nil && in.Name == nil {
-		fail(w, 400, "Escolha um nome ou uma cor.")
+	if in.Color == nil && in.Name == nil && in.Sex == nil {
+		fail(w, 400, "Escolha um nome, uma cor ou um personagem.")
 		return
 	}
 	if in.Color != nil && (*in.Color < 0 || *in.Color > 0xffffff) {
@@ -297,7 +298,11 @@ func (a *app) profile(w http.ResponseWriter, r *http.Request, p player) {
 		}
 		in.Name = &name
 	}
-	if _, err := a.db.Exec(r.Context(), `UPDATE players SET color=coalesce($1::integer,color),display_name=coalesce($2::text,display_name) WHERE id=$3`, in.Color, in.Name, p.ID); err != nil {
+	if in.Sex != nil && *in.Sex != "male" && *in.Sex != "female" {
+		fail(w, 400, "Escolha um sexo válido para o personagem.")
+		return
+	}
+	if _, err := a.db.Exec(r.Context(), `UPDATE players SET color=coalesce($1::integer,color),display_name=coalesce($2::text,display_name),outfit=CASE WHEN $4::text IS NULL THEN outfit ELSE outfit || jsonb_build_object('sex',$4::text) END WHERE id=$3`, in.Color, in.Name, p.ID, in.Sex); err != nil {
 		fail(w, 503, "Tente novamente.")
 		return
 	}
