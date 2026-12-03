@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142f35"><title>Atualizar VilaCraft</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#14282f;color:#e4f2e8;font:16px system-ui,sans-serif}
+main{width:min(100%,420px);border:1px solid #48616a;border-radius:22px;padding:28px;background:#20363e;text-align:center}h1{font-size:28px;margin:0 0 12px}p{line-height:1.5;color:#bfd1cc}button,a{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:#dcead9;color:#17352c;font:inherit;font-weight:700;text-decoration:none;margin-top:12px}button:disabled{opacity:.55}a{background:transparent;color:#dcead9}
+</style>
+</head>
+<body><main><h1>Atualizar VilaCraft</h1><p id="status" role="status">Buscando a versão mais recente do jogo…</p><p>Seu terreno, sua conta e suas construções não serão apagados.</p><button id="retry" hidden>Tentar novamente</button><a href="/">Voltar ao jogo</a></main>
+<script>
+(async()=>{
+ const status=document.getElementById('status'),retry=document.getElementById('retry');
+ async function recover(){
+  retry.hidden=true;retry.disabled=true;status.textContent='Buscando a versão mais recente do jogo…';
+  try{
+   // This path was never cached by the legacy workers.
+   const response=await fetch('/sw.js?recover='+Date.now(),{cache:'no-store'});
+   if(!response.ok)throw new Error('Servidor indisponível');
+   if('serviceWorker' in navigator){
+    const registrations=await navigator.serviceWorker.getRegistrations();
+    const root=new URL('/',location.origin).href;
+    // Only unregister VilaCraft at this origin and scope.
+    for(const reg of registrations){
+     if(reg.scope===root&&[reg.active,reg.waiting,reg.installing].some(w=>w&&new URL(w.scriptURL).pathname==='/sw.js'))await reg.unregister();
+    }
+   }
+   if('caches' in window)for(const key of await caches.keys())if(key.startsWith('vilacraft-shell-'))await caches.delete(key);
+   // Do not touch localStorage, sessionStorage, IndexedDB or cookies.
+   status.textContent='Atualização concluída. Abrindo o jogo…';location.replace('/');
+  }catch{status.textContent='Não foi possível atualizar. Verifique a conexão e tente novamente.';retry.hidden=false;retry.disabled=false}
+ }
+ retry.onclick=recover;await recover();
+})();
+</script>
+</body></html>

@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -117,11 +118,15 @@ func (a *app) handler(dir string) http.Handler {
 	mux.Handle("/api/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fail(w, 404, "Rota não encontrada.") }))
 	mux.HandleFunc("GET /{$}", indexPage(dir))
 	mux.HandleFunc("GET /index.html", indexPage(dir))
+	mux.HandleFunc("GET /atualizar", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", liveCacheControl)
+		http.ServeFile(w, r, filepath.Join(dir, "atualizar.html"))
+	})
 	files := http.FileServer(http.Dir(dir))
 	mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Installed clients must always check the current worker and manifest.
-		if r.URL.Path == "/sw.js" || r.URL.Path == "/manifest.webmanifest" {
-			w.Header().Set("Cache-Control", "no-cache, must-revalidate")
+		if strings.HasSuffix(r.URL.Path, ".js") || strings.HasSuffix(r.URL.Path, ".html") || strings.HasSuffix(r.URL.Path, ".css") || r.URL.Path == "/manifest.webmanifest" {
+			w.Header().Set("Cache-Control", liveCacheControl)
 		}
 		files.ServeHTTP(w, r)
 	}))

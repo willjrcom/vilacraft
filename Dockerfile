@@ -12,7 +12,7 @@ COPY --from=build /out/vilacraft /usr/local/bin/vilacraft
 COPY frontend/ ./frontend/
 # Refresh the service worker automatically whenever any public frontend file changes.
 RUN version="$(find frontend -type f | sort | xargs sha256sum | sha256sum | cut -c1-24)" && \
-    sed -i "s/__BUILD_ID__/$version/" frontend/sw.js
+    sed -i "s/__BUILD_ID__/$version/g" frontend/index.html frontend/*.js
 USER vilacraft
 ENV PORT=80 FRONTEND_DIR=/app/frontend
 EXPOSE 80

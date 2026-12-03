@@ -9,6 +9,8 @@ import (
 	"strings"
 )
 
+const liveCacheControl = "no-cache, no-store, must-revalidate"
+
 func indexPage(dir string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		data, err := os.ReadFile(filepath.Join(dir, "index.html"))
@@ -28,7 +30,7 @@ func indexPage(dir string) http.HandlerFunc {
 			base = scheme + "://" + r.Host
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("Cache-Control", liveCacheControl)
 		_, _ = w.Write([]byte(strings.ReplaceAll(string(data), "__VILACRAFT_BASE__", html.EscapeString(base))))
 	}
 }

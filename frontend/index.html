@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#18232a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="VilaCraft"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./assets/vilacraft-192.png"><link rel="icon" type="image/svg+xml" href="./assets/vilacraft-logo.svg"><meta name="description" content="Construa, explore e jogue junto no VilaCraft. Crie sua casa e convide seus amigos."><meta property="og:type" content="website"><meta property="og:title" content="VilaCraft — Sua vila, suas regras"><meta property="og:description" content="Construa sua casa, explore a vila e jogue com seus amigos."><meta property="og:image" content="__VILACRAFT_BASE__/assets/vilacraft-share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="__VILACRAFT_BASE__/"><meta name="twitter:card" content="summary_large_image"><title>VilaCraft</title><style>
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="vilacraft-build" content="__BUILD_ID__"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#18232a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="VilaCraft"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./assets/vilacraft-192.png"><link rel="icon" type="image/svg+xml" href="./assets/vilacraft-logo.svg"><meta name="description" content="Construa, explore e jogue junto no VilaCraft. Crie sua casa e convide seus amigos."><meta property="og:type" content="website"><meta property="og:title" content="VilaCraft — Sua vila, suas regras"><meta property="og:description" content="Construa sua casa, explore a vila e jogue com seus amigos."><meta property="og:image" content="__VILACRAFT_BASE__/assets/vilacraft-share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="__VILACRAFT_BASE__/"><meta name="twitter:card" content="summary_large_image"><title>VilaCraft</title><style>
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{margin:0;background:#18232a;color:#fff;font:14px system-ui,sans-serif}
 #view{position:fixed;inset:0;overflow:hidden;width:100%;height:100%;height:100dvh}#view canvas{display:block}
@@ -329,7 +329,7 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
 <div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint" style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><button id="startClaim" style="width:100%;margin-top:6px">Ver mapa de terrenos</button></div>
 <button id="appUpdate" hidden style="width:100%;margin-bottom:8px">Atualizar VilaCraft</button><button id="appRetry" hidden style="width:100%;margin-bottom:8px">Tentar novamente</button><button id="installApp" hidden style="width:100%;margin-bottom:8px">Instalar VilaCraft</button><button id="offlineStart" hidden style="width:100%;margin-bottom:9px">Jogar localmente</button>
 <div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startLogout">Sair <span aria-hidden="true">↗</span></button></div>
-<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.8</div>
+<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.9</div>
  </div>
 </section>
 <div id="panel" aria-label="Visualização do projeto">
@@ -508,17 +508,7 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
  install.onclick=async()=>{if(!installEvent)return;try{await installEvent.prompt()}finally{installEvent=null;install.hidden=true}};
  window.addEventListener('appinstalled',()=>{install.hidden=true});
  const showError=message=>{byId('startStatus').textContent=message;retry.hidden=false};
- retry.onclick=async()=>{
-  retry.disabled=true;
-  try{
-   // Confirm the server is reachable before discarding the last usable offline shell.
-   const response=await fetch('/sw.js?recover='+Date.now(),{cache:'no-store'});
-   if(!response.ok)throw new Error('Servidor indisponível');
-   if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.unregister()}
-   if('caches' in window){for(const key of await caches.keys())if(key.startsWith('vilacraft-shell-'))await caches.delete(key)}
-   location.reload();
-  }catch{showError('Não foi possível recuperar a instalação. Conecte-se à internet e tente novamente.');retry.disabled=false}
- };
+ retry.onclick=()=>{retry.disabled=true;location.assign('/atualizar')};
  setTimeout(()=>{if(!window.vilaBooted)showError('O jogo demorou para iniciar. Tente recuperar a instalação.')},20000);
  window.addEventListener('error',e=>{
   if(!window.vilaBooted&&(e.target===window||e.target?.tagName==='SCRIPT'))showError('Não foi possível carregar o jogo. Verifique a conexão e tente novamente.');
@@ -533,26 +523,35 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
    // Release the UI if activation cannot finish, e.g. if another tab is stale.
    setTimeout(()=>{if(reloading){reloading=false;update.disabled=false;retry.hidden=false}},12000);
   };
-  const safeToReload=()=>!byId('startMenu').hidden&&(byId('accountForm').hidden||(!byId('accountUser').value&&!byId('accountPassword').value));
+  const safeToReload=()=>!byId('startMenu').hidden&&!document.querySelector('dialog[open]')&&(byId('accountForm').hidden||(!byId('accountUser').value&&!byId('accountPassword').value));
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
    if(reloading){location.reload();return}
-   if(hadController){pendingReload=true;update.hidden=false;if(safeToReload())location.reload()}
+   if(hadController){pendingReload=true;update.hidden=false;if(safeToReload())location.reload()}else if(window.vilaBooted)navigator.serviceWorker.controller?.postMessage({type:'PREPARE_OFFLINE'})
   });
-  navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(reg=>{
+  navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).then(reg=>{
    const show=()=>{if(pendingReload){update.hidden=false;if(safeToReload())location.reload();return}update.hidden=!reg.waiting||!navigator.serviceWorker.controller;if(!update.hidden&&!byId('startMenu').hidden)activate(reg)};
    const watch=()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',show)};
    reg.addEventListener('updatefound',watch);watch();
    update.onclick=()=>{if(pendingReload){location.reload();return}activate(reg,true)};
    // Check on launch and when the installed app is brought to the foreground.
-   const check=()=>{show();reg.update().catch(()=>{})};
+   let lastCheck=0;
+   const check=()=>{show();const now=Date.now();if(now-lastCheck<30000)return;lastCheck=now;reg.update().catch(()=>{})};
+   const warm=()=>{if(window.vilaBooted)navigator.serviceWorker.controller?.postMessage({type:'PREPARE_OFFLINE'})};
+   navigator.serviceWorker.ready.then(warm);
+   window.addEventListener('vilacraft-ready',warm);
+   window.addEventListener('online',()=>{check();warm()});
+   window.addEventListener('focus',check);
+   window.addEventListener('pageshow',check);
    document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
-   new MutationObserver(show).observe(byId('startMenu'),{attributes:true,attributeFilter:['hidden']});
+   document.addEventListener('close',show,true);
+   new MutationObserver(check).observe(byId('startMenu'),{attributes:true,attributeFilter:['hidden']});
+   setInterval(()=>{if(!document.hidden)check()},60000);
    check();
   }).catch(error=>console.warn('VilaCraft: cache offline indisponível',error));
  }
 })();
-</script><script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script><script type="module">
-import {historyScope,loadHistory,saveHistory,removeHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js';import {chooseSnap} from './construction-snap.js';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js';import {VEHICLES,roadPoint,canDriveAt,vehicleStep} from './vehicles.js';import {FINISHES,normalizeFinish,canFinish} from './finishes.js';import {drawPlotMap} from './plot-map.js';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots} from './village-layout.js';import {VillageClient} from './multiplayer.js';import {validateCredentials} from './auth-form.js';import {scaleRange,scaledDimensions} from './object-scale.js';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit} from './outfits.js';import * as T from 'three';import {OrbitControls} from 'three/addons/OrbitControls.js';
+</script><script type="importmap">{"imports":{"three":"./vendor/three.module.js?v=__BUILD_ID__"}}</script><script type="module">
+import {historyScope,loadHistory,saveHistory,removeHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap} from './construction-snap.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit} from './outfits.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
 const $=id=>document.getElementById(id),scene=new T.Scene();scene.background=new T.Color(0xd4e5ef);let r;try{r=new T.WebGLRenderer({antialias:true})}catch(error){$("err").textContent="O navegador não conseguiu iniciar o 3D. Abra em uma versão atual do Chrome, Edge ou Safari com WebGL habilitado.";$("startStatus").textContent=$("err").textContent;throw error;}r.setSize(innerWidth,innerHeight);const touchDevice=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&matchMedia('(max-width:1100px)').matches);r.setPixelRatio(Math.min(devicePixelRatio,touchDevice?1.25:1.75));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;r.outputColorSpace=T.SRGBColorSpace;$('view').appendChild(r.domElement);$('err').remove();const cam=new T.PerspectiveCamera(55,innerWidth/innerHeight,.05,500);const orbit=new OrbitControls(cam,r.domElement);orbit.enableDamping=true;orbit.zoomToCursor=true;const ambientLight=new T.HemisphereLight(0xf8faff,0xd2c3ad,1.65);scene.add(ambientLight);const sun=new T.DirectionalLight(0xfff1dd,2.6);sun.position.set(-12,27,14);sun.castShadow=true;sun.shadow.mapSize.set(touchDevice?1024:2048,touchDevice?1024:2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:24,bottom:-24,near:.5,far:70});sun.shadow.bias=-.0002;sun.shadow.normalBias=.025;scene.add(sun);const fill=new T.DirectionalLight(0xe5efff,.45);fill.position.set(10,12,-10);scene.add(fill);
 let originalHouse=true;const houseRoot=new T.Group();scene.add(houseRoot);const levels=[new T.Group(),new T.Group()],roof=new T.Group(),outside=new T.Group();houseRoot.add(...levels,roof,outside);const walls=[],solids=[],openingGroups=[],doorLintels=[],originalDoorItems=[],furnitureObstacles=[],structuralSurfaces=[],mountWalls=[];let furnitureVisible=true;const HOUSE_BASE=.12, LEVEL_HEIGHT=2.9, EYE_HEIGHT=1.52, PLAYER_BODY=1.38, CROUCH_BODY=1.10;const scale=.0335;const X=x=>(x-375)*scale,Z=z=>(z-510)*scale;const STAIR={lowerX:390,upperX:381,half:13,steps:16,holeLeft:381,holeRight:454,top:392,holeBottom:535};
 let solariumMode=true;

@@ -1,4 +1,4 @@
-import {ROADS} from './village-layout.js';
+import {ROADS} from './village-layout.js?v=__BUILD_ID__';
 // Rentals are temporary, personal vehicles; only player transforms are shared.
 export const VEHICLES=Object.freeze({
  bike:{name:'Bicicleta',width:.65,length:1.85,height:1.5,forward:7.5,reverse:2,accel:4.8,brake:9,turn:1.8,eye:1.68},

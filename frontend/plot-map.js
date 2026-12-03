@@ -1,4 +1,4 @@
-import {CONDO,ROADS,createLots} from './village-layout.js';
+import {CONDO,ROADS,createLots} from './village-layout.js?v=__BUILD_ID__';
 
 const NS='http://www.w3.org/2000/svg';
 function element(tag,attrs={},text){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;return e}
