@@ -48,4 +48,4 @@ Object.assign(shapes,{
  palette:'<path d="M12 3a9 9 0 0 0 0 18h1a2.5 2.5 0 0 0 1.8-4.2 1.5 1.5 0 0 1 1.1-2.5H18a3 3 0 0 0 3-3C21 6.7 17 3 12 3z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="6.5" r=".8"/><circle cx="16" cy="8" r=".8"/>',
  rotate:'<path d="M20 11a8 8 0 1 1-2.3-5.7L21 8M21 3v5h-5"/>'
 });
-export function catalogIcon(type,category){const aliases={single:'bed',outdoorsofa:'furniture',poolside:'lounger',poolladder:'stairs',buildstairs:'stairs',planterbox:'planter',bench:'chair',picnic:'table'};return uiIcon(aliases[type]||(Object.hasOwn(shapes,type)?type:category))}
+export function catalogIcon(type,category){const aliases={countermodule:'counter',kitchensink:'sink',kitchensinkdouble:'sink',bathvanity:'sink',bathpedestal:'sink',single:'bed',outdoorsofa:'furniture',poolside:'lounger',poolladder:'stairs',buildstairs:'stairs',planterbox:'planter',bench:'chair',picnic:'table'};return uiIcon(aliases[type]||(Object.hasOwn(shapes,type)?type:category))}

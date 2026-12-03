@@ -67,3 +67,7 @@ Publicar somente quando Will autorizar expressamente o próximo push.
 - [x] Reconexão por cinco minutos, retorno à casa após expiração e vistas 2D/3D centradas no próprio terreno (1.1.44).
 
 - [x] Controles de colocação sem rolagem interna, menu superior direito oculto durante edição e botão X fixo ao lado de voltar (1.1.45).
+
+- [x] Paredes e cercas encaixam nas duas bordas da abertura de escada e em lajes com revestimento parcial, respeitando colisão real e apoio da base (1.1.46).
+- [x] Posicionamento de móveis e objetos em células de 1 × 1 m, inclusive ao recolocar, com rotação e dimensões preservadas; encaixes especiais continuam específicos à superfície (1.1.46).
+- [x] Bancada modular, bancada com pia simples/dupla integrada, pia com gabinete e lavatório de coluna (1.1.46).

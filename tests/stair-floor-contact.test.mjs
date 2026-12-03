@@ -134,3 +134,85 @@ test('a guardrail beside a real staircase rests on the adjacent upper landing, n
  // Flush is blocked by the existing offset stair rail; no overlapping geometry.
  assert.equal(c.buildPlacementValid({...fence,...placed,x:1.08}),false);
 });
+
+test('walls snap on either side of a staircase, even when aim is over the rail and finish is slightly higher',()=>{
+ const c=context();
+ c.catalog.cover.cat='roofs';
+ const finishTop=2.90;
+ c.add({...stair,h:2.865}).structure=true;
+ for(const x of [-.41,1.59]){
+  c.add({...slab,x,z:4.5}).structure=true;
+  // Partial legacy finish, leaving part of the wall over the bare slab.
+  c.add({...deck,x,z:4.25,d:.5,y:finishTop-.2}).structure=true;
+ }
+ Object.assign(c,{feetY:finishTop,placementDirection:new T.Vector3(),heldItem:null,buildManualRotation:false,itemRay:new T.Ray(),itemHit:new T.Vector3(),isBuiltPool:()=>false,carryWallClear:()=>true,structuralSupport:(x,z,base)=>base,snapCategory:t=>snap.linearTypes.has(t)?'wall':null,buildingWallAnchors:()=>[],structuralSurfaces:[],overhead:()=>Infinity});
+ vm.runInContext(cut('floorTargets','slideTop')+cut('buildSurface','aquaticZones')+cut('buildPlacementValid','rotateDraft'),c);
+ for(const side of [-1,1]){
+  const edge=side<0?.09:1.09;
+  const origin=new T.Vector3(edge+side*.8,finishTop+1.52,3.1),target=new T.Vector3(edge-side*.34,finishTop,4.5),direction=target.clone().sub(origin).normalize();
+  c.cam={position:origin,updateMatrixWorld(){},getWorldDirection(v){return v.copy(direction)}};
+  const d={type:'wall',w:1,h:2.65,d:.18,angle:Math.PI/2,color:0xbbaa99};
+  const placed=c.aimBuildRecord(d);
+  assert.ok(placed?.snapped,'find slab beside stair '+side);near(placed.y,2.83);near(placed.z,4.5);
+  assert.ok(side*(placed.x-edge)>=.08,'base stays on correct side of the opening');
+  assert.ok(c.buildPlacementValid({...d,...placed}),'allowed beside real rail');
+  assert.equal(c.buildPlacementValid({...d,...placed,x:stair.x}),false,'real stair void remains prohibited');
+ }
+});
+
+test('outer slab edge supports wall across bare slab and raised finish without allowing unsupported gaps',()=>{
+ const d={type:'wall',w:2,h:2.65,d:.18,angle:0};
+ const surfaces=[{l:0,r:1,t:0,b:1,top:2.83},{l:1,r:2,t:0,b:1,top:2.83},{l:1,r:2,t:0,b:1,top:2.90}];
+ const origin={x:1,y:4.42,z:-.28},dir={x:0,y:-1,z:0};
+ const choices=snap.slabLinearCandidates(d,surfaces,origin,dir,10,{autoRotate:false});
+ assert.ok(choices.length);near(choices[0].x,1);near(choices[0].z,.09);near(choices[0].y,2.83);
+ assert.equal(snap.slabFootprintSupport({...choices[0],z:-.12},surfaces),null);
+ assert.equal(snap.slabFootprintSupport(choices[0],[surfaces[0]]),null);
+});
+
+test('free furniture uses one metre cells for new items and pickup placement, including rotated modular kitchen pieces',()=>{
+ const lot={l:-10,r:10,t:-10,b:10};
+ const grid=d=>snap.furnitureGridPosition(d,snap.gridOrigin(lot));
+ const plant={type:'planter',w:.45,h:.85,d:.45,angle:0,x:.22,z:.34,y:0};
+ near(grid(plant).x,.5);near(grid(plant).z,.5);near(grid({...plant,x:1.22}).x,1.5);
+ const sink={type:'kitchensink',w:2,h:1.12,d:.62,angle:0,x:.97,z:.23,y:0};
+ const counter={type:'countermodule',w:1,h:.9,d:.62,angle:0,x:2.42,z:.3,y:0};
+ near(grid(sink).x,1);near(grid(counter).x,2.5);
+ near(grid(sink).x+sink.w/2,grid(counter).x-counter.w/2);near(grid(sink).z,grid(counter).z);
+ const rotated=grid({...sink,angle:Math.PI/2,x:.3,z:1.1});
+ near(rotated.x,.5);near(rotated.z,1);
+ const c=context();c.catalog.planter={};
+ Object.assign(c,{heldItem:null,buildSurface:()=>2.865,isBuiltPool:()=>false,cam:{position:new T.Vector3(0,4.4,2.5),getWorldDirection(v){return v.set(0,0,-1)}},feetY:2.865,walkLevel:2,yaw:0,rayDir:new T.Vector3(),lastDropCandidate:null,carryWallClear:()=>true,levelAt:()=>2});
+ vm.runInContext(cut('gridBuildPosition','smartBuildSnap')+cut('findFurnitureDrop','settleStacks'),c);
+ const p=c.gridBuildPosition({...plant,x:.22,z:1.34,y:2.83});
+ near(p.x,.5);near(p.z,1.5);near(p.y,2.865);
+ const item={custom:true,structure:false,held:true,holdingYaw:0,buildType:'planter',size:{x:.45,y:.85,z:.45},lastPosition:{x:0,z:0}};
+ const drop=c.findFurnitureDrop(item);assert.ok(drop);near(drop.x,.5);near(drop.z,1.5);near(drop.y,2.865);
+ // An upper slab is a floor, not an arbitrary stackable tabletop.
+ c.add({...slab,x:.5,z:1.5,y:2.685}).structure=true;
+ c.cam.position.set(.22,4.385,2.7);
+ c.cam.getWorldDirection=v=>v.set(0,-1,-.8).normalize();
+ assert.equal(c.findFurnitureDrop(item)?.stacked,false);
+ c.buildSurface=(x,z)=>x>.5?0:2.865;
+ assert.equal(c.findFurnitureDrop(item),null,'cannot drop across a void after grid snap');
+});
+
+test('integrated sinks have recessed bowls, matching kitchen counter heights, and valid server catalog entries',()=>{
+ const c=context(),backend=readFileSync(new URL('../backend/catalog.go',import.meta.url),'utf8');
+ for(const type of ['countermodule','kitchensink','kitchensinkdouble','bathvanity','bathpedestal']){
+  const record=html.match(new RegExp(' '+type+':\\{[^\\n]*dims:\\[([^\\]]+)\\]'))[1].split(',').map(Number);
+  c.catalog[type]={cat:type.startsWith('bath')?'banheiro':'cozinha',dims:record};
+  assert.match(backend,new RegExp('"'+type+'"\\s*:\\s*true'));
+  for(const scale of [.5,1,2]){
+   const [w,h,d]=record.map(v=>v*scale);
+   const model=c.makeBuildModel({type,w,h,d,x:0,y:0,z:0,angle:0,color:0x987654});
+   const bounds=new T.Box3().setFromObject(model.group);
+   assert.ok(bounds.max.y<=h+.0001,type+' height');
+   const top=(type.startsWith('bath')?.84:.90)*scale;
+   const x=(type==='kitchensink'?-.48:type==='kitchensinkdouble'?-.25:0)*scale,z=.015*scale;
+   const covering=model.parts.filter(p=>p.min.x<x&&p.max.x>x&&p.min.z<z&&p.max.z>z&&p.max.y>top-.015*scale);
+   if(type==='countermodule')assert.ok(covering.length);
+   else assert.equal(covering.length,0,type+' basin is not blocked by countertop');
+  }
+ }
+});

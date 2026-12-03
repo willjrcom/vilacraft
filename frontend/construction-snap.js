@@ -85,6 +85,42 @@ export function modularPosition(d,origin={x:0,z:0}){
  return {...d,x:origin.x+u.x*along+v.x*across,z:origin.z+u.z*along+v.z*across};
 }
 
+// Free-standing objects reserve complete metre cells, independent of their
+// visual size. Rotation swaps the reserved axes without shrinking the object.
+export function furnitureGridPosition(d,origin={x:0,z:0}){
+ const e=extent(d),snap=(v,o,span)=>o+Math.round((v-o-span/2)/BUILD_UNIT)*BUILD_UNIT+span/2;
+ const cells=v=>Math.max(1,Math.ceil((v-.000001)/BUILD_UNIT))*BUILD_UNIT;
+ return {...d,x:snap(d.x,origin.x,cells(e.x*2)),z:snap(d.z,origin.z,cells(e.z*2))};
+}
+
+// A thin finish and the slab beneath it are one usable architectural level.
+export const SLAB_LAYER_TOLERANCE=.085;
+export function slabContains(s,x,z,margin=.006){
+ if(x<s.l-margin||x>s.r+margin||z<s.t-margin||z>s.b+margin)return false;
+ if(!s.points)return true;
+ let inside=false;
+ for(let i=0,j=s.points.length-1;i<s.points.length;j=i++){
+  const a=s.points[j],b=s.points[i],dx=b[0]-a[0],dz=b[1]-a[1],u=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));
+  if(Math.hypot(x-a[0]-dx*u,z-a[1]-dz*u)<=margin)return true;
+  if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+ }
+ return inside;
+}
+export function slabFootprintSupport(d,surfaces){
+ const b=footprintBounds(d),nx=Math.max(1,Math.ceil((b.r-b.l)/.20)),nz=Math.max(1,Math.ceil((b.b-b.t)/.20));
+ const layer=surfaces.filter(s=>Math.abs(s.top-d.y)<=SLAB_LAYER_TOLERANCE&&s.r>=b.l-.006&&s.l<=b.r+.006&&s.b>=b.t-.006&&s.t<=b.b+.006);
+ let top=Infinity;
+ for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){
+  const x=b.l+(b.r-b.l)*i/nx,z=b.t+(b.b-b.t)*j/nz;
+  const matches=layer.filter(s=>slabContains(s,x,z));
+  if(!matches.length)return null;
+  // Sit on the lowest exposed part of the connected level; a thin finish
+  // can meet the base of a wall without leaving it floating on bare slab.
+  top=Math.min(top,Math.max(...matches.map(s=>s.top)));
+ }
+ return top;
+}
+
 // Fixed architectural walls expose their true geometry rather than the
 // inflated walking clearance radius. Their inside faces are valid anchors.
 export function solidWallRecord(s){
@@ -308,28 +344,30 @@ export function slabLinearCandidates(d,surfaces,origin,dir,reach,{autoRotate=tru
   const t=(s.top-origin.y)/dir.y;
   if(t<.08||t>reach)continue;
   const x=origin.x+dir.x*t,z=origin.z+dir.z*t;
-  if(x<s.l-.26||x>s.r+.26||z<s.t-.26||z>s.b+.26)continue;
-  if(!hit||t<hit.t)hit={x,z,t,y:s.top};
+  const distance=Math.hypot(Math.max(s.l-x,0,x-s.r),Math.max(s.t-z,0,z-s.b));
+  if(distance>.62)continue;
+  // Prefer a real surface hit to a nearby edge; near a stairwell the ray
+  // often meets the railing before reaching the open side of the slab.
+  const score=t+distance*1.8;
+  if(!hit||score<hit.score)hit={x,z,t,y:s.top,score};
  }
  if(!hit)return [];
  const radius=Math.max(d.w,d.d)+.65;
- const layer=surfaces.filter(s=>Math.abs(s.top-hit.y)<.041&&s.r>=hit.x-radius&&s.l<=hit.x+radius&&s.b>=hit.z-radius&&s.t<=hit.z+radius);
- const inside=(x,z)=>layer.some(s=>x>=s.l-.006&&x<=s.r+.006&&z>=s.t-.006&&z<=s.b+.006);
+ const layer=surfaces.filter(s=>Math.abs(s.top-hit.y)<=SLAB_LAYER_TOLERANCE&&s.r>=hit.x-radius&&s.l<=hit.x+radius&&s.b>=hit.z-radius&&s.t<=hit.z+radius);
+ const inside=(x,z)=>layer.some(s=>slabContains(s,x,z));
  const out=[],seen=new Set();
  const add=(c,bonus=0)=>{
-  const b=footprintBounds(c),nx=Math.max(1,Math.ceil((b.r-b.l)/.25)),nz=Math.max(1,Math.ceil((b.b-b.t)/.25));
-  for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){
-   const x=b.l+(b.r-b.l)*i/nx,z=b.t+(b.b-b.t)*j/nz;
-   if(!inside(x,z))return;
-  }
   const dist=Math.hypot(c.x-hit.x,c.z-hit.z);
   if(dist>Math.max(.9,d.w/2+.32))return;
-  const k=[c.x,c.z,c.y,c.angle].map(v=>v.toFixed(4)).join(',');
+  const k=[c.x,c.z,c.angle].map(v=>v.toFixed(4)).join(',');
   if(seen.has(k))return;seen.add(k);
+  const top=slabFootprintSupport(c,layer);
+  if(top===null)return;
+  c={...c,y:top};
   out.push({c,score:dist-bonus+(angleDistance(c.angle,d.angle)>.01?.06:0)});
  };
  for(const s of layer){
-  if(hit.x<s.l-.32||hit.x>s.r+.32||hit.z<s.t-.32||hit.z>s.b+.32)continue;
+  if(hit.x<s.l-.65||hit.x>s.r+.65||hit.z<s.t-.65||hit.z>s.b+.65)continue;
   // Interior placement remains modular relative to the actual slab origin.
   add(modularPosition({...d,x:hit.x,z:hit.z,y:hit.y},{x:s.l,z:s.t}));
   for(const alongX of [true,false]){
@@ -338,14 +376,14 @@ export function slabLinearCandidates(d,surfaces,origin,dir,reach,{autoRotate=tru
    const lo=alongX?s.l:s.t,hi=alongX?s.r:s.b,along=alongX?hit.x:hit.z,across=alongX?hit.z:hit.x;
    for(const sign of [-1,1]){
     const edge=alongX?(sign<0?s.t:s.b):(sign<0?s.l:s.r);
-    if(Math.abs(across-edge)>.36)continue;
+    if(Math.abs(across-edge)>.65)continue;
     const probe=Math.max(lo+.015,Math.min(hi-.015,along));
     if(alongX?inside(probe,edge+sign*.04):inside(edge+sign*.04,probe))continue;
     const grid=lo+Math.round((along-lo-d.w/2)/BUILD_UNIT)*BUILD_UNIT+d.w/2;
     // A staircase previously snapped against a wall can have a rail
     // protruding a few centimetres beyond the slab edge. Try small
     // inward setbacks only if the flush candidate fails collision.
-    for(const inset of [0,.04,.08,.12,.16,.20])for(const a of [grid,lo+d.w/2,hi-d.w/2]){
+    for(const inset of [0,.04,.08,.12,.16,.20,.24,.28,.32,.36])for(const a of [grid,lo+d.w/2,hi-d.w/2]){
      const centre=edge-sign*(d.d/2+inset),p=alongX?{x:a,z:centre}:{x:centre,z:a};
      add({...d,...p,y:hit.y,angle:autoRotate?angle:d.angle},.45-inset*.2);
     }

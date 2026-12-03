@@ -803,7 +803,7 @@ body.playing:is(.placing-held,.bulk-selecting) #rightHud{--hud-top:var(--safe-ui
    <div class="start-art"><img src="./assets/vilacraft-share-v2.jpg" width="1200" height="630" alt="VilaCraft — Sua vila, suas regras"></div>
    <div class="start-utilitybar">
     <div class="start-utilities"><button id="appUpdate" hidden>Atualizar VilaCraft</button><button id="appRetry" hidden>Tentar novamente</button><button id="installApp" hidden>Instalar VilaCraft</button></div>
-    <div id="appBuildVersion">Build 1.1.45</div>
+    <div id="appBuildVersion">Build 1.1.46</div>
    </div>
   </aside>
   <div class="start-access">
@@ -1098,7 +1098,7 @@ body.playing:is(.placing-held,.bulk-selecting) #rightHud{--hud-top:var(--safe-ui
  }
 })();
 </script><script type="importmap">{"imports":{"three":"./vendor/three.module.js?v=__BUILD_ID__"}}</script><script type="module">
-import {WALL_STYLES,GATE_STYLES,SIGN_STYLES,normalizeFacade,isLegacyEntryGate,frontage} from './facade.js?v=__BUILD_ID__';import {createFacade} from './facade-render.js?v=__BUILD_ID__';import {installColorPickers} from './color-picker.js?v=__BUILD_ID__';import {dirtyGridCells,reconcileRecords,navigationPath} from './navigation-grid.js?v=__BUILD_ID__';import {uiIcon,catalogIcon} from './ui-icons.js?v=__BUILD_ID__';import {thirdPersonOrbit} from './camera-orbit.js?v=__BUILD_ID__';import {bikePedalPhase,bikePedalTargets,walkAnimation,BIKE_CRANK,BIKE_SEAT,BIKE_HANDLE,BIKE_RIDER_SCALE} from './bike-rig.js?v=__BUILD_ID__';import {drawMinimap} from './minimap.js?v=__BUILD_ID__';import {streetSurfaces,containsPoint,ROAD_TOP,SIDEWALK_TOP} from './road-surfaces.js?v=__BUILD_ID__';import {createFrameGuard} from './frame-guard.js?v=__BUILD_ID__';let characterModulePromise,characterModuleValue;function characterModule(){return characterModulePromise||=(import('./character-models.js?v=__BUILD_ID__').then(module=>characterModuleValue=module).catch(error=>{characterModulePromise=null;throw error}))}import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseStructuralSnap,modularPosition,modularWidth,modularTypes,splitStructuralBlock,BUILD_UNIT,FENCE_UNIT,fenceTypes,linearTypes,roofTypes,openingTypes,structuralOverlap,roofEdgeContact,chooseRoofEdgeSnap,roofWallAim,roofRayTime,gridTypes,rectangularTypes,floorTypes,gridOrigin,solidWallRecord,subtractFloor,splitFloorBlock,clipGridRect,trimFloorAtObstacle,footprintBounds,FLOOR_CLEARANCE,FLOOR_SURFACE_THICKNESS,stairTypes,slabLinearCandidates,bulkCategory,sameBulkLayer,connectedBuildRecords} from './construction-snap.js?v=__BUILD_ID__';import {stairGeometry,stairPort,stairSnapCandidates,stairWallCandidates,stairSideSnapCandidates,STAIR_RUN_METRES} from './stairs.js?v=__BUILD_ID__';import {roofPrism} from './roof-geometry.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleFootprint,vehicleOverlaps,vehicleOverlapsRect,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {createJoystickTaps} from './touch-controls.js?v=__BUILD_ID__';import {copyPhotoFrame,photoFile,fileSharingAvailable} from './photo-capture.js?v=__BUILD_ID__';import {createAnimalModel,releaseAnimalModel,animateAnimalRig,resetAnimalJoints} from './animal-models.js?v=__BUILD_ID__';import {animalPause,chooseAnimalGoal,animalPace} from './animal-wander.js?v=__BUILD_ID__';import {settleSleepingModel} from './sleep-pose.js?v=__BUILD_ID__';import {chooseHomeRest,publicCandidates,RECONNECT_GRACE_MS,positionLease,recentPosition,mergePositionLease,chooseResumeSpawn,ownOverview} from './resting.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import {PRANK_TOOLS,PrankStore,isTrap} from './pranks.js?v=__BUILD_ID__';import {PrankRenderer} from './prank-render.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
+import {WALL_STYLES,GATE_STYLES,SIGN_STYLES,normalizeFacade,isLegacyEntryGate,frontage} from './facade.js?v=__BUILD_ID__';import {createFacade} from './facade-render.js?v=__BUILD_ID__';import {installColorPickers} from './color-picker.js?v=__BUILD_ID__';import {dirtyGridCells,reconcileRecords,navigationPath} from './navigation-grid.js?v=__BUILD_ID__';import {uiIcon,catalogIcon} from './ui-icons.js?v=__BUILD_ID__';import {thirdPersonOrbit} from './camera-orbit.js?v=__BUILD_ID__';import {bikePedalPhase,bikePedalTargets,walkAnimation,BIKE_CRANK,BIKE_SEAT,BIKE_HANDLE,BIKE_RIDER_SCALE} from './bike-rig.js?v=__BUILD_ID__';import {drawMinimap} from './minimap.js?v=__BUILD_ID__';import {streetSurfaces,containsPoint,ROAD_TOP,SIDEWALK_TOP} from './road-surfaces.js?v=__BUILD_ID__';import {createFrameGuard} from './frame-guard.js?v=__BUILD_ID__';let characterModulePromise,characterModuleValue;function characterModule(){return characterModulePromise||=(import('./character-models.js?v=__BUILD_ID__').then(module=>characterModuleValue=module).catch(error=>{characterModulePromise=null;throw error}))}import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseStructuralSnap,modularPosition,furnitureGridPosition,slabFootprintSupport,modularWidth,modularTypes,splitStructuralBlock,BUILD_UNIT,FENCE_UNIT,fenceTypes,linearTypes,roofTypes,openingTypes,structuralOverlap,roofEdgeContact,chooseRoofEdgeSnap,roofWallAim,roofRayTime,gridTypes,rectangularTypes,floorTypes,gridOrigin,solidWallRecord,subtractFloor,splitFloorBlock,clipGridRect,trimFloorAtObstacle,footprintBounds,FLOOR_CLEARANCE,FLOOR_SURFACE_THICKNESS,stairTypes,slabLinearCandidates,bulkCategory,sameBulkLayer,connectedBuildRecords} from './construction-snap.js?v=__BUILD_ID__';import {stairGeometry,stairPort,stairSnapCandidates,stairWallCandidates,stairSideSnapCandidates,STAIR_RUN_METRES} from './stairs.js?v=__BUILD_ID__';import {roofPrism} from './roof-geometry.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleFootprint,vehicleOverlaps,vehicleOverlapsRect,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {createJoystickTaps} from './touch-controls.js?v=__BUILD_ID__';import {copyPhotoFrame,photoFile,fileSharingAvailable} from './photo-capture.js?v=__BUILD_ID__';import {createAnimalModel,releaseAnimalModel,animateAnimalRig,resetAnimalJoints} from './animal-models.js?v=__BUILD_ID__';import {animalPause,chooseAnimalGoal,animalPace} from './animal-wander.js?v=__BUILD_ID__';import {settleSleepingModel} from './sleep-pose.js?v=__BUILD_ID__';import {chooseHomeRest,publicCandidates,RECONNECT_GRACE_MS,positionLease,recentPosition,mergePositionLease,chooseResumeSpawn,ownOverview} from './resting.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import {PRANK_TOOLS,PrankStore,isTrap} from './pranks.js?v=__BUILD_ID__';import {PrankRenderer} from './prank-render.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
 import {insertedWindowTypes,windowHostTypes,windowSupports,windowsOverlap,aimWindow,wallWindowCuts,wallRectangles,clipRectangle} from './window-inserts.js?v=__BUILD_ID__';
 const $=id=>document.getElementById(id),scene=new T.Scene();scene.background=new T.Color(0xd4e5ef);let r;try{r=new T.WebGLRenderer({antialias:true})}catch(error){$("err").textContent="O navegador não conseguiu iniciar o 3D. Abra em uma versão atual do Chrome, Edge ou Safari com WebGL habilitado.";$("startStatus").textContent=$("err").textContent;throw error;}r.setSize(innerWidth,innerHeight);const touchDevice=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&matchMedia('(max-width:1100px)').matches);r.setPixelRatio(Math.min(devicePixelRatio,touchDevice?1.25:1.75));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;r.outputColorSpace=T.SRGBColorSpace;$('view').appendChild(r.domElement);$('err').remove();const cam=new T.PerspectiveCamera(55,innerWidth/innerHeight,.05,500);const orbit=new OrbitControls(cam,r.domElement);orbit.enableDamping=true;orbit.zoomToCursor=true;const ambientLight=new T.HemisphereLight(0xf8faff,0xd2c3ad,1.65);scene.add(ambientLight);const sun=new T.DirectionalLight(0xfff1dd,2.6);sun.position.set(-12,27,14);sun.castShadow=true;sun.shadow.mapSize.set(touchDevice?1024:2048,touchDevice?1024:2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:24,bottom:-24,near:.5,far:70});sun.shadow.bias=-.0002;sun.shadow.normalBias=.025;scene.add(sun);const fill=new T.DirectionalLight(0xe5efff,.45);fill.position.set(10,12,-10);scene.add(fill);
 let originalHouse=true;const houseRoot=new T.Group();scene.add(houseRoot);const levels=[new T.Group(),new T.Group()],roof=new T.Group(),outside=new T.Group();houseRoot.add(...levels,roof,outside);const walls=[],solids=[],openingGroups=[],doorLintels=[],originalDoorItems=[],furnitureObstacles=[],structuralSurfaces=[],mountWalls=[];let furnitureVisible=true;const HOUSE_BASE=.12, LEVEL_HEIGHT=2.9, EYE_HEIGHT=1.52, PLAYER_BODY=1.38, CROUCH_BODY=1.10;const scale=.0335;const X=x=>(x-375)*scale,Z=z=>(z-510)*scale;const STAIR={lowerX:390,upperX:381,half:13,steps:16,holeLeft:381,holeRight:454,top:392,holeBottom:535};
@@ -2957,7 +2957,8 @@ function validateItemDrop(item,x,z,y,level,ignore=null,construction=null){
    if((!inHouse(x+dx,z+dz,1)||isUpperHole(px,pz))&&surfaceSupport(x+dx,z+dz,y+.05)<y-.10)return false;
   }
  }
- if(Math.abs(x-cam.position.x)<hw+.22&&Math.abs(z-cam.position.z)<hd+.22&&y<feetY+jumpY+EYE_HEIGHT&&y+item.size.y>feetY+jumpY)return false;
+ const playerDx=Math.max(0,Math.abs(x-cam.position.x)-hw),playerDz=Math.max(0,Math.abs(z-cam.position.z)-hd);
+ if(Math.hypot(playerDx,playerDz)<.22&&y<feetY+jumpY+EYE_HEIGHT&&y+item.size.y>feetY+jumpY)return false;
  if(rectangleHitsWall(x,z,y,item,ignore,construction))return false;
  for(const other of movableItems){
   if(other===item||other.animal||!itemEnabled(other))continue;
@@ -2995,7 +2996,7 @@ function findFurnitureDrop(item){
  // Existing objects retain their stored orientation; only Girar changes it.
  if(item.custom&&(item.structure||catalog[item.buildType].aquatic)){
   const d={type:item.buildType,w:item.size.x,h:item.size.y,d:item.size.z,angle:item.holdingYaw};
-  const p=aimBuildRecord(d);if(!p)return null;const {snapped,...position}=p;Object.assign(d,position);const aligned=snapped?null:smartBuildSnap(d,item);if(aligned)Object.assign(d,aligned);else if(!snapped&&gridTypes.has(d.type)&&!roofTypes.has(d.type))Object.assign(d,gridBuildPosition(d));lastDropCandidate={x:d.x,y:d.y,z:d.z,yaw:d.angle,w:d.w,d:d.d,h:d.h};
+  const p=aimBuildRecord(d);if(!p)return null;const {snapped,...position}=p;Object.assign(d,position);const aligned=snapped?null:smartBuildSnap(d,item);if(aligned)Object.assign(d,aligned);else if(!snapped&&!roofTypes.has(d.type)&&!insertedWindowTypes.has(d.type))Object.assign(d,gridBuildPosition(d));lastDropCandidate={x:d.x,y:d.y,z:d.z,yaw:d.angle,w:d.w,d:d.d,h:d.h};
   if(!buildPlacementValid(d,item))return null;
   return {x:d.x,y:d.y,z:d.z,yaw:d.angle,w:d.w,d:d.d,h:d.h,level:d.y+(isLevelFloor(d.type)?d.h:0)>=LEVEL_HEIGHT-.05?1:inHouse(d.x,d.z,0)?0:2,sol:false,stacked:false};
  }
@@ -3010,7 +3011,7 @@ function findFurnitureDrop(item){
   const ground=buildSurface(cam.position.x,cam.position.z,foot+.12),t=(ground-cam.position.y)/rayDir.y;
   if(t>0&&t<=4.5){const tx=cam.position.x+rayDir.x*t,tz=cam.position.z+rayDir.z*t;if(Math.hypot(tx-cam.position.x,tz-cam.position.z)>distance*.65){x=tx;z=tz;y=buildSurface(x,z,foot+.12)}}
   let nearest=4.5;
-  for(const other of movableItems)if(other!==item&&!other.animal&&other.buildType!=='slide'&&!isLevelFloor(other.buildType)&&itemEnabled(other)&&Math.abs(other.group.position.y-foot)<LEVEL_HEIGHT-.15){
+  for(const other of movableItems)if(other!==item&&!other.animal&&other.buildType!=='slide'&&!gridTypes.has(other.buildType)&&!isLevelFloor(other.buildType)&&itemEnabled(other)&&Math.abs(other.group.position.y-foot)<LEVEL_HEIGHT-.15){
    itemParts(other,(l,r,b,top,n,f)=>{
     const t=(top-cam.position.y)/rayDir.y;if(t<=.1||t>=nearest)return false;
     const tx=cam.position.x+rayDir.x*t,tz=cam.position.z+rayDir.z*t;
@@ -3020,7 +3021,17 @@ function findFurnitureDrop(item){
    });
   }
  }
- if(!stack)y=buildSurface(x,z,foot+.12);
+ if(!stack){
+  const lot=lotAt(x,z);
+  if(lot){const p=furnitureGridPosition({x,z,w:item.size.x,d:item.size.z,angle:item.holdingYaw||0},gridOrigin(lot));x=p.x;z=p.z}
+  const support=buildSurface(x,z,foot+.12);
+  lastDropCandidate={x,y,z};
+  if(Math.abs(support-y)>.09)return null;
+  y=support;
+  // A snapped cell must still have a real floor below the object's base.
+  for(const dx of [-size.x/2+.02,size.x/2-.02])for(const dz of [-size.z/2+.02,size.z/2-.02])
+   if(Math.abs(buildSurface(x+dx,z+dz,y+.08)-y)>.09)return null;
+ }
  lastDropCandidate={x,y,z};
  if(!carryWallClear(cam.position.x,cam.position.z,cam.position.y,x,z,y+Math.min(.8,item.size.y/2)))return null;
  const dropLevel=levelAt(y);if(!validateItemDrop(item,x,z,y,dropLevel))return null;
@@ -3586,8 +3597,13 @@ const catalog={
  night:{name:'Criado-mudo',cat:'quarto',icon:'▣',dims:[.46,.53,.45],color:0xb69371},
  fridge:{name:'Geladeira',cat:'cozinha',icon:'▯',dims:[.73,1.83,.73],color:0xe3e7e9},
  stove:{name:'Fogão',cat:'cozinha',icon:'▤',dims:[.6,.88,.65],color:0x9ea5a8},
- counter:{name:'Bancada',cat:'cozinha',icon:'▰',dims:[1.7,.9,.62],color:0xa38b72},
- sink:{name:'Pia',cat:'banheiro',icon:'◉',dims:[.65,.86,.50],color:0xd2c5b2},
+ counter:{name:'Bancada simples',cat:'cozinha',icon:'▰',dims:[1.7,.9,.62],color:0xa38b72},
+ countermodule:{name:'Bancada modular',cat:'cozinha',icon:'▰',dims:[1,.90,.62],color:0xa38b72},
+ kitchensink:{name:'Bancada com pia',cat:'cozinha',icon:'◉',dims:[2,1.12,.62],color:0xa38b72},
+ kitchensinkdouble:{name:'Bancada com pia dupla',cat:'cozinha',icon:'◉',dims:[2,1.12,.62],color:0xa38b72},
+ sink:{name:'Pia simples de banheiro',cat:'banheiro',icon:'◉',dims:[.65,.86,.50],color:0xd2c5b2},
+ bathvanity:{name:'Pia com gabinete',cat:'banheiro',icon:'◉',dims:[1,1.08,.50],color:0xd2c5b2},
+ bathpedestal:{name:'Lavatório de coluna',cat:'banheiro',icon:'◉',dims:[.60,1.02,.50],color:0xf2efe7},
  toilet:{name:'Vaso sanitário',cat:'banheiro',icon:'◒',dims:[.42,.78,.72],color:0xf3f2ec},
  shower:{name:'Box',cat:'banheiro',icon:'▯',dims:[.9,2.05,.9],color:0x9dc9d2},
  lounger:{name:'Espreguiçadeira',cat:'externo',icon:'☀',dims:[.72,.55,1.95],color:0xe2d5b4},
@@ -3874,6 +3890,46 @@ function makeBuildModel(rec,ghost=false,cuts=[]){
  case 'fridge':part(0,0,0,1,1,1);part(0,.32,.51,1,.012,.015,dark,false);part(-.35,.12,.53,.045,.15,.05,metal,false);part(-.35,.52,.53,.045,.21,.05,metal,false);break;
  case 'stove':part(0,0,0,1,.91,1);part(0,.91,0,1,.09,1,dark);part(0,.20,.51,.72,.46,.025,dark,false);for(const x of [-.25,.25])for(const z of [-.25,.25])part(x,1,z,.30,.025,.30,0x1d2227,false);break;
  case 'counter':case 'sink':part(0,0,0,.96,.91,.96);part(0,.91,0,1,.09,1,type==='sink'?white:dark);if(type==='sink'){part(0,.96,0,.65,.035,.56,0x9caeb3,false);part(0,1,-.30,.035,.17,.04,metal,false)}break;
+ case 'countermodule':case 'kitchensink':case 'kitchensinkdouble':case 'bathvanity':case 'bathpedestal':{
+  const [w,h,d]=catalog[type].dims; // nominal geometry; part() scales to the actual saved dimensions
+  const kitchen=type==='countermodule'||type==='kitchensink'||type==='kitchensinkdouble',pedestal=type==='bathpedestal',hasBasin=type!=='countermodule';
+  // Equal top height and depth for all kitchen modules, irrespective of tap height.
+  const top=kitchen?.90:.84,rim=.04,topColor=kitchen?dark:white,basinColor=kitchen?0xb8c7ca:white;
+  const box=(x,y,z,a,b,c,col=color,physical=true)=>{if(a>1e-6&&b>1e-6&&c>1e-6)part(x/w,y/h,z/d,a/w,b/h,c/d,col,physical)};
+  if(pedestal){box(0,0,0,w*.34,.10,d*.52,white);box(0,.10,0,w*.27,top-.28,d*.36,white);box(0,top-.18,0,w*.92,.04,d*.92,white)}
+  else{
+   box(0,0,0,w-.12,.09,d-.12,dark);box(0,.09,-.015,w-.025,top-.29,d-.045);
+   const doors=Math.max(1,Math.round(w/.5));for(let k=0;k<doors;k++){const x=-w/2+(k+.5)*w/doors;box(x,.11,d/2-.028,w/doors-.025,top-.24,.035);box(x,.64,d/2-.005,Math.min(.14,w/doors-.04),.022,.025,metal,false)}
+  }
+  if(!pedestal){
+   for(const x of [-w/2+.024,w/2-.024])box(x,top-.20,0,.024,.16,d-.04);
+   for(const z of [-d/2+.025,d/2-.025])box(0,top-.20,z,w-.072,.16,.035);
+  }
+  if(!hasBasin){box(0,top-.16,0,w-.045,.12,d-.045);box(0,top-rim,0,w,rim,d,topColor);break}
+  const count=type==='kitchensinkdouble'?2:1,wellW=kitchen?.43:Math.min(.43,w-.12),wellD=d*.68,wellZ=.015;
+  const anchors=count===2?[-.25,.25]:[kitchen?-.48:0];
+  let start=-w/2;
+  // A continuous countertop surrounds real openings; the basins are below
+  // its top, rather than grey rectangles placed on top of a solid board.
+  box(0,top-rim,-d/2+(d/2+wellZ-wellD/2)/2,w,rim,d/2+wellZ-wellD/2,topColor);
+  box(0,top-rim,(wellZ+wellD/2+d/2)/2,w,rim,d/2-wellZ-wellD/2,topColor);
+  for(const x of anchors){
+   const left=x-wellW/2,right=x+wellW/2,side=.018,depth=.14;
+   box((start+left)/2,top-rim,wellZ,left-start,rim,wellD,topColor);
+   box(x,top-depth,wellZ,wellW,.025,wellD,basinColor);
+   for(const sign of [-1,1]){
+    box(x+sign*(wellW/2-side/2),top-depth+.025,wellZ,side,depth-.025,wellD,basinColor);
+    box(x,top-depth+.025,wellZ+sign*(wellD/2-side/2),wellW-2*side,depth-.025,side,basinColor);
+   }
+   box(x,top-depth+.026,wellZ,.055,.006,.055,dark,false);start=right;
+  }
+  box((start+w/2)/2,top-rim,wellZ,w/2-start,rim,wellD,topColor);
+  const tapX=anchors.reduce((a,b)=>a+b,0)/count,tapZ=-d*.40,tapH=Math.max(.10,h-top-.025);
+  box(tapX,top,tapZ,.055,.022,.055,metal,false);box(tapX,top+.022,tapZ,.028,tapH-.022,.028,metal,false);
+  box(tapX,top+tapH-.028,tapZ+.07,.028,.028,.16,metal,false);
+  box(tapX,top+tapH-.065,tapZ+.135,.028,.065,.028,metal,false);
+  break;
+ }
  case 'toilet':part(0,0,.10,.56,.36,.64);part(0,.36,.08,.94,.19,.82);part(0,.55,-.32,.94,.45,.32);part(0,.55,.10,.62,.02,.52,0xe1e5e3,false);break;
  case 'shower':part(0,0,0,1,.04,1,white);part(-.48,.04,0,.045,.96,1,color,true,true);part(.48,.04,0,.045,.96,1,color,true,true);part(0,.04,-.48,1,.96,.045,color,true,true);part(0,.96,0,1,.04,1,metal,false);break;
  case 'lounger':legs(.37,.36,.30,.12);part(0,.30,0,1,.17,1,wood);part(0,.47,.15,.92,.14,.67);part(0,.47,-.34,.92,.43,.29);break;
@@ -4266,7 +4322,16 @@ function buildingWallAnchors(lot,y){
  }return anchors;
 }
 function gridBuildPosition(d){
- const l=lotAt(d.x,d.z);if(!l)return d;let p=modularPosition(d,gridOrigin(l));
+ const l=lotAt(d.x,d.z);if(!l)return d;
+ if(!gridTypes.has(d.type)){
+  const p=furnitureGridPosition(d,gridOrigin(l));
+  if(!isBuiltPool(d.type)&&!catalog[d.type]?.aquatic){
+   const support=buildSurface(p.x,p.z,d.y+.08);
+   if(Math.abs(support-d.y)<=.09)p.y=Math.round(support*1000)/1000;
+  }
+  return p;
+ }
+ let p=modularPosition(d,gridOrigin(l));
  if(stairTypes.has(d.type)){
   // Free placement on the ground uses the same wall-face contact as a
   // landing snap, without requiring an upper slab to exist already.
@@ -4649,15 +4714,15 @@ function stairPlacementValid(d,ignore=null){
  }
  return true;
 }
-function buildPlacementValid(d,ignore=null){
+function buildPlacementValid(d,ignore=null,flatSurfaces=null){
  const oldYaw=ignore?.holdingYaw;if(ignore?.held)ignore.holdingYaw=d.angle;
- try{return buildPlacementValidAtAngle(d,ignore)}finally{if(ignore?.held)ignore.holdingYaw=oldYaw}
+ try{return buildPlacementValidAtAngle(d,ignore,flatSurfaces)}finally{if(ignore?.held)ignore.holdingYaw=oldYaw}
 }
 function poolBlocksHeight(x,z,y){
  const pool=customPoolAt(x,z);
  return y<=.29&&inPool(x/scale+375,z/scale+510)||!!pool&&y<=(pool.rim??.045)+.045;
 }
-function buildPlacementValidAtAngle(d,ignore=null){
+function buildPlacementValidAtAngle(d,ignore=null,flatSurfaces=null){
  if(village?.player){
   const lot=lotAt(d.x,d.z),extent=rotatedExtent(d.w,d.d,d.angle);
   if(buildEditSource&&lot?.id!==lotAt(buildEditSource.lastPosition.x,buildEditSource.lastPosition.z)?.id||ignore?.held&&ignore.custom&&lot?.id!==lotAt(ignore.lastPosition.x,ignore.lastPosition.z)?.id)return false;
@@ -4677,21 +4742,19 @@ function buildPlacementValidAtAngle(d,ignore=null){
  const proxy=ignore?{...ignore,size:{x:d.w,y:d.h,z:d.d},yaw:d.angle,holdingYaw:d.angle}:{size:{x:d.w,y:d.h,z:d.d},yaw:d.angle,held:false};
  const elevated=!!catalog[d.type]?.elevated;
  if(!carryWallClear(cam.position.x,cam.position.z,cam.position.y,d.x,d.z,d.y+Math.min(.5,d.h/2)))return false;
- const linear=linearTypes.has(d.type);
+ const linear=linearTypes.has(d.type),upperLinear=linear&&d.y>.30;
+ // Slab, floor and thin finish are a shared level. Stair treads and rails
+ // are collision geometry, never supports for a new wall or railing.
+ if(upperLinear){
+  const top=slabFootprintSupport(d,flatSurfaces||floorTargets(ignore));
+  if(top===null||Math.abs(top-d.y)>.016)return false;
+ }
  if(!validateItemDrop(proxy,d.x,d.z,d.y,0,null,linear?d:null))return false;
  let supports=0;
  for(const dx of [-hw+.02,hw-.02])for(const dz of [-hd+.02,hd-.02]){
   const x=d.x+dx,z=d.z+dz;if(poolBlocksHeight(x,z,d.y))return false;
-  if(Math.abs(buildSurface(x,z,d.y+.04)-d.y)<.09)supports++;
+  if(upperLinear||Math.abs(buildSurface(x,z,d.y+.04)-d.y)<.09)supports++;
   if(linear?structureBands(x,z).some(b=>b.bottom<d.y+d.h-.025&&b.top>d.y+.025):overhead(x,z,d.y)<d.y+d.h-.02)return false;
- }
- if(linear&&d.y>.30&&supports===4){
-  const n=Math.max(1,Math.ceil(d.w/.25)),alongX=Math.abs(Math.sin(d.angle))<.5;
-  for(let k=0;k<=n;k++)for(const side of [-1,1]){
-   const a=-d.w/2+.015+(d.w-.03)*k/n,b=side*Math.max(0,d.d/2-.015);
-   const x=d.x+(alongX?a:b),z=d.z+(alongX?b:a);
-   if(Math.abs(buildSurface(x,z,d.y+.04)-d.y)>=.09)return false;
-  }
  }
  return elevated?supports>=2:supports===4;
 }
@@ -4700,7 +4763,7 @@ function updateBuildAim(){
  const d=buildDraft;d.w=buildNominalWidth;d.d=buildNominalDepth;if(stairTypes.has(d.type))d.h=buildScaleBase.h;const hit=aimBuildRecord(d);let snapped=false;
  if(hit){
   const {snapped:directSnap,...position}=hit;Object.assign(d,position);const aligned=directSnap?null:smartBuildSnap(d);if(aligned){Object.assign(d,aligned);snapped=true}else snapped=!!directSnap;
-  if(!snapped&&gridTypes.has(d.type)&&!roofTypes.has(d.type))Object.assign(d,gridBuildPosition(d));
+  if(!snapped&&!roofTypes.has(d.type)&&!insertedWindowTypes.has(d.type))Object.assign(d,gridBuildPosition(d));
   if(Math.abs(buildGhostWidth-d.w)>1e-6||Math.abs(buildGhostDepth-d.d)>1e-6||Math.abs(buildGhostHeight-d.h)>1e-6){clearGhost();ghostBuild=makeBuildModel(d,true);scene.add(ghostBuild.group);buildGhostWidth=d.w;buildGhostDepth=d.d;buildGhostHeight=d.h}
   updateModularLength();if(fenceTypes.has(d.type))$('buildObjectName').textContent=catalog[d.type].name+' · '+Number(d.w.toFixed(2)).toLocaleString('pt-BR')+' m';ghostBuild.group.visible=true;ghostBuild.group.userData.hasPreviewPosition=true;ghostBuild.group.position.set(d.x,d.y,d.z);ghostBuild.group.rotation.y=d.angle;
   buildValid=buildPlacementValid(d);
@@ -4767,7 +4830,7 @@ function aimBuildRecord(d){
  if(linearTypes.has(d.type)&&foot>.30){
   const surfaces=floorTargets(heldItem).filter(s=>s.top>.30&&s.top<=foot+.20);
   const candidates=slabLinearCandidates(d,surfaces,cam.position,direction,reach,{autoRotate:heldItem?!heldItem.rotationLocked:!buildManualRotation});
-  for(const c of candidates)if(buildPlacementValid(c,heldItem))return {...c,snapped:true};
+  for(const c of candidates)if(buildPlacementValid(c,heldItem,surfaces))return {...c,snapped:true};
   if(candidates.length)return {...candidates[0],snapped:true};
  }
  // The crosshair ray targets the first physical floor or slab below the camera.
