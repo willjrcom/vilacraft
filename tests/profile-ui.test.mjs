@@ -33,7 +33,19 @@ test('registration opens a distinct dialog with confirmation and two required ch
  assert.match(html,/id="profileViewSex"/);
  assert.match(html,/id="profileSex"/);
 });
-test('context actions are anchored to the right rather than the crosshair',()=>{
- assert.match(html,/#carryActions,body\.placing-held #carryActions\{position:fixed;left:auto;right:/);
+test('context actions and the minimap share a right-side column in normal flow',()=>{
+ const hud=html.match(/<div id="rightHud"><div id="minimap" hidden>[^]*?<\/div><div id="carryActions">[^]*?<\/div><\/div>/);
+ assert.ok(hud,'map and actions must be siblings, with the map above the actions');
+ assert.match(html,/#rightHud\{[^}]*position:fixed;[^}]*top:var\(--hud-top\);right:[^}]*display:flex;flex-direction:column;align-items:flex-end;gap:6px/);
+ assert.match(html,/#rightHud #minimap\{position:static;flex:none/);
+ assert.match(html,/#carryActions\{position:static;flex:0 1 auto;min-height:0/);
+ assert.match(html,/#carryActions:not\(:has\(button:not\(\[hidden\]\)\)\)\{display:none/);
  assert.match(html,/#carryActions button\{position:static;flex:none/);
+ assert.doesNotMatch(html,/#carryActions\{[^}]*position:(fixed|absolute)/);
+});
+test('mobile HUD reserves movement space and makes room for contextual actions',()=>{
+ assert.match(html,/#rightHud:has\(#carryActions button:not\(\[hidden\]\)\)\{--hud-action-space:96px/);
+ assert.match(html,/#rightHud\{--hud-bottom:calc\(max\(21px,env\(safe-area-inset-bottom\)\) \+ 125px\)\}/);
+ assert.match(html,/body\.placing-held #rightHud\{--hud-bottom:max\(8px,env\(safe-area-inset-bottom\)\)\}/);
+ assert.match(html,/#rightHud #minimap canvas\{height:clamp\(20px,calc\(100dvh - var\(--hud-top\) - var\(--hud-bottom\) - var\(--hud-action-space\)\),77px\)/);
 });
