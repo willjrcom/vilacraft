@@ -803,7 +803,7 @@ body.playing:is(.placing-held,.bulk-selecting) #rightHud{--hud-top:var(--safe-ui
    <div class="start-art"><img src="./assets/vilacraft-share-v2.jpg" width="1200" height="630" alt="VilaCraft — Sua vila, suas regras"></div>
    <div class="start-utilitybar">
     <div class="start-utilities"><button id="appUpdate" hidden>Atualizar VilaCraft</button><button id="appRetry" hidden>Tentar novamente</button><button id="installApp" hidden>Instalar VilaCraft</button></div>
-    <div id="appBuildVersion">Build 1.1.46</div>
+    <div id="appBuildVersion">Build 1.1.48</div>
    </div>
   </aside>
   <div class="start-access">
@@ -4120,18 +4120,19 @@ function windowWallLocked(item){return !!item?.windowAttached}
 function currentWindowWalls(ignore=null,lot=null){
  return movableItems.filter(i=>i!==ignore&&i!==buildEditSource&&i.custom&&windowHostTypes.has(i.buildType)&&itemEnabled(i)&&(!lot||lotAt(i.group.position.x,i.group.position.z)?.id===lot.id)).map(structuralRecord);
 }
-function windowPlacementValid(d,ignore=null){
- const supports=windowSupports(d,currentWindowWalls(ignore,lotAt(d.x,d.z)));if(!supports.length)return false;
- const region=rotatedExtent(d.w,d.d,d.angle),hw=region.x/2,hd=region.z/2;
- if(!carryWallClear(cam.position.x,cam.position.z,cam.position.y,d.x,d.z,d.y+d.h/2))return false;
+function windowPlacementIssue(d,ignore=null,walls=null){
+ const supports=windowSupports(d,walls||currentWindowWalls(ignore,lotAt(d.x,d.z)));if(!supports.length)return 'A janela precisa de uma parede contínua, com espaço nas bordas.';
+ const region=rotatedExtent(d.w,d.d,d.angle),hw=region.x/2,hd=region.z/2,supportIds=new Set(supports.map(w=>w.id));
+ if(!carryWallClear(cam.position.x,cam.position.z,cam.position.y,d.x,d.z,d.y+d.h/2))return 'Há uma parede ou portão bloqueando o acesso ao ponto.';
  for(const other of movableItems){
-  if(other===ignore||other===buildEditSource||!itemEnabled(other)||other.animal)continue;
-  if(other.custom&&insertedWindowTypes.has(other.buildType)){if(windowsOverlap(d,serializeBuild(other)))return false;continue}
-  if(other.custom&&windowHostTypes.has(other.buildType)&&supports.some(w=>w.id===other.id))continue;
-  if(itemParts(other,(l,r,b,t,n,f)=>d.x-hw<r-.015&&d.x+hw>l+.015&&d.z-hd<f-.015&&d.z+hd>n+.015&&d.y<t-.015&&d.y+d.h>b+.015))return false;
+  if(other===ignore||other===buildEditSource||!itemEnabled(other)||other.animal||!itemNearPoint(other,d.x,d.z,Math.max(hw,hd)))continue;
+  if(other.custom&&insertedWindowTypes.has(other.buildType)){if(windowsOverlap(d,serializeBuild(other)))return 'Já existe uma janela neste trecho. Mire em outro bloco.';continue}
+  if(other.custom&&windowHostTypes.has(other.buildType)&&supportIds.has(other.id))continue;
+  if(itemParts(other,(l,r,b,t,n,f)=>d.x-hw<r-.015&&d.x+hw>l+.015&&d.z-hd<f-.015&&d.z+hd>n+.015&&d.y<t-.015&&d.y+d.h>b+.015))return 'Existe outro objeto ocupando a abertura.';
  }
- return true;
+ return '';
 }
+function windowPlacementValid(d,ignore=null,walls=null){return !windowPlacementIssue(d,ignore,walls)}
 function aimInsertedWindow(d,direction,reach){
  itemRay.set(cam.position,direction);let host=null,point=null,distance=reach;
  for(const item of movableItems){
@@ -4141,7 +4142,8 @@ function aimInsertedWindow(d,direction,reach){
   distance=t;host=structuralRecord(item);point={x:hit.x,y:hit.y,z:hit.z};
  }
  if(!host)return null;
- const candidate=aimWindow(d,host,point,currentWindowWalls(heldItem,lotAt(host.x,host.z)));
+ const walls=currentWindowWalls(heldItem,lotAt(host.x,host.z));
+ const candidate=aimWindow(d,host,point,walls,rec=>windowPlacementValid(rec,heldItem,walls));
  return candidate?{...candidate,snapped:true}:null;
 }
 function captureEditor(){return {objects:movableItems.filter(i=>i.custom&&!i.editorRemoved).map(serializeBuild),original:serializeOriginal(),variant:solariumMode,lot:$('buildLot').value}}
@@ -4758,6 +4760,15 @@ function buildPlacementValidAtAngle(d,ignore=null,flatSurfaces=null){
  }
  return elevated?supports>=2:supports===4;
 }
+function windowBuildMessage(d,hit,valid){
+ if(valid)return 'Janela encaixada na parede · E para colocar';
+ if(village?.player){
+  if(village.refreshNeeded||sharedBusy)return 'Sincronizando a vila. Aguarde para continuar.';
+  if(hit&&!village.editable(lotAt(d.x,d.z)?.id))return 'Você não tem permissão para editar esta parede.';
+  if(hit){const e=rotatedExtent(d.w,d.d,d.angle);if(!fitsLot(d.x,d.z,e.x/2,e.z/2))return 'A janela está fora dos limites do terreno.'}
+ }
+ return hit?(windowPlacementIssue(d,heldItem)||'Limite de objetos atingido ou terreno indisponível.'): 'Mire numa parede livre, com espaço para a janela.';
+}
 function updateBuildAim(){
  if(!buildDraft||!ghostBuild)return;
  const d=buildDraft;d.w=buildNominalWidth;d.d=buildNominalDepth;if(stairTypes.has(d.type))d.h=buildScaleBase.h;const hit=aimBuildRecord(d);let snapped=false;
@@ -4770,7 +4781,7 @@ function updateBuildAim(){
  }else{d.w=buildGhostWidth;d.d=buildGhostDepth;d.h=buildGhostHeight;ghostBuild.group.visible=!!ghostBuild.group.userData.hasPreviewPosition;buildValid=false}
  ghostBuild.previewMat.color.setHex(buildValid?0x73d9a1:0xf2766c);
  $('buildConfirm').disabled=!buildValid;
- const message=insertedWindowTypes.has(d.type)?(buildValid?'Janela encaixada na parede · E para colocar':'Mire numa parede livre, com espaço para a janela.') :buildValid?(snapped?'Encaixado automaticamente · E para colocar':catalog[d.type].elevated?'Encaixado · E para colocar':isBuiltPool(d.type)?'Piscina no nível do solo · E para colocar':isLevelFloor(d.type)?'Piso encaixado na superfície · E para colocar':'Posição livre · E para colocar'):catalog[d.type].aquatic?'Mire na água de uma piscina com espaço para o animal.':hit?catalog[d.type].elevated?'Encaixe ocupado. Mire em outra borda ou gire.':isLevelFloor(d.type)?'O piso precisa de uma superfície plana sob toda a peça.':'Sem espaço aqui. Mire em outro ponto.':catalog[d.type].elevated?'Mire no topo de uma parede ou na borda de outro telhado.':isLevelFloor(d.type)?'Mire no chão ou em uma laje plana.':stairTypes.has(d.type)?'Mire na borda da laje para encaixar a escada, ou no chão.':'Mire no chão próximo para posicionar.';
+ const message=insertedWindowTypes.has(d.type)?windowBuildMessage(d,hit,buildValid) :buildValid?(snapped?'Encaixado automaticamente · E para colocar':catalog[d.type].elevated?'Encaixado · E para colocar':isBuiltPool(d.type)?'Piscina no nível do solo · E para colocar':isLevelFloor(d.type)?'Piso encaixado na superfície · E para colocar':'Posição livre · E para colocar'):catalog[d.type].aquatic?'Mire na água de uma piscina com espaço para o animal.':hit?catalog[d.type].elevated?'Encaixe ocupado. Mire em outra borda ou gire.':isLevelFloor(d.type)?'O piso precisa de uma superfície plana sob toda a peça.':'Sem espaço aqui. Mire em outro ponto.':catalog[d.type].elevated?'Mire no topo de uma parede ou na borda de outro telhado.':isLevelFloor(d.type)?'Mire no chão ou em uma laje plana.':stairTypes.has(d.type)?'Mire na borda da laje para encaixar a escada, ou no chão.':'Mire no chão próximo para posicionar.';
  if($('buildStatus').textContent!==message)buildStatus(message);
  const confirm=$('buildConfirm'),label='Colocar '+catalog[d.type].name+(buildValid?'':' · '+message);
  if(confirm.getAttribute('aria-label')!==label){confirm.setAttribute('aria-label',label);confirm.title=label+' (E)';}
@@ -4829,7 +4840,11 @@ function aimBuildRecord(d){
  // is inset by half the object's thickness, rather than balanced on the void.
  if(linearTypes.has(d.type)&&foot>.30){
   const surfaces=floorTargets(heldItem).filter(s=>s.top>.30&&s.top<=foot+.20);
-  const candidates=slabLinearCandidates(d,surfaces,cam.position,direction,reach,{autoRotate:heldItem?!heldItem.rotationLocked:!buildManualRotation});
+  const stairParts=[];
+  for(const i of movableItems)if(i!==heldItem&&i!==buildEditSource&&i.custom&&itemEnabled(i)&&stairTypes.has(i.buildType)){
+   itemParts(i,(l,r,bottom,top,t,b)=>{stairParts.push({l,r,t,b,bottom,top});return false},false);
+  }
+  const candidates=slabLinearCandidates(d,surfaces,cam.position,direction,reach,{autoRotate:heldItem?!heldItem.rotationLocked:!buildManualRotation,lotForPoint:lotAt,stairParts});
   for(const c of candidates)if(buildPlacementValid(c,heldItem,surfaces))return {...c,snapped:true};
   if(candidates.length)return {...candidates[0],snapped:true};
  }
@@ -5339,7 +5354,14 @@ function applySharedWorld(world){
   }
   if(propertyEditItem&&lotAt(propertyEditItem.group.position.x,propertyEditItem.group.position.z)?.id==='N3'&&$('objectDetails').open)$('objectDetails').close();
  }
- if(heldItem||heldPet||buildDraft||sharedPending){sharedRefresh=true;return false}
+ // If a save was rejected, the server must be read before another
+ // placement. Preserve the *unplaced* selection, not the rejected snapshot.
+ // Ordinary refreshes still defer while carrying or editing existing items.
+ const resumeDraft=buildDraft&&!buildEditSource&&!heldItem&&!heldPet&&!sharedPending&&village.refreshNeeded?{
+  record:{...copyData(buildDraft),w:buildNominalWidth,d:buildNominalDepth,h:stairTypes.has(buildDraft.type)?buildScaleBase.h:buildDraft.h},
+  manualRotation:buildManualRotation
+ }:null;
+ if(heldItem||heldPet||buildDraft&&!resumeDraft||sharedPending){sharedRefresh=true;return false}
  flushLocalStore();const incremental=worldReady&&originalHouse===(world.player.originalVilla!==false),ownChanged=mergeWorldResume(world);
  worldReady=true;sharedRefresh=false;sharedPermissions=world.permissions||[];friendships=world.friends||[];visitAccess=world.visitors||[];archivedConstruction=!!world.archivedConstruction;villageMembers=world.members||[];for(const member of villageMembers){const remote=remotePlayers.get(member.id);if(remote)applyAvatarOutfit(remote,member.outfit,member.color)}invalidateRestPlans();
  originalHouse=world.player.originalVilla!==false;houseRoot.visible=originalHouse;vacantN3.visible=!originalHouse;
@@ -5354,6 +5376,9 @@ function applySharedWorld(world){
  renderVillage();
  if(mode!=='walk'&&(!incremental||ownChanged))reset(mode);
  if(mode==='walk'&&restrictedPosition(cam.position.x,cam.position.z)){const lot=lotAt(cam.position.x,cam.position.z);walk((lot.l+lot.r)/2,lot.t-.6,0)}
+ if(resumeDraft&&mode==='walk'&&village.editable(lotAt(resumeDraft.record.x,resumeDraft.record.z)?.id)){
+  startBuild(resumeDraft.record.type,resumeDraft.record);buildManualRotation=resumeDraft.manualRotation;
+ }
  return true;
 }
 async function saveSharedEditor(){
@@ -5410,9 +5435,14 @@ async function sharedHistoryStep(from,to){
  finally{sharedBusy=false;refreshSharedHistory()}
 }
 async function refreshShared(){
- if(sharedBusy||sharedPending||!village.player||(!sharedAccessRefresh&&(heldItem||heldPet||buildDraft)))return;
+ const recoverPlacement=village.refreshNeeded&&buildDraft&&!buildEditSource&&!heldItem&&!heldPet;
+ if(sharedBusy||sharedPending||!village.player||(!sharedAccessRefresh&&!recoverPlacement&&(heldItem||heldPet||buildDraft)))return;
+ const recovering=village.refreshNeeded;
  sharedBusy=true;sharedRefresh=false;sharedAccessRefresh=false;
- try{await village.enter()}catch(e){$('networkStatus').textContent=e.message;sharedRefresh=true}
+ try{
+  const world=await village.enter();
+  if(world&&recovering)$('networkStatus').textContent='Vila sincronizada. Confira a última peça.';
+ }catch(e){$('networkStatus').textContent=e.message;sharedRefresh=true}
  finally{sharedBusy=false;refreshSharedHistory()}
 }
 function setAccountFieldError(field,message=''){

@@ -175,7 +175,7 @@ export function chooseStructuralSnap(d,neighbors,isValid,{radius=1.2,autoRotate=
    const local=dot({x:d.x-n.x,z:d.z-n.z},u);
    const desired=Math.max(-n.w/2,Math.min(n.w/2,local));
    const grid=Math.max(-n.w/2,Math.min(n.w/2,-n.w/2+Math.round((desired+n.w/2)/BUILD_UNIT)*BUILD_UNIT));
-   for(const along of n.boundary?[desired,grid]:[grid,-n.w/2,n.w/2]){
+   for(const along of [grid,-n.w/2,n.w/2]){
     if(!n.boundary&&openingTypes.has(n.type)&&Math.abs(Math.abs(along)-n.w/2)>.01)continue;
     for(const side of [-1,1]){
      push(add(add(n,u,along),v,side*(d.w/2+(n.boundary?n.d/2:0))),perpendicular,d.w,false,n.boundary?d.y:n.y??d.y);
@@ -337,7 +337,7 @@ export function roofWallAim(w,origin,dir,reach){
 // A wall/fence must rest on the slab, not have its centreline balanced
 // on the edge. Preserve the metre grid along the edge, inset the thickness
 // perpendicular to it, and allow neighbouring coplanar tiles to support it.
-export function slabLinearCandidates(d,surfaces,origin,dir,reach,{autoRotate=true}={}){
+export function slabLinearCandidates(d,surfaces,origin,dir,reach,{autoRotate=true,gridOrigin:gridAnchor=null,lotForPoint=null,stairParts=[]}={}){
  if(dir.y>=-.005)return [];
  let hit=null;
  for(const s of surfaces){
@@ -346,47 +346,74 @@ export function slabLinearCandidates(d,surfaces,origin,dir,reach,{autoRotate=tru
   const x=origin.x+dir.x*t,z=origin.z+dir.z*t;
   const distance=Math.hypot(Math.max(s.l-x,0,x-s.r),Math.max(s.t-z,0,z-s.b));
   if(distance>.62)continue;
-  // Prefer a real surface hit to a nearby edge; near a stairwell the ray
-  // often meets the railing before reaching the open side of the slab.
   const score=t+distance*1.8;
   if(!hit||score<hit.score)hit={x,z,t,y:s.top,score};
  }
  if(!hit)return [];
- const radius=Math.max(d.w,d.d)+.65;
- const layer=surfaces.filter(s=>Math.abs(s.top-hit.y)<=SLAB_LAYER_TOLERANCE&&s.r>=hit.x-radius&&s.l<=hit.x+radius&&s.b>=hit.z-radius&&s.t<=hit.z+radius);
- const inside=(x,z)=>layer.some(s=>slabContains(s,x,z));
+ const lot=lotForPoint?.(hit.x,hit.z);
+ const layer=surfaces.filter(s=>Math.abs(s.top-hit.y)<=SLAB_LAYER_TOLERANCE&&(!lot||s.r>=lot.l-.006&&s.l<=lot.r+.006&&s.b>=lot.t-.006&&s.t<=lot.b+.006));
+ // A finish on a slab is not another snap grid. Anchor to the structure
+ // underneath it, retaining floor-only areas where no slab exists.
+ const structure=layer.filter(s=>!s.covering);
+ const anchors=layer.filter(s=>!s.covering||![[s.l,s.t],[s.r,s.t],[s.l,s.b],[s.r,s.b],[(s.l+s.r)/2,(s.t+s.b)/2]].every(([x,z])=>structure.some(b=>slabContains(b,x,z,.06))));
+ const inside=(x,z)=>anchors.some(s=>slabContains(s,x,z));
  const out=[],seen=new Set();
- const add=(c,bonus=0)=>{
-  const dist=Math.hypot(c.x-hit.x,c.z-hit.z);
+ const add=(c,logical=c,bonus=0)=>{
+  const dist=Math.hypot(logical.x-hit.x,logical.z-hit.z);
   if(dist>Math.max(.9,d.w/2+.32))return;
-  const k=[c.x,c.z,c.angle].map(v=>v.toFixed(4)).join(',');
-  if(seen.has(k))return;seen.add(k);
+  const k=[c.x,c.z,c.angle].map(v=>v.toFixed(5)).join(',');
+  if(seen.has(k))return;
   const top=slabFootprintSupport(c,layer);
   if(top===null)return;
-  c={...c,y:top};
-  out.push({c,score:dist-bonus+(angleDistance(c.angle,d.angle)>.01?.06:0)});
+  seen.add(k);out.push({c:{...c,y:top},score:dist-bonus+(angleDistance(c.angle,d.angle)>.01?.06:0)});
  };
- for(const s of layer){
-  if(hit.x<s.l-.65||hit.x>s.r+.65||hit.z<s.t-.65||hit.z>s.b+.65)continue;
-  // Interior placement remains modular relative to the actual slab origin.
-  add(modularPosition({...d,x:hit.x,z:hit.z,y:hit.y},{x:s.l,z:s.t}));
-  for(const alongX of [true,false]){
-   const angle=facing(alongX?0:Math.PI/2,d.angle);
-   if(!autoRotate&&Math.abs(Math.sin(angle-d.angle))>.01)continue;
-   const lo=alongX?s.l:s.t,hi=alongX?s.r:s.b,along=alongX?hit.x:hit.z,across=alongX?hit.z:hit.x;
-   for(const sign of [-1,1]){
-    const edge=alongX?(sign<0?s.t:s.b):(sign<0?s.l:s.r);
-    if(Math.abs(across-edge)>.65)continue;
-    const probe=Math.max(lo+.015,Math.min(hi-.015,along));
-    if(alongX?inside(probe,edge+sign*.04):inside(edge+sign*.04,probe))continue;
-    const grid=lo+Math.round((along-lo-d.w/2)/BUILD_UNIT)*BUILD_UNIT+d.w/2;
-    // A staircase previously snapped against a wall can have a rail
-    // protruding a few centimetres beyond the slab edge. Try small
-    // inward setbacks only if the flush candidate fails collision.
-    for(const inset of [0,.04,.08,.12,.16,.20,.24,.28,.32,.36])for(const a of [grid,lo+d.w/2,hi-d.w/2]){
-     const centre=edge-sign*(d.d/2+inset),p=alongX?{x:a,z:centre}:{x:centre,z:a};
-     add({...d,...p,y:hit.y,angle:autoRotate?angle:d.angle},.45-inset*.2);
+ // Partitions inside the floor use a single lot grid, not a grid
+ // re-anchored to each individual slab or decorative tile.
+ const grid=gridAnchor||(lot?gridOrigin(lot):{x:Math.min(...anchors.map(s=>s.l)),z:Math.min(...anchors.map(s=>s.t))});
+ add(modularPosition({...d,x:hit.x,z:hit.z,y:hit.y},grid));
+ for(const alongX of [true,false]){
+  const angle=facing(alongX?0:Math.PI/2,d.angle);
+  if(!autoRotate&&Math.abs(Math.sin(angle-d.angle))>.01)continue;
+  const along=alongX?hit.x:hit.z,across=alongX?hit.z:hit.x;
+  // Merge collinear touching edges before snapping, so consecutive
+  // one-metre tiles share the same phase (including older offset slabs).
+  const runs=new Map();
+  for(const s of anchors)for(const sign of [-1,1]){
+   const edge=alongX?(sign<0?s.t:s.b):(sign<0?s.l:s.r);
+   if(Math.abs(across-edge)>.65)continue;
+   const lo=alongX?s.l:s.t,hi=alongX?s.r:s.b;
+   const key=sign+':'+edge.toFixed(5);
+   if(!runs.has(key))runs.set(key,{edge,sign,spans:[]});
+   runs.get(key).spans.push([lo,hi]);
+  }
+  for(const {edge,sign,spans} of runs.values()){
+   const merged=[];
+   for(const [lo,hi] of spans.sort((a,b)=>a[0]-b[0])){
+    const last=merged.at(-1);
+    if(last&&lo<=last[1]+.006)last[1]=Math.max(last[1],hi);
+    else merged.push([lo,hi]);
+   }
+   for(const [lo,hi] of merged){
+    if(along<lo-.65||along>hi+.65||hi-lo<d.w-.006)continue;
+    const steps=Math.max(0,Math.floor((hi-lo-d.w+.006)/BUILD_UNIT));
+    const a=lo+d.w/2+Math.max(0,Math.min(steps,Math.round((along-lo-d.w/2)/BUILD_UNIT)))*BUILD_UNIT;
+    // A shared tile seam is a partition grid line, not a slab perimeter.
+    if(alongX?inside(a,edge+sign*.04):inside(edge+sign*.04,a))continue;
+    // One geometry-derived clearance per edge run: if a staircase rail
+    // protrudes onto this slab, hug its inside face. Never score a series
+    // of centimetre offsets against the cursor or move to dodge furniture.
+    let clearance=0;
+    for(const b of stairParts){
+     if(b.top<=hit.y-SLAB_LAYER_TOLERANCE+.015||b.bottom>=hit.y+d.h-.015)continue;
+     const min=alongX?b.t:b.l,max=alongX?b.b:b.r;
+     const start=alongX?b.l:b.t,end=alongX?b.r:b.b;
+     if(start>=hi-.004||end<=lo+.004||min>edge+.006||max<edge-.006)continue;
+     const protrusion=sign<0?max-edge:edge-min;
+     if(protrusion>0&&protrusion<=.36)clearance=Math.max(clearance,protrusion);
     }
+    const centre=edge-sign*(d.d/2+clearance),p=alongX?{x:a,z:centre}:{x:centre,z:a};
+    const logical=alongX?{x:a,z:edge}:{x:edge,z:a};
+    add({...d,...p,y:hit.y,angle:autoRotate?angle:d.angle},logical,.45);
    }
   }
  }

@@ -145,7 +145,7 @@ test('admin reuses game visual controls and permissions are checked in game',()=
  assert.match(index,/world\.player\.houseAccess\)loadHousePortraits\(\);else hideHousePortraits\(\)/);
  assert.match(index,/world\.player\.houseAccess===false/);
  assert.match(index,/returnCarried\(false\)/);
- assert.match(index,/\(!sharedAccessRefresh&&\(heldItem\|\|heldPet\|\|buildDraft\)\)/);
+ assert.match(index,/\(!sharedAccessRefresh&&!recoverPlacement&&\(heldItem\|\|heldPet\|\|buildDraft\)\)/);
  const admin=read('backend/admin.go');
  assert.match(admin,/adminOnly\(a\.adminHouseAccess\)/);
  assert.match(admin,/adminOnly\(a\.adminHouseEdit\)/);

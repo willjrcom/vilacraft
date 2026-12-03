@@ -111,6 +111,33 @@ test('slab edge alignment supports several contiguous metre tiles and refuses ga
  assert.equal(snap.slabLinearCandidates({...d,angle:Math.PI/2},surfaces,origin,dir,10,{autoRotate:false}).length,0);
 });
 
+test('upper wall previews lock to the exact same edge throughout each metre cell',()=>{
+ const d={type:'wall',w:1,h:2.65,d:.18,angle:0};
+ const surfaces=[{l:0,r:1,t:0,b:2,top:2.83},{l:1,r:2,t:0,b:2,top:2.83},{l:2,r:3,t:0,b:2,top:2.83},
+  {l:.04,r:.96,t:.04,b:1.96,top:2.865,covering:true}];
+ const dir={x:0,y:-1,z:0};
+ for(const x of [.12,.27,.49,.71,.88,1.11,1.5,1.88,2.11,2.5,2.88])for(const z of [-.12,.02,.10,.21,.31]){
+  const choices=snap.slabLinearCandidates(d,surfaces,{x,y:4.4,z},dir,10,{autoRotate:false,gridOrigin:{x:0,z:0}});
+  assert.ok(choices.length);
+  near(choices[0].x,Math.floor(x)+.5);near(choices[0].z,.09);
+ }
+ // A true interior partition uses the lot grid, not the shifted finish.
+ for(const x of [.2,.8,1.2,1.8])for(const z of [.84,.99,1.12]){
+  const choices=snap.slabLinearCandidates(d,surfaces,{x,y:4.4,z},dir,10,{autoRotate:false,gridOrigin:{x:0,z:0}});
+  near(choices[0].x,Math.floor(x)+.5);near(choices[0].z,1);
+ }
+});
+
+test('the staircase clearance is fixed along a joined slab edge, not sampled from cursor offsets',()=>{
+ const d={type:'wall',w:1,h:2.65,d:.18,angle:Math.PI/2};
+ const surfaces=[{l:1,r:3,t:0,b:1,top:2.83},{l:1,r:3,t:1,b:2,top:2.83},{l:1,r:3,t:2,b:3,top:2.83}];
+ const stairParts=[{l:.87,r:1.073,t:1,b:2,bottom:2.5,top:3.7}];
+ for(const z of [.2,.7,1.2,1.7,2.2,2.7])for(const x of [.82,.98,1.05,1.15,1.28]){
+  const [p]=snap.slabLinearCandidates(d,surfaces,{x,y:4.4,z},{x:0,y:-1,z:0},10,{autoRotate:false,stairParts});
+  near(p.x,1.163);near(p.z,Math.floor(z)+.5);
+ }
+});
+
 test('decorative ripado uses thin individual slats and subtle horizontal ties without changing its saved envelope',()=>{
  const c=context(),rec={type:'partition',x:0,y:0,z:0,w:2,h:2.65,d:.18,angle:0,color:0x987654};
  const model=c.makeBuildModel(rec),slats=model.parts.filter(p=>p.max.y-p.min.y>2),ties=model.parts.filter(p=>p.max.y-p.min.y<.10);
@@ -129,7 +156,7 @@ test('a guardrail beside a real staircase rests on the adjacent upper landing, n
  vm.runInContext(cut('floorTargets','slideTop')+cut('buildSurface','aquaticZones')+cut('buildPlacementValid','rotateDraft'),c);
  const fence={type:'fencemetal',w:1,h:1.55,d:.16,angle:Math.PI/2,color:0x445566};
  const placed=c.aimBuildRecord(fence);
- assert.ok(placed?.snapped);near(placed.x,1.16);near(placed.y,2.865);near(placed.z,4.5);
+ assert.ok(placed?.snapped);near(placed.x,1.17);near(placed.y,2.865);near(placed.z,4.5);
  assert.ok(c.buildPlacementValid({...fence,...placed}));
  // Flush is blocked by the existing offset stair rail; no overlapping geometry.
  assert.equal(c.buildPlacementValid({...fence,...placed,x:1.08}),false);

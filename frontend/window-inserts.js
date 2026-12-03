@@ -25,7 +25,7 @@ export function windowsOverlap(a,b){
  if(a.id&&a.id===b.id)return false;
  return compatible(a,b)&&overlaps(alongRange(a,axis(a.angle)),alongRange(b,axis(a.angle)))&&overlaps([a.y,a.y+a.h],[b.y,b.y+b.h]);
 }
-export function aimWindow(window,host,point,walls){
+export function aimWindow(window,host,point,walls,isFree=()=>true){
  const u=axis(host.angle),v=normal(host.angle),[lo,hi]=alongRange(host,u);
  const center=dot(point,u),plane=dot(host,v);
  // Align window centres with the existing one-metre module grid. A 1.8 m
@@ -35,14 +35,21 @@ export function aimWindow(window,host,point,walls){
  const minY=host.y+WINDOW_VERTICAL,maxY=host.y+host.h-window.h-WINDOW_VERTICAL;
  if(maxY<minY-EPS)return null;
  const y=Math.min(maxY,Math.max(minY,host.y+Math.round((point.y-host.y-window.h/2)*4)/4));
- // At an end, prefer the nearest valid centred fit instead of jumping to a
- // neighbouring wall. First try the aimed grid cell, then a small correction.
- for(const x of [...new Set([snapped,Math.max(lo+window.w/2+WINDOW_EDGE,Math.min(hi-window.w/2-WINDOW_EDGE,center)),center])]){
-  const draft={...window,x:x*u.x+plane*v.x,z:x*u.z+plane*v.z,y,angle:host.angle,d:host.d};
+ // Use the aimed cell first. Near a seam, try the next centred cell as
+ // well, but never jump to a distant opening or bypass an occupied pane.
+ const corrected=Math.max(lo+window.w/2+WINDOW_EDGE,Math.min(hi-window.w/2-WINDOW_EDGE,center));
+ const choices=[...new Set([snapped,snapped-1,snapped+1,corrected,center])];
+ let supported=null;
+ for(const x of choices){
   if(Math.abs(x-center)>.56)continue;
-  if(windowSupports(draft,walls).length)return draft;
+  const draft={...window,x:x*u.x+plane*v.x,z:x*u.z+plane*v.z,y,angle:host.angle,d:host.d};
+  if(!windowSupports(draft,walls).length)continue;
+  supported??=draft;
+  if(isFree(draft))return draft;
  }
- return {...window,x:snapped*u.x+plane*v.x,z:snapped*u.z+plane*v.z,y,angle:host.angle,d:host.d};
+ // Keep the actual blocked opening visible in red instead of hiding it or
+ // moving the preview to another wall.
+ return supported||{...window,x:snapped*u.x+plane*v.x,z:snapped*u.z+plane*v.z,y,angle:host.angle,d:host.d};
 }
 
 // Cut rectangles in wall-local coordinates. Multiple panes (or panes

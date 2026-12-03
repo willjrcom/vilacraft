@@ -123,3 +123,50 @@ test('game crosshair aligns on the wall and collision rejects a second window in
  assert.equal(c.windowPlacementValid(result),false);
  assert.equal(c.aimInsertedWindow(win,new T.Vector3(0,0,-1),10),null);
 });
+
+test('an occupied cell at a seam snaps to the adjacent free cell only when aimed nearby',()=>{
+ const left={...wall,id:'left',x:0},right={...wall,id:'right',x:1};
+ const placed={...win,id:'previous',x:0};
+ const free=d=>!windowsOverlap(d,placed);
+ const d={...win,id:'next'};
+ for(const from of [left,right]){
+  const next=aimWindow(d,from,{x:.49,y:1.55,z:.09},[left,right],free);
+  near(next.x,1);assert.ok(free(next));
+ }
+ const blocked=aimWindow(d,left,{x:.15,y:1.55,z:.09},[left,right],free);
+ near(blocked.x,0);assert.equal(free(blocked),false,'do not jump a whole metre from the targeted opening');
+});
+
+test('successive windows on a brick wall or adjacent one-metre modules stay independently placeable after each physical rebuild',()=>{
+ for(const segmented of [false,true])for(const angle of [0,Math.PI/2,Math.PI,3*Math.PI/2]){
+  const c=renderContext(),scene=new T.Group();
+  const u={x:Math.round(Math.cos(angle)),z:-Math.round(Math.sin(angle))};
+  const n={x:Math.round(Math.sin(angle)),z:Math.round(Math.cos(angle))};
+  const origin={x:4,z:8},storey=2.865,lot={id:'mine'};
+  const extent=(w,d,a)=>({x:Math.abs(Math.cos(a))*w+Math.abs(Math.sin(a))*d,z:Math.abs(Math.cos(a))*d+Math.abs(Math.sin(a))*w});
+  const create=rec=>{
+   const m=c.makeBuildModel(rec);m.group.position.set(rec.x,rec.y,rec.z);m.group.rotation.y=rec.angle;scene.add(m.group);
+   const item={id:rec.id,buildType:rec.type,custom:true,group:m.group,parts:m.parts,size:{x:rec.w,y:rec.h,z:rec.d},yaw:rec.angle,rec};c.movableItems.push(item);return item;
+  };
+  Object.assign(c,{cam:{position:new T.Vector3()},movableItems:[],itemRay:new T.Ray(),itemHit:new T.Vector3(),heldItem:null,buildEditSource:null,itemEnabled:i=>!i.held,itemNearPoint:()=>true,lotAt:()=>lot,rotatedExtent:extent,itemExtent:i=>extent(i.size.x,i.size.z,i.yaw),carryWallClear:()=>true,serializeBuild:i=>i.rec,doorCollisionParts:()=>false,markPetDirty:()=>{},disposeBuildGeometry:()=>{}});
+  vm.runInContext(html.slice(html.indexOf('let windowSyncBatch=0;'),html.indexOf('function captureEditor'))+cut('boundsOfItem','function nearestCarryItem')+cut('itemParts','function furnitureBlocked')+cut('structuralRecord','function buildingWallAnchors'),c);
+  if(segmented)for(let i=0;i<6;i++)create({...wall,id:'wall'+i,type:'brickwall',angle,x:origin.x+(i+.5)*u.x,z:origin.z+(i+.5)*u.z,y:storey});
+  else create({...wall,id:'continuous',type:'brickwall',w:6,angle,x:origin.x+3*u.x,z:origin.z+3*u.z,y:storey});
+  const aim=(cell,side=1,offset=0)=>{
+   const x=origin.x+(cell+.5+offset)*u.x,z=origin.z+(cell+.5+offset)*u.z;
+   c.cam.position.set(x+side*3*n.x,storey+1.55,z+side*3*n.z);
+   return c.aimInsertedWindow({...win,id:'next'},new T.Vector3(-side*n.x,0,-side*n.z),10);
+  };
+  // Start with two separated panes, then target every remaining module.
+  for(const cell of [0,2,1,5,3,4]){
+   const d=aim(cell,cell%2===0?1:-1,.08);
+   assert.ok(d?.snapped,segmented+' '+angle+' '+cell);
+   assert.equal(c.windowPlacementIssue(d),'',segmented+' '+angle+' '+cell);
+   near(d.x,origin.x+(cell+.5)*u.x);near(d.z,origin.z+(cell+.5)*u.z);
+   const rec={...d,id:'placed'+cell};create(rec);c.queueWindowSync(rec);
+   assert.equal(c.windowPlacementValid(aim(cell)),false,'existing opening must remain occupied');
+  }
+  assert.equal(c.movableItems.filter(i=>i.buildType==='windowinsert').length,6);
+  assert.ok(c.movableItems.filter(i=>i.buildType==='brickwall').every(i=>i.windowAttached));
+ }
+});

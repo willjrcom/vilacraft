@@ -71,3 +71,7 @@ Publicar somente quando Will autorizar expressamente o próximo push.
 - [x] Paredes e cercas encaixam nas duas bordas da abertura de escada e em lajes com revestimento parcial, respeitando colisão real e apoio da base (1.1.46).
 - [x] Posicionamento de móveis e objetos em células de 1 × 1 m, inclusive ao recolocar, com rotação e dimensões preservadas; encaixes especiais continuam específicos à superfície (1.1.46).
 - [x] Bancada modular, bancada com pia simples/dupla integrada, pia com gabinete e lavatório de coluna (1.1.46).
+
+- [x] Janelas avulsas em sequência: encaixe por célula livre, em paredes contínuas ou blocos individuais, com motivo específico quando bloqueadas; recuperação automática da sincronização após uma gravação rejeitada, mantendo a próxima peça selecionada (1.1.47).
+
+- [x] Paredes e cercas em lajes: encaixe fixo de 1 m por borda, sem passos intermediários; folga única calculada pela geometria da escada e grade independente do acabamento.
