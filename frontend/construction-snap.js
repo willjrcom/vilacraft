@@ -238,7 +238,7 @@ export function roofEdgeContact(a,b,tolerance=.025){
  return Math.abs(dx-p.x-q.x)<=tolerance&&overlapZ>=Math.min(.20,p.z*.8,q.z*.8)-EPS||
         Math.abs(dz-p.z-q.z)<=tolerance&&overlapX>=Math.min(.20,p.x*.8,q.x*.8)-EPS;
 }
-function rayBoxTime(origin,dir,n,reach){
+export function roofRayTime(origin,dir,n,reach){
  const e=extent(n);let lo=.12,hi=reach;
  for(const [k,min,max] of [['x',n.x-e.x,n.x+e.x],['y',n.y,n.y+n.h],['z',n.z-e.z,n.z+e.z]]){
   if(Math.abs(dir[k])<EPS){if(origin[k]<min||origin[k]>max)return null;continue}
@@ -251,7 +251,7 @@ export function roofEdgeCandidates(d,neighbors,origin,dir,reach,{autoRotate=true
  const out=[],seen=new Set();
  for(const n of neighbors){
   const b=extent(n),intersection=Math.abs(dir.y)>EPS?(n.y-origin.y)/dir.y:Infinity;
-  const boxTime=rayBoxTime(origin,dir,n,reach);
+  const boxTime=roofRayTime(origin,dir,n,reach);
   const t=intersection>=.12&&intersection<=reach?intersection:boxTime;
   if(t===null||!Number.isFinite(t))continue;
   const aim={x:origin.x+t*dir.x,z:origin.z+t*dir.z};
@@ -283,4 +283,16 @@ export function roofEdgeCandidates(d,neighbors,origin,dir,reach,{autoRotate=true
 export function chooseRoofEdgeSnap(d,neighbors,origin,dir,reach,isValid,options){
  for(const {candidate} of roofEdgeCandidates(d,neighbors,origin,dir,reach,options))if(isValid(candidate))return candidate;
  return null;
+}
+
+// Ray intersection with the actual finite wall prism, including its top.
+export function roofWallAim(w,origin,dir,reach){
+ const dx=w.c-w.a,dz=w.d-w.b,len=Math.hypot(dx,dz);if(len<EPS)return null;
+ const ux=dx/len,uz=dz/len,x=origin.x-w.a,z=origin.z-w.b,half=(w.thickness??.18)/2;
+ let lo=.12,hi=reach;
+ for(const [p,v,min,max] of [[x*ux+z*uz,dir.x*ux+dir.z*uz,0,len],[-x*uz+z*ux,-dir.x*uz+dir.z*ux,-half,half],[origin.y,dir.y,w.bottom??w.y-2.65,w.y]]){
+  if(Math.abs(v)<EPS){if(p<min||p>max)return null;continue}
+  const a=(min-p)/v,b=(max-p)/v;lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));if(lo>hi)return null;
+ }
+ return {t:lo,along:Math.max(0,Math.min(len,(x+lo*dir.x)*ux+(z+lo*dir.z)*uz))};
 }

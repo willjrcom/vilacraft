@@ -32,6 +32,7 @@ export function stairPort(rec,end){
 }
 // Prefer a directly aimed slab edge, automatic orientation, and a supported
 // lower landing. This also permits joining stairs to an intermediate terrace.
+export const STAIR_RUN_METRES=5;
 export function stairSnapCandidates(d,surfaces,origin,dir,reach,baseAt,{autoRotate=true,resize=true}={}){
  const result=[],angles=autoRotate?[0,Math.PI/2,Math.PI,3*Math.PI/2]:[d.angle],width=stairGeometry(d).width;
  for(const s of surfaces){
@@ -41,7 +42,9 @@ export function stairSnapCandidates(d,surfaces,origin,dir,reach,baseAt,{autoRota
    // Closest point on the finite edge to the crosshair's ray.
    let t=Math.abs(dir[fixed])>.001?(edge-origin[fixed])/dir[fixed]:Infinity;
    const topT=Math.abs(dir.y)>.001?(s.top-origin.y)/dir.y:Infinity;
-   if(topT>=.1&&topT<=reach&&Math.abs(origin[fixed]+dir[fixed]*topT-edge)<1.1)t=topT;
+   // The actual crosshair hit on the top wins over a distant projected
+   // edge; this works from above as well as from the bottom of the stairs.
+   if(topT>=.1&&topT<=reach&&Math.abs(origin[fixed]+dir[fixed]*topT-edge)<1.05&&origin[across]+dir[across]*topT>=lo-.45&&origin[across]+dir[across]*topT<=hi+.45)t=topT;
    if(t<.1||t>reach)continue;
    const raw=origin[across]+dir[across]*t,py=origin.y+dir.y*t,lateral=Math.abs(origin[fixed]+dir[fixed]*t-edge);
    if(raw<lo-.45||raw>hi+.45||Math.abs(py-s.top)>1.2)continue;
@@ -54,7 +57,7 @@ export function stairSnapCandidates(d,surfaces,origin,dir,reach,baseAt,{autoRota
     const rise=s.top-base;
     if(!Number.isFinite(base)||rise<.38||rise>5)continue;
     if(resize){cand.y=base;cand.h=rise}else{if(Math.abs(rise-d.h)>.23)continue;cand.y=base}
-    result.push({candidate:cand,score:t+Math.abs(py-s.top)*.6+Math.abs(raw-along)*.2+lateral*.5});
+    result.push({candidate:cand,score:t*.12+Math.abs(py-s.top)*1.3+Math.abs(raw-along)*.65+lateral*2});
    }
   }
  }

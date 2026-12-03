@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {GLTFLoader} from '../frontend/vendor/loaders/GLTFLoader.js?v=__BUILD_ID__';
 import * as T from '../frontend/vendor/three.module.js?v=__BUILD_ID__';
+import {bikePedalPhase,bikePedalTargets,BIKE_RIDER_SCALE,BIKE_SEAT,BIKE_HANDLE} from '../frontend/bike-rig.js';
 import {composeCharacter} from '../frontend/character-models.js';
 const files={casual:'Casual_2',hoodie:'Casual_Hoodie',beach:'Beach',worker:'Worker',long:'Female_Casual',maleSuit:'Male_Suit',malePunk:'Male_Punk',femaleFormal:'Female_Formal',femalePunk:'Female_Punk',femaleWorker:'Female_Worker'};
 test('modular character meshes bind to one rig and swap clothing',async()=>{
@@ -49,4 +50,22 @@ test('modular character meshes bind to one rig and swap clothing',async()=>{
  }
  avatar.update(0);avatar.pose(2);const wave=pos('Index4R');avatar.update(.25);avatar.pose(2);assert.ok(wave.distanceTo(pos('Index4R'))>.003,'wave changes over time');
  avatar.play('Walk');avatar.update(.1);
+});
+
+test('real bike rig stays seated, tracks opposing crank pedals, and holds handlebars',async()=>{
+ const b=readFileSync(new URL('../frontend/assets/characters/Casual_2.glb',import.meta.url));
+ const g=await new Promise((r,j)=>new GLTFLoader().parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'',r,j));
+ const avatar=composeCharacter({casual:g}),root=new T.Group(),body=new T.Group();root.add(body);body.add(avatar.model);body.position.set(0,.2,.3);body.scale.setScalar(BIKE_RIDER_SCALE);root.position.set(3,0,-4);root.rotation.y=1.2;
+ const pos=n=>root.worldToLocal(avatar.model.getObjectByName(n).getWorldPosition(new T.Vector3()));
+ assert.equal(bikePedalPhase(1,0),1);assert.notEqual(bikePedalPhase(1,1),1);
+ for(const pose of [1,2,6])for(const phase of [0,Math.PI/2,Math.PI,Math.PI*1.5]){
+  avatar.update(.016);avatar.bikePose(root,phase,pose);root.updateMatrixWorld(true);
+  assert.ok(pos('Body').distanceTo(new T.Vector3(0,BIKE_SEAT.y,BIKE_SEAT.z))<.001,'pelvis remains on saddle');
+  for(const p of bikePedalTargets(phase)){
+   const side=p.side<0?'L':'R';
+   assert.ok(pos('Foot'+side).distanceTo(new T.Vector3(p.x,p.y+.028,p.z+.025))<.001,'foot follows crank');
+   if(pose===1)assert.ok(pos('Wrist'+side).distanceTo(new T.Vector3(p.side*BIKE_HANDLE.halfWidth,BIKE_HANDLE.y+.025,BIKE_HANDLE.z+.055))<.14,'wrist near handle');
+  }
+ }
+ avatar.update(0);avatar.play('Walk');avatar.update(.2);assert.ok(pos('Body').distanceTo(new T.Vector3(0,BIKE_SEAT.y,BIKE_SEAT.z))>.04,'leaving bicycle restores the normal rig');
 });

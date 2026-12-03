@@ -8,14 +8,34 @@ test('main menu is vertical and contains only play and exit',()=>{
  assert.deepEqual([...actions.matchAll(/<button id="([^"]+)"/g)].map(m=>m[1]),['startWalk','startLogout']);
  assert.match(html,/#startChoices\{grid-template-columns:1fr/);
 });
-test('profile has a read-only overview and an initially hidden editor',()=>{
- const profile=html.match(/<section id="profilePanel"[\s\S]+?<\/section>/)[0];
- const overview=profile.split('<div id="profileEditor" hidden>')[0];
+test('profile is read-only and edit opens a separate closable modal with fixed save',()=>{
+ const overview=html.match(/<section id="profilePanel"[\s\S]+?<\/section>/)[0];
+ const editor=html.match(/<dialog id="profileEditor"[\s\S]+?<\/dialog>/)[0];
  assert.match(overview,/id="editProfile"/);
  for(const id of ['profileViewName','profileViewUsername','profileViewColor','profileViewPlot'])assert.ok(overview.includes('id="'+id+'"'));
  assert.doesNotMatch(overview,/<input\b/);
- assert.match(profile,/<div id="profileEditor" hidden>/);
- assert.match(profile,/id="cancelProfile"/);assert.match(html,/<footer[^>]*id="profileSaveFooter"[^>]*><button id="saveColor"[^>]*form="profileForm"/);
+ assert.match(editor,/id="profileEditorClose"/);assert.doesNotMatch(editor,/Cancelar|cancelProfile/);
+ assert.match(editor,/<footer[^>]*id="profileSaveFooter"[^>]*><button id="saveColor"[^>]*form="profileForm"/);
+ assert.match(html,/#profileEditor\[open\]\{display:flex;flex-direction:column/);
+ assert.match(html,/profileDirty=false;avatarSelection\+\+;avatarDraft=null;avatarRemoved=false/);
+});
+test('wardrobe categories stay in a separate horizontal row and only item cards scroll',()=>{
+ assert.match(html,/#wardrobeTabs\{flex:none;flex-wrap:nowrap;overflow-x:auto/);
+ assert.match(html,/#wardrobeOptions\{[^}]*grid-auto-flow:column;[^}]*overflow-x:auto;overflow-y:hidden/);
+ assert.match(html,/oldScroll=resetScroll\?0:options.scrollLeft/);
+ assert.match(html,/id="wardrobePrev"/);assert.match(html,/id="wardrobeNext"/);
+ assert.match(html,/options.scrollLeft=oldScroll/);
+});
+test('pick, place and drop use one identical bottom-right action slot',()=>{
+ const carry=html.match(/<div id="carryActions">.*?<div id="prankHud"/s)[0];
+ assert.ok(carry.indexOf('id="deleteAction"')<carry.indexOf('id="rotateAction"'));
+ assert.ok(carry.indexOf('id="rotateAction"')<carry.indexOf('id="petAction"'));
+ const placement=html.match(/<div id="placementHud" hidden>[\s\S]+?<dialog id="avatarCropDialog"/)[0];
+ assert.ok(placement.indexOf('id="buildRotate"')<placement.indexOf('id="buildConfirm"'));
+ assert.match(placement,/<\/div><div class="placement-actions"><button id="buildConfirm"/);
+ assert.match(html,/#carryActions #petAction,#placementHud #buildConfirm\{[^}]*height:var\(--action-height\)/);
+ assert.match(html,/#placementHud:not\(\[hidden\]\)\{[^}]*right:var\(--action-right\);top:auto;bottom:var\(--action-bottom\)/);
+ assert.match(html,/#carryActions,body.placing-held #carryActions\{[^}]*margin-top:auto/);
 });
 test('boot success is published only after the initial 3D frame',()=>{
  assert.ok(html.lastIndexOf('window.vilaBooted=true')>html.lastIndexOf('frame();'));

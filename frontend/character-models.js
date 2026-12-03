@@ -1,6 +1,7 @@
 import * as T from './vendor/three.module.js?v=__BUILD_ID__';
 import {GLTFLoader} from './vendor/loaders/GLTFLoader.js?v=__BUILD_ID__';
 import {clone as cloneRig} from './vendor/utils/SkeletonUtils.js?v=__BUILD_ID__';
+import {bikePedalTargets,BIKE_SEAT,BIKE_HANDLE} from './bike-rig.js?v=__BUILD_ID__';
 
 const FILES={casual:'Casual_2',hoodie:'Casual_Hoodie',beach:'Beach',worker:'Worker',long:'Female_Casual',maleSuit:'Male_Suit',malePunk:'Male_Punk',femaleFormal:'Female_Formal',femalePunk:'Female_Punk',femaleWorker:'Female_Worker'};
 const loader=new GLTFLoader(),models={},pending=new Map();
@@ -59,8 +60,10 @@ export function composeCharacter(models){
  // Aim each segment at an anatomical direction after the animation mixer.
  const poseBones=[...bones].filter(([name])=>/^(UpperArm|LowerArm|Wrist|Index[1-4]|Middle[1-4]|Ring[1-4]|Pinky[1-4]|Thumb[1-3])\.?[LR]$/.test(name));
  const rest=new Map(poseBones.map(([name,bone])=>[name,bone.quaternion.clone()]));
+ const bikeBones=[...bones].filter(([name])=>/^(Body|Abdomen|Torso|Chest|Neck|UpperLeg[LR]|LowerLeg[LR]|Foot[LR])$/.test(name));
+ const bikeRest=new Map(bikeBones.map(([name,bone])=>[name,{position:bone.position.clone(),quaternion:bone.quaternion.clone()}]));
  let elapsed=0;
- function update(dt){elapsed+=dt;for(const [name,bone] of poseBones)bone.quaternion.copy(rest.get(name));mixer.update(dt)}
+ function update(dt){elapsed+=dt;for(const [name,bone] of poseBones)bone.quaternion.copy(rest.get(name));for(const [name,bone] of bikeBones){const saved=bikeRest.get(name);bone.position.copy(saved.position);bone.quaternion.copy(saved.quaternion)}mixer.update(dt)}
  const vec=(x,y,z)=>new T.Vector3(x,y,z);
  function aim(name,childName,direction,world=false){
   const b=bones.get(name),child=bones.get(childName);if(!b||!child)return;
@@ -141,5 +144,38 @@ export function composeCharacter(models){
    if(id===6)heart(side,s,bob);
   }
  }
- play('Idle');update(0);return {model,head:bones.get('Head'),appearance,play,pose,update,isolatePart};
+ // Set the pelvis and shoes in bike coordinates; bend the two rigid leg
+ // segments towards the pedal rather than replaying a walking animation.
+ function setJoint(name,target){const bone=bones.get(name);bone.position.copy(bone.parent.worldToLocal(model.localToWorld(target.clone())))}
+ function aimAxis(name,localAxis,direction){
+  const bone=bones.get(name);bone.parent.updateWorldMatrix(true,false);model.updateWorldMatrix(true,false);
+  const from=localAxis.clone().applyQuaternion(bone.quaternion).normalize();
+  const to=direction.clone().transformDirection(model.matrixWorld).transformDirection(bone.parent.matrixWorld.clone().invert());
+  bone.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(from,to)).normalize();
+ }
+ function legTo(side,foot){
+  const upper='UpperLeg'+side,lower='LowerLeg'+side,shoe='Foot'+side;
+  const hip=joint(upper),ankle=foot.clone().add(vec(0,.065,0)),axis=ankle.clone().sub(hip),l1=joint(lower).distanceTo(hip),l2=.46;
+  const distance=T.MathUtils.clamp(axis.length(),Math.abs(l1-l2)+.001,l1+l2-.001);axis.normalize();
+  const bend=vec(side==='L'?.14:-.14,0,1);bend.addScaledVector(axis,-bend.dot(axis)).normalize();
+  const t=(l1*l1-l2*l2+distance*distance)/(2*distance),height=Math.sqrt(Math.max(0,l1*l1-t*t)),knee=hip.clone().addScaledVector(axis,t).addScaledVector(bend,height);
+  aimAt(upper,lower,knee);aimAxis(lower,vec(0,1,0),ankle.clone().sub(joint(lower)));
+  setJoint(shoe,foot);bones.get(shoe).quaternion.copy(bikeRest.get(shoe).quaternion);
+ }
+ function bikePose(frame,phase=0,photo=0){
+  const local=(x,y,z)=>model.worldToLocal(frame.localToWorld(vec(x,y,z)));
+  setJoint('Body',local(0,BIKE_SEAT.y,BIKE_SEAT.z));
+  const lean=photo>1?.24:.82,up=Math.sqrt(1-lean*lean);
+  aim('Abdomen','Torso',vec(0,up,lean));aim('Torso','Chest',vec(0,up,lean));aim('Chest','Neck',vec(0,.88,.48));aim('Neck','Head',vec(0,.98,.15));
+  for(const pedal of bikePedalTargets(phase)){
+   const side=pedal.side<0?'L':'R',sign=side==='L'?1:-1;
+   legTo(side,local(pedal.x,pedal.y+.028,pedal.z+.025));
+   if(photo<=1){
+    armTo(side,local(pedal.side*BIKE_HANDLE.halfWidth,BIKE_HANDLE.y+.025,BIKE_HANDLE.z+.055),vec(sign*.35,-1,.1));
+    orientHand(side,vec(0,-.13,1),vec(sign,0,0));curl(side,['Index','Middle','Ring','Pinky']);
+   }
+  }
+  if(photo>1)pose(photo);
+ }
+ play('Idle');update(0);return {model,head:bones.get('Head'),appearance,play,pose,update,isolatePart,bikePose};
 }

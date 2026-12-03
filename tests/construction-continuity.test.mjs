@@ -149,3 +149,14 @@ test('door, window and wall modules keep the same roof datum and grid',()=>{
  const overDoor=next.roofSnap(d,{x:.5,y:1.52,z:-.5},{x:0,y:1,z:0},10);
  assert.ok(overDoor?.snapped);near(overDoor.x,.5);near(overDoor.z,-.5);near(overDoor.y,2.65);
 });
+
+test('aimed wall section takes precedence over a nearby roof and uses exact metre cells',()=>{
+ const longWall={...wall,x:1.25,z:0,w:6};
+ const small={...tile,w:1,d:1,h:.28,y:2.65};
+ const nearby={...small,x:-.25,z:.5};
+ const c=scene([longWall,nearby],{camera:{x:3.7,y:1.52,z:3}});
+ const aim=c.roofSnap(small,{x:3.7,y:1.52,z:3},{x:0,y:.2,z:-1},10);
+ assert.ok(aim?.snapped);near(aim.x,3.75);near(aim.z,.5);near(aim.y,2.65);
+ const top=c.roofSnap(small,{x:1.8,y:5,z:0},{x:0,y:-1,z:0},10);
+ assert.ok(top?.snapped);near(top.x,1.75);near(top.y,2.65);
+});

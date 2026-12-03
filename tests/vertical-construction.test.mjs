@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import * as T from '../frontend/vendor/three.module.js?v=__BUILD_ID__';
 import * as snap from '../frontend/construction-snap.js';
 import {thirdPersonOrbit} from '../frontend/camera-orbit.js';
-import {stairGeometry,stairPort,stairSnapCandidates} from '../frontend/stairs.js';
+import {stairGeometry,stairPort,stairSnapCandidates,STAIR_RUN_METRES} from '../frontend/stairs.js';
 import {drawMinimap,MAP_COLORS,plotStatus} from '../frontend/minimap.js';
 import {characterFilesForOutfit} from '../frontend/character-models.js';
 import {createFacade} from '../frontend/facade-render.js';
@@ -53,10 +53,10 @@ test('real stair meshes allow walking up and down without jumping, with a landin
  vm.createContext(c);vm.runInContext(cut('makeBuildModel','cleanFacades') .split('const buildGlass=')[0]+cut('itemParts','markPetBounds')+cut('navigationStep','updateWalkLocation'),c);
  c.wallBlocked=c.furnitureBlocked;c.surfaceSupport=(x,z,limit)=>c.furnitureSupport(x,z,0,limit);
  for(const type of snap.stairTypes){
-  const rec={...d,type,w:type==='stairsl'?3:1,d:type==='stairsl'?3:4},model=c.makeBuildModel(rec);
+  const rec={...d,type,w:type==='stairsl'?3:1,d:type==='stairsl'?3:STAIR_RUN_METRES},model=c.makeBuildModel(rec);
   c.movableItems=[{parts:model.parts,group:model.group,yaw:0,buildType:type}];
-  const turn=type==='stairsl',start=turn?{x:-1,z:-1.75}:{x:0,z:-2.25},path=[];
-  for(let z=start.z;z<=(turn?1:1.99);z+=.025)path.push({x:start.x,z});
+  const turn=type==='stairsl',start=turn?{x:-1,z:-1.75}:{x:0,z:-STAIR_RUN_METRES/2-.25},path=[];
+  for(let z=start.z;z<=(turn?1:STAIR_RUN_METRES/2-.01);z+=.025)path.push({x:start.x,z});
   if(turn)for(let x=-1;x<=1.49;x+=.025)path.push({x,z:1});
   let state={...start,absoluteY:0,grounded:true,level:0};
   const move=pt=>{const result=c.navigationStep(state,pt.x,pt.z);assert.ok(result,`${type} blocked at ${JSON.stringify(pt)} feet=${state.absoluteY}`);state={...result,absoluteY:result.absolute};};
@@ -72,7 +72,7 @@ test('minimap identifies own lot, houses, claimed and free plots; draws real rem
  const lots=[{id:'a',l:0,r:3,t:0,b:3},{id:'b',l:3,r:6,t:0,b:3},{id:'c',l:6,r:9,t:0,b:3},{id:'d',l:9,r:12,t:0,b:3}];
  drawMinimap(c,290,200,{bounds:{l:0,r:12,t:0,b:3},roads:[],lots,states:new Map([['a',{owner:'me'}],['b',{owner:'other'}],['c',{owner:'other'}]]),playerId:'me',built:new Set(['a','b']),players:[{x:1,z:2},{x:5,z:2}],self:{x:7,z:1,yaw:.4}});
  for(const key of ['own','built','claimed','free','player','self'])assert.ok(calls.some(c=>c[0]==='fillStyle'&&c[1]===MAP_COLORS[key]),key);
- assert.equal(calls.filter(c=>c[0]==='arc').length,2);assert.ok(calls.some(c=>c[0]==='fillText'&&c[1]==='Online 2'));
+ assert.equal(calls.filter(c=>c[0]==='arc').length,4);assert.ok(calls.some(c=>c[0]==='fillText'&&c[1]==='Online 2'));
 });
 test('opening gate leaves are passable while fixed walls and posts remain solid',()=>{
  const lot=createLots()[0],front=frontage(lot),agent={x:front.center,y:0,z:front.z};
@@ -91,4 +91,17 @@ test('avatar startup requests only required models; wardrobe can still preload e
  assert.match(html,/if\(!originalHouse\|\|!petMapsReady\)/);assert.match(html,/performance.now\(\)\+4/);
  assert.match(html,/wardrobeModel=makePlayerAvatar\(p,true\)/);
  assert.doesNotMatch(html,/id="buildHeightRow"/);
+});
+
+test('new stairs have an integer footprint and connect their entire upper edge to the aimed floor',()=>{
+ assert.equal(STAIR_RUN_METRES,5);
+ for(const type of snap.stairTypes){
+  const turn=type==='stairsl';assert.match(html,new RegExp(type+":\\{[^\\n]+dims:\\["+(turn?"3,2.83,3":"1,2.83,STAIR_RUN_METRES")+"\\]"));
+  const slab={l:-2.25,r:2.75,t:2.4,b:5.4,top:2.937};
+  const rec={...d,type,w:turn?3:1,d:turn?3:STAIR_RUN_METRES};
+  const options=stairSnapCandidates(rec,[slab],{x:.21,y:5,z:1.8},{x:0,y:-1,z:.4},10,()=>.014);
+  assert.ok(options.length,type);const best=options[0],port=stairPort(best,'upper');
+  near(port.z,slab.t);near(port.y,slab.top);near(port.x,slab.l+2.5);near(best.y,.014);
+  assert.equal(best.w%1,0);assert.equal(best.d%1,0);
+ }
 });
