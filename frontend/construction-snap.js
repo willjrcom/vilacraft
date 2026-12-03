@@ -56,7 +56,12 @@ export function chooseWallSnap(d,neighbors,isValid,radius=1.2){
 export const BUILD_UNIT=.25;
 const EPS=1e-6;
 export function modularWidth(width){return Math.max(BUILD_UNIT,Math.min(12,Math.round(width/BUILD_UNIT)*BUILD_UNIT))}
-export const modularTypes=new Set(['wall','shortwall','brickwall','lowwall','glasswall','partition','fence','fencewood','fencewhite','fencemetal','fenceranch']);
+export const FENCE_UNIT=1;
+export const fenceTypes=new Set(['fence','fencewood','fencewhite','fencemetal','fenceranch']);
+export const modularTypes=new Set(['wall','shortwall','brickwall','lowwall','glasswall','partition']);
+export const openingTypes=new Set(['door','doorwood','doorwhite','doordark','doorglass','doordouble','doorfrench','doorbarn','sliding','window','widewindow','gatewood','gatemetal','doorsaloon','gatedouble','gatehousemetal','gatehousewood']);
+export const linearTypes=new Set([...modularTypes,...fenceTypes,...openingTypes,'column']);
+export const roofTypes=new Set(['cover','gable','shedroof','roofmetal','glassroof','roofpergola']);
 const axis=a=>({x:Math.cos(a),z:-Math.sin(a)});
 const dot=(a,b)=>a.x*b.x+a.z*b.z;
 const add=(p,u,t)=>({x:p.x+u.x*t,z:p.z+u.z*t});
@@ -104,9 +109,9 @@ export function chooseStructuralSnap(d,neighbors,isValid,{radius=1.2,autoRotate=
      if(Math.abs(dot(delta,v))>.025)continue;
      const gap=sign*dot(delta,u)-other.w/2;
      if(gap<BUILD_UNIT-EPS||gap>12+EPS)continue;
-     // Only fit gaps smaller than the selected length, or a nearby
-     // extension of at most one block. Never unexpectedly span a lot.
-     if(gap>d.w+BUILD_UNIT+EPS)continue;
+     // Wall runs may fit shorter gaps or extend by a block. A doorway or
+     // window can only adjust slightly to fill its intended opening.
+     if(autoFit==='opening'?Math.abs(gap-d.w)>.15+EPS:gap>d.w+BUILD_UNIT+EPS)continue;
      const center=add(end,u,sign*gap/2);
      if(Math.abs(dot({x:d.x-center.x,z:d.z-center.z},u))>gap/2+BUILD_UNIT)continue;
      push(center,parallel,gap,true); // exact legacy gaps are retained
@@ -119,17 +124,77 @@ export function chooseStructuralSnap(d,neighbors,isValid,{radius=1.2,autoRotate=
  return null;
 }
 
-// Remove a 25 cm logical cell measured from the existing left endpoint;
+// Remove a logical wall cell (25 cm) or legacy fence module (1 m) from its endpoint;
 // don't move the remaining walls, even if they predate the modular grid.
 export function splitStructuralBlock(rec,point){
- if(!modularTypes.has(rec.type)||rec.w<BUILD_UNIT+.15)return null;
+ const unit=fenceTypes.has(rec.type)?FENCE_UNIT:BUILD_UNIT;
+ if(!(modularTypes.has(rec.type)||fenceTypes.has(rec.type))||rec.w<unit+.15)return null;
  const u=axis(rec.angle),start=add(rec,u,-rec.w/2);
  const local=Math.max(0,Math.min(rec.w-EPS,dot({x:point.x-start.x,z:point.z-start.z},u)));
- let lo=Math.floor(local/BUILD_UNIT)*BUILD_UNIT,hi=Math.min(rec.w,lo+BUILD_UNIT);
- if(lo<.15){lo=0;hi=BUILD_UNIT}
- if(rec.w-hi<.15){hi=rec.w;lo=hi-BUILD_UNIT}
+ let lo=Math.floor(local/unit)*unit,hi=Math.min(rec.w,lo+unit);
+ if(lo<.15){lo=0;hi=unit}
+ if(rec.w-hi<.15){hi=rec.w;lo=hi-unit}
  if(lo>EPS&&lo<.15)return null;
  const result=[];
  for(const [a,b] of [[0,lo],[hi,rec.w]])if(b-a>=.15)result.push({...rec,...add(start,u,(a+b)/2),w:b-a});
  return result.length?result:null;
+}
+
+// Exact architectural footprint tests. A shared edge is contact, not overlap.
+// Unlike the walking clearance, this ignores the swing of an animated door.
+export function structuralOverlap(a,b,tolerance=.015){
+ const p=extent(a),q=extent(b);
+ return Math.abs(a.x-b.x)<p.x+q.x-tolerance&&Math.abs(a.z-b.z)<p.z+q.z-tolerance&&a.y<b.y+b.h-tolerance&&a.y+a.h>b.y+tolerance;
+}
+export function roofEdgeContact(a,b,tolerance=.025){
+ if(Math.abs(a.y-b.y)>.05)return false;
+ const p=extent(a),q=extent(b),dx=Math.abs(a.x-b.x),dz=Math.abs(a.z-b.z);
+ const overlapX=Math.min(a.x+p.x,b.x+q.x)-Math.max(a.x-p.x,b.x-q.x);
+ const overlapZ=Math.min(a.z+p.z,b.z+q.z)-Math.max(a.z-p.z,b.z-q.z);
+ return Math.abs(dx-p.x-q.x)<=tolerance&&overlapZ>=Math.min(.20,p.z*.8,q.z*.8)-EPS||
+        Math.abs(dz-p.z-q.z)<=tolerance&&overlapX>=Math.min(.20,p.x*.8,q.x*.8)-EPS;
+}
+function rayBoxTime(origin,dir,n,reach){
+ const e=extent(n);let lo=.12,hi=reach;
+ for(const [k,min,max] of [['x',n.x-e.x,n.x+e.x],['y',n.y,n.y+n.h],['z',n.z-e.z,n.z+e.z]]){
+  if(Math.abs(dir[k])<EPS){if(origin[k]<min||origin[k]>max)return null;continue}
+  const a=(min-origin[k])/dir[k],b=(max-origin[k])/dir[k];lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));if(lo>hi)return null;
+ }return lo;
+}
+// Aim at the common underside plane (including empty areas), or at the side
+// of a roof. Each candidate is flush with a real existing edge at that height.
+export function roofEdgeCandidates(d,neighbors,origin,dir,reach,{autoRotate=true}={}){
+ const out=[],seen=new Set();
+ for(const n of neighbors){
+  const b=extent(n),intersection=Math.abs(dir.y)>EPS?(n.y-origin.y)/dir.y:Infinity;
+  const boxTime=rayBoxTime(origin,dir,n,reach);
+  const t=intersection>=.12&&intersection<=reach?intersection:boxTime;
+  if(t===null||!Number.isFinite(t))continue;
+  const aim={x:origin.x+t*dir.x,z:origin.z+t*dir.z};
+  const angles=autoRotate?[n.angle,d.angle]:[d.angle];
+  for(const angle of angles){
+   const a=extent({...d,angle}),radius=Math.max(1.2,Math.min(3.5,Math.max(a.x,a.z)+.8));
+   if(Math.abs(aim.x-n.x)>b.x+2*a.x+radius||Math.abs(aim.z-n.z)>b.z+2*a.z+radius)continue;
+   for(const [k,j] of [['x','z'],['z','x']]){
+    // Preserve full alignment when dimensions match; when sizes differ,
+    // align centers or either endpoint of the shared edge.
+    const offsets=[n[j],n[j]-b[j]+a[j],n[j]+b[j]-a[j]];
+    for(const sign of [-1,1])for(const along of offsets){
+     const c={...d,angle,y:n.y,[k]:n[k]+sign*(b[k]+a[k]),[j]:along};
+     if(!roofEdgeContact(c,n))continue;
+     const dx=Math.abs(aim.x-c.x),dz=Math.abs(aim.z-c.z);
+     const edgeDistance=Math.hypot(Math.max(0,dx-a.x),Math.max(0,dz-a.z));
+     if(edgeDistance>radius)continue;
+     const score=edgeDistance*2+Math.hypot(dx,dz)*.60+t*.025+(angleDistance(angle,n.angle)>.01?.12:0);
+     const key=[c.x,c.y,c.z,c.angle].map(x=>x.toFixed(5)).join(',');
+     if(seen.has(key))continue;seen.add(key);out.push({candidate:c,score});
+    }
+   }
+  }
+ }
+ return out.sort((a,b)=>a.score-b.score);
+}
+export function chooseRoofEdgeSnap(d,neighbors,origin,dir,reach,isValid,options){
+ for(const {candidate} of roofEdgeCandidates(d,neighbors,origin,dir,reach,options))if(isValid(candidate))return candidate;
+ return null;
 }

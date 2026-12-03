@@ -1,0 +1,132 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import * as snap from '../frontend/construction-snap.js';
+import {roofPrism} from '../frontend/roof-geometry.js';
+
+const {FENCE_UNIT,fenceTypes,modularTypes,openingTypes,linearTypes,roofTypes,chooseStructuralSnap,structuralOverlap,roofEdgeContact,chooseRoofEdgeSnap,splitStructuralBlock}=snap;
+const html=readFileSync(new URL('../frontend/index.html',import.meta.url),'utf8');
+const EPS=1e-7,near=(a,b)=>assert.ok(Math.abs(a-b)<EPS,`${a} != ${b}`);
+const wall={type:'wall',x:0,y:0,z:0,w:3,h:2.65,d:.18,angle:0};
+const tile={type:'gable',x:0,y:2.65,z:0,w:3,h:.85,d:3,angle:0};
+const fence={type:'fenceranch',x:0,y:0,z:0,w:FENCE_UNIT,h:1.2,d:.16,angle:0};
+const door={type:'doorwood',x:0,y:0,z:0,w:1.2,h:2.65,d:.18,angle:0};
+const extent=(w,d,angle)=>({x:w*Math.abs(Math.cos(angle))+d*Math.abs(Math.sin(angle)),z:w*Math.abs(Math.sin(angle))+d*Math.abs(Math.cos(angle))});
+const item=rec=>({custom:true,buildType:rec.type,group:{position:{x:rec.x,y:rec.y,z:rec.z}},size:{x:rec.w,y:rec.h,z:rec.d},yaw:rec.angle,held:false});
+function cut(from,to){const a=html.indexOf('function '+from+'('),b=html.indexOf('function '+to+'(',a);assert.ok(a>=0&&b>a,from);return html.slice(a,b)}
+// Exercise the actual game validation and aiming functions, not just the
+// mathematical helper. A mock scene supplies dimensions and ground only.
+function scene(records=[],{camera={x:0,y:1.52,z:4},obstructed=false}={}){
+ const lot={id:'test',l:-20,r:20,t:-20,b:20};
+ const catalog=Object.fromEntries([...linearTypes,...roofTypes].map(type=>[type,{elevated:roofTypes.has(type),structure:true}]));
+ const ctx={...snap,camera,cam:{position:camera},feetY:0,jumpY:0,EYE_HEIGHT:1.52,village:null,condo:lot,lotAt:(x,z)=>x>=lot.l&&x<=lot.r&&z>=lot.t&&z<=lot.b?lot:null,buildEditSource:null,buildManualRotation:false,sharedBusy:false,movableItems:records.map(item),originalHouse:false,solids:[],solariumMode:false,scale:.0335,catalog,
+  isBuiltPool:()=>false,isLevelFloor:()=>false,inPool:()=>false,customPoolAt:()=>false,buildSurface:()=>0,carryWallClear:()=>true,structureBands:()=>[],overhead:()=>.25, // walking clearance that falsely blocked adjacent rails
+  itemEnabled:i=>!i.held&&!i.editorRemoved&&!i.remoteHeld,rotatedExtent:extent,itemExtent:i=>extent(i.size.x,i.size.z,i.held?i.holdingYaw:i.yaw),rectangleHitsWall:()=>obstructed,
+  itemParts:(i,fn)=>{const e=extent(i.size.x,i.size.z,i.yaw),p=i.group.position;return fn(p.x-e.x/2,p.x+e.x/2,p.y,p.y+i.size.y,p.z-e.z/2,p.z+e.z/2)},
+  MAX_OBJECTS:300,MAX_ANIMALS:20
+ };
+ const code=cut('validateItemDrop','findACDrop')+cut('snapCategory','clearBuildSelection')+cut('roofSupports','poolPlacementValid')+cut('fitsLot','updateBuildAim');
+ vm.createContext(ctx);vm.runInContext(code,ctx);
+ return ctx;
+}
+test('each fence catalog style is exactly one metre and retains structural connections',()=>{
+ assert.equal(FENCE_UNIT,1);
+ for(const type of fenceTypes){
+  assert.match(html,new RegExp(" "+type+":\\{[^\\n]*cat:'fences'[^\\n]*dims:\\[1,"));
+  assert.ok(linearTypes.has(type));assert.ok(!modularTypes.has(type));
+ }
+ for(const section of ['walls','roofs','fences','doors','windows','gates'])assert.match(html,new RegExp('data-section="'+section+'"'));
+ assert.match(html,/\['walls','fences','floors','roofs'\]\.includes\(catalog\[d\.type\]\.cat\)/);
+ assert.match(html,/if\(!template&&fenceTypes\.has\(type\)\)buildDraft\.w=FENCE_UNIT/);
+});
+test('real placement accepts fence ends, corners, legacy lengths and wall-door joins',()=>{
+ const old={...fence,w:3};
+ for(const candidate of [{...fence,x:2.04,z:.05},{...fence,x:1.4,z:.55},{...fence,x:-1.99,z:.01}]){
+  const c=scene([old]);const result=c.smartBuildSnap(candidate);
+  assert.ok(result,'fence should snap even with padded walking clearance');near(result.w,1);assert.ok(c.buildPlacementValid(result));
+  assert.equal(structuralOverlap(result,old),false);
+ }
+ const c=scene([wall]);const result=c.smartBuildSnap({...door,x:2.08,z:.04});
+ assert.ok(result);near(result.x,2.1);assert.ok(c.buildPlacementValid(result));
+ const reverse=scene([door]);
+ // The moving leaf may temporarily sweep outside its closed footprint.
+ // Architectural placement uses the fixed jamb/door envelope instead.
+ reverse.itemParts=(_item,fn)=>fn(-1,5,0,2.65,-1,1);
+ const r=reverse.smartBuildSnap({...wall,x:2.1,z:.03});assert.ok(r);near(r.x,2.1);
+});
+test('structural collision rejects genuine overlap and respects plot boundaries',()=>{
+ const c=scene([fence]);
+ assert.equal(c.buildPlacementValid({...fence,x:.7}),false);
+ assert.equal(c.buildPlacementValid({...fence,x:1}),true);
+ assert.equal(c.buildPlacementValid({...fence,x:19.8}),false);
+ assert.equal(scene([],{obstructed:true}).buildPlacementValid(fence),false);
+ const c2=scene([wall,{...wall,x:4.25}]);const fitted=c2.smartBuildSnap({...door,x:2.12,z:.03});
+ assert.ok(fitted);near(fitted.w,1.25);near(fitted.x,2.125);
+ // A fence never resizes to fill a legacy gap.
+ const c3=scene([fence,{...fence,x:1.75}]);
+ const f=c3.smartBuildSnap({...fence,x:.875,z:0});
+ assert.ok(!f||Math.abs(f.w-1)<EPS);
+ const old={...fence,w:3};const split=splitStructuralBlock(old,{x:.1,z:0});
+ assert.equal(split.length,2);near(split.reduce((sum,p)=>sum+p.w,0),2);
+ assert.equal(splitStructuralBlock(fence,fence),null);
+});
+test('roof placement starts from a wall and continues through unsupported interior',()=>{
+ const wallSide={...wall,x:0,z:-1.46};
+ const first=scene([wallSide]);assert.equal(first.buildPlacementValid(tile),true);
+ const initial=first.roofSnap(tile,{x:0,y:1.52,z:4},{x:0,y:.20,z:-.98},10);
+ assert.ok(initial?.snapped);near(initial.z,0);near(initial.y,2.65);
+ // No wall underneath the second and third segments; same-level shared edge
+ // is sufficient. A disconnected floating roof is still rejected.
+ const second={...tile,z:3},third={...tile,z:6};
+ const c=scene([wallSide,tile],{camera:{x:0,y:1.52,z:2.5}});
+ assert.equal(c.buildPlacementValid(second),true);
+ assert.equal(c.buildPlacementValid(third),false);
+ const hit=c.roofSnap(tile,{x:0,y:1.52,z:3},{x:0,y:1,z:0},10);
+ assert.ok(hit?.snapped);near(hit.z,3);near(hit.y,2.65);
+ const wide=scene([wallSide,tile,second]);
+ const end=wide.roofSnap(tile,{x:0,y:1.52,z:6},{x:0,y:1,z:0},10);
+ assert.ok(end?.snapped);near(end.z,6);assert.equal(wide.buildPlacementValid({...tile,...end}),true);
+ const across=wide.roofSnap(tile,{x:3,y:1.52,z:3},{x:0,y:1,z:0},10);
+ assert.ok(across);near(across.x,3);near(across.z,3);
+ const side=c.roofSnap(tile,{x:0,y:2.8,z:4},{x:0,y:0,z:-1},10);
+ assert.ok(side?.snapped);near(side.z,3);
+ assert.equal(wide.buildPlacementValid({...tile,x:1,z:0}),false);
+ assert.equal(wide.buildPlacementValid({...tile,x:3,z:3,y:3.1}),false);
+ assert.equal(wide.buildPlacementValid({...tile,x:3,z:6}),false,'corner-only support not sufficient');
+});
+test('roof edges join in all directions, preserve orientation, and respect rejected candidates',()=>{
+ for(const angle of [0,Math.PI/2]){
+  const n={...tile,angle,w:4,d:2},rot=extent(n.w,n.d,angle);
+  for(const [x,z] of [[rot.x,0],[-rot.x,0],[0,rot.z],[0,-rot.z]]){
+   const target={x,y:1,z};
+   const res=chooseRoofEdgeSnap({...n,angle:angle+Math.PI/2},[n],target,{x:0,y:1,z:0},10,c=>!structuralOverlap(c,n));
+   assert.ok(res);near(res.x,x);near(res.z,z);near(res.angle,angle);assert.equal(roofEdgeContact(res,n),true);
+  }
+ }
+ assert.equal(chooseRoofEdgeSnap(tile,[tile],{x:0,y:1,z:3},{x:0,y:1,z:0},10,()=>false),null);
+ assert.equal(chooseRoofEdgeSnap(tile,[tile],{x:30,y:1,z:30},{x:0,y:1,z:0},10,()=>true),null);
+});
+test('pitched roofs are watertight triangular prisms with matching collision profiles',()=>{
+ for(const type of ['gable','shedroof']){
+  const w=3,h=.85,d=4;const {positions,uvs,strips}=roofPrism(type,w,h,d);
+  assert.equal(positions.length,8*9);assert.equal(uvs.length,8*6);
+  const edges=new Map();let vol=0,bottom=0,front=0,back=0;
+  const pointKey=p=>p.map(x=>x.toFixed(7)).join(',');
+  for(let i=0;i<positions.length;i+=9){
+   const [a,b,c]=[positions.slice(i,i+3),positions.slice(i+3,i+6),positions.slice(i+6,i+9)];
+   for(const [u,v] of [[a,b],[b,c],[c,a]]){const k=[pointKey(u),pointKey(v)].sort().join(';');edges.set(k,(edges.get(k)||0)+1)}
+   const cross=[b[1]*c[2]-b[2]*c[1],b[2]*c[0]-b[0]*c[2],b[0]*c[1]-b[1]*c[0]];
+   vol+=(a[0]*cross[0]+a[1]*cross[1]+a[2]*cross[2])/6;
+   if([a,b,c].every(p=>p[1]===0))bottom++;
+   if([a,b,c].every(p=>p[2]===d/2))front++;
+   if([a,b,c].every(p=>p[2]===-d/2))back++;
+  }
+  assert.ok([...edges.values()].every(n=>n===2));near(vol,w*h*d/2);
+  assert.equal(bottom,2);assert.equal(front,1);assert.equal(back,1);
+  assert.equal(strips.length,24);near(strips[0].min[0],-w/2);near(strips.at(-1).max[0],w/2);
+  for(let i=0;i<strips.length;i++){const s=strips[i];assert.equal(s.min[1],0);assert.ok(s.max[1]>0&&s.max[1]<=h+EPS);if(i)near(s.min[0],strips[i-1].max[0])}
+ }
+ assert.match(html,/g\.userData\.roofGeometry=geometry/);
+ assert.match(html,/g\.userData\.roofGeometry\?\.dispose\(\)/);
+});
