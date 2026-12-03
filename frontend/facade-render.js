@@ -81,6 +81,8 @@ export function createFacade(lot,config,special=false){
  return {root,solids,front,update(agents,dt){
   if(!active)return;
   const near=agents.some(p=>p.y<2&&p.y>-.5&&Math.abs(p.x-front.center)<front.width/2+1&&Math.abs(p.z-z)<(progress>.1?3.3:2.8));
+  // An approaching player may walk through the animated leaf, never the fixed posts.
+  for(const leaf of moving)leaf.passable=near;
   const target=near?1:0;if(progress===target)return;
   progress+=(target-progress)*Math.min(1,dt*4.7);if(Math.abs(progress-target)<.012)progress=target;pose();
  },dispose(){root.removeFromParent();root.traverse(m=>{if(m.isInstancedMesh)m.dispose()});signTexture?.dispose();signMaterial?.dispose();signGeometry?.dispose()}};

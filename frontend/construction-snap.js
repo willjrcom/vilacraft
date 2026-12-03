@@ -1,3 +1,4 @@
+export const stairTypes=new Set(['buildstairs','stairsconcrete','stairsmetal','stairsglass','stairsl']);
 // Suggest exact edge/corner alignment without changing rotation or bypassing validation.
 const extent=d=>{const c=Math.abs(Math.cos(d.angle)),s=Math.abs(Math.sin(d.angle));return {x:(d.w*c+d.d*s)/2,z:(d.w*s+d.d*c)/2}};
 export function snapCandidates(d,neighbors,radius=.65){
@@ -67,7 +68,7 @@ export const linearTypes=new Set([...modularTypes,...fenceTypes,...openingTypes,
 export const roofTypes=new Set(['cover','gable','shedroof','roofmetal','glassroof','roofpergola']);
 export const floorTypes=new Set(['floor','woodfloor','tilefloor','stonefloor','grassfloor','deck','path']);
 export const rectangularTypes=new Set([...roofTypes,...floorTypes,'raisedfloor']);
-export const gridTypes=new Set([...linearTypes,...rectangularTypes,'buildstairs']);
+export const gridTypes=new Set([...linearTypes,...rectangularTypes,...stairTypes]);
 export const gridOrigin=lot=>({x:(lot.l+lot.r)/2,z:(lot.t+lot.b)/2});
 const axis=a=>({x:Math.cos(a),z:-Math.sin(a)});
 const dot=(a,b)=>a.x*b.x+a.z*b.z;
@@ -78,7 +79,7 @@ function facing(a,reference){return angleDistance(a,reference)<=angleDistance(a+
 export function modularPosition(d,origin={x:0,z:0}){
  const u=axis(d.angle),v=axis(d.angle-Math.PI/2),local={x:d.x-origin.x,z:d.z-origin.z};
  const along=Math.round((dot(local,u)-d.w/2)/BUILD_UNIT)*BUILD_UNIT+d.w/2;
- const offset=rectangularTypes.has(d.type)||d.type==='buildstairs'||d.type==='column'?d.d/2:0;
+ const offset=rectangularTypes.has(d.type)||stairTypes.has(d.type)||d.type==='column'?d.d/2:0;
  const across=Math.round((dot(local,v)-offset)/BUILD_UNIT)*BUILD_UNIT+offset;
  return {...d,x:origin.x+u.x*along+v.x*across,z:origin.z+u.z*along+v.z*across};
 }

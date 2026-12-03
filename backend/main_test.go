@@ -67,3 +67,16 @@ func TestDisplayName(t *testing.T) {
 		}
 	}
 }
+
+func TestStairsCatalog(t *testing.T) {
+	b, ok := lotBounds("N4")
+	if !ok {
+		t.Fatal("missing test lot")
+	}
+	for _, kind := range []string{"buildstairs", "stairsconcrete", "stairsmetal", "stairsglass", "stairsl"} {
+		o := object{ID: "stairs", Type: kind, X: (b.L + b.R) / 2, Z: (b.T + b.B) / 2, W: 1, D: 4, H: 2.865, Color: 123}
+		if !validObject(o, b) {
+			t.Fatalf("stairs rejected: %s", kind)
+		}
+	}
+}
