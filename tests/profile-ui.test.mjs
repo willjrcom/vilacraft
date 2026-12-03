@@ -64,11 +64,14 @@ test('context actions no longer share space with the enlarged map dialog',()=>{
  assert.match(html,/#carryActions:not\(:has\(button:not\(\[hidden\]\)\)\)\{display:none/);
  assert.doesNotMatch(html,/#carryActions\{[^}]*position:(fixed|absolute)/);
 });
-test('mobile HUD reserves movement space and makes room for contextual actions',()=>{
- assert.match(html,/#rightHud\{--hud-bottom:calc\(max\(21px,env\(safe-area-inset-bottom\)\) \+ 125px\)\}/);
- assert.match(html,/body\.placing-held #rightHud\{--hud-bottom:max\(8px,env\(safe-area-inset-bottom\)\)\}/);
- assert.match(html,/#rightHud:has\(#carryActions button:not\(\[hidden\]\)\)\{--hud-bottom:max\(8px,env\(safe-area-inset-bottom\)\)\}/);
+test('mobile HUD anchors context actions above fixed movement controls',()=>{
+ assert.match(html,/#rightHud[^{}]*body\.placing-held #rightHud[^{}]*\{--hud-bottom:var\(--action-bottom\)/);
+ assert.match(html,/#placementHud:not\(\[hidden\]\)\{[^}]*bottom:var\(--action-bottom\)/);
+ assert.match(html,/#run\{right:var\(--action-right\);bottom:var\(--move-bottom\)/);
+ assert.match(html,/#jump\{right:var\(--action-right\);bottom:calc\(var\(--move-bottom\) \+ var\(--run-size\) \+ var\(--move-gap\)\)/);
+ assert.match(html,/--action-bottom:max\(40dvh,calc\(var\(--move-bottom\) \+ var\(--run-size\) \+ var\(--jump-size\)/);
  assert.match(html,/body\.compact-header :is\(#buildBtn,#villageBtn,#selfieBtn,#worldMapBtn\)/);
+ assert.doesNotMatch(html,/id="crouch"/);
 });
 
 test('profile edits are centralized and saving identity never resets wardrobe colors',()=>{

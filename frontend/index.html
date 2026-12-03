@@ -18,7 +18,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 /* Floating thumb-operated control; its visual never intercepts scene touches. */
 #move{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:clamp(118px,27vh,156px);aspect-ratio:1;display:none;z-index:5;border-radius:50%;touch-action:none;pointer-events:none;user-select:none;-webkit-user-select:none;background:#cdd9e6dc;border:5px solid #3b5568;box-shadow:0 4px 18px #14222e55;cursor:grab}
 #move{opacity:.60}body.playing #move.floating{display:block!important;bottom:auto;transform:translate(-50%,-50%);opacity:1} #move svg{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}.joystick-knob{position:absolute;left:50%;top:50%;width:37%;aspect-ratio:1;border:5px solid #3b5568;border-radius:50%;background:#6ebcdd;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 2px 4px #26394322}
-#crouch{position:absolute;right:max(91px,calc(env(safe-area-inset-right) + 72px));bottom:max(21px,env(safe-area-inset-bottom));display:none;z-index:5;border-radius:50%;width:58px;height:58px;min-height:58px;padding:0;touch-action:none;font-size:10px;font-weight:700}#crouch[aria-pressed="true"]{background:#d3e9f6;color:#263943}
+
 #jump{position:absolute;right:max(19px,env(safe-area-inset-right));bottom:max(21px,env(safe-area-inset-bottom));display:none;z-index:5;border-radius:50%;width:62px;height:62px;min-height:62px;padding:0;touch-action:none;font-size:12px;font-weight:700}
 #fullScreen{display:none;min-height:40px;flex:none}#fullScreen[aria-pressed="true"]{background:#dcecff;color:#18232a}
 #fullscreenTip{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(330px,calc(100vw - 26px));z-index:25;background:#172c35f5;border:1px solid #8299a3;border-radius:13px;padding:9px;display:flex;gap:7px;align-items:center;box-shadow:0 7px 24px #0006;font-size:12px}
@@ -28,10 +28,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 @media (pointer:coarse),(max-width:850px){#panel{padding-top:0}#fullscreenTip{bottom:max(8px,env(safe-area-inset-bottom))}}
 #rotateNotice{display:none;position:fixed;inset:0;z-index:20;background:#16242cf5;color:#edf4f7;align-items:center;justify-content:center;text-align:center;padding:24px}
 #rotateNotice .rotate-card{max-width:340px}#rotateNotice svg{width:76px;height:76px;margin-bottom:12px}#rotateNotice h2{font-size:23px;margin:8px 0}#rotateNotice p{line-height:1.5;color:#c5d7e0}#rotateNotice button{margin-top:10px;padding:12px 18px;background:#dcecff;color:#18232a;font-weight:700}
-@media(pointer:coarse),(max-width:850px){body.playing #move{display:block}body.playing #jump,body.playing #crouch{display:block}#fullScreen{display:inline-flex;align-items:center;justify-content:center}body.playing #info{left:50%;right:auto;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 290px);font-size:12px;text-align:center;padding:7px 12px}#panel{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}#variantSwitch{left:max(12px,env(safe-area-inset-left))}}
+@media(pointer:coarse),(max-width:850px){body.playing #move{display:block}body.playing #jump{display:flex}#fullScreen{display:inline-flex;align-items:center;justify-content:center}body.playing #info{left:50%;right:auto;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 290px);font-size:12px;text-align:center;padding:7px 12px}#panel{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}#variantSwitch{left:max(12px,env(safe-area-inset-left))}}
 @media(pointer:coarse) and (orientation:landscape){#variantSwitch{position:absolute;top:max(8px,env(safe-area-inset-top));left:auto;right:max(12px,env(safe-area-inset-right));min-height:42px}#panel{right:auto}body.playing #info{max-width:calc(100% - 270px)}}
 @media(pointer:coarse) and (orientation:portrait){body.playing #info{display:none}}
-@media(hover:hover) and (pointer:fine) and (min-width:851px){#move,#jump,#crouch,#fullScreen{display:none!important}}
+@media(hover:hover) and (pointer:fine) and (min-width:851px){#move,#jump,#fullScreen{display:none!important}}
 @media(max-width:640px) and (orientation:landscape){#variantSwitch{top:60px;left:max(12px,env(safe-area-inset-left));right:auto}body.playing #info{max-width:calc(100% - 205px);font-size:11px}}
 
 canvas{touch-action:none}
@@ -240,7 +240,7 @@ body:has(#startMenu:not([hidden])) #buildBtn{display:none!important}
 #builder .catalog-history{flex:none;margin:0}
 #builder .catalog-history button{min-height:36px}
 body:has(#startMenu:not([hidden])) #villageBtn,body:has(#startMenu:not([hidden])) #networkStatus{display:none!important}
-body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-open #deleteAction,body.catalog-open #crosshair,body.catalog-open #move,body.catalog-open #jump,body.catalog-open #crouch{visibility:hidden;pointer-events:none}
+body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-open #deleteAction,body.catalog-open #crosshair,body.catalog-open #move,body.catalog-open #jump{visibility:hidden;pointer-events:none}
 @media(pointer:coarse),(max-width:850px){
  #panel{right:calc(max(6px,env(safe-area-inset-right)) + 44px)}
  #buildBtn{top:max(3px,min(8px,env(safe-area-inset-top)));right:max(6px,env(safe-area-inset-right))}
@@ -305,18 +305,18 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 #villageBtn{white-space:nowrap}#buildBtn::after{content:"Construir";font-size:12px;font-weight:650;display:none}@media(min-width:900px){#buildBtn{width:auto;padding:0 12px;gap:6px;display:flex;align-items:center}#buildBtn::after{display:block}#villageBtn{right:calc(max(12px,env(safe-area-inset-right)) + 127px)}}
 #move{width:clamp(100px,26vh,148px);background:#122e3b77;border:2px solid #bde0e3aa;box-shadow:inset 0 0 0 7px #d4e9e51c,0 5px 16px #10252b44}
 #move svg g{stroke:#e3efea;stroke-width:4;opacity:.75}.joystick-knob{background:#b8ebd8db;border:2px solid #e4fff1aa;box-shadow:0 3px 12px #102b3b55}
-#jump,#crouch,#run{flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1.5px solid #b8d9d8a8;background:#183740bc;color:#f0faf6;box-shadow:0 4px 11px #17343b44;letter-spacing:.045em}
-#jump{width:64px;height:64px;min-height:64px}#crouch{width:51px;height:51px;min-height:51px;font-size:8px}
-#jump svg,#crouch svg,#run svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#jump,#run{flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1.5px solid #b8d9d8a8;background:#183740bc;color:#f0faf6;box-shadow:0 4px 11px #17343b44;letter-spacing:.045em}
+#jump{width:64px;height:64px;min-height:64px}
+#jump svg,#run svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #run{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:calc(max(21px,env(safe-area-inset-bottom)) + 73px);display:none;z-index:5;width:46px;height:46px;min-height:46px;border-radius:50%;padding:0;font-size:8px;font-weight:700;touch-action:none}
-#run[aria-pressed=true],#crouch[aria-pressed=true]{background:#bde6cb;color:#173a2c;border-color:#e2ffea}
+#run[aria-pressed=true]{background:#bde6cb;color:#173a2c;border-color:#e2ffea}
 #jump:active{background:#bde6cb;color:#173a2c}
-@media(pointer:coarse),(max-width:850px){body.playing #jump,body.playing #crouch,body.playing #run{display:flex}#panel button{border-radius:8px}#villageBtn{right:calc(max(6px,env(safe-area-inset-right)) + 40px)}body:has(#rotateAction:not([hidden])) #run,body:has(#placementHud:not([hidden])) #run,body:has(#builder:not([hidden])) #run{display:none} }
+@media(pointer:coarse),(max-width:850px){body.playing #jump,body.playing #run{display:flex}#panel button{border-radius:8px}#villageBtn{right:calc(max(6px,env(safe-area-inset-right)) + 40px)}body:has(#builder:not([hidden])) #run{display:none} }
 @media(max-width:390px){#modeButtons button{padding:4px 6px}#panel{gap:3px}#villageBtn{font-size:10px;padding:3px 5px}}
 #filterNote{color:#a9c7be;font-size:12px;line-height:1.45}
 
 #finishSample{height:50px;border:1px solid #ffffff50;border-radius:9px;margin:8px 0 12px;background-size:128px 128px}#editObjectAction{pointer-events:auto;font-size:13px}
-#vehicleBtn{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;padding:9px 16px;font-weight:700;border-radius:12px;background:#253e49f2}#vehicleBtn[hidden]{display:none!important}#driveHud{position:fixed;left:50%;top:46px;transform:translateX(-50%);background:#172c35db;border:1px solid #ffffff30;border-radius:12px;padding:7px 12px;color:#e4f3eb;font-size:12px;z-index:6;pointer-events:none}#driveHud[hidden]{display:none}body.driving #buildBtn,body.driving #run,body.driving #crouch,body.driving #carryActions,body.driving #crosshair{display:none!important}body.driving #jumpText{font-size:10px}@media(pointer:coarse){#vehicleBtn{bottom:max(9px,env(safe-area-inset-bottom));padding:8px 12px;font-size:12px}}
+#vehicleBtn{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;padding:9px 16px;font-weight:700;border-radius:12px;background:#253e49f2}#vehicleBtn[hidden]{display:none!important}#driveHud{position:fixed;left:50%;top:46px;transform:translateX(-50%);background:#172c35db;border:1px solid #ffffff30;border-radius:12px;padding:7px 12px;color:#e4f3eb;font-size:12px;z-index:6;pointer-events:none}#driveHud[hidden]{display:none}body.driving #buildBtn,body.driving #run,body.driving #carryActions,body.driving #crosshair{display:none!important}body.driving #jumpText{font-size:10px}@media(pointer:coarse){#vehicleBtn{bottom:max(9px,env(safe-area-inset-bottom));padding:8px 12px;font-size:12px}}
 /* Account hub: fixed navigation, independently scrolling content, responsive to landscape phones. */
 #villageDialog{width:min(690px,calc(100vw - 24px));max-height:calc(100dvh - 20px);padding:0;border:1px solid #60817e;border-radius:20px;background:#14282f;overflow:hidden;box-shadow:0 22px 80px #061317a3}
 #villageDialog[open]{display:flex;flex-direction:column}
@@ -394,7 +394,7 @@ body:has(#startMenu:not([hidden])) :is(#panel,#info,#villageBtn,#networkStatus,#
 #selfieBtn{display:none;position:fixed;z-index:13;right:calc(max(12px,env(safe-area-inset-right)) + 158px);top:max(12px,env(safe-area-inset-top));width:37px;height:37px;min-height:37px;padding:7px;border-radius:11px;background:#1a343de8;border-color:#9dbdbb85}#selfieBtn svg{width:100%;height:100%}@media(pointer:coarse),(max-width:850px){#selfieBtn{top:max(3px,min(8px,env(safe-area-inset-top)));right:calc(max(6px,env(safe-area-inset-right)) + 132px)}}body.playing #selfieBtn{display:block}body:has(#startMenu:not([hidden])) #selfieBtn,body:has(#placementHud:not([hidden])) #selfieBtn,body:has(#builder:not([hidden])) #selfieBtn{display:none}
 #worldMapBtn{display:none;position:fixed;z-index:13;right:calc(max(12px,env(safe-area-inset-right)) + 203px);top:max(12px,env(safe-area-inset-top));width:37px;height:37px;min-height:37px;padding:7px;border-radius:11px;background:#1a343de8;border-color:#9dbdbb85}#worldMapBtn svg{width:100%;height:100%}@media(pointer:coarse),(max-width:850px){#worldMapBtn{top:max(3px,min(8px,env(safe-area-inset-top)));right:calc(max(6px,env(safe-area-inset-right)) + 177px)}}body.playing #worldMapBtn{display:block}body:has(#startMenu:not([hidden])) #worldMapBtn,body:has(#placementHud:not([hidden])) #worldMapBtn,body:has(#builder:not([hidden])) #worldMapBtn{display:none}
 #selfieHud{position:fixed;inset:0;z-index:18;pointer-events:auto;touch-action:none;background:linear-gradient(180deg,#14282f66 0%,transparent 24%,transparent 75%,#14282f77 100%)}#selfieHud[hidden]{display:none}.selfie-header{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;color:white;font-weight:800;letter-spacing:.14em;font-size:12px}.selfie-header button{pointer-events:auto;width:38px;height:38px;padding:0;font-size:22px}.selfie-bottom{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:6px}.selfie-bottom p{font-size:11px;white-space:nowrap;color:white;text-shadow:0 1px 5px #000;margin:0}.selfie-pose{display:flex;gap:7px;align-items:center;color:white;font-size:12px}.selfie-pose select{background:#183039e8;color:white;border:1px solid #c1d8cf88;border-radius:8px;padding:5px;font-size:13px}.selfie-angles{display:flex;gap:6px}.selfie-bottom .selfie-angles button{width:auto;min-width:62px;height:32px;min-height:32px;border-radius:9px;background:#183039dc;border:1px solid #c1d8cf88;color:#fff;padding:4px 8px;font-size:12px;box-shadow:none}.selfie-bottom .selfie-angles button[aria-pressed=true]{background:#cfe5d2;color:#17352c}.selfie-bottom #selfieCapture{pointer-events:auto;width:57px;height:57px;min-height:57px;border-radius:50%;background:#edf8f2;border:3px solid #263e45;padding:5px;box-shadow:0 0 0 2px #fff8}.selfie-bottom button span{display:block;border:2px solid #6f9290;border-radius:50%;width:100%;height:100%}
-body.selfie-mode :is(#wardrobeAction,#panel,#villageBtn,#buildBtn,#networkStatus,#worldMapBtn,#move,#jump,#crouch,#run,#selfieBtn,#crosshair,#carryActions,#vehicleBtn,#rotateAction,#deleteAction,#vehicleBtn){display:none!important}
+body.selfie-mode :is(#wardrobeAction,#panel,#villageBtn,#buildBtn,#networkStatus,#worldMapBtn,#move,#jump,#run,#selfieBtn,#crosshair,#carryActions,#vehicleBtn,#rotateAction,#deleteAction,#vehicleBtn){display:none!important}
 
 
 #wardrobeAction{pointer-events:auto;font-weight:750;background:#cfe5d2;color:#17352c;border-color:#cfe5d2}#wardrobeAction[hidden]{display:none!important}
@@ -420,7 +420,7 @@ body.placing-held #rotateAction,body.placing-held #deleteAction{position:static;
 
 
 /* Construction actions use the space formerly reserved for movement buttons. */
-body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#jump,#crouch,#run){display:none!important}
+
 #placementHud{bottom:auto;max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)) - 48px);overflow-y:auto}
 #placementHud #buildStatus{display:none}
 #placementHud:has(#buildConfirm:disabled) #buildStatus{display:block}
@@ -478,13 +478,7 @@ body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#
  #rightHud{--hud-bottom:calc(max(21px,env(safe-area-inset-bottom)) + 125px)}
  body.placing-held #rightHud{--hud-bottom:max(8px,env(safe-area-inset-bottom))}
 }
-@media(max-height:440px) and (pointer:coarse),(max-height:380px){
- #rightHud:has(#carryActions button:not([hidden])){--hud-bottom:max(8px,env(safe-area-inset-bottom))}
- body:has(#carryActions button:not([hidden])) #jump{right:calc(max(12px,env(safe-area-inset-right)) + min(145px,42vw) + 9px);width:52px;height:52px;min-height:52px}
- body:has(#carryActions button:not([hidden])) #crouch{right:calc(max(12px,env(safe-area-inset-right)) + min(145px,42vw) + 68px);width:42px;height:42px;min-height:42px}
- body:has(#carryActions button:not([hidden])) #run{right:calc(max(12px,env(safe-area-inset-right)) + min(145px,42vw) + 13px);bottom:calc(max(21px,env(safe-area-inset-bottom)) + 57px);width:40px;height:40px;min-height:40px}
 
-}
 #worldMapDialog{width:min(760px,calc(100vw - 32px));max-height:calc(100dvh - var(--safe-ui-top) - var(--safe-ui-bottom));box-sizing:border-box;padding:12px;overflow:auto;background:#172d35}
 #worldMapDialog .dialog-head{margin-bottom:8px}#worldMapCanvas{display:block;width:100%;height:min(56dvh,420px);border-radius:10px;background:#213d39}
 .world-map-legend{display:flex;flex-wrap:wrap;gap:7px 13px;margin-top:10px;font-size:12px}.world-map-legend span{display:flex;align-items:center;gap:5px}.world-map-legend i{width:10px;height:10px;border-radius:3px;background:var(--color)}
@@ -498,7 +492,7 @@ body.prank-active #worldMapBtn,body.prank-active #carryActions{display:none!impo
 #prankFlash{position:fixed;inset:0;z-index:3;pointer-events:none}
 #prankToast{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(var(--catalog-top,70px) + 32px);z-index:7;pointer-events:none;padding:7px 10px;border-radius:9px;background:#172b34e5;color:#fff;font-size:13px}
 @media(pointer:coarse),(max-width:850px){body.prank-active #rightHud{--hud-bottom:calc(max(12px,env(safe-area-inset-bottom)) + 105px)}}
-@media(max-height:350px) and (pointer:coarse){body.prank-active #rightHud{--hud-bottom:max(8px,env(safe-area-inset-bottom))}body.prank-active :is(#jump,#run,#crouch){display:none!important}}
+
 #registerDialog{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 18px);box-sizing:border-box;overflow:auto;overscroll-behavior:contain;background:#182c32;color:#e9f5ee}
 #registerForm{display:grid;gap:10px}#registerForm label{display:grid;gap:5px;font-size:13px;color:#c4d4d7}
 #registerForm input:not([type=radio]){box-sizing:border-box;width:100%;background:#263d46;border:1px solid #617985;border-radius:8px;padding:10px;color:white;font-size:16px}
@@ -635,19 +629,41 @@ input[data-game-color]{display:none!important}
 }
 
 
-/* Shared action slot: picking, dropping and placing never move the primary button. */
-:root{--action-width:min(145px,42vw);--action-bottom:max(8px,env(safe-area-inset-bottom));--action-height:46px;--action-right:max(12px,env(safe-area-inset-right))}
-#rightHud:has(#carryActions button:not([hidden])){--hud-bottom:var(--action-bottom)}
+/* Fixed movement controls and a shared contextual slot above them, in every state. */
+:root{--action-width:min(162px,38vw);--action-height:46px;--action-right:max(12px,calc(env(safe-area-inset-right) + 8px));--action-bottom:42dvh;--move-bottom:max(12px,calc(env(safe-area-inset-bottom) + 6px));--run-size:clamp(38px,11dvh,48px);--jump-size:clamp(44px,14dvh,64px);--move-gap:8px}
+#rightHud,#rightHud:has(#carryActions button:not([hidden])),body.placing-held #rightHud,body.prank-active #rightHud{--hud-bottom:var(--action-bottom);right:var(--action-right);justify-content:flex-end}
 #carryActions,body.placing-held #carryActions{width:var(--action-width);margin-top:auto;gap:0;padding:7px;border:1px solid #657c8780;border-radius:13px;background:#17282ff5;overflow:hidden}
-#carryTools{display:flex;flex-direction:column;gap:5px;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-bottom:7px}
+#carryTools{display:flex;flex-direction:column;gap:5px;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-bottom:7px;scrollbar-width:thin}
 #carryTools:not(:has(button:not([hidden]))){display:none}
 #placementHud:not([hidden]){left:auto;right:var(--action-right);top:auto;bottom:var(--action-bottom);transform:none;width:var(--action-width);min-width:0;max-height:calc(100dvh - var(--catalog-top,70px) - var(--action-bottom) - 5px);display:flex;flex-direction:column;gap:7px;overflow:hidden;padding:7px}
 .placement-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 #placementHud .placement-actions{flex:none}
 #carryActions #petAction,#placementHud #buildConfirm{flex:none;width:100%;height:var(--action-height);min-height:var(--action-height);padding:4px 6px;border-radius:11px;line-height:1.2;font-size:13px;font-weight:750;margin:0}
 #carryActions #petTarget{margin-top:2px}
+#carryActions #petAction:not(:disabled){background:#bde6cb;color:#173a2c}
+body.placing-held.drop-invalid #carryActions #petAction{background:#73857e;color:#20312a}
+#move.crouched .joystick-knob{background:#e4c694;border-color:#ffdc9a}
+#move.crouched::after{content:'AGACHADO';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.06em;font-weight:700;white-space:nowrap;color:#fff;text-shadow:0 1px 4px #14232b}
+@media(pointer:coarse),(max-width:850px){
+ :root{--action-bottom:max(40dvh,calc(var(--move-bottom) + var(--run-size) + var(--jump-size) + var(--move-gap) + 10px))}
+ #run{right:var(--action-right);bottom:var(--move-bottom);width:var(--run-size);height:var(--run-size);min-height:var(--run-size)}
+ #jump{right:var(--action-right);bottom:calc(var(--move-bottom) + var(--run-size) + var(--move-gap));width:var(--jump-size);height:var(--jump-size);min-height:var(--jump-size)}
+ #run svg,#jump svg{width:clamp(17px,5.5dvh,24px);height:clamp(17px,5.5dvh,24px)}
+ #jump{font-size:clamp(8px,2.8dvh,12px)}
+ body.catalog-open #run{visibility:hidden;pointer-events:none}
+}
 @media(max-height:450px){:root{--action-height:40px}}
-
+@media(max-height:330px) and (orientation:landscape){:root{--action-height:36px;--run-size:36px;--jump-size:43px;--move-gap:5px;--action-width:min(150px,38vw)}#carryActions,#placementHud:not([hidden]){padding:5px}#carryTools{gap:3px;margin-bottom:5px}#carryTools button{min-height:28px;padding:4px}}
+/* Keep the captured image in a framed preview; controls stay outside it. */
+#photoPreview{width:min(840px,calc(100vw - 28px));max-height:calc(100dvh - var(--safe-ui-top) - var(--safe-ui-bottom));padding:0;overflow:hidden;background:#132930;border-color:#5c7d79}
+#photoPreview[open]{display:flex;flex-direction:column;gap:0}
+#photoPreview .dialog-head{flex:none;padding:8px 14px;margin:0;border-bottom:1px solid #42615e}
+#photoPreviewFrame{margin:12px;min-height:0;flex:1;display:flex;justify-content:center;align-items:center;padding:5px;background:#0d2027;border:1px solid #597670;border-radius:10px;overflow:hidden}
+#photoPreviewCanvas{display:block;max-width:100%;width:auto;max-height:min(55dvh,470px);height:auto;object-fit:contain;border-radius:6px}
+#photoPreviewStatus{flex:none;min-height:1em;font-size:12px;margin:0 12px 6px;color:#c6dad5;text-align:center}
+#photoPreview .game-dialog-footer{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px;border-top:1px solid #42615e}
+#photoShare{background:#cfe5d2;color:#17352c;font-weight:700}
+@media(max-height:450px){#photoPreview .dialog-head{padding:4px 10px}#photoPreview .dialog-head h2{font-size:15px}#photoPreviewFrame{margin:6px 10px}#photoPreviewCanvas{max-height:min(52dvh,400px)}#photoPreview .game-dialog-footer{padding:5px 10px}#photoPreview .game-dialog-footer button{min-height:32px;padding:4px 8px;font-size:12px}}
 </style>
 <div id="view"></div>
 <section id="startMenu" aria-label="Menu inicial">
@@ -656,7 +672,7 @@ input[data-game-color]{display:none!important}
    <div class="start-art"><img src="./assets/vilacraft-share-v2.jpg" width="1200" height="630" alt="VilaCraft — Sua vila, suas regras"></div>
    <div class="start-utilitybar">
     <div class="start-utilities"><button id="appUpdate" hidden>Atualizar VilaCraft</button><button id="appRetry" hidden>Tentar novamente</button><button id="installApp" hidden>Instalar VilaCraft</button></div>
-    <div id="appBuildVersion">Build 1.1.33</div>
+    <div id="appBuildVersion">Build 1.1.34</div>
    </div>
   </aside>
   <div class="start-access">
@@ -723,7 +739,7 @@ input[data-game-color]{display:none!important}
   <button id="manageMaps" type="button">Meus mapas</button></div><div class="config-footer"><button id="done">Concluir</button></div>
 </dialog>
 <div id="info">Modelo preliminar • térreo estimado<br>Arraste para girar; botão direito para deslocar; rolagem para zoom.</div><div id="move" role="group" aria-label="Joystick flutuante de movimento"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#3b5568" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M42 19l8-8 8 8M81 42l8 8-8 8M42 81l8 8 8-8M19 42l-8 8 8 8"/></g></svg><div class="joystick-knob" id="joystickKnob"></div></div>
-<button id="jump" aria-label="Pular"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V4m-6 6 6-6 6 6M6 22h12"/></svg><span id="jumpText">PULAR</span></button><button id="crouch" aria-label="Agachar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="m6 13 5-5 5 5-4 4h6l2 4M6 21h7l-3-5"/></svg>AGACHAR</button><button id="run" aria-label="Correr" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4" r="2"/><path d="m5 10 5-3 4 4 5 1M13 10l-4 5 5 3 1 4M9 15l-4 5H2"/></svg>CORRER</button>
+<button id="jump" aria-label="Pular"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V4m-6 6 6-6 6 6M6 22h12"/></svg><span id="jumpText">PULAR</span></button><button id="run" aria-label="Correr" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4" r="2"/><path d="m5 10 5-3 4 4 5 1M13 10l-4 5 5 3 1 4M9 15l-4 5H2"/></svg>CORRER</button>
 <button id="vehicleBtn" hidden type="button">🚲 Veículos</button><div id="driveHud" hidden></div><dialog id="vehicleDialog" aria-labelledby="vehicleTitle"><div class="dialog-head"><h2 id="vehicleTitle">Passear pela vila</h2><button id="vehicleClose" type="button" aria-label="Fechar">×</button></div><p>Escolha um veículo temporário. Use W/S para acelerar e ré, A/D para virar; no celular use o joystick. Espaço freia.</p><div style="display:grid;gap:9px"><button id="rentBike" type="button">🚲 Bicicleta</button><button id="rentCar" type="button">🚗 Carro</button></div><p id="vehicleError" role="alert"></p></dialog>
 <button id="buildBtn" type="button" aria-label="Menu de itens" title="Menu de itens" aria-expanded="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg></button>
 <aside id="builder" hidden aria-label="Menu de itens">
@@ -886,6 +902,7 @@ input[data-game-color]{display:none!important}
 <dialog id="graphicsRecovery" aria-labelledby="graphicsRecoveryTitle"><h2 id="graphicsRecoveryTitle">Recuperando o jogo</h2><p id="graphicsRecoveryMessage" role="status">Estamos tentando restaurar os gráficos. Aguarde um instante.</p><button id="graphicsRetry" type="button">Recarregar VilaCraft</button></dialog>
 <button id="selfieBtn" type="button" aria-label="Modo foto" title="Modo foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h4l2-2h4l2 2h4v14H4z"/><circle cx="12" cy="13" r="4"/></svg></button>
 <div id="selfieHud" hidden><div class="selfie-drag-zone" aria-hidden="true"></div><div class="selfie-header"><span>MODO FOTO</span><button id="selfieClose" type="button" aria-label="Sair do modo foto">×</button></div><div class="selfie-bottom"><p id="selfieStatus" role="status">Arraste para girar a câmera</p><div class="selfie-controls"><button id="selfieCapture" type="button" aria-label="Tirar selfie"><span></span></button><div id="selfiePoses" class="selfie-pose-menu" aria-label="Carrossel de poses"><button type="button" data-pose="1" aria-pressed="true" aria-label="Natural"><canvas width="92" height="92" aria-hidden="true"></canvas><span class="pose-name">Natural</span></button><button type="button" data-pose="2" aria-pressed="false" aria-label="Acenar"><canvas width="92" height="92" aria-hidden="true"></canvas><span class="pose-name">Acenar</span></button><button type="button" data-pose="3" aria-pressed="false" aria-label="Comemorar"><canvas width="92" height="92" aria-hidden="true"></canvas><span class="pose-name">Comemorar</span></button><button type="button" data-pose="4" aria-pressed="false" aria-label="Força"><canvas width="92" height="92" aria-hidden="true"></canvas><span class="pose-name">Força</span></button><button type="button" data-pose="5" aria-pressed="false" aria-label="Paz"><canvas width="92" height="92" aria-hidden="true"></canvas><span class="pose-name">Paz</span></button><button type="button" data-pose="6" aria-pressed="false" aria-label="Coração"><canvas width="92" height="92" aria-hidden="true"></canvas><span class="pose-name">Coração</span></button></div></div></div></div>
+<dialog id="photoPreview" aria-labelledby="photoPreviewTitle"><header class="dialog-head"><h2 id="photoPreviewTitle">Sua foto</h2><button id="photoPreviewClose" type="button" aria-label="Voltar para a câmera">×</button></header><div id="photoPreviewFrame"><canvas id="photoPreviewCanvas" aria-label="Foto capturada no VilaCraft"></canvas></div><p id="photoPreviewStatus" role="status" aria-live="polite">Preparando foto…</p><footer class="game-dialog-footer"><button id="photoSave" type="button" disabled>Salvar foto</button><button id="photoShare" type="button" disabled>Compartilhar</button></footer></dialog>
 <div id="crosshair" aria-hidden="true"></div>
 
 <div id="err">Carregando engine 3D…</div><script>
@@ -937,7 +954,7 @@ input[data-game-color]{display:none!important}
  }
 })();
 </script><script type="importmap">{"imports":{"three":"./vendor/three.module.js?v=__BUILD_ID__"}}</script><script type="module">
-import {WALL_STYLES,GATE_STYLES,SIGN_STYLES,normalizeFacade,isLegacyEntryGate,frontage} from './facade.js?v=__BUILD_ID__';import {createFacade} from './facade-render.js?v=__BUILD_ID__';import {installColorPickers} from './color-picker.js?v=__BUILD_ID__';import {dirtyGridCells,reconcileRecords,navigationPath} from './navigation-grid.js?v=__BUILD_ID__';import {uiIcon,catalogIcon} from './ui-icons.js?v=__BUILD_ID__';import {thirdPersonOrbit} from './camera-orbit.js?v=__BUILD_ID__';import {bikePedalPhase,bikePedalTargets,walkAnimation,BIKE_CRANK,BIKE_SEAT,BIKE_HANDLE,BIKE_RIDER_SCALE} from './bike-rig.js?v=__BUILD_ID__';import {drawMinimap} from './minimap.js?v=__BUILD_ID__';import {streetSurfaces,containsPoint,ROAD_TOP,SIDEWALK_TOP} from './road-surfaces.js?v=__BUILD_ID__';import {createFrameGuard} from './frame-guard.js?v=__BUILD_ID__';let characterModulePromise,characterModuleValue;function characterModule(){return characterModulePromise||=(import('./character-models.js?v=__BUILD_ID__').then(module=>characterModuleValue=module).catch(error=>{characterModulePromise=null;throw error}))}import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseStructuralSnap,modularPosition,modularWidth,modularTypes,splitStructuralBlock,BUILD_UNIT,FENCE_UNIT,fenceTypes,linearTypes,roofTypes,openingTypes,structuralOverlap,roofEdgeContact,chooseRoofEdgeSnap,roofWallAim,roofRayTime,gridTypes,rectangularTypes,floorTypes,gridOrigin,solidWallRecord,subtractFloor,splitFloorBlock,clipGridRect,trimFloorAtObstacle,footprintBounds,FLOOR_CLEARANCE,stairTypes} from './construction-snap.js?v=__BUILD_ID__';import {stairGeometry,stairPort,stairSnapCandidates,stairWallCandidates,STAIR_RUN_METRES} from './stairs.js?v=__BUILD_ID__';import {roofPrism} from './roof-geometry.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleFootprint,vehicleOverlaps,vehicleOverlapsRect,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {chooseHomeRest,publicCandidates} from './resting.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import {PRANK_TOOLS,PrankStore,isTrap} from './pranks.js?v=__BUILD_ID__';import {PrankRenderer} from './prank-render.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
+import {WALL_STYLES,GATE_STYLES,SIGN_STYLES,normalizeFacade,isLegacyEntryGate,frontage} from './facade.js?v=__BUILD_ID__';import {createFacade} from './facade-render.js?v=__BUILD_ID__';import {installColorPickers} from './color-picker.js?v=__BUILD_ID__';import {dirtyGridCells,reconcileRecords,navigationPath} from './navigation-grid.js?v=__BUILD_ID__';import {uiIcon,catalogIcon} from './ui-icons.js?v=__BUILD_ID__';import {thirdPersonOrbit} from './camera-orbit.js?v=__BUILD_ID__';import {bikePedalPhase,bikePedalTargets,walkAnimation,BIKE_CRANK,BIKE_SEAT,BIKE_HANDLE,BIKE_RIDER_SCALE} from './bike-rig.js?v=__BUILD_ID__';import {drawMinimap} from './minimap.js?v=__BUILD_ID__';import {streetSurfaces,containsPoint,ROAD_TOP,SIDEWALK_TOP} from './road-surfaces.js?v=__BUILD_ID__';import {createFrameGuard} from './frame-guard.js?v=__BUILD_ID__';let characterModulePromise,characterModuleValue;function characterModule(){return characterModulePromise||=(import('./character-models.js?v=__BUILD_ID__').then(module=>characterModuleValue=module).catch(error=>{characterModulePromise=null;throw error}))}import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseStructuralSnap,modularPosition,modularWidth,modularTypes,splitStructuralBlock,BUILD_UNIT,FENCE_UNIT,fenceTypes,linearTypes,roofTypes,openingTypes,structuralOverlap,roofEdgeContact,chooseRoofEdgeSnap,roofWallAim,roofRayTime,gridTypes,rectangularTypes,floorTypes,gridOrigin,solidWallRecord,subtractFloor,splitFloorBlock,clipGridRect,trimFloorAtObstacle,footprintBounds,FLOOR_CLEARANCE,stairTypes} from './construction-snap.js?v=__BUILD_ID__';import {stairGeometry,stairPort,stairSnapCandidates,stairWallCandidates,STAIR_RUN_METRES} from './stairs.js?v=__BUILD_ID__';import {roofPrism} from './roof-geometry.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleFootprint,vehicleOverlaps,vehicleOverlapsRect,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {createJoystickTaps} from './touch-controls.js?v=__BUILD_ID__';import {copyPhotoFrame,photoFile,fileSharingAvailable} from './photo-capture.js?v=__BUILD_ID__';import {settleSleepingModel} from './sleep-pose.js?v=__BUILD_ID__';import {chooseHomeRest,publicCandidates} from './resting.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import {PRANK_TOOLS,PrankStore,isTrap} from './pranks.js?v=__BUILD_ID__';import {PrankRenderer} from './prank-render.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
 const $=id=>document.getElementById(id),scene=new T.Scene();scene.background=new T.Color(0xd4e5ef);let r;try{r=new T.WebGLRenderer({antialias:true})}catch(error){$("err").textContent="O navegador não conseguiu iniciar o 3D. Abra em uma versão atual do Chrome, Edge ou Safari com WebGL habilitado.";$("startStatus").textContent=$("err").textContent;throw error;}r.setSize(innerWidth,innerHeight);const touchDevice=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&matchMedia('(max-width:1100px)').matches);r.setPixelRatio(Math.min(devicePixelRatio,touchDevice?1.25:1.75));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;r.outputColorSpace=T.SRGBColorSpace;$('view').appendChild(r.domElement);$('err').remove();const cam=new T.PerspectiveCamera(55,innerWidth/innerHeight,.05,500);const orbit=new OrbitControls(cam,r.domElement);orbit.enableDamping=true;orbit.zoomToCursor=true;const ambientLight=new T.HemisphereLight(0xf8faff,0xd2c3ad,1.65);scene.add(ambientLight);const sun=new T.DirectionalLight(0xfff1dd,2.6);sun.position.set(-12,27,14);sun.castShadow=true;sun.shadow.mapSize.set(touchDevice?1024:2048,touchDevice?1024:2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:24,bottom:-24,near:.5,far:70});sun.shadow.bias=-.0002;sun.shadow.normalBias=.025;scene.add(sun);const fill=new T.DirectionalLight(0xe5efff,.45);fill.position.set(10,12,-10);scene.add(fill);
 let originalHouse=true;const houseRoot=new T.Group();scene.add(houseRoot);const levels=[new T.Group(),new T.Group()],roof=new T.Group(),outside=new T.Group();houseRoot.add(...levels,roof,outside);const walls=[],solids=[],openingGroups=[],doorLintels=[],originalDoorItems=[],furnitureObstacles=[],structuralSurfaces=[],mountWalls=[];let furnitureVisible=true;const HOUSE_BASE=.12, LEVEL_HEIGHT=2.9, EYE_HEIGHT=1.52, PLAYER_BODY=1.38, CROUCH_BODY=1.10;const scale=.0335;const X=x=>(x-375)*scale,Z=z=>(z-510)*scale;const STAIR={lowerX:390,upperX:381,half:13,steps:16,holeLeft:381,holeRight:454,top:392,holeBottom:535};
 let solariumMode=true;
@@ -1727,7 +1744,7 @@ let grounded=true,crouched=false,touchCrouch=false,touchRun=false;const LOW_BODY
 let slideMotion=null,swimBoost=0;
 var ride=null;
 let mode='orbit',yaw=0,pitch=0,drag=false,cameraPointer=null,last=[0,0],keys={},joystick={x:0,y:0},movePointer=null,walkLevel=0,onStair=false,feetY=0,jumpY=0,jumpV=0;
-const pad=$('move'),knob=$('joystickKnob');let stickOrigin=null;
+const pad=$('move'),knob=$('joystickKnob');let stickOrigin=null,runPointer=null;const joystickTaps=createJoystickTaps();
 function ownsLot(id){return !village?.player||village.lots.get(id)?.owner===village.player.id}
 function originalFilterAllowed(){return originalHouse&&ownsLot('N3')}
 function itemFilterVisible(item){if(item.facadeDormant)return false;if(item.structure||item.held||furnitureVisible)return true;const id=item.custom?lotAt(item.group.position.x,item.group.position.z)?.id:'N3';return !ownsLot(id)}
@@ -1749,7 +1766,7 @@ $('closeConfig').onclick=()=>config.close();
 $('done').onclick=()=>{cameraPerspective=$('cameraPerspective').value;try{localStorage.setItem('vilacraft-perspective',cameraPerspective)}catch{}const room=$('room').value;if(originalFilterAllowed()){appliedRoof=$('roof').checked;appliedWalls=+$('walls').value;applyWalls()}furnitureVisible=$('furnitureToggle').checked;updateVisibility();config.close();if(restoreRequested){if(mode==='walk')walk(walkLevel===1?X(306):0,walkLevel===1?Z(378):8,walkLevel);else reset(mode)}if(room!=='')locateRoom(+room);restoreRequested=false};
 config.addEventListener('click',e=>{if(e.target===config)config.close()});
 config.addEventListener('close',()=>{keys={};resetJoystick();cameraPointer=null;drag=false});
-function setMode(next){if(next!=='walk')clearPrankTool();if(selfie)closeSelfie();if(next!=='walk'&&ride)stopRide();if(next!=='walk'&&mode==='walk'&&village?.player&&$('startMenu').hidden){lastActivePose={x:cam.position.x,y:feetY+jumpY,z:cam.position.z,yaw,moving:false,running:false,carry:null};village.send(lastActivePose)}if(next!=='walk'){slideMotion=null;swimBoost=0;}if(editorReady&&next!=='walk'){setBuilder(false);clearBuildSelection();}if(next!==mode){roofByMode[mode]=appliedRoof;appliedRoof=roofByMode[next]}mode=next;drag=false;keys={};touchCrouch=false;touchRun=false;$('run').setAttribute('aria-pressed','false');crouched=false;$('crouch').setAttribute('aria-pressed','false');document.body.classList.toggle('playing',next==='walk');
+function setMode(next){if(next!=='walk')clearPrankTool();if(selfie)closeSelfie();if(next!=='walk'&&ride)stopRide();if(next!=='walk'&&mode==='walk'&&village?.player&&$('startMenu').hidden){lastActivePose={x:cam.position.x,y:feetY+jumpY,z:cam.position.z,yaw,moving:false,running:false,carry:null};village.send(lastActivePose)}if(next!=='walk'){slideMotion=null;swimBoost=0;}if(editorReady&&next!=='walk'){setBuilder(false);clearBuildSelection();}if(next!==mode){roofByMode[mode]=appliedRoof;appliedRoof=roofByMode[next]}mode=next;drag=false;keys={};touchCrouch=false;touchRun=false;$('run').setAttribute('aria-pressed','false');crouched=false;pad.classList.remove('crouched');document.body.classList.toggle('playing',next==='walk');
 for(const [id,value] of [['orbit','orbit'],['top','top'],['walk','walk']])$(id).setAttribute('aria-pressed',String(next===value));
 orbit.enabled=next!=='walk';orbit.enableRotate=next==='orbit';
 orbit.mouseButtons.LEFT=next==='top'?T.MOUSE.PAN:T.MOUSE.ROTATE;
@@ -1761,7 +1778,7 @@ function selectedLevel(){return $('floor').value==='1'?1:0}
 function inHouse(x,z,level=0){if(!originalHouse)return false;const px=x/scale+375,pz=z/scale+510;return (level===1?upperFootprint:footprint).some(([a,b,c,d])=>px>=a&&px<=c&&pz>=b&&pz<=d)||(level===0&&insidePolygon(px,pz,porchOutline))||(level===1&&solariumMode&&onSolarium(px,pz))}
 function isUpperHole(px,pz){return px>STAIR.holeLeft&&px<STAIR.holeRight&&pz>STAIR.top&&pz<STAIR.holeBottom}
 function playerGround(level,x,z){return level===1?(solariumMode&&onSolarium(x/scale+375,z/scale+510)?(solariumStep(x/scale+375,z/scale+510)&&z/scale+510<491?HOUSE_BASE+LEVEL_HEIGHT+.23:SOLARIUM_Y):HOUSE_BASE+LEVEL_HEIGHT):inPool(x/scale+375,z/scale+510)?-POOL.depth:(customPoolAt(x,z)?.bottom??(inHouse(x,z)?HOUSE_BASE:0))}
-function walkInfo(){const loc=onStair?'Na escada':walkLevel===1?'Pavimento superior':inPool(cam.position.x/scale+375,cam.position.z/scale+510)?'Piscina · 1,45 m':'Térreo';$('info').innerHTML=touchDevice?'Jogar • '+loc+'<br>Arraste para olhar':'Jogar • '+loc+' · WASD para andar · Shift para correr<br>Setas para olhar · Espaço para pular · Ctrl para agachar.'}
+function walkInfo(){const loc=onStair?'Na escada':walkLevel===1?'Pavimento superior':inPool(cam.position.x/scale+375,cam.position.z/scale+510)?'Piscina · 1,45 m':'Térreo';$('info').innerHTML=touchDevice?'Jogar • '+loc+'<br>Arraste para olhar · Dois toques no analógico: agachar':'Jogar • '+loc+' · WASD para andar · Shift para correr<br>Setas para olhar · Espaço para pular · Ctrl para agachar.'}
 function reset(next='orbit'){document.body.classList.remove('overview');setMode(next);const y=selectedLevel()*LEVEL_HEIGHT;
 const own=originalHouse?null:lots?.find?.(l=>village?.lots?.get(l.id)?.owner===village?.player?.id),x=own?(own.l+own.r)/2:0,z=own?(own.t+own.b)/2:0;orbit.target.set(x,y,z);if(next==='top')cam.position.set(x,y+43,z+.01);else cam.position.set(x+27,y+30,z+32);orbit.update();updateVisibility()}
 reset();$('reset').onclick=()=>{restoreRequested=!restoreRequested;$('reset').textContent=restoreRequested?'✓ Restaurar ao concluir':'Restaurar câmera'};
@@ -1870,12 +1887,14 @@ function locateRoom(i){if(rooms[i]?.[3]===-2||rooms[i]?.[3]===-3){
 }
 // Assign each pointer by where it STARTS, not where it later moves.
 function isMobilePointer(e){return e.pointerType==='touch'||e.pointerType==='pen'||matchMedia('(pointer:coarse), (max-width:850px)').matches}
-function resetJoystick(){
+function releaseRun(){runPointer=null;touchRun=false;$('run').setAttribute('aria-pressed','false')}
+function resetJoystick(keepTaps=false){
+ if(!keepTaps){joystickTaps.reset();releaseRun()}
  movePointer=null;stickOrigin=null;joystick.x=joystick.y=0;
  knob.style.transform='translate(-50%,-50%)';pad.classList.remove('floating');pad.style.left='';pad.style.top='';
 }
 function startStick(e){
- movePointer=e.pointerId;
+ movePointer=e.pointerId;joystickTaps.start(e.pointerId,e.clientX,e.clientY,performance.now());
  pad.classList.add('floating');pad.style.left=e.clientX+'px';pad.style.top=e.clientY+'px';
  stickOrigin={x:e.clientX,y:e.clientY,r:Math.max(1,pad.getBoundingClientRect().width*.36)};
  joystick.x=joystick.y=0;knob.style.transform='translate(-50%,-50%)';
@@ -1887,6 +1906,7 @@ function stickDisplacement(dx,dy,r){
 }
 function moveStick(e){
  if(!stickOrigin)return;
+ joystickTaps.move(e.pointerId,e.clientX,e.clientY);
  const v=stickDisplacement(e.clientX-stickOrigin.x,e.clientY-stickOrigin.y,stickOrigin.r);
  knob.style.transform='translate(calc(-50% + '+(v.visualX*stickOrigin.r)+'px),calc(-50% + '+(v.visualY*stickOrigin.r)+'px))';
  joystick.x=v.x;joystick.y=v.y;
@@ -1902,7 +1922,7 @@ inputSurface.addEventListener('pointerdown',e=>{
  cameraPointer=e.pointerId;drag=true;last=[e.clientX,e.clientY];inputSurface.setPointerCapture(e.pointerId);
 });
 function endPlayPointer(e){
- if(e.pointerId===movePointer)resetJoystick();
+ if(e.pointerId===movePointer){const toggle=joystickTaps.end(e.pointerId,e.clientX,e.clientY,performance.now(),e.type!=='pointerup');if(toggle&&!ride)touchCrouch=!touchCrouch;resetJoystick(true)}
  if(e.pointerId===cameraPointer){cameraPointer=null;drag=false}
 }
 for(const event of ['pointerup','pointercancel','lostpointercapture'])inputSurface.addEventListener(event,endPlayPointer);
@@ -1917,7 +1937,9 @@ function jump(){
  if(mode!=='walk'||config.open)return;
  if(swimmingAt(cam.position.x,cam.position.z,feetY+jumpY)){swimBoost=.65;jumpV=Math.max(jumpV,2.5);grounded=false;return}
  if(grounded||slideMotion){slideMotion=null;jumpV=JUMP_SPEED;grounded=false}
-} $('run').onpointerdown=e=>{e.preventDefault();if(mode==='walk'&&!config.open){touchRun=!touchRun;$('run').setAttribute('aria-pressed',String(touchRun))}};$('jump').onpointerdown=e=>{e.preventDefault();jump()};$('crouch').onpointerdown=e=>{e.preventDefault();if(mode==='walk'&&!config.open)touchCrouch=!touchCrouch};onkeydown=e=>{if(!gameOnline()||$('worldMapDialog').open||selfie||$('wardrobeDialog').open)return;if(!$('plotDialog').open&&!$('villageDialog').open&&!config.open&&!$('mapDialog').open&&!$('signDialog').open&&!$('deleteDialog').open&&!$('objectDetails').open&&!$('vehicleDialog').open&&!$('fullscreenHelp').open&&mode==='walk'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){if(e.key==='Control'){e.preventDefault();keys.control=true;return}if(e.code==='Escape'&&prankSelected){e.preventDefault();clearPrankTool();return}if(e.code==='Escape'&&buildDraft){e.preventDefault();clearBuildSelection();return}if(e.code==='KeyR'&&buildDraft){e.preventDefault();if(!e.repeat)rotateDraft();return}if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)vehicleAction();return}if(ride&&e.code==='KeyE')return;if(e.code==='KeyE'){e.preventDefault();if(prankSelected){if(!e.repeat)beginPrankUse();return}if(!e.repeat){if(buildDraft)confirmBuild();else togglePetAction()}return}if(e.code==='Space'){e.preventDefault();keys.space=true;if(!e.repeat)jump();return}keys[e.key.toLowerCase()]=true;if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()}};onkeyup=e=>{keys[e.key.toLowerCase()]=false;if(e.code==='KeyE')endPrankUse();if(e.code==='Space')keys.space=false};function restrictedPosition(x,z){return !!(village?.player&&village.lots.get(lotAt(x,z)?.id)?.visitable===false)}
+} $('run').onpointerdown=e=>{e.preventDefault();if(mode!=='walk'||config.open||runPointer!==null||ride||!gameOnline())return;runPointer=e.pointerId;$('run').setPointerCapture(e.pointerId);touchRun=true;$('run').setAttribute('aria-pressed','true')};
+for(const event of ['pointerup','pointercancel','lostpointercapture'])$('run').addEventListener(event,e=>{if(e.pointerId===runPointer)releaseRun()});
+$('jump').onpointerdown=e=>{e.preventDefault();jump()};onkeydown=e=>{if(!gameOnline()||$('worldMapDialog').open||selfie||$('wardrobeDialog').open)return;if(!$('plotDialog').open&&!$('villageDialog').open&&!config.open&&!$('mapDialog').open&&!$('signDialog').open&&!$('deleteDialog').open&&!$('objectDetails').open&&!$('vehicleDialog').open&&!$('fullscreenHelp').open&&mode==='walk'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){if(e.key==='Control'){e.preventDefault();keys.control=true;return}if(e.code==='Escape'&&prankSelected){e.preventDefault();clearPrankTool();return}if(e.code==='Escape'&&buildDraft){e.preventDefault();clearBuildSelection();return}if(e.code==='KeyR'&&buildDraft){e.preventDefault();if(!e.repeat)rotateDraft();return}if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)vehicleAction();return}if(ride&&e.code==='KeyE')return;if(e.code==='KeyE'){e.preventDefault();if(prankSelected){if(!e.repeat)beginPrankUse();return}if(!e.repeat){if(buildDraft)confirmBuild();else togglePetAction()}return}if(e.code==='Space'){e.preventDefault();keys.space=true;if(!e.repeat)jump();return}keys[e.key.toLowerCase()]=true;if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()}};onkeyup=e=>{keys[e.key.toLowerCase()]=false;if(e.code==='KeyE')endPrankUse();if(e.code==='Space')keys.space=false};function restrictedPosition(x,z){return !!(village?.player&&village.lots.get(lotAt(x,z)?.id)?.visitable===false)}
 function wallBlocked(x,z,y,body=PLAYER_BODY){if(restrictedPosition(x,z))return true;if(furnitureBlocked(x,z,y,body)||stairRailBlocked(x,z,y,body)||originalDoorBlocked(x,z,y,body))return true;return solids.some(s=>{if(s.passable||!originalHouse&&!s.public)return false;if(s.variant==='solarium'&&!solariumMode)return false;if(y>=s.y+(s.height||2.65)||y+body<=s.y)return false;let dx=s.x2-s.x1,dz=s.z2-s.z1,t=Math.max(0,Math.min(1,((x-s.x1)*dx+(z-s.z1)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-s.x1-t*dx,z-s.z1-t*dz)<(s.radius||.22)})}
 // The stair is geometry, not a movement mode. Feet use the nearest real
 // support below them, whether it is a tread, slab, furniture or sloped roof.
@@ -2015,7 +2037,7 @@ function updateCrouch(){
  const stand=bodyHeightAt(x,z,foot,false);
  // Stay crouched on release until there is sufficient room to stand safely.
  crouched=requested||crouched&&(overhead(x,z,foot)<foot+stand+.015||wallBlocked(x,z,foot,stand));
- $('crouch').setAttribute('aria-pressed',String(crouched));
+ pad.classList.toggle('crouched',crouched);
 }
 function playerEyeHeight(){
  const foot=feetY+jumpY,clearance=stairHeadroom(cam.position.x,cam.position.z,foot);
@@ -5315,7 +5337,7 @@ function disposeAvatar(avatar){
 }
 
 function closeSelfie(){
- if(!selfie)return;disposeAvatar(selfie);selfie=null;photoArea.visible=false;document.body.classList.remove('selfie-mode');$('selfieHud').hidden=true;keys={};resetJoystick();cameraPointer=null;drag=false;
+ if(!selfie)return;closePhotoPreview();disposeAvatar(selfie);selfie=null;photoArea.visible=false;document.body.classList.remove('selfie-mode');$('selfieHud').hidden=true;keys={};resetJoystick();cameraPointer=null;drag=false;
 }
 function updateSelfieCamera(){
  if(!selfie)return;
@@ -5336,12 +5358,46 @@ $('selfieHud').addEventListener('pointerdown',e=>{if(e.target.closest('button,#s
 $('selfieHud').addEventListener('pointermove',e=>{if(!selfiePointer||selfiePointer.id!==e.pointerId)return;selfieAngle-=(e.clientX-selfiePointer.x)*.008;selfieElevation=Math.max(-.65,Math.min(.8,selfieElevation+(e.clientY-selfiePointer.y)*.006));selfiePointer.x=e.clientX;selfiePointer.y=e.clientY;updateSelfieCamera()});
 for(const name of ['pointerup','pointercancel','lostpointercapture'])$('selfieHud').addEventListener(name,()=>{selfiePointer=null});
 $('selfieBtn').onclick=openSelfie;$('selfieClose').onclick=closeSelfie;
-$('selfieCapture').onclick=()=>{
- if(!selfie)return;updateSelfieCamera();r.render(scene,photoCamera);
- const button=$('selfieCapture');button.disabled=true;
- try{r.domElement.toBlob(blob=>{button.disabled=false;if(!blob){$('selfieStatus').textContent='Não foi possível salvar a foto.';return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='vilacraft-selfie-'+Date.now()+'.jpg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);$('selfieStatus').textContent='Selfie salva no aparelho!'},'image/jpeg',.92)}catch{button.disabled=false;$('selfieStatus').textContent='Não foi possível salvar a foto.'}
+let photoRequested=false,capturedPhoto=null,photoGeneration=0,photoSharing=false;
+const photoDialog=$('photoPreview'),photoCanvas=$('photoPreviewCanvas');
+function closePhotoPreview(){photoRequested=false;photoGeneration++;capturedPhoto=null;photoSharing=false;if(photoDialog.open)photoDialog.close();photoCanvas.width=photoCanvas.height=1;$('selfieCapture').disabled=false}
+function capturePhotoFrame(){
+ if(!photoRequested)return;photoRequested=false;
+ const generation=++photoGeneration;capturedPhoto=null;
+ try{
+  copyPhotoFrame(r.domElement,photoCanvas,touchDevice?1440:1920);
+  $('photoSave').disabled=$('photoShare').disabled=true;$('photoPreviewStatus').textContent='Preparando foto…';
+  photoDialog.showModal();keys={};resetJoystick();selfiePointer=null;
+  // Allow a paint of the preview before scheduling JPEG encoding. The frame
+  // is already copied, so no second 3D render or automatic download is needed.
+  requestAnimationFrame(()=>requestAnimationFrame(async()=>{
+   if(generation!==photoGeneration||!photoDialog.open)return;
+   try{
+    const file=await photoFile(photoCanvas,'vilacraft-'+Date.now()+'.jpg');
+    if(generation!==photoGeneration||!photoDialog.open)return;
+    capturedPhoto=file;$('photoSave').disabled=$('photoShare').disabled=false;
+    $('photoPreviewStatus').textContent='Sua foto está pronta.';
+   }catch{if(generation===photoGeneration)$('photoPreviewStatus').textContent='Não foi possível preparar a foto. Volte e tente novamente.'}
+  }));
+ }catch{$('selfieCapture').disabled=false;$('selfieStatus').textContent='Não foi possível tirar a foto.'}
+}
+$('selfieCapture').onclick=()=>{if(!selfie||photoRequested||photoDialog.open)return;photoRequested=true;$('selfieCapture').disabled=true};
+$('photoPreviewClose').onclick=closePhotoPreview;
+photoDialog.addEventListener('cancel',e=>{e.preventDefault();closePhotoPreview()});
+$('photoSave').onclick=()=>{
+ if(!capturedPhoto)return;
+ const url=URL.createObjectURL(capturedPhoto),a=document.createElement('a');a.href=url;a.download=capturedPhoto.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ $('photoPreviewStatus').textContent='Download da foto iniciado.';
 };
-window.addEventListener('keydown',e=>{if(selfie&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeSelfie()}},true);
+$('photoShare').onclick=async()=>{
+ if(!capturedPhoto||photoSharing)return;
+ if(!fileSharingAvailable(navigator,capturedPhoto)){$('photoPreviewStatus').textContent='Este navegador não compartilha arquivos diretamente. Salve a foto e compartilhe pelo aplicativo desejado.';return}
+ const generation=photoGeneration;photoSharing=true;$('photoShare').disabled=true;
+ try{await navigator.share({files:[capturedPhoto],title:'Minha foto no VilaCraft'});if(generation===photoGeneration)$('photoPreviewStatus').textContent='Compartilhamento concluído.'}
+ catch(error){if(generation===photoGeneration&&error.name!=='AbortError')$('photoPreviewStatus').textContent='Não foi possível compartilhar. Você pode salvar a foto.'}
+ finally{if(generation===photoGeneration){photoSharing=false;$('photoShare').disabled=false}}
+};
+window.addEventListener('keydown',e=>{if(selfie&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(photoDialog.open)closePhotoPreview();else closeSelfie()}},true);
 let thirdAvatar=null,thirdSignature='',thirdCamera=new T.PerspectiveCamera(55,1,.05,500);
 function applyPlayerTexture(avatar,p,valid,onDone=()=>{}){if(!p.hasAvatar){onDone();return}new T.TextureLoader().load(avatarURL(p.id,p.avatarVersion),tex=>{if(!valid()){tex.dispose();onDone();return}setAvatarFace(avatar,tex,valid,onDone)},undefined,()=>onDone())}
 function avatarSignature(p){return JSON.stringify([p.id,p.color,p.outfit,p.hasAvatar,p.avatarVersion])}
@@ -5524,8 +5580,20 @@ function spawnAtHome(){
 }
 function removeSleepingAvatar(id){const avatar=sleepingPlayers.get(id);if(!avatar)return;sleepingPlayers.delete(id);disposeAvatar(avatar)}
 function clearSleepingPlayers(){for(const id of sleepingPlayers.keys())removeSleepingAvatar(id)}
+function sleepBubble(name){
+ const canvas=document.createElement('canvas');canvas.width=256;canvas.height=144;const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#e6f4ed';ctx.strokeStyle='#53877b';ctx.lineWidth=4;
+ ctx.beginPath();ctx.ellipse(128,59,112,49,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+ for(const [x,y,r] of [[66,114,10],[40,133,5]]){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke()}
+ ctx.textAlign='center';ctx.fillStyle='#294b50';ctx.font='bold 43px sans-serif';ctx.fillText('Zzz',128,62);
+ ctx.font='bold 19px sans-serif';ctx.fillText(name.slice(0,20),128,88,188);
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
+ const bubble=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthTest:true,depthWrite:false}));bubble.scale.set(.90,.51,1);return bubble;
+}
 function syncSleepingPlayers(dt){
  if(!presenceKnown||!$('startMenu').hidden){if(sleepingPlayers.size)clearSleepingPlayers();return}
+ const breath=performance.now()*.001;
+ for(const avatar of sleepingPlayers.values())if(avatar.sleepBubble){avatar.body.scale.x=avatar.sleepScale*(1+Math.sin(breath*2)*.006);avatar.sleepBubble.position.y=avatar.sleepBubbleY+Math.sin(breath*1.6)*.025}
  restClock+=dt;if(restClock<.65)return;restClock=0;
  const viewpoint=mode==='walk'?cam.position:orbit.target,x=viewpoint.x,z=viewpoint.z,near=p=>Math.hypot(p.x-x,p.z-z)<32;
  const residents=new Map(villageMembers.map(m=>[m.id,m]));
@@ -5547,10 +5615,14 @@ function syncSleepingPlayers(dt){
   if(created>=1||loading)continue;
   const avatar=makePlayerAvatar(member);created++;avatar.restSignature=signature;
   avatar.root.position.set(sleep.x,sleep.y,sleep.z);avatar.root.rotation.y=sleep.yaw;
-  avatar.body.rotation.x=Math.PI/2;avatar.body.scale.setScalar(sleep.scale);
-  const label=playerLabel('Zzz · '+member.name);label.position.set(0,.52,-.8*sleep.scale);label.material.depthTest=true;
-  avatar.root.add(label);avatar.root.visible=false;sleepRoot.add(avatar.root);sleepingPlayers.set(member.id,avatar);
-  avatar.ready.then(ok=>{if(sleepingPlayers.get(member.id)!==avatar)return;if(!ok){removeSleepingAvatar(member.id);return}avatar.modern.play('Idle');avatar.modern.update(0);avatar.modern.pose(1);avatar.root.visible=true;applyPlayerTexture(avatar,member,()=>sleepingPlayers.get(member.id)===avatar)});
+  avatar.root.visible=false;sleepRoot.add(avatar.root);sleepingPlayers.set(member.id,avatar);
+  avatar.ready.then(ok=>{
+   if(sleepingPlayers.get(member.id)!==avatar)return;if(!ok){removeSleepingAvatar(member.id);return}
+   const {head}=settleSleepingModel(avatar.root,avatar.body,avatar.modern,sleep);
+   const bubble=sleepBubble(member.name);bubble.position.copy(head);bubble.position.y+=.43;avatar.root.add(bubble);
+   avatar.sleepBubble=bubble;avatar.sleepBubbleY=bubble.position.y;avatar.sleepScale=sleep.scale;
+   avatar.root.visible=true;applyPlayerTexture(avatar,member,()=>sleepingPlayers.get(member.id)===avatar);
+  }).catch(error=>{if(sleepingPlayers.get(member.id)===avatar)removeSleepingAvatar(member.id);console.warn('VilaCraft · descanso',error)});
  }
 }
 function receivePresence(players){
@@ -5777,6 +5849,7 @@ let walkingMotion={moving:false,running:false,clip:"Idle"};
 function gameFrame(dt){
  if($('startMenu').hidden&&!gameOnline()){if(!$('onlineBlock').open)syncOnlineUI();return}
  if($('onlineBlock').open)syncOnlineUI();
+ const viewingPhoto=$('photoPreview').open;
  frameGuard.run('doors',animateDoors,dt);
  if(mode==='walk'){
   const startX=cam.position.x,startZ=cam.position.z;
@@ -5790,7 +5863,7 @@ function gameFrame(dt){
   if(!ride)cam.position.y=T.MathUtils.lerp(cam.position.y,feetY+playerEyeHeight()+jumpY,Math.min(1,dt*22));if(!ride)cam.position.y=Math.min(cam.position.y,overhead(cam.position.x,cam.position.z,feetY+jumpY)-.07)
  }else orbit.update();if(!ride)updateRide(dt,mode!=='walk'||!$('startMenu').hidden||builderOpen||!!buildDraft||config.open||$('vehicleDialog').open||$('plotDialog').open||$('villageDialog').open);texture('water').offset.x+=dt*.012;
  frameGuard.run('pets',animatePets,dt);frameGuard.run('added animals',animateAddedAnimals,dt);frameGuard.run('NPCs',animatePeople,dt);
- frameGuard.run('actor sync',syncActors,dt);frameGuard.run('remote carry',syncRemoteCarry,dt);frameGuard.run('drop marker',updateDropMarker,dt);if(mode==='walk'&&buildDraft){aimTime+=dt;if(aimTime>=.085){aimTime=0;frameGuard.run('build preview',updateBuildAim)}}frameGuard.run('multiplayer',tickVillage,dt);frameGuard.run('pranks',updatePranks);frameGuard.run('distance LOD',updateDistanceLOD,dt);frameGuard.run('map',updateMinimap,dt);if(selfie){if(thirdAvatar)thirdAvatar.root.visible=false;updateSelfieCamera();if(selfie.modern){if(ride?.kind==='bike')animateBikeRider(selfie,ride.pedalPhase,dt,selfiePose);else{selfie.modern.play('Idle');selfie.modern.update(dt);selfie.modern.pose(selfiePose)}}r.render(scene,photoCamera)}else if(mode==='walk'&&cameraPerspective==='third')renderThirdPerson(dt);else{if(thirdAvatar)thirdAvatar.root.visible=false;r.render(scene,cam)}
+ frameGuard.run('actor sync',syncActors,dt);frameGuard.run('remote carry',syncRemoteCarry,dt);frameGuard.run('drop marker',updateDropMarker,dt);if(mode==='walk'&&buildDraft){aimTime+=dt;if(aimTime>=.085){aimTime=0;frameGuard.run('build preview',updateBuildAim)}}frameGuard.run('multiplayer',tickVillage,dt);frameGuard.run('pranks',updatePranks);frameGuard.run('distance LOD',updateDistanceLOD,dt);frameGuard.run('map',updateMinimap,dt);if(viewingPhoto)return;if(selfie){if(thirdAvatar)thirdAvatar.root.visible=false;updateSelfieCamera();if(selfie.modern){if(ride?.kind==='bike')animateBikeRider(selfie,ride.pedalPhase,dt,selfiePose);else{selfie.modern.play('Idle');selfie.modern.update(dt);selfie.modern.pose(selfiePose)}}if(photoRequested)photoArea.visible=false;r.render(scene,photoCamera);if(photoRequested)capturePhotoFrame()}else if(mode==='walk'&&cameraPerspective==='third')renderThirdPerson(dt);else{if(thirdAvatar)thirdAvatar.root.visible=false;r.render(scene,cam)}
 }
 function resizeGameViewport(){
  const el=$('view'),w=Math.max(1,el.clientWidth||innerWidth),h=Math.max(1,el.clientHeight||innerHeight);

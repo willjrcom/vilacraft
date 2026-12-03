@@ -6,6 +6,7 @@ import {readFileSync} from 'node:fs';
 import * as T from '../frontend/vendor/three.module.js?v=__BUILD_ID__';
 import {GLTFLoader} from '../frontend/vendor/loaders/GLTFLoader.js?v=__BUILD_ID__';
 import {composeCharacter} from '../frontend/character-models.js';
+import {settleSleepingModel} from '../frontend/sleep-pose.js';
 const plot={l:0,r:12,t:0,b:12,front:'b'};
 const bed={id:'bed',x:6,z:6,y:2.9,yaw:0,width:1,depth:2.05,mattress:.7};
 const ground=(x,z,limit)=>inside(plot,x,z)?0:null;
@@ -47,21 +48,29 @@ test('sleep message uses the connected realtime channel',()=>{
   c.socket.readyState=0;c.sleep();assert.equal(messages.length,1);
  }finally{if(last===undefined)delete globalThis.WebSocket;else globalThis.WebSocket=last}
 });
-test('real 3D avatar lies head toward pillow for each cardinal bed rotation',async()=>{
+test('real 3D avatar curls on its side with hands near face, centered and grounded on each bed rotation',async()=>{
  const b=readFileSync(new URL('../frontend/assets/characters/Casual_2.glb',import.meta.url));
  const g=await new Promise((r,j)=>new GLTFLoader().parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'',r,j));
  const avatar=composeCharacter({casual:g}),root=new T.Group(),body=new T.Group();root.add(body);body.add(avatar.model);
- avatar.play('Idle');avatar.update(0);avatar.pose(1);
  for(const yaw of [0,Math.PI/2,Math.PI,Math.PI*1.5]){
   const rest=bedRest({...bed,yaw});
-  root.position.set(rest.x,rest.y,rest.z);root.rotation.y=rest.yaw;body.rotation.x=Math.PI/2;body.scale.setScalar(rest.scale);root.updateMatrixWorld(true);
-  const head=avatar.head.getWorldPosition(new T.Vector3());
-  const foot=avatar.model.getObjectByName('FootL').getWorldPosition(new T.Vector3());
+  root.position.set(rest.x,rest.y,rest.z);root.rotation.y=rest.yaw;
+  const result=settleSleepingModel(root,body,avatar,rest);
+  const joint=n=>avatar.model.getObjectByName(n).getWorldPosition(new T.Vector3());
+  const head=joint('Head'),foot=joint('FootL'),knee=joint('LowerLegL'),hip=joint('UpperLegL');
   const towardsPillow=new T.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
-  assert.ok(head.clone().sub(foot).dot(towardsPillow)>1,'head lies towards pillow');
-  assert.ok(Math.abs(head.y-foot.y)<.35,'body lies nearly horizontal');
-  assert.ok(head.clone().sub(new T.Vector3(bed.x,bed.y,bed.z)).dot(towardsPillow)<bed.depth/2,'head stays inside mattress');
+  const side=new T.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+  assert.ok(head.clone().sub(foot).dot(towardsPillow)>.6);
+  assert.ok(Math.abs(head.y-foot.y)<.35);
+  assert.ok(hip.clone().sub(knee).normalize().dot(foot.clone().sub(knee).normalize())>.1,'knees flex instead of straight legs');
+  assert.ok(joint('WristL').distanceTo(head)<.37,'hand near face');
+  assert.ok(root.localToWorld(result.head.clone()).distanceTo(head)<1e-6);
+  const bounds=new T.Box3();avatar.model.traverseVisible(o=>{if(o.isSkinnedMesh)o.skeleton.update();if(o.isMesh)bounds.expandByObject(o,true)});
+  assert.ok(Math.abs(bounds.min.y-rest.surfaceY-.012)<.001,'rests on mattress');
+  assert.ok(Math.abs(bounds.getCenter(new T.Vector3()).sub(new T.Vector3(bed.x,0,bed.z)).dot(side))<.001,'centered on bed');
+  assert.ok(Math.abs(head.clone().sub(new T.Vector3(bed.x,0,bed.z)).dot(towardsPillow))<bed.depth/2);
  }
+ avatar.update(0);assert.ok(avatar.model.getObjectByName('FootL').position.distanceTo(new T.Vector3())<.5,'animation can restore normal foot control');
 });
 test('online transition removes sleeping avatar and menu never sends active poses',()=>{
  const html=readFileSync(new URL('../frontend/index.html',import.meta.url),'utf8');

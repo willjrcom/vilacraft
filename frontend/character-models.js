@@ -190,5 +190,20 @@ export function composeCharacter(models){
   }
   if(photo>1)pose(photo,true);
  }
- play('Idle');update(0);return {model,head:bones.get('Head'),appearance,play,pose,update,isolatePart,bikePose};
+ function sleepPose(){
+  clearOverrides();captureOverrides();
+  // A curled side-lying posture in the rig's anatomical coordinates.
+  aim('Abdomen','Torso',vec(0,.98,.18));aim('Torso','Chest',vec(0,.94,.34));aim('Chest','Neck',vec(0,.98,.20));aim('Neck','Head',vec(0,.95,.31));
+  for(const side of ['L','R']){
+   const sign=side==='L'?1:-1,upper='UpperLeg'+side,lower='LowerLeg'+side,shoe='Foot'+side;
+   aim(upper,lower,vec(sign*.12,.35,.93));
+   // Foot bones are independently rooted IK controls in this asset.
+   const shin=vec(sign*.04,-.90,-.43).normalize(),ankle=joint(lower).addScaledVector(shin,.46);
+   aimAxis(lower,vec(0,1,0),shin);
+   setJoint(shoe,ankle.clone().addScaledVector(shin,.06));bones.get(shoe).quaternion.copy(bikeRest.get(shoe).quaternion);aimAxis(shoe,vec(0,1,0),shin.clone().negate());
+   const face=joint('Head').add(vec(sign*.13,-.10,.18));
+   armTo(side,face,vec(sign*.4,-1,.3));orientHand(side,vec(0,.94,-.3),vec(sign,0,0));
+  }
+ }
+ play('Idle');update(0);return {model,head:bones.get('Head'),appearance,play,pose,update,isolatePart,bikePose,sleepPose};
 }

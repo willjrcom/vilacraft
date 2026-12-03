@@ -5,9 +5,9 @@ const point = (bed,x,z) => ({
  z:bed.z-x*Math.sin(bed.yaw)+z*Math.cos(bed.yaw)
 });
 export function bedRest(bed){
- const scale=Math.min(1,(bed.depth-.20)/1.7,bed.width/.55);
- // Feet at the foot of the bed; head towards the pillow, face up.
- return {...point(bed,0,bed.depth/2-.13),y:bed.y+bed.mattress+.12*scale,yaw:bed.yaw+Math.PI,scale,bedId:bed.id};
+ const scale=Math.min(1,(bed.depth-.20)/1.7,bed.width/.8);
+ // Feet at the foot of the bed; head towards the pillow, curled on the side.
+ return {...point(bed,0,bed.depth/2-.13),y:bed.y+bed.mattress+.12*scale,surfaceY:bed.y+bed.mattress,yaw:bed.yaw+Math.PI,scale,bedId:bed.id};
 }
 export function bedWakeCandidates(bed){
  const result=[];
@@ -41,7 +41,7 @@ export function* publicCandidates(id,sidewalks,plot){
  for(let i=0;i<candidates.length;i++)yield candidates[(start+i)%candidates.length];
 }
 export function groundRest(p,y){
- return {x:p.x-Math.sin(p.yaw)*.75,z:p.z-Math.cos(p.yaw)*.75,y:y+.13,yaw:p.yaw,scale:1};
+ return {x:p.x-Math.sin(p.yaw)*.75,z:p.z-Math.cos(p.yaw)*.75,y:y+.13,surfaceY:y,yaw:p.yaw,scale:1};
 }
 // Clear/support callbacks use the game's actual physics. A bed need not be on
 // the ground floor. Never spawn inside furniture, water or a low ceiling.
