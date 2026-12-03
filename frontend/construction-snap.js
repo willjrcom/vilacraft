@@ -1,6 +1,6 @@
 // Suggest exact edge/corner alignment without changing rotation or bypassing validation.
 const extent=d=>{const c=Math.abs(Math.cos(d.angle)),s=Math.abs(Math.sin(d.angle));return {x:(d.w*c+d.d*s)/2,z:(d.w*s+d.d*c)/2}};
-export function snapCandidates(d,neighbors,radius=.38){
+export function snapCandidates(d,neighbors,radius=.65){
  const a=extent(d),out=[],seen=new Set();
  for(const n of neighbors){
   const b=extent(n);
@@ -16,9 +16,9 @@ export function snapCandidates(d,neighbors,radius=.38){
   for(const zz of z)for(const xx of alignX)add(xx,zz);
  }
  // Prefer full alignment over tiny edge-only corrections when both are close.
- return out.sort((a,b)=>(a.dist-(a.aligned?.07:0))-(b.dist-(b.aligned?.07:0))).slice(0,8);
+ return out.sort((a,b)=>(a.dist-(a.aligned?.24:0))-(b.dist-(b.aligned?.24:0))).slice(0,8);
 }
-export function chooseSnap(d,neighbors,isValid,radius=.38){
+export function chooseSnap(d,neighbors,isValid,radius=.65){
  for(const {x,z} of snapCandidates(d,neighbors,radius)){
   const candidate={...d,x,z};if(isValid(candidate))return candidate;
  }

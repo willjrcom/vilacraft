@@ -45,3 +45,11 @@ test('snap cannot force invalid or distant placement',()=>{
  assert.equal(chooseSnap(d,[n],()=>false),null);
  assert.equal(snapCandidates({...d,x:9},[n]).length,0);
 });
+
+test('walls close a visible gap while aligning their faces',()=>{
+ const wall={x:0,z:0,w:3,d:.18,angle:0};
+ const next={...wall,x:3.4,z:.12};
+ const snapped=chooseSnap(next,[wall],()=>true);
+ assert.equal(snapped.x,3);
+ assert.equal(snapped.z,0);
+});

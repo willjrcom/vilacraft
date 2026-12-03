@@ -95,7 +95,7 @@ body.playing #info{display:none!important}body.overview #info{display:none!impor
 .start-actions button:first-child{background:#d8e8d9;color:#1c302a;border-color:#d8e8d9}
 .start-actions button:hover{filter:brightness(1.12)}.start-actions button:disabled{opacity:.55;cursor:wait}
 @media(max-height:440px) and (orientation:landscape){.start-card{padding:18px 24px}.start-card h1{font-size:32px;margin:8px 0}.start-card p{margin-bottom:12px}.start-actions{gap:6px}.start-actions button{height:39px;min-height:39px}}
-#rotateAction{position:absolute;right:max(16px,env(safe-area-inset-right));top:61%;z-index:6;padding:11px 16px;border-radius:13px;background:#263943ef;font-weight:700;touch-action:manipulation}#rotateAction[hidden]{display:none!important}
+#rotateAction,#buildRotate{position:absolute;right:max(16px,env(safe-area-inset-right));top:61%;z-index:6;padding:11px 16px;border-radius:13px;background:#263943ef;font-weight:700;touch-action:manipulation}#rotateAction[hidden],#buildRotate[hidden]{display:none!important}
 #deleteAction{position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(61% + 49px);z-index:6;padding:10px 16px;border-radius:13px;background:#713a3cef;color:#ffe3e0;font-weight:700;touch-action:manipulation}
 #deleteAction[hidden],#editSignAction[hidden],#buildSignEdit[hidden]{display:none!important}
 #editSignAction{pointer-events:auto;min-width:84px;padding:9px 12px;border-radius:13px;background:#263943ef;font-weight:700;touch-action:manipulation}
@@ -107,7 +107,7 @@ body.playing #info{display:none!important}body.overview #info{display:none!impor
 @media(max-height:440px) and (orientation:landscape){#deleteDialog{padding:15px}.delete-emblem{width:30px;height:30px;margin-bottom:7px}#deleteTitle{font-size:19px}#deleteDialog p{margin-bottom:8px}.delete-buttons{margin-top:9px}}
 #signDialog{width:min(420px,calc(100vw - 22px))}#signText{display:block;width:100%;box-sizing:border-box;min-height:98px;padding:10px;resize:vertical;background:#20343e;color:#f0f5f5;border:1px solid #657c87;border-radius:8px;font:inherit;font-size:16px}#signCount{display:block;text-align:right;font-size:12px;color:#b9cbd2;margin:5px 0 12px}
 @media(pointer:coarse),(max-width:850px){#editSignAction{font-size:12px;min-width:70px;padding:7px 9px}#signDialog{max-height:calc(100dvh - 20px);overflow:auto}}
-@media(pointer:coarse),(max-width:850px){#rotateAction,#deleteAction{right:max(8px,env(safe-area-inset-right));padding:7px 11px;font-size:12px;min-height:34px}#rotateAction{top:47%}#deleteAction{top:calc(47% + 38px)}}
+@media(pointer:coarse),(max-width:850px){#rotateAction,#buildRotate,#deleteAction{right:max(8px,env(safe-area-inset-right));padding:7px 11px;font-size:12px;min-height:34px}#rotateAction,#buildRotate{top:47%}#deleteAction{top:calc(47% + 38px)}}
 #builder .menu-entry{min-height:42px;margin-top:7px}
 #buildHome{display:grid;gap:3px}
 #buildHeightRow{display:flex;align-items:center;justify-content:center;gap:9px;margin:4px 0 7px;font-size:12px}#buildHeightRow[hidden],#furnitureFilter[hidden]{display:none!important}#buildHeightRow button{min-height:30px;padding:4px 14px}
@@ -141,7 +141,7 @@ body.playing #buildBtn{display:flex}#buildBtn[aria-expanded="true"]{background:#
 .catalog-history{display:flex;gap:6px;border-top:1px solid #455c68;padding-top:9px;margin-top:12px}.catalog-history button{flex:1;font-size:12px;min-height:35px;padding:5px}.catalog-history button:disabled{opacity:.45}
 #placementHud{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:8;background:#17282ff5;border:1px solid #657c8780;border-radius:13px;padding:10px 12px;width:min(355px,calc(100vw - 24px));text-align:center;box-shadow:0 5px 25px #0005}
 #placementHud[hidden],#furnitureList[hidden],#buildHome[hidden]{display:none!important}
-#buildStatus{margin:3px 0 7px;font-size:12px}.placement-actions{display:flex;gap:6px;align-items:center}.placement-actions button{flex:1;min-height:38px;width:auto;padding:5px 9px;font-size:13px;white-space:nowrap}
+#buildStatus{margin:3px 0 7px;font-size:12px}#buildConfirm:not(:disabled){background:#55c882;color:#102c1c}#buildConfirm:not(:disabled):hover{background:#6cdb98}.placement-actions{display:flex;gap:6px;align-items:center}.placement-actions button{flex:1;min-height:38px;width:auto;padding:5px 9px;font-size:13px;white-space:nowrap}
 @media(pointer:coarse),(max-width:850px){#buildBtn{top:45px;right:max(6px,env(safe-area-inset-right));width:36px;min-height:36px;padding:5px}#builder{top:85px;right:6px;max-height:calc(100dvh - 92px);width:min(260px,47vw);padding:8px}#placementHud{bottom:max(8px,env(safe-area-inset-bottom));width:min(310px,calc(100vw - 270px));min-width:220px;padding:7px}}
 @media(max-width:580px) and (orientation:landscape){#buildBtn{top:43px}#builder{top:83px}#placementHud{width:240px}}
 body:has(#startMenu:not([hidden])) #buildBtn{display:none!important}
@@ -389,9 +389,10 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
 <div id="placementHud" hidden>
  <div><strong id="buildObjectName"></strong><p id="buildStatus" role="status">Mire no chão para posicionar.</p></div>
  <div id="buildHeightRow" hidden><button id="lowerBuild" type="button" aria-label="Baixar altura">−</button><span id="buildHeightLabel">Altura 2,65 m</span><button id="raiseBuild" type="button" aria-label="Elevar altura">+</button></div>
- <button id="buildSnap" type="button" aria-pressed="true" hidden style="width:100%;margin:3px 0">Encaixe automático · ligado</button><button id="buildDetails" type="button" style="width:100%;margin:3px 0 7px">Tamanho e acabamento</button><button id="buildSignEdit" hidden type="button" style="width:100%;margin:3px 0 7px">Editar texto da placa</button>
- <div class="placement-actions"><button id="buildRotate" type="button" title="Girar (R)">↻ Girar</button><button id="buildCancel" type="button">Cancelar</button><button id="buildConfirm" type="button" class="build-primary" disabled>Colocar</button></div>
+ <button id="buildDetails" type="button" style="width:100%;margin:3px 0 7px">Tamanho e acabamento</button><button id="buildSignEdit" hidden type="button" style="width:100%;margin:3px 0 7px">Editar texto da placa</button>
+ <div class="placement-actions"><button id="buildCancel" type="button">Cancelar</button><button id="buildConfirm" type="button" class="build-primary" disabled>Colocar</button></div>
 </div>
+<button id="buildRotate" hidden type="button" title="Girar (R)">↻ Girar</button>
 <dialog id="objectDetails" aria-labelledby="objectDetailsTitle">
 <div class="dialog-head"><h2 id="objectDetailsTitle">Personalizar objeto</h2><button id="detailsClose" type="button" aria-label="Fechar">×</button></div>
 <label class="object-size-label" for="detailScale">Tamanho <output id="detailScaleValue" for="detailScale">100%</output></label>
@@ -3002,6 +3003,8 @@ const catalog={
  gatewood:{name:'Portinhola de madeira',cat:'doors',icon:'▥',dims:[1.25,1.03,.18],color:0xa47949,structure:true,doorStyle:'gatewood'},
  gatemetal:{name:'Portão baixo de metal',cat:'doors',icon:'▥',dims:[1.35,1.08,.18],color:0x404c51,structure:true,doorStyle:'gatemetal'},
  doorsaloon:{name:'Portinhola dupla de vaivém',cat:'doors',icon:'▥',dims:[1.35,1.40,.18],color:0x956f4c,structure:true,doorStyle:'saloon'},
+ gatehousemetal:{name:'Portão de entrada metálico',cat:'doors',icon:'▥',dims:[3.8,2.1,.20],color:0x414d4d,structure:true,doorStyle:'gatedouble'},
+ gatehousewood:{name:'Portão de entrada de madeira',cat:'doors',icon:'▥',dims:[3.8,2.1,.20],color:0xa47949,structure:true,doorStyle:'gatewood'},
  gatedouble:{name:'Portão duplo de jardim',cat:'doors',icon:'▥',dims:[2.0,1.35,.20],color:0x414d4d,structure:true,doorStyle:'gatedouble'},
  widewindow:{name:'Janela panorâmica',cat:'walls',icon:'⊞',dims:[3,2.65,.18],color:0xece4d7,structure:true},
  woodfloor:{name:'Piso de madeira',cat:'floors',icon:'▧',dims:[3,.12,3],color:0xb48960,structure:true},
@@ -3246,7 +3249,7 @@ function makeBuildModel(rec,ghost=false){
  case 'brickwall':part(0,0,0,1,1,.92,0xbaa695);for(let row=0;row<11;row++)for(let j=0;j<8;j++){const x=-.4375+j*.125+(row%2?.025:0);part(Math.min(.4375,x),row/11+.003,0,.119,.083,1,color,false)}break;
  case 'glasswall':for(const x of [-.48,0,.48])part(x,0,0,.035,1,1,dark);for(const y of [0,.98])part(0,y,0,1,.02,1,dark);part(0,.02,0,.96,.96,.16,color,true,true);break;
  case 'partition':case 'fence':for(let i=0;i<12;i++)part(-.47+i*.085,0,0,.045,1,1);for(const y of [.15,.78])part(0,y,0,1,.06,.70,wood);break;
- case 'sliding':case 'doorwood':case 'doorwhite':case 'doordark':case 'doorglass':case 'doordouble':case 'doorfrench':case 'doorbarn':case 'gatewood':case 'gatemetal':case 'doorsaloon':case 'gatedouble':
+ case 'sliding':case 'doorwood':case 'doorwhite':case 'doordark':case 'doorglass':case 'doordouble':case 'doorfrench':case 'doorbarn':case 'gatehousemetal':case 'gatehousewood':case 'gatewood':case 'gatemetal':case 'doorsaloon':case 'gatedouble':
   makeDoorLeaves(g,rec,previewMat,part);break;
  case 'grassfloor':{
   if(ghost){part(0,0,0,1,1,1,color);break}
@@ -3471,18 +3474,14 @@ function renderCatalog(){
 }
 function clearGhost(){if(ghostBuild){ghostBuild.group.removeFromParent();disposeBuildGeometry(ghostBuild.group);ghostBuild.group.traverse(m=>{if(m.isInstancedMesh)m.dispose()});ghostBuild.previewMat.dispose();ghostBuild=null}}
 var buildEditSource=null;
-let snapEnabled=true;
-try{snapEnabled=localStorage.getItem('vilacraft-snap')!=='off'}catch{}
 function snapCategory(type){const c=catalog[type];return isLevelFloor(type)?'floor':c?.cat==='walls'||c?.cat==='doors'?'wall':null}
-function refreshSnapButton(){const b=$('buildSnap');b.hidden=!buildDraft||!snapCategory(buildDraft.type);b.setAttribute('aria-pressed',String(snapEnabled));b.textContent='Encaixe automático · '+(snapEnabled?'ligado':'desligado')}
-$('buildSnap').onclick=()=>{snapEnabled=!snapEnabled;try{localStorage.setItem('vilacraft-snap',snapEnabled?'on':'off')}catch{}refreshSnapButton();updateBuildAim();document.activeElement?.blur()};
 function smartBuildSnap(d){
- const kind=snapCategory(d.type),lot=lotAt(d.x,d.z);if(!snapEnabled||!kind||!lot)return null;
+ const kind=snapCategory(d.type),lot=lotAt(d.x,d.z);if(!kind||!lot)return null;
  const neighbors=[];
  for(const i of movableItems){
   if(!i.custom||!itemEnabled(i)||snapCategory(i.buildType)!==kind)continue;
   const p=i.group.position;
-  const reach=(Math.max(d.w,d.d)+Math.max(i.size.x,i.size.z))*.75+.40;if(Math.abs(p.x-d.x)>reach||Math.abs(p.z-d.z)>reach)continue;
+  const reach=(Math.max(d.w,d.d)+Math.max(i.size.x,i.size.z))*.75+.75;if(Math.abs(p.x-d.x)>reach||Math.abs(p.z-d.z)>reach)continue;
   if(lotAt(p.x,p.z)?.id!==lot.id||Math.abs((kind==='floor'?p.y+i.size.y:p.y)-(kind==='floor'?d.y+d.h:d.y))>.05)continue;
   neighbors.push({x:p.x,z:p.z,w:i.size.x,d:i.size.z,angle:i.yaw});
  }
@@ -3490,7 +3489,7 @@ function smartBuildSnap(d){
 }
 function clearBuildSelection(){
  if(buildEditSource){buildEditSource.held=false;buildEditSource.group.visible=itemFilterVisible(buildEditSource);buildEditSource=null;refreshPoolMask()}
- clearGhost();buildDraft=null;buildValid=false;$('placementHud').hidden=true;
+ clearGhost();buildDraft=null;buildValid=false;$('placementHud').hidden=true;$('buildRotate').hidden=true;
 }
 function startBuild(type,template=null,editSource=null){
  const c=catalog[type];if(!c)return;
@@ -3503,7 +3502,7 @@ function startBuild(type,template=null,editSource=null){
  if(editSource){buildEditSource=editSource;editSource.lastPosition={...editSource.group.position,level:editSource.level,sol:editSource.sol,stacked:!!editSource.stacked,yaw:editSource.yaw};editSource.held=true;editSource.group.visible=false;buildDraft.id=editSource.id;refreshPoolMask()}
  buildLift=isLevelFloor(type)?floorIndex(cam.position.x,cam.position.z,feetY+jumpY):0;$('buildHeightRow').hidden=!isLevelFloor(type);$('buildSignEdit').hidden=!c.sign;if(c.sign&&!template)buildDraft.text='Minha casa';updateHeightLabel();
  ghostBuild=makeBuildModel(buildDraft,true);scene.add(ghostBuild.group);
- $('buildObjectName').textContent=(editSource?'Editando · ':'')+c.name;$('placementHud').hidden=false;refreshSnapButton();updateBuildAim();document.activeElement?.blur();if(c.sign&&!template)openSignEditor('draft');
+ $('buildObjectName').textContent=(editSource?'Editando · ':'')+c.name;$('placementHud').hidden=false;$('buildRotate').hidden=false;$('buildDetails').hidden=c.cat==='walls';updateBuildAim();document.activeElement?.blur();if(c.sign&&!template)openSignEditor('draft');
 }
 $('duplicateAction').onclick=()=>{if(!heldItem?.custom)return;const data=serializeBuild(heldItem);returnCarried();startBuild(data.type,data)};
 $('editObjectAction').onclick=()=>{const i=heldItem;if(!i?.custom||village?.player&&!canEditItem({...i,group:{position:i.lastPosition}}))return;const data=serializeBuild(i);returnCarried();startBuild(data.type,data,i);$('buildDetails').click()};
