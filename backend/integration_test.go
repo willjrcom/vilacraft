@@ -397,6 +397,30 @@ func TestSharedWorldIntegration(t *testing.T) {
 			}
 		}
 	}
+	// Back to the menu: the same authenticated connection should now be
+	// resting, and the first valid pose must wake it again.
+	if err := wa.WriteJSON(map[string]string{"type": "sleep"}); err != nil {
+		t.Fatal(err)
+	}
+	waitPlaying := func(expected bool) {
+		t.Helper()
+		wb.SetReadDeadline(time.Now().Add(5 * time.Second))
+		for {
+				var event map[string]any
+				if err := wb.ReadJSON(&event); err != nil {
+					t.Fatal(err)
+				}
+				if event["type"] != "presence" { continue }
+				for _, entry := range event["players"].([]any) {
+					member := entry.(map[string]any)
+					if member["id"] == a1["id"] && member["playing"] == expected { return }
+				}
+			}
+	}
+	waitPlaying(false)
+	time.Sleep(90 * time.Millisecond)
+	if err := wa.WriteJSON(pose{X: 2, Z: 1}); err != nil { t.Fatal(err) }
+	waitPlaying(true)
 	// Only the elected leader may send actor transforms; authorized carries
 	// are broadcast without changing the persistent objects.
 	if err := wa.WriteJSON(map[string]any{"type": "actors", "actors": []actorPose{{ID: "pet-0", X: 2, Y: 0, Z: 1}}}); err != nil {

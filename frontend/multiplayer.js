@@ -159,6 +159,9 @@ export class VillageClient {
     if (this.socket?.readyState === WebSocket.OPEN && this.socket.bufferedAmount < 8192)
       this.socket.send(JSON.stringify(pose));
   }
+  sleep() {
+    if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify({type:"sleep"}));
+  }
   sendPrank(action) {
     if (this.socket?.readyState !== WebSocket.OPEN || this.socket.bufferedAmount >= 8192) return false;
     this.socket.send(JSON.stringify({type:"prank",action}));

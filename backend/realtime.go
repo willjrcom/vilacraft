@@ -21,9 +21,10 @@ type pose struct {
 	Photo        int        `json:"photo,omitempty"`
 }
 type peer struct {
-	p   player
-	c   *websocket.Conn
-	out chan []byte
+	p       player
+	c       *websocket.Conn
+	out     chan []byte
+	playing bool // guarded by hub.mu
 }
 type hub struct {
 	mu      sync.Mutex
@@ -81,9 +82,12 @@ func (h *hub) add(p *peer) {
 func (h *hub) presence(room string) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	players := []map[string]string{}
+	h.presenceLocked(room)
+}
+func (h *hub) presenceLocked(room string) {
+	players := []map[string]any{}
 	for _, p := range h.rooms[room] {
-		players = append(players, map[string]string{"id": p.p.ID, "name": p.p.Username})
+		players = append(players, map[string]any{"id": p.p.ID, "name": p.p.Username, "playing": p.playing})
 	}
 	raw, _ := json.Marshal(map[string]any{"type": "presence", "players": players, "leader": h.leaders[room]})
 	for _, p := range h.rooms[room] {
@@ -93,6 +97,19 @@ func (h *hub) presence(room string) {
 			p.c.Close()
 		}
 	}
+}
+// A connected account is resting until it actually enters the game.
+func (h *hub) setPlaying(p *peer, playing bool) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.rooms[p.p.Condo][p.p.ID] != p {
+		return false
+	}
+	if p.playing != playing {
+		p.playing = playing
+		h.presenceLocked(p.p.Condo)
+	}
+	return true
 }
 func (h *hub) remove(p *peer) {
 	h.mu.Lock()
@@ -188,6 +205,10 @@ func (a *app) socket(w http.ResponseWriter, r *http.Request, p player) {
 		if json.Unmarshal(raw, &envelope) != nil {
 			continue
 		}
+		if envelope.Type == "sleep" {
+			a.hub.setPlaying(peer, false)
+			continue
+		}
 		if envelope.Type == "prank" {
 			now := time.Now()
 			if latestAt.IsZero() || now.Sub(latestAt) > 3*time.Second || now.Sub(lastPrank) < 115*time.Millisecond || latest.Vehicle != "" {
@@ -278,6 +299,9 @@ func (a *app) socket(w http.ResponseWriter, r *http.Request, p player) {
 					s.Carry = nil
 				}
 			}
+		}
+		if !a.hub.setPlaying(peer, true) {
+			continue
 		}
 		latest = s
 		latestAt = last
