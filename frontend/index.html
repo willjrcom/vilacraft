@@ -333,7 +333,7 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 .profile-block{border:1px solid #3d595a;border-radius:14px;background:#1a353c;padding:14px;min-width:0}
 .profile-identity{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
 .profile-avatar{width:88px;height:88px;border-radius:50%;position:relative;background:#47695e;border:3px solid #a1c6b0;display:grid;place-items:center;overflow:hidden;font-size:28px;font-weight:800;color:#fff}
-.profile-avatar-wrap{position:relative;flex:none}.profile-avatar-edit{position:absolute;right:0;bottom:0;z-index:2;width:25px;min-height:25px;padding:0;border-radius:50%;background:#14282fcc;border:1px solid #d7e8df9c;font-size:12px;line-height:1}.profile-avatar-menu{position:absolute;top:100%;left:0;z-index:20;display:grid;gap:4px;padding:5px;background:#203b40;border:1px solid #76918c;border-radius:9px;box-shadow:0 5px 18px #0008}.profile-avatar-menu[hidden]{display:none!important}.profile-avatar-menu button{min-height:32px;white-space:nowrap;font-size:12px;padding:5px 10px}.profile-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.profile-avatar-wrap{position:relative;flex:none}.profile-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
 .profile-identity strong{font-size:18px;overflow-wrap:anywhere;max-width:100%}.profile-identity small{color:#aac0bc;font-size:12px}
 .profile-photo-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:5px}
 .profile-panel button:disabled{opacity:.44;cursor:not-allowed}.profile-photo-actions button,.profile-photo-actions label{min-height:34px;font-size:12px;padding:7px 9px}
@@ -368,7 +368,6 @@ body:has(#startMenu:not([hidden])) :is(#panel,#info,#villageBtn,#networkStatus,#
 .profile-edit-button{flex:none;min-height:38px;padding:8px 13px;font-size:12px;color:#d8eee1;background:#2b483d;border-color:#6d9580}
 .profile-list{margin:0;display:grid;gap:0}.profile-list>div{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 3px;border-bottom:1px solid #30484c}
 .profile-list>div:last-child{border:0}.profile-list dt{font-size:12px;color:#a8c2bd}.profile-list dd{margin:0;font-size:13px;font-weight:650;display:flex;align-items:center;gap:7px;text-align:right;overflow-wrap:anywhere;min-width:0}
-#profileColorSwatch{display:inline-block;width:18px;height:18px;border:1px solid #9aacaa;border-radius:6px;flex:none}
 #profileEditor{width:min(570px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;overflow:hidden;background:#14282f;border:1px solid #56736f}
 #profileEditor[open]{display:flex;flex-direction:column}
 #profileEditor .profile-header{border-bottom:1px solid #34504f;flex:none;padding-bottom:12px}
@@ -657,7 +656,7 @@ input[data-game-color]{display:none!important}
    <div class="start-art"><img src="./assets/vilacraft-share-v2.jpg" width="1200" height="630" alt="VilaCraft — Sua vila, suas regras"></div>
    <div class="start-utilitybar">
     <div class="start-utilities"><button id="appUpdate" hidden>Atualizar VilaCraft</button><button id="appRetry" hidden>Tentar novamente</button><button id="installApp" hidden>Instalar VilaCraft</button></div>
-    <div id="appBuildVersion">Build 1.1.31</div>
+    <div id="appBuildVersion">Build 1.1.32</div>
    </div>
   </aside>
   <div class="start-access">
@@ -809,7 +808,7 @@ input[data-game-color]{display:none!important}
  <div class="profile-scroll" id="profileScroll">
  <section id="profilePanel" class="profile-panel" role="tabpanel" aria-labelledby="profileTab"><div class="profile-character-layout"><div class="profile-character"><canvas id="profileCharacterCanvas" width="220" height="260" aria-label="Prévia do personagem"></canvas><button id="profileWardrobe" type="button" aria-label="Editar personagem">✎</button><strong>Personagem</strong></div><div class="profile-person">
   <div class="profile-identity profile-overview">
-   <div class="profile-avatar-wrap"><div class="profile-avatar"><span id="avatarInitial" aria-hidden="true">?</span><img id="avatarPreview" alt="Foto de perfil" hidden></div><button id="avatarMenuToggle" class="profile-avatar-edit" type="button" aria-label="Editar foto" aria-expanded="false">✎</button><div id="avatarMenu" class="profile-avatar-menu" hidden><button id="avatarChoose" type="button">Alterar foto</button><button id="avatarRemove" type="button">Remover foto</button></div></div>
+   <div class="profile-avatar-wrap"><div class="profile-avatar"><span id="avatarInitial" aria-hidden="true">?</span><img id="avatarPreview" alt="Foto de perfil" hidden></div></div>
    <div class="identity-text"><strong id="profileDisplayName">Jogador</strong><small id="profileUsername"></small></div>
    <button id="editProfile" type="button" class="profile-edit-button">✎ Editar perfil</button>
   </div>
@@ -817,7 +816,7 @@ input[data-game-color]{display:none!important}
    <dl class="profile-list">
     <div><dt>Nome de exibição</dt><dd id="profileViewName">—</dd></div>
     <div><dt>Nome de usuário</dt><dd id="profileViewUsername">—</dd></div>
-    <div><dt>Cor do personagem</dt><dd><span id="profileColorSwatch" aria-hidden="true"></span><span id="profileViewColor">—</span></dd></div>
+
     <div><dt>Sexo do personagem</dt><dd id="profileViewSex">—</dd></div><div><dt>Terreno</dt><dd id="profileViewPlot">—</dd></div>
    </dl>
   </div>
@@ -860,7 +859,7 @@ input[data-game-color]{display:none!important}
   </div>
   <form id="profileForm" novalidate>
    <label class="profile-field">Nome de exibição<input id="profileName" maxlength="24" autocomplete="off" placeholder="Seu apelido" aria-describedby="profileNameError"><span id="profileNameError" class="account-field-error" aria-live="polite" hidden></span></label>
-   <label class="profile-field">Cor do personagem<input id="playerColor" type="hidden" data-game-color value="#496b96"></label>
+
    <label class="profile-field">Sexo do personagem<select id="profileSex"><option value="">Não definido</option><option value="male">Masculino</option><option value="female">Feminino</option></select></label>
    <p class="profile-editor-note">Seu nome de usuário de login não muda.</p>
   </form>
@@ -4963,13 +4962,12 @@ function renderProfileFields(force=false){
  $('profileDisplayName').textContent=p.name;$('profileUsername').textContent='@'+p.username;
  $('profileViewName').textContent=p.name;$('profileViewUsername').textContent='@'+p.username;
  $('profileViewSex').textContent=({male:'Masculino',female:'Feminino'})[p.outfit?.sex]||'Não definido';
- const color='#'+p.color.toString(16).padStart(6,'0');$('profileColorSwatch').style.background=color;$('profileViewColor').textContent=color.toUpperCase();
  const own=[...village.lots.values()].find(l=>l.owner===p.id);$('profileViewPlot').textContent=own?(lotById.get(own.id)?.name||own.id):'Nenhum terreno';
  $('avatarInitial').textContent=profileInitial(p.name);$('avatarInitial').parentElement.style.background='#'+p.color.toString(16).padStart(6,'0');
- if(!profileDirty||force){$('profileName').value=p.name;$('profileSex').value=p.outfit?.sex||'';$('profileSex').options[0].disabled=!!p.outfit?.sex;$('playerColor').value='#'+p.color.toString(16).padStart(6,'0')}
+ if(!profileDirty||force){$('profileName').value=p.name;$('profileSex').value=p.outfit?.sex||'';$('profileSex').options[0].disabled=!!p.outfit?.sex}
 }
 function setProfileEditing(edit){
- $('avatarMenu').hidden=true;$('avatarMenuToggle').setAttribute('aria-expanded','false');profileEditing=edit;profileDirty=false;avatarSelection++;avatarDraft=null;avatarRemoved=false;$('avatarFile').value='';$('profileNameError').hidden=true;
+ profileEditing=edit;profileDirty=false;avatarSelection++;avatarDraft=null;avatarRemoved=false;$('avatarFile').value='';$('profileNameError').hidden=true;
  $('profileEditorMessage').textContent='';renderProfileFields(true);renderAvatarPreview();
  const modal=$('profileEditor');
  if(edit&&!modal.open)modal.showModal();else if(!edit&&modal.open)modal.close();
@@ -4978,13 +4976,13 @@ $('editProfile').onclick=()=>setProfileEditing(true);
 $('profileEditorClose').onclick=()=>{if(!profileSaving)setProfileEditing(false)};
 $('profileEditor').addEventListener('cancel',e=>{e.preventDefault();if(!profileSaving)setProfileEditing(false)});
 $('profileEditor').addEventListener('close',()=>{if(profileEditing&&!$('profileEditor').open)setProfileEditing(false)});
-$('profileName').oninput=$('playerColor').oninput=$('profileSex').onchange=()=>{profileDirty=true;$('profileNameError').hidden=true};
+$('profileName').oninput=$('profileSex').onchange=()=>{profileDirty=true;$('profileNameError').hidden=true};
 $('profileForm').onsubmit=async e=>{
  e.preventDefault();if(!village.player||!profileEditing||profileSaving)return;
  const name=$('profileName').value.trim(),error=$('profileNameError');
  if(!/^[\p{L}\p{N}_-][\p{L}\p{N} _-]{1,23}$/u.test(name)){error.textContent='Use 2 a 24 caracteres: letras, números, espaços, hífen ou _.';error.hidden=false;$('profileName').focus();return}
  error.hidden=true;profileSaving=true;$('profileEditorMessage').textContent='Salvando…';for(const id of ['saveColor','profileEditorClose','profilePhotoChoose','profilePhotoRemove'])$(id).disabled=true;
- try{await village.profile({name,color:parseInt($('playerColor').value.slice(1),16),...($('profileSex').value?{sex:$('profileSex').value}:{})});if(avatarDraft||avatarRemoved)await village.avatar(avatarRemoved?'':avatarDraft);setProfileEditing(false);renderProfileCharacter();$('villageMessage').textContent='Perfil atualizado.'}
+ try{await village.profile({name,...($('profileSex').value?{sex:$('profileSex').value}:{})});if(avatarDraft||avatarRemoved)await village.avatar(avatarRemoved?'':avatarDraft);setProfileEditing(false);renderProfileCharacter();$('villageMessage').textContent='Perfil atualizado.'}
  catch(err){$('profileEditorMessage').textContent=err.message||'Não foi possível salvar o perfil.'}
  finally{profileSaving=false;for(const id of ['saveColor','profileEditorClose','profilePhotoChoose'])$(id).disabled=false;renderAvatarPreview()}
 };
@@ -5008,10 +5006,9 @@ function renderAvatarPreview(){
  const update=(id,src)=>{const preview=$(id);preview.hidden=!src;if(src){if(preview.getAttribute('src')!==src)preview.src=src}else preview.removeAttribute('src')};
  update('avatarPreview',source);update('profileDraftPhoto',draft);
  $('profileDraftInitial').textContent=profileInitial(p?.name);$('profileDraftInitial').parentElement.style.background=p?'#'+p.color.toString(16).padStart(6,'0'):'#47695e';
- $('avatarRemove').disabled=!source;$('profilePhotoRemove').disabled=profileSaving||!draft;
+ $('profilePhotoRemove').disabled=profileSaving||!draft;
 }
-$('avatarMenuToggle').onclick=()=>{const menu=$('avatarMenu');menu.hidden=!menu.hidden;$('avatarMenuToggle').setAttribute('aria-expanded',String(!menu.hidden))};
-$('avatarChoose').onclick=$('profilePhotoChoose').onclick=()=>{if(profileSaving)return;if(!profileEditing)setProfileEditing(true);$('avatarMenu').hidden=true;$('avatarMenuToggle').setAttribute('aria-expanded','false');$('avatarFile').click()};
+$('profilePhotoChoose').onclick=()=>{if(profileSaving||!profileEditing)return;$('avatarFile').click()};
 for(const id of ['avatarPreview','profileDraftPhoto'])$(id).onerror=()=>{$(id).hidden=true};
 let avatarCropBitmap=null,avatarCropSelection=0;
 function avatarCropRect(){const img=avatarCropBitmap,side=Math.min(img.width,img.height)*100/Number($('avatarCropZoom').value);return {side,x:(img.width-side)*Number($('avatarCropX').value)/1000,y:(img.height-side)*Number($('avatarCropY').value)/1000}}
@@ -5030,7 +5027,7 @@ $('avatarFile').onchange=async()=>{
   $('avatarCropHint').textContent=box?'Rosto identificado. Ajuste o enquadramento se precisar.':'Ajuste o enquadramento para centralizar o rosto.';drawAvatarCrop();$('avatarCropDialog').showModal();
  }catch(e){bitmap?.close();$('profileEditorMessage').textContent=e.message||'Imagem inválida.'}
 };
-$('avatarRemove').onclick=$('profilePhotoRemove').onclick=()=>{if(profileSaving)return;if(!profileEditing)setProfileEditing(true);$('avatarMenu').hidden=true;$('avatarMenuToggle').setAttribute('aria-expanded','false');avatarSelection++;avatarDraft=null;avatarRemoved=true;profileDirty=true;$('avatarFile').value='';renderAvatarPreview()};
+$('profilePhotoRemove').onclick=()=>{if(profileSaving||!profileEditing)return;avatarSelection++;avatarDraft=null;avatarRemoved=true;profileDirty=true;$('avatarFile').value='';renderAvatarPreview()};
 
 function renderVisitors(){const own=[...village.lots.values()].find(l=>l.owner===village.player?.id);$('visitMode').value=own?.visitMode||'open';$('visitMode').disabled=!own}
 $('visitMode').onchange=()=>villageAction(()=>village.visitor('', $('visitMode').value)).then(renderVisitors);

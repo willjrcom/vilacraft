@@ -12,7 +12,7 @@ test('profile is read-only and edit opens a separate closable modal with fixed s
  const overview=html.match(/<section id="profilePanel"[\s\S]+?<\/section>/)[0];
  const editor=html.match(/<dialog id="profileEditor"[\s\S]+?<\/dialog>/)[0];
  assert.match(overview,/id="editProfile"/);
- for(const id of ['profileViewName','profileViewUsername','profileViewColor','profileViewPlot'])assert.ok(overview.includes('id="'+id+'"'));
+ for(const id of ['profileViewName','profileViewUsername','profileViewSex','profileViewPlot'])assert.ok(overview.includes('id="'+id+'"'));
  assert.doesNotMatch(overview,/<input\b/);
  assert.match(editor,/id="profileEditorClose"/);assert.doesNotMatch(editor,/Cancelar|cancelProfile/);
  assert.match(editor,/<footer[^>]*id="profileSaveFooter"[^>]*><button id="saveColor"[^>]*form="profileForm"/);
@@ -69,4 +69,16 @@ test('mobile HUD reserves movement space and makes room for contextual actions',
  assert.match(html,/body\.placing-held #rightHud\{--hud-bottom:max\(8px,env\(safe-area-inset-bottom\)\)\}/);
  assert.match(html,/#rightHud:has\(#carryActions button:not\(\[hidden\]\)\)\{--hud-bottom:max\(8px,env\(safe-area-inset-bottom\)\)\}/);
  assert.match(html,/body\.compact-header :is\(#buildBtn,#villageBtn,#selfieBtn,#worldMapBtn\)/);
+});
+
+test('profile edits are centralized and saving identity never resets wardrobe colors',()=>{
+ const overview=html.match(/<section id="profilePanel"[\s\S]+?<\/section>/)[0];
+ const editor=html.match(/<dialog id="profileEditor"[\s\S]+?<\/dialog>/)[0];
+ assert.doesNotMatch(overview,/avatarMenuToggle|avatarChoose|avatarRemove|Cor do personagem/);
+ assert.doesNotMatch(editor,/playerColor|Cor do personagem/);
+ assert.match(overview,/id="editProfile"/);assert.match(overview,/id="profileWardrobe"/);
+ assert.match(editor,/id="profilePhotoChoose"/);assert.match(editor,/id="profilePhotoRemove"/);
+ assert.match(html,/village\.profile\(\{name,\.\.\./);
+ assert.match(html,/village\.outfit\(wardrobeDraft,wardrobeTop\)/);
+ assert.doesNotMatch(html,/\$\('(?:avatarMenu|avatarMenuToggle|avatarChoose|avatarRemove|playerColor|profileViewColor|profileColorSwatch)'\)/);
 });
