@@ -330,7 +330,7 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
 <div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint" style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><button id="startClaim" style="width:100%;margin-top:6px">Ver mapa de terrenos</button></div>
 <button id="appUpdate" hidden style="width:100%;margin-bottom:8px">Atualizar VilaCraft</button><button id="appRetry" hidden style="width:100%;margin-bottom:8px">Tentar novamente</button><button id="installApp" hidden style="width:100%;margin-bottom:8px">Instalar VilaCraft</button><button id="offlineStart" hidden style="width:100%;margin-bottom:9px">Jogar localmente</button>
 <div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startLogout">Sair <span aria-hidden="true">↗</span></button></div>
-<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.11</div>
+<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.12</div>
  </div>
 </section>
 <div id="panel" aria-label="Visualização do projeto">
@@ -4477,7 +4477,7 @@ function syncRemoteVehicle(p,kind){
 let minimapClock=0,miniCollapsed=false;
 $('miniToggle').onclick=()=>{miniCollapsed=!miniCollapsed;$('minimapCanvas').hidden=miniCollapsed;$('miniToggle').textContent=miniCollapsed?'+ Mapa':'− Mapa';$('miniToggle').setAttribute('aria-expanded',String(!miniCollapsed));document.activeElement?.blur()};
 function updateMinimap(dt){
- const el=$('minimap');el.hidden=mode!=='walk'||!$('startMenu').hidden||builderOpen;
+ const el=$('minimap');el.hidden=mode!=='walk'||!$('startMenu').hidden||builderOpen||!!buildDraft||!!heldItem;
  if(el.hidden||miniCollapsed)return;minimapClock+=dt;if(minimapClock<.2)return;minimapClock=0;
  const canvas=$('minimapCanvas'),c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,k=Math.min((w-16)/(condo.r-condo.l),(h-16)/(condo.b-condo.t)),x=p=>(p-condo.l)*k+8,z=p=>(p-condo.t)*k+8;
  c.fillStyle='#213d39';c.fillRect(0,0,w,h);
