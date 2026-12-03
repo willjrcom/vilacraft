@@ -13,7 +13,7 @@ test('all ten tools are reusable in the dedicated catalog',()=>{
  assert.deepEqual(Object.keys(PRANK_TOOLS),['spray','clean','balloon','paper','banana','egg','cushion','surprise','water','fireworks']);
  const html=readFileSync(new URL('../frontend/index.html',import.meta.url),'utf8');
  assert.match(html,/data-section="pranks"/);assert.match(html,/selectPrank\(kind\)/);
- assert.match(html,/body\.prank-active #minimap/);assert.match(html,/if\(prankSelected\)\{if\(!e.repeat\)beginPrankUse/);
+ assert.match(html,/body\.prank-active #worldMapBtn/);assert.match(html,/if\(prankSelected\)\{if\(!e.repeat\)beginPrankUse/);
 });
 test('server snapshots, removal and expiration are independent of device clock',()=>{
  const store=new PrankStore();store.apply({type:'prank-state',events:[event('spray','a'),event('water','b')],now:1500},50);

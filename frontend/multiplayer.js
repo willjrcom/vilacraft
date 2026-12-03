@@ -134,6 +134,7 @@ export class VillageClient {
     }
     const socket = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/api/ws');
     this.socket = socket;
+    this.onStatus('Conectando…');
     socket.onopen = () => { this.onStatus('Conectado'); this.onWorld(null); };
     socket.onmessage = event => {
       if (this.socket !== socket) return;

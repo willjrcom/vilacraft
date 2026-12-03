@@ -34,5 +34,19 @@ test('modular character meshes bind to one rig and swap clothing',async()=>{
   assert.ok(wrist.y>elbow.y+.04,'raised wrist '+id+side);
   assert.ok(wrist.z>shoulder.z+.01,'wrist in front '+id+side);
  }}
+ // Real GLB finger tips must touch at the top and bottom of a recognizable
+ // heart, and the space between the lobes must stay open.
+ for(const sex of ['male','female']){
+  avatar.appearance({...style,sex},0x337755);avatar.update(0);avatar.pose(6);root.updateMatrixWorld(true);
+  const indexL=pos('Index4L'),indexR=pos('Index4R'),thumbL=pos('Thumb3L'),thumbR=pos('Thumb3R');
+  assert.ok(indexL.distanceTo(indexR)<.045,'index fingertips form the notch');
+  assert.ok(thumbL.distanceTo(thumbR)<.045,'thumb tips meet');
+  assert.ok(indexL.y-thumbL.y>.075,'heart stays open vertically');
+  assert.ok(pos('Index2L').x-pos('Index2R').x>.09,'heart has two rounded lobes');
+  const old=pos('WristL');avatar.update(.35);avatar.pose(6);root.updateMatrixWorld(true);
+  assert.ok(old.distanceTo(pos('WristL'))>.002,'heart has continuous subtle motion');
+  assert.ok(pos('Index4L').distanceTo(pos('Index4R'))<.045,'motion preserves heart');
+ }
+ avatar.update(0);avatar.pose(2);const wave=pos('Index4R');avatar.update(.25);avatar.pose(2);assert.ok(wave.distanceTo(pos('Index4R'))>.003,'wave changes over time');
  avatar.play('Walk');avatar.update(.1);
 });

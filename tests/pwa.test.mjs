@@ -10,11 +10,8 @@ function worker(){
  const listeners={},storage=new Map(),network=[];
  let claimed=false,skipped=false,offline=false,latest='release1';
  const origin='https://vila.example';
- const requestKey=r=>typeof r==='string'?r:new URL(r.url).pathname+new URL(r.url).search;
  const caches={
-  async open(key){if(!storage.has(key))storage.set(key,new Map());const entries=storage.get(key);
-   return {async addAll(requests){for(const r of requests){assert.equal(r.cache,'reload');const pathname=new URL(r.url).pathname;assert.ok(existsSync(new URL(pathname==='/'?'index.html':pathname.slice(1),root)),pathname);entries.set(requestKey(r),new Response(pathname==='/'?html.replaceAll('release1',latest):'cached:'+requestKey(r))) }},async match(r){return entries.get(requestKey(r))?.clone()}};
-  },
+  async open(){throw new Error('The online-only worker must never open a cache')},
   async keys(){return [...storage.keys()]},
   async delete(key){return storage.delete(key)}
  };
@@ -28,43 +25,44 @@ const warm=w=>w.fire('message',{data:{type:'PREPARE_OFFLINE'}});
 test('worker installs immediately without requiring an app download',async()=>{
  const w=worker();await w.fire('install');assert.equal(w.skipped(),true);assert.equal(w.storage.size,0);assert.deepEqual(w.network,[]);
 });
-test('offline snapshot includes every versioned module and manifest icon',async()=>{
- const w=worker();await warm(w);const entries=[...w.storage.values()][0];
- assert.ok(entries.has('/'));
- for(const match of html.matchAll(/from ['"]\.\/(.*?\.js\?v=release1)['"]/g))assert.ok(entries.has('/'+match[1]),match[1]);
+test('installation manifest keeps the standalone shortcut and icon files',()=>{
  const manifest=JSON.parse(readFileSync(new URL('manifest.webmanifest',root),'utf8'));
- assert.equal(manifest.start_url,'/');assert.equal(manifest.scope,'/');
- for(const icon of manifest.icons)assert.ok(entries.has('/'+icon.src),icon.src);
- assert.ok(entries.has('/vendor/three.module.js?v=release1'));
- assert.ok(entries.has('/vendor/OrbitControls.js?v=release1'));
+ assert.equal(manifest.start_url,'/');assert.equal(manifest.scope,'/');assert.equal(manifest.display,'standalone');
+ for(const icon of manifest.icons)assert.ok(existsSync(new URL(icon.src,root)),icon.src);
 });
-test('online navigation and scripts always use network even with a cached shell; invite query survives',async()=>{
- const w=worker();await warm(w);w.release('release2');w.network.length=0;
+test('obsolete warm messages cannot download or write any resources',async()=>{
+ const w=worker();await warm(w);assert.equal(w.storage.size,0);assert.deepEqual(w.network,[]);
+ assert.doesNotMatch(html,/PREPARE_OFFLINE|offlineStart|Jogar localmente/);
+ assert.doesNotMatch(source,/caches\.open|cache\.addAll|cache\.match/);
+});
+test('online navigation and scripts always use network even with an obsolete cache; invite query survives',async()=>{
+ const w=worker();w.storage.set('vilacraft-shell-v7-old',new Map([['/',new Response('old')]]));w.release('release2');
  const nav=await w.fire('fetch',{request:w.request('/?vila=invite','navigate')});
  assert.match(await nav.text(),/release2/);
- const script=await w.fire('fetch',{request:w.request('/outfits.js?v=release2')});
- assert.equal(await script.text(),'network:/outfits.js?v=release2');
- assert.deepEqual(w.network,[{path:'/?vila=invite',cache:'no-store'},{path:'/outfits.js?v=release2',cache:'no-store'}]);
+ for(const path of ['/outfits.js?v=release2','/assets/characters/Male_Suit.glb','/manifest.webmanifest']){
+  const res=await w.fire('fetch',{request:w.request(path)});assert.equal(await res.text(),'network:'+path);
+ }
+ assert.deepEqual(w.network.map(x=>x.cache),['no-store','no-store','no-store','no-store']);
 });
-test('offline fallback uses the exact build only; unknown version scripts never use stale cache',async()=>{
- const w=worker();await warm(w);w.offline();
- const nav=await w.fire('fetch',{request:w.request('/?vila=invite','navigate')});assert.match(await nav.text(),/release1/);
- const js=await w.fire('fetch',{request:w.request('/outfits.js?v=release1')});assert.equal(await js.text(),'cached:/outfits.js?v=release1');
- await assert.rejects(w.fire('fetch',{request:w.request('/outfits.js?v=release2')}),/offline/);
- await assert.rejects(w.fire('fetch',{request:w.request('/outfits.js')}),/offline/);
+test('no offline app or asset is ever served, even if a legacy cache still exists',async()=>{
+ const w=worker();w.storage.set('vilacraft-shell-v7-old',new Map([['/',new Response(html)],['/outfits.js?v=release1',new Response('cached')]]));w.offline();
+ const nav=await w.fire('fetch',{request:w.request('/?vila=invite','navigate')});
+ assert.equal(nav.status,503);assert.match(await nav.text(),/totalmente online/);assert.doesNotMatch(await (await w.fire('fetch',{request:w.request('/','navigate')})).text(),/release1/);
+ for(const path of ['/outfits.js?v=release1','/assets/characters/Male_Suit.glb'])await assert.rejects(w.fire('fetch',{request:w.request(path)}),/offline/);
 });
-test('a worker refuses an offline snapshot from a different release',async()=>{
- const w=worker();w.release('release2');await warm(w);assert.ok(![...w.storage.values()][0]?.has('/'));
-});
-test('private traffic, recovery route and writes are never intercepted; activation removes only own old caches',async()=>{
- const w=worker();await w.fire('install');w.storage.set('vilacraft-shell-v4-old',new Map());w.storage.set('other-app',new Map());
- for(const request of [w.request('/api/world'),w.request('/api/avatar/1'),w.request('/api/house/portrait/rapaz'),w.request('/atualizar','navigate'),w.request('/assets/rosto-1.png'),w.request('/api/auth/login','cors','POST'),w.request('https://other.example/index.html')])assert.equal(await w.fire('fetch',{request}),undefined);
- await w.fire('activate');assert.equal(w.storage.has('vilacraft-shell-v4-old'),false);assert.equal(w.storage.has('other-app'),true);assert.equal(w.claimed(),true);
+test('private traffic, recovery route and writes are not intercepted; activation removes all VilaCraft shell caches',async()=>{
+ const w=worker();await w.fire('install');w.storage.set('vilacraft-shell-v4-old',new Map());w.storage.set('vilacraft-shell-v7-release1',new Map());w.storage.set('other-app',new Map());
+ for(const request of [w.request('/api/world'),w.request('/api/avatar/1'),w.request('/api/house/portrait/rapaz'),w.request('/api/private.js'),w.request('/atualizar','navigate'),w.request('/api/auth/login','cors','POST'),w.request('https://other.example/index.html')])assert.equal(await w.fire('fetch',{request}),undefined);
+ await w.fire('activate');assert.deepEqual([...w.storage.keys()],['other-app']);assert.equal(w.claimed(),true);
  await w.fire('message',{data:{type:'ACTIVATE_UPDATE'}});assert.equal(w.skipped(),true);
 });
-test('an evicted shell while offline shows a recovery page',async()=>{
- const w=worker();w.offline();const response=await w.fire('fetch',{request:w.request('/?vila=invite','navigate')});
- assert.equal(response.status,503);assert.match(await response.text(),/Tentar novamente/);
+test('entry and active gameplay require a server connection and a prepared player',()=>{
+ assert.match(html,/function gameOnline\(\)\{return navigator\.onLine&&!!village\?\.player&&village\.socket\?\.readyState===WebSocket\.OPEN/);
+ assert.match(html,/\$\('startWalk'\)\.disabled=!online\|\|!preparedLocalAvatar\(\)/);
+ assert.match(html,/if\(\$\('startMenu'\)\.hidden&&!gameOnline\(\)\)\{if\(!\$\('onlineBlock'\)\.open\)syncOnlineUI\(\);return\}/);
+ assert.match(html,/id="onlineBlock"/);
+ assert.match(html,/body\.add\(legacy\);legacy\.visible=false/);
+ assert.match(html,/await avatar\.ready/);
 });
 test('recovery only unregisters the root VilaCraft worker and removes VilaCraft caches',()=>{
  const recovery=readFileSync(new URL('atualizar.html',root),'utf8');

@@ -13,6 +13,7 @@ export function characterSlots(o){
  return {body,legs,head,feet};
 }
 export function characterFilesForOutfit(o){return o?[...new Set(['casual',...Object.values(characterSlots(o))])]:Object.keys(FILES)}
+export function getLoadedCharacterModels(outfit=null){return characterFilesForOutfit(outfit).every(id=>models[id])?models:null}
 export function loadCharacterModels(outfit=null){
  const ids=characterFilesForOutfit(outfit);
  return Promise.all(ids.map(id=>{
@@ -58,7 +59,8 @@ export function composeCharacter(models){
  // Aim each segment at an anatomical direction after the animation mixer.
  const poseBones=[...bones].filter(([name])=>/^(UpperArm|LowerArm|Wrist|Index[1-4]|Middle[1-4]|Ring[1-4]|Pinky[1-4]|Thumb[1-3])\.?[LR]$/.test(name));
  const rest=new Map(poseBones.map(([name,bone])=>[name,bone.quaternion.clone()]));
- function update(dt){for(const [name,bone] of poseBones)bone.quaternion.copy(rest.get(name));mixer.update(dt)}
+ let elapsed=0;
+ function update(dt){elapsed+=dt;for(const [name,bone] of poseBones)bone.quaternion.copy(rest.get(name));mixer.update(dt)}
  const vec=(x,y,z)=>new T.Vector3(x,y,z);
  function aim(name,childName,direction,world=false){
   const b=bones.get(name),child=bones.get(childName);if(!b||!child)return;
@@ -84,16 +86,59 @@ export function composeCharacter(models){
    for(const [j,dir] of [[2,long.clone().multiplyScalar(.3).add(palm)],[3,long.clone().multiplyScalar(-.65).add(palm)]])aim(finger+j+side,finger+(j+1)+side,dir,true);
   }
  }
+ // Exact joint locations in model space, including after a rotated/scaled root.
+ function joint(name){return model.worldToLocal(bones.get(name).getWorldPosition(vec(0,0,0)))}
+ function aimAt(name,child,target){aim(name,child,target.clone().sub(joint(name)))}
+ // Two-link IK keeps the wrist at a chosen anatomical position and bends
+ // the elbow outwards/downwards instead of rotating the entire arm backwards.
+ function armTo(side,target,bend){
+  const upper='UpperArm'+side,lower='LowerArm'+side,wrist='Wrist'+side;
+  const shoulder=joint(upper),l1=joint(lower).distanceTo(shoulder),l2=joint(wrist).distanceTo(joint(lower));
+  const axis=target.clone().sub(shoulder),distance=T.MathUtils.clamp(axis.length(),Math.abs(l1-l2)+.001,l1+l2-.001);axis.normalize();
+  const t=(l1*l1-l2*l2+distance*distance)/(2*distance),height=Math.sqrt(Math.max(0,l1*l1-t*t));
+  const normal=bend.clone().addScaledVector(axis,-bend.dot(axis)).normalize();
+  const elbow=shoulder.clone().addScaledVector(axis,t).addScaledVector(normal,height);
+  aimAt(upper,lower,elbow);aimAt(lower,wrist,target);
+ }
+ function orientHand(side,long,across){
+  const wrist='Wrist'+side;
+  aim(wrist,'Middle2'+side,long);
+  const axis=joint('Middle2'+side).sub(joint(wrist)).normalize();
+  const current=joint('Index2'+side).sub(joint('Pinky2'+side));
+  current.addScaledVector(axis,-current.dot(axis)).normalize();
+  const target=across.clone().addScaledVector(axis,-across.dot(axis)).normalize();
+  const angle=Math.atan2(axis.dot(current.clone().cross(target)),current.dot(target));
+  const bone=bones.get(wrist);bone.parent.updateWorldMatrix(true,false);
+  const localAxis=axis.transformDirection(model.matrixWorld).transformDirection(bone.parent.matrixWorld.clone().invert());
+  bone.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(localAxis,angle)).normalize();
+ }
+ function heart(side,s,bob){
+  const wrist=vec(s*.085,1.325+bob,.31);
+  armTo(side,wrist,vec(s*.55,-1,-.1));
+  orientHand(side,vec(s*.21,.97,.02),vec(-s,0,0));
+  // The index fingers form the upper lobes and meet at the central notch.
+  // Thumbs angle inwards and meet at the lower point, leaving an open heart.
+  aimAt('Index1'+side,'Index2'+side,vec(s*.066,1.462+bob,.325));
+  aimAt('Index2'+side,'Index3'+side,vec(s*.032,1.491+bob,.325));
+  aimAt('Index3'+side,'Index4'+side,vec(s*.002,1.469+bob,.325));
+  aimAt('Thumb1'+side,'Thumb2'+side,vec(s*.028,1.343+bob,.315));
+  aimAt('Thumb2'+side,'Thumb3'+side,vec(s*.002,1.350+bob,.315));
+  curl(side,['Middle','Ring','Pinky']);
+ }
  function pose(id){
   if(id<2||id>6)return;
-  // L/R are the rig's anatomical sides; forward is +Z before model rotation.
-  if(id===2){aimArm('R',[-.78,.40,.36],[-.03,.96,.20],[-.1,.96,.12]);return}
+  const wave=Math.sin(elapsed*3.6),bob=Math.sin(elapsed*2.4)*.018;
+  if(id===2){aimArm('R',[-.78,.40,.36],[-.03,.96,.20],[-.18+wave*.36,.96,.12]);return}
   for(const side of ['L','R']){
    const s=side==='L'?1:-1;
-   if(id===3){aimArm(side,[s*.48,.83,.26],[s*.22,.96,.15]);}
-   if(id===4){aimArm(side,[s*.95,.14,.14],[-s*.22,.95,.10],[-s*.24,.96,.07]);curl(side,['Index','Middle','Ring','Pinky']);}
-   if(id===5&&side==='R'){aimArm(side,[-.68,.35,.47],[.07,.92,.38],[.05,.95,.30]);curl(side,['Ring','Pinky']);}
-   if(id===6){aimArm(side,[s*.84,.51,.21],[-s*.76,.56,.32],[-s*.92,-.14,.30]);}
+   if(id===3){aimArm(side,[s*(.48+bob*3),.83,.26],[s*(.22+wave*.07),.96,.15]);}
+   if(id===4){aimArm(side,[s*.95,.14+bob,.14],[-s*(.22+wave*.06),.95,.10],[-s*.24,.96,.07]);curl(side,['Index','Middle','Ring','Pinky']);}
+   if(id===5&&side==='R'){
+    aimArm(side,[-.68,.35,.47],[.07,.92,.38],[.05+wave*.08,.95,.30]);curl(side,['Ring','Pinky']);
+    const long=joint('Middle2'+side).sub(joint('Wrist'+side)).normalize(),across=joint('Index2'+side).sub(joint('Pinky2'+side)).normalize();
+    for(const [finger,sign] of [['Index',1],['Middle',-1]])for(const n of [2,3])aim(finger+n+side,finger+(n+1)+side,long.clone().addScaledVector(across,.34*sign));
+   }
+   if(id===6)heart(side,s,bob);
   }
  }
  play('Idle');update(0);return {model,head:bones.get('Head'),appearance,play,pose,update,isolatePart};
