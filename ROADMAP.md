@@ -45,3 +45,6 @@
 - [x] Compactar ações contextuais em ícones de mão, soltar/colocar, edição e conclusão, centralizar os desenhos e preservar a posição e as informações acessíveis dos botões (1.1.37).
 
 Publicar somente quando Will autorizar expressamente o próximo push.
+
+- [x] Painel administrativo independente (/admin), com controle de visita à casa principal, troca de terrenos e exclusão confirmada com backup (1.1.38).
+- [ ] Configurar senha administrativa no ambiente de produção e validar integração PostgreSQL antes de liberar o painel.

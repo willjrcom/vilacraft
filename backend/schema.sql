@@ -134,3 +134,36 @@ $layout_migration$;
 -- Per-lot facade settings and archived facade persist independently of objects.
 ALTER TABLE lots ADD COLUMN IF NOT EXISTS facade jsonb NOT NULL DEFAULT '{}';
 ALTER TABLE lot_archives ADD COLUMN IF NOT EXISTS facade jsonb NOT NULL DEFAULT '{}';
+
+-- Administrator-controlled access to the original house. Preserve the
+-- existing visit permissions once; future invited residents require approval.
+CREATE TABLE IF NOT EXISTS principal_house_access (
+ player_id uuid PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
+ granted_at timestamptz NOT NULL DEFAULT now()
+);
+DO $house_access$
+BEGIN
+ PERFORM pg_advisory_xact_lock(672220);
+ IF NOT EXISTS (SELECT 1 FROM layout_migrations WHERE name='principal_house_access_v1') THEN
+  INSERT INTO principal_house_access(player_id)
+   SELECT m.player_id FROM memberships m
+   JOIN condominiums c ON c.id=m.condo_id AND c.is_original
+   JOIN lots l ON l.condo_id=c.id AND l.lot_id='N3'
+   WHERE l.owner_id IS NULL OR l.owner_id=m.player_id OR l.visit_mode='open'
+    OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=c.id AND e.lot_id='N3' AND e.player_id=m.player_id)
+    OR EXISTS(SELECT 1 FROM visitors v WHERE v.condo_id=c.id AND v.lot_id='N3' AND v.player_id=m.player_id)
+   ON CONFLICT DO NOTHING;
+  INSERT INTO layout_migrations(name) VALUES('principal_house_access_v1');
+ END IF;
+END;
+$house_access$;
+
+-- Destructive admin operations keep a durable server-side backup and owner.
+CREATE TABLE IF NOT EXISTS admin_construction_backups (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ condo_id uuid NOT NULL,
+ player_id uuid NOT NULL,
+ source_lot text NOT NULL,
+ record jsonb NOT NULL,
+ removed_at timestamptz NOT NULL DEFAULT now()
+);

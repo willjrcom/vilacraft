@@ -21,7 +21,7 @@ func validHousePortrait(data []byte) bool {
 // filename is strictly allowlisted.
 func (a *app) housePortrait(w http.ResponseWriter, r *http.Request, p player) {
 	w.Header().Set("Cache-Control", "private, no-store")
-	if !p.OriginalVilla {
+	if !p.OriginalVilla || !p.HouseAccess {
 		fail(w, 404, "Retrato indisponível.")
 		return
 	}

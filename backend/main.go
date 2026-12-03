@@ -19,8 +19,9 @@ import (
 var migrations embed.FS
 
 type app struct {
-	db  *pgxpool.Pool
-	hub *hub
+	db    *pgxpool.Pool
+	hub   *hub
+	admin *adminAuth
 }
 
 func reply(w http.ResponseWriter, status int, data any) {
@@ -74,7 +75,7 @@ func main() {
 	if _, err = pool.Exec(ctx, string(schema)); err != nil {
 		log.Fatal("Database migration failed: ", err)
 	}
-	a := &app{db: pool, hub: &hub{rooms: map[string]map[string]*peer{}}}
+	a := &app{db: pool, admin: loadAdminAuth(), hub: &hub{rooms: map[string]map[string]*peer{}}}
 	dir := os.Getenv("FRONTEND_DIR")
 	if dir == "" {
 		dir = "./frontend"
@@ -90,6 +91,7 @@ func main() {
 
 func (a *app) handler(dir string) http.Handler {
 	mux := http.NewServeMux()
+	a.adminRoutes(mux, dir)
 	mux.HandleFunc("POST /api/auth/register", a.register)
 	mux.HandleFunc("POST /api/auth/login", a.login)
 	mux.HandleFunc("POST /api/auth/logout", a.protected(a.logout))

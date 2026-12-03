@@ -20,6 +20,8 @@ type player struct {
 	AvatarVersion  int64  `json:"avatarVersion"`
 	HasAvatar      bool   `json:"hasAvatar"`
 	OriginalVilla  bool   `json:"originalVilla"`
+	HouseAccess    bool   `json:"houseAccess"`
+	HouseClaimable bool  `json:"houseClaimable"`
 	Outfit         outfit `json:"outfit"`
 	CharacterReady bool   `json:"characterReady"`
 }
@@ -37,7 +39,7 @@ type lot struct {
 }
 
 func (a *app) world(w http.ResponseWriter, r *http.Request, p player) {
-	rows, err := a.db.Query(r.Context(), `SELECT l.lot_id,coalesce(l.owner_id::text,''),coalesce(u.display_name,''),coalesce(l.owner_id=$2,false) OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$2),(l.visit_mode='open' OR l.owner_id IS NULL OR l.owner_id=$2 OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$2) OR EXISTS(SELECT 1 FROM visitors v WHERE v.condo_id=l.condo_id AND v.lot_id=l.lot_id AND v.player_id=$2)),l.visit_mode,l.revision,l.objects,l.original,l.facade FROM lots l LEFT JOIN players u ON u.id=l.owner_id WHERE l.condo_id=$1 ORDER BY l.lot_id`, p.Condo, p.ID)
+	rows, err := a.db.Query(r.Context(), `SELECT l.lot_id,coalesce(l.owner_id::text,''),coalesce(u.display_name,''),(NOT ($3 AND l.lot_id='N3') OR $4) AND (coalesce(l.owner_id=$2,false) OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$2)),CASE WHEN $3 AND l.lot_id='N3' THEN $4 ELSE (l.visit_mode='open' OR l.owner_id IS NULL OR l.owner_id=$2 OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$2) OR EXISTS(SELECT 1 FROM visitors v WHERE v.condo_id=l.condo_id AND v.lot_id=l.lot_id AND v.player_id=$2)) END,CASE WHEN $3 AND l.lot_id='N3' THEN 'invited' ELSE l.visit_mode END,l.revision,l.objects,l.original,l.facade FROM lots l LEFT JOIN players u ON u.id=l.owner_id WHERE l.condo_id=$1 ORDER BY l.lot_id`, p.Condo, p.ID,p.OriginalVilla,p.HouseAccess)
 	if err != nil {
 		fail(w, 503, "Vila indisponível.")
 		return
@@ -116,6 +118,10 @@ func (a *app) claim(w http.ResponseWriter, r *http.Request, p player) {
 		fail(w, 400, "Terreno inválido.")
 		return
 	}
+	if p.OriginalVilla && in.Lot == "N3" && !p.HouseClaimable {
+		fail(w, 409, "A casa principal está reservada ao proprietário original.")
+		return
+	}
 	ctx := r.Context()
 	tx, err := a.db.Begin(ctx)
 	if err != nil {
@@ -149,7 +155,7 @@ func (a *app) claim(w http.ResponseWriter, r *http.Request, p player) {
 		fail(w, 503, "Tente novamente.")
 		return
 	}
-	result, err := tx.Exec(ctx, `UPDATE lots SET owner_id=$1,objects=$4::jsonb,facade=$5::jsonb,revision=revision+CASE WHEN $4::jsonb='[]'::jsonb AND $5::jsonb='{}'::jsonb THEN 0 ELSE 1 END,visit_mode='open' WHERE condo_id=$2 AND lot_id=$3 AND owner_id IS NULL AND objects='[]'::jsonb AND original='[]'::jsonb AND NOT EXISTS(SELECT 1 FROM lots WHERE condo_id=$2 AND owner_id=$1)`, p.ID, p.Condo, in.Lot, string(restored), string(facade))
+	result, err := tx.Exec(ctx, `UPDATE lots SET owner_id=$1,objects=$4::jsonb,facade=$5::jsonb,revision=revision+CASE WHEN $4::jsonb='[]'::jsonb AND $5::jsonb='{}'::jsonb THEN 0 ELSE 1 END,visit_mode='open' WHERE condo_id=$2 AND lot_id=$3 AND owner_id IS NULL AND objects='[]'::jsonb AND original='[]'::jsonb AND NOT EXISTS(SELECT 1 FROM lots WHERE condo_id=$2 AND owner_id=$1) AND (NOT ($6 AND lot_id='N3') OR (EXISTS(SELECT 1 FROM principal_house_access WHERE player_id=$1) AND $1=(SELECT m.player_id FROM memberships m JOIN players creator ON creator.id=m.player_id WHERE m.condo_id=$2 ORDER BY creator.created_at,creator.id LIMIT 1)))`, p.ID, p.Condo, in.Lot, string(restored), string(facade),p.OriginalVilla)
 	if err != nil || result.RowsAffected() != 1 {
 		fail(w, 409, "Terreno indisponível ou você já possui um terreno.")
 		return
@@ -423,6 +429,10 @@ func validObject(o object, b box) bool {
 }
 func (a *app) saveLot(w http.ResponseWriter, r *http.Request, p player) {
 	id := r.PathValue("lot")
+	if p.OriginalVilla && id == "N3" && !p.HouseAccess {
+		fail(w, 403, "Acesso à casa principal não autorizado.")
+		return
+	}
 	bounds, ok := lotBounds(id)
 	if !ok {
 		fail(w, 404, "Terreno inválido.")
@@ -478,7 +488,7 @@ func (a *app) saveLot(w http.ResponseWriter, r *http.Request, p player) {
 	sanitizedOriginal, _ := json.Marshal(originals)
 	var revision int64
 	entryX, entryZ := entryLocation(id, bounds, p.OriginalVilla)
-	err := a.db.QueryRow(r.Context(), `UPDATE lots l SET objects=$1::jsonb,original=$2::jsonb,revision=revision+1 WHERE l.condo_id=$3 AND l.lot_id=$4 AND l.revision=$5 AND ($7 OR l.original=$2::jsonb) AND (l.owner_id=$6 OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$6)) AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(l.objects) old WHERE old->>'type' IN ('gatehousemetal','gatehousewood') AND abs((old->>'x')::float8-$8::float8)<.42 AND abs((old->>'z')::float8-$9::float8)<.42 AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements($1::jsonb) fresh WHERE (fresh-'finish'-'text')=(old-'finish'-'text'))) RETURNING revision`, string(sanitizedObjects), string(sanitizedOriginal), p.Condo, id, in.Revision, p.ID, p.OriginalVilla, entryX, entryZ).Scan(&revision)
+	err := a.db.QueryRow(r.Context(), `UPDATE lots l SET objects=$1::jsonb,original=$2::jsonb,revision=revision+1 WHERE l.condo_id=$3 AND l.lot_id=$4 AND l.revision=$5 AND ($7 OR l.original=$2::jsonb) AND (NOT ($7 AND l.lot_id='N3') OR l.owner_id=$6 OR EXISTS(SELECT 1 FROM principal_house_access WHERE player_id=$6)) AND (l.owner_id=$6 OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$6)) AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(l.objects) old WHERE old->>'type' IN ('gatehousemetal','gatehousewood') AND abs((old->>'x')::float8-$8::float8)<.42 AND abs((old->>'z')::float8-$9::float8)<.42 AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements($1::jsonb) fresh WHERE (fresh-'finish'-'text')=(old-'finish'-'text'))) RETURNING revision`, string(sanitizedObjects), string(sanitizedOriginal), p.Condo, id, in.Revision, p.ID, p.OriginalVilla, entryX, entryZ).Scan(&revision)
 	if errors.Is(err, pgx.ErrNoRows) {
 		fail(w, 409, "Terreno sem permissão ou alterado por outro jogador. Recarregue a vila.")
 		return

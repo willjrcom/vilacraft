@@ -691,7 +691,7 @@ body.placing-held.drop-invalid #carryActions #petAction{background:#73857e;color
    <div class="start-art"><img src="./assets/vilacraft-share-v2.jpg" width="1200" height="630" alt="VilaCraft — Sua vila, suas regras"></div>
    <div class="start-utilitybar">
     <div class="start-utilities"><button id="appUpdate" hidden>Atualizar VilaCraft</button><button id="appRetry" hidden>Tentar novamente</button><button id="installApp" hidden>Instalar VilaCraft</button></div>
-    <div id="appBuildVersion">Build 1.1.37</div>
+    <div id="appBuildVersion">Build 1.1.38</div>
    </div>
   </aside>
   <div class="start-access">
@@ -2939,11 +2939,11 @@ function carryTarget(){
  }
  return object?{item:object.item}:p?{pet:p}:null;
 }
-function returnCarried(){
+function returnCarried(save=true){
  if(mode!=='walk'||config.open)return false;
  if(heldItem){
   const item=heldItem;positionItem(item,item.lastPosition||item.origin);heldItem=null;
-  layoutSave();refreshPetMaps();
+  if(save)layoutSave();refreshPetMaps();
   // If the player is standing inside the returned object, move only a short
   // distance to a valid nearby position rather than trapping them.
   if(furnitureBlocked(cam.position.x,cam.position.z,feetY+jumpY)){
@@ -3090,24 +3090,34 @@ for(const name of ['rapaz','homem','mulher','senhora','menina','pai']){
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=Math.min(4,r.capabilities.getMaxAnisotropy());portraits[name]=map;
 
 }
+const placeholderPortraits={...portraits};
 const portraitsLoaded=new Set(),portraitsPending=new Set(),portraitRetries=new Map(),portraitAttempts=new Map();
+function hideHousePortraits(){
+ for(const [name,fallback] of Object.entries(placeholderPortraits)){
+  if(portraits[name]===fallback)continue;
+  const old=portraits[name];portraits[name]=fallback;for(const mat of portraitMaterials.get(name)||[]){mat.map=fallback;mat.needsUpdate=true}old.dispose();
+ }
+ portraitsLoaded.clear();portraitRetries.clear();portraitAttempts.clear();
+}
 function loadHousePortraits(){
+ if(!village?.player?.houseAccess)return;
  for(const [name,map] of Object.entries(portraits)){
   if(portraitsLoaded.has(name)||portraitsPending.has(name)||(portraitRetries.get(name)||0)>Date.now())continue;
   portraitsPending.add(name);
   portraitLoader.load('/api/house/portrait/'+name,loaded=>{
    portraitsPending.delete(name);
+   if(!village?.player?.houseAccess){loaded.dispose();return}
    // CanvasTexture is already allocated at 256×256 on the GPU; changing its
    // image to a differently sized photo can leave the old canvas on screen.
    // Keep the decoded photograph as a fresh Texture and replace the material map.
    loaded.colorSpace=T.SRGBColorSpace;loaded.anisotropy=Math.min(4,r.capabilities.getMaxAnisotropy());loaded.needsUpdate=true;
    portraits[name]=loaded;
    for(const mat of portraitMaterials.get(name)||[]){mat.map=loaded;mat.needsUpdate=true}
-   map.dispose();portraitsLoaded.add(name)
+   if(map!==placeholderPortraits[name])map.dispose();portraitsLoaded.add(name)
   },undefined,()=>{
    portraitsPending.delete(name);portraitRetries.set(name,Date.now()+15000);
    const attempts=(portraitAttempts.get(name)||0)+1;portraitAttempts.set(name,attempts);
-   if(attempts<=3)setTimeout(()=>{if(village?.player?.originalVilla&&originalHouse)loadHousePortraits()},15000)
+   if(attempts<=3)setTimeout(()=>{if(village?.player?.houseAccess&&originalHouse)loadHousePortraits()},15000)
   });
  }
 }
@@ -4668,7 +4678,7 @@ function restoreSharedHistory(){const scope=historyScope(village.player);if(scop
 function persistSharedHistory(){try{saveHistory(localStorage,sharedHistoryScope,sharedUndo,sharedRedo)}catch{}}
 const snapshotLot=l=>copyData({objects:l.objects,original:l.original});
 let friendships=[],visitAccess=[],archivedConstruction=false;let sharedPermissions=[],onlinePlayers=[],villageMembers=[],avatarDraft=null;
-let sharedRefresh=false,sharedBusy=false,sharedPending=0,sharedDirty=false,poseClock=0,worldReady=false,lastRefresh=0;
+let sharedRefresh=false,sharedAccessRefresh=false,sharedBusy=false,sharedPending=0,sharedDirty=false,poseClock=0,worldReady=false,lastRefresh=0;
 const canonical=arr=>JSON.stringify([...arr].sort((a,b)=>a.id.localeCompare(b.id)).map(o=>Object.fromEntries(Object.entries(o).sort(([a],[b])=>a.localeCompare(b)))));
 var prankSelected=null,prankPressed=false,prankLastSend=-1000,prankLastTrigger=-1000,prankSlipUntil=0,prankScope=null,prankNoticeTimer=0,prankAudio=null;
 const prankStore=new PrankStore(),prankRenderer=new PrankRenderer(scene),prankRay=new T.Raycaster();
@@ -4801,8 +4811,8 @@ function updatePranks(){
  }
 }
 
-var village=new VillageClient(world=>{
- if(world)return applySharedWorld(world);sharedRefresh=true;
+var village=new VillageClient((world,priority=false)=>{
+ if(world)return applySharedWorld(world);sharedRefresh=true;if(priority)sharedAccessRefresh=true;
 },receivePose,removeRemote,status=>{if(status!=='Conectado'){presenceKnown=false;clearSleepingPlayers()}$('networkStatus').textContent=status;$('networkStatus').dataset.connected=String(status==='Conectado');syncOnlineUI()},receivePresence,receiveActors,receivePrank);
 const actorTargets=new Map(),remoteCarries=new Map();
 let actorClock=0,actorOffset=0,lastLeader=null;
@@ -4875,7 +4885,7 @@ function renderVillage(){
  const own=[...village.lots.values()].find(l=>l.owner===village.player.id);
  $('startTitle').textContent='Sua vila';$('accountWelcome').textContent='Olá, '+village.player.name+'!';
  $('myPlot').textContent=own?'Seu terreno: '+(lotById.get(own.id)?.name||own.id):(archivedConstruction?'Sua construção está guardada. Escolha um terreno para restaurá-la.':'Você ainda não possui um terreno.');
- const free=[...village.lots.values()].filter(l=>!l.owner&&!(originalHouse&&l.id==='N3'&&(own||archivedConstruction))).length;
+ const free=[...village.lots.values()].filter(l=>!l.owner&&!(originalHouse&&l.id==='N3'&&(own||archivedConstruction||!village.player.houseClaimable))).length;
  $('startClaim').disabled=$('claimPlot').disabled=!!own||!free;
  $('accountPlotHint').textContent=own?'Seu terreno: '+(lotById.get(own.id)?.name||own.id):free+' terrenos livres. Escolha no mapa ou visite a vila.';
  $('startClaim').hidden=true;$('claimPlot').hidden=false;$('claimPlot').disabled=!free||!!(originalHouse&&own?.id==='N3');$('claimPlot').textContent=own?'Trocar de terreno':'Escolher terreno';$('releasePlot').hidden=!own||!!(originalHouse&&own?.id==='N3');$('startLogout').hidden=false;
@@ -4897,13 +4907,25 @@ function renderPermissions(){
  }
 }
 function applySharedWorld(world){
+ const revoked=world.player.originalVilla&&world.player.houseAccess===false&&world.lots.some(l=>l.id==='N3'&&!l.visitable);
+ if(revoked){
+  hideHousePortraits();
+  const heldFrom=heldItem?(heldItem.custom?lotAt((heldItem.lastPosition||heldItem.origin).x,(heldItem.lastPosition||heldItem.origin).z)?.id:'N3'):heldPet?'N3':null;
+  const draftFrom=buildEditSource?(buildEditSource.custom?lotAt(buildEditSource.lastPosition.x,buildEditSource.lastPosition.z)?.id:'N3'):null;
+  if(!sharedPending&&mode==='walk'&&(restrictedPosition(cam.position.x,cam.position.z)||heldFrom==='N3'||draftFrom==='N3')){
+   if(config.open)config.close();
+   if(heldItem||heldPet)returnCarried(false);
+   if(buildDraft)clearBuildSelection();
+   if(ride&&restrictedPosition(cam.position.x,cam.position.z))stopRide();
+  }
+ }
  if(heldItem||heldPet||buildDraft||sharedPending){sharedRefresh=true;return false}
  flushLocalStore();const incremental=worldReady&&originalHouse===(world.player.originalVilla!==false);
  worldReady=true;sharedRefresh=false;sharedPermissions=world.permissions||[];friendships=world.friends||[];visitAccess=world.visitors||[];archivedConstruction=!!world.archivedConstruction;villageMembers=world.members||[];for(const member of villageMembers){const remote=remotePlayers.get(member.id);if(remote)applyAvatarOutfit(remote,member.outfit,member.color)}invalidateRestPlans();
  originalHouse=world.player.originalVilla!==false;houseRoot.visible=originalHouse;vacantN3.visible=!originalHouse;
  const objects=world.lots.flatMap(l=>l.objects.map(cleanBuild).filter(Boolean));
  const houseLot=lotById.get('N3');houseLot.name=originalHouse?'Casa do Gazalzão':'Norte · terreno 3';
- syncFacades(Object.fromEntries(world.lots.map(l=>[l.id,l.facade])));if(originalHouse)loadHousePortraits();
+ syncFacades(Object.fromEntries(world.lots.map(l=>[l.id,l.facade])));if(originalHouse&&world.player.houseAccess)loadHousePortraits();else hideHousePortraits();
  const original=originalHouse?(world.lots.find(l=>l.id==='N3')?.original||[]):[];
  const own=world.lots.find(l=>l.owner===world.player.id);
  undoStack=[];redoStack=[];restoreSharedHistory();
@@ -4966,8 +4988,8 @@ async function sharedHistoryStep(from,to){
  finally{sharedBusy=false;refreshSharedHistory()}
 }
 async function refreshShared(){
- if(sharedBusy||sharedPending||heldItem||heldPet||buildDraft||!village.player)return;
- sharedBusy=true;sharedRefresh=false;
+ if(sharedBusy||sharedPending||!village.player||(!sharedAccessRefresh&&(heldItem||heldPet||buildDraft)))return;
+ sharedBusy=true;sharedRefresh=false;sharedAccessRefresh=false;
  try{await village.enter()}catch(e){$('networkStatus').textContent=e.message;sharedRefresh=true}
  finally{sharedBusy=false;refreshSharedHistory()}
 }
@@ -5024,7 +5046,7 @@ $('registerForm').onsubmit=async e=>{
 async function villageAction(fn){$('villageMessage').textContent='';try{await fn();$('villageMessage').textContent='Pronto.'}catch(e){$('villageMessage').textContent=e.message;if(!$('accountForm').hidden)showAccountError(e)}}
 let selectedPlot=null,plotBusy=false,plotScale=1,plotOffered=false;
 function renderPlotPicker(){
- const own=[...village.lots.values()].find(l=>l.owner===village.player?.id);const state=new Map(village.lots);if(originalHouse&&(own||archivedConstruction)&&state.has('N3')&&!state.get('N3').owner)state.set('N3',{...state.get('N3'),owner:'reserved',ownerName:'Protegida'});const free=[...state.values()].filter(l=>!l.owner).length;
+ const own=[...village.lots.values()].find(l=>l.owner===village.player?.id);const state=new Map(village.lots);if(originalHouse&&(own||archivedConstruction||!village.player.houseClaimable)&&state.has('N3')&&!state.get('N3').owner)state.set('N3',{...state.get('N3'),owner:'reserved',ownerName:'Protegida'});const free=[...state.values()].filter(l=>!l.owner).length;
  if(selectedPlot&&(!state.has(selectedPlot)||state.get(selectedPlot).owner)){selectedPlot=null;if(!plotBusy)$('plotMessage').textContent='Este terreno ficou indisponível. Escolha outro.'}
  $('plotCount').textContent=free+' de '+state.size+' livres';
  drawPlotMap($('plotMap'),state,selectedPlot,id=>{selectedPlot=id;$('plotMessage').textContent='';renderPlotPicker();$('plotMap').querySelector('[data-lot="'+id+'"]')?.focus({preventScroll:true})},originalHouse);
@@ -5120,7 +5142,7 @@ $('avatarFile').onchange=async()=>{
 };
 $('profilePhotoRemove').onclick=()=>{if(profileSaving||!profileEditing)return;avatarSelection++;avatarDraft=null;avatarRemoved=true;profileDirty=true;$('avatarFile').value='';renderAvatarPreview()};
 
-function renderVisitors(){const own=[...village.lots.values()].find(l=>l.owner===village.player?.id);$('visitMode').value=own?.visitMode||'open';$('visitMode').disabled=!own}
+function renderVisitors(){const own=[...village.lots.values()].find(l=>l.owner===village.player?.id);$('visitMode').value=own?.visitMode||'open';$('visitMode').disabled=!own||!!(originalHouse&&own.id==='N3');$('visitMode').title=originalHouse&&own?.id==='N3'?'Acesso administrado no painel /admin.':''}
 $('visitMode').onchange=()=>villageAction(()=>village.visitor('', $('visitMode').value)).then(renderVisitors);
 $('shareVillage').onclick=()=>villageAction(async()=>{
  const url=new URL(location.href);url.search='';url.searchParams.set('vila',village.player.condo);
@@ -5165,7 +5187,7 @@ $('villaZoomOut').onclick=()=>zoomVilla(-.25);$('villaZoomIn').onclick=()=>zoomV
 $('villaPreview').addEventListener('wheel',e=>{e.preventDefault();zoomVilla(e.deltaY>0?-.15:.15)},{passive:false});
 window.addEventListener('resize',renderVillaPreview);
 
-function openFriendAccess(username){const own=[...village.lots.values()].find(l=>l.owner===village.player?.id);if(!own){$('villageMessage').textContent='Escolha um terreno para gerenciar acessos.';return}const permission=sharedPermissions.find(p=>p.username===username&&(p.kind==='granted'||p.kind==='sent'));$('friendAccessTitle').textContent='Acessos · '+username;$('friendAccessLevel').value=permission?'edit':visitAccess.includes(username)?'visit':'none';$('friendAccessHint').textContent=own.visitMode==='open'?'Todos os moradores podem visitar enquanto o terreno estiver aberto. Para restringir visitas, altere a opção acima da lista de amigos.':'Somente pessoas autorizadas podem visitar. Edição depende de aceite do convite.';$('friendAccessError').textContent='';$('friendAccess').showModal();$('friendAccessSave').onclick=async()=>{const button=$('friendAccessSave');button.disabled=true;try{const level=$('friendAccessLevel').value;if(permission&&level!=='edit')await village.grant(username,false);if(level==='edit'&&!permission)await village.grant(username,true);if(level==='visit'&&!visitAccess.includes(username))await village.visitor(username,'allow');if(level==='none'&&visitAccess.includes(username))await village.visitor(username,'revoke');$('friendAccess').close()}catch(e){$('friendAccessError').textContent=e.message}finally{button.disabled=false}}}
+function openFriendAccess(username){const own=[...village.lots.values()].find(l=>l.owner===village.player?.id);if(!own){$('villageMessage').textContent='Escolha um terreno para gerenciar acessos.';return}const principal=originalHouse&&own.id==='N3';const permission=sharedPermissions.find(p=>p.username===username&&(p.kind==='granted'||p.kind==='sent'));$('friendAccessLevel').querySelector('[value=visit]').disabled=principal;$('friendAccessLevel').querySelector('[value=visit]').hidden=principal;$('friendAccessTitle').textContent='Acessos · '+username;$('friendAccessLevel').value=permission?'edit':!principal&&visitAccess.includes(username)?'visit':'none';$('friendAccessHint').textContent=principal?'A entrada na casa principal é controlada pelo administrador. Você pode convidar um morador autorizado a editar.':own.visitMode==='open'?'Todos os moradores podem visitar enquanto o terreno estiver aberto. Para restringir visitas, altere a opção acima da lista de amigos.':'Somente pessoas autorizadas podem visitar. Edição depende de aceite do convite.';$('friendAccessError').textContent='';$('friendAccess').showModal();$('friendAccessSave').onclick=async()=>{const button=$('friendAccessSave');button.disabled=true;try{const level=$('friendAccessLevel').value;if(permission&&level!=='edit')await village.grant(username,false);if(level==='edit'&&!permission)await village.grant(username,true);if(!principal&&level==='visit'&&!visitAccess.includes(username))await village.visitor(username,'allow');if(!principal&&level==='none'&&visitAccess.includes(username))await village.visitor(username,'revoke');$('friendAccess').close()}catch(e){$('friendAccessError').textContent=e.message}finally{button.disabled=false}}}
 $('friendAccessClose').onclick=()=>$('friendAccess').close();
 
 let facadeDraft=null,facadeLot='',facadeBase='',facadeDirty=false,facadeBusy=false,facadeTab='wall';

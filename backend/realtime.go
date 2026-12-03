@@ -370,6 +370,6 @@ func (a *app) canCarryRealtime(p player, c carryPose) bool {
 		return false
 	}
 	entryX, entryZ := entryLocation(c.Lot, bounds, p.OriginalVilla)
-	err := a.db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM lots l WHERE l.condo_id=$1 AND l.lot_id=$2 AND (l.owner_id=$3 OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$3)) AND ($4 OR EXISTS(SELECT 1 FROM jsonb_array_elements(l.objects) o WHERE o->>'id'=$5 AND NOT (o->>'type' IN ('gatehousemetal','gatehousewood') AND abs((o->>'x')::float8-$6::float8)<.42 AND abs((o->>'z')::float8-$7::float8)<.42))))`, p.Condo, c.Lot, p.ID, original, c.ID, entryX, entryZ).Scan(&allowed)
+	err := a.db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM lots l WHERE l.condo_id=$1 AND l.lot_id=$2 AND (NOT ($8 AND l.lot_id='N3') OR l.owner_id=$3 OR EXISTS(SELECT 1 FROM principal_house_access h WHERE h.player_id=$3)) AND (l.owner_id=$3 OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$3)) AND ($4 OR EXISTS(SELECT 1 FROM jsonb_array_elements(l.objects) o WHERE o->>'id'=$5 AND NOT (o->>'type' IN ('gatehousemetal','gatehousewood') AND abs((o->>'x')::float8-$6::float8)<.42 AND abs((o->>'z')::float8-$7::float8)<.42))))`, p.Condo, c.Lot, p.ID, original, c.ID, entryX, entryZ,p.OriginalVilla).Scan(&allowed)
 	return err == nil && allowed
 }

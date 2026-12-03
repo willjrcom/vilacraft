@@ -19,7 +19,7 @@ func TestBundledHousePortraits(t *testing.T) {
 		req := httptest.NewRequest("GET", "/api/house/portrait/"+name, nil)
 		req.SetPathValue("name", name)
 		rec := httptest.NewRecorder()
-		a.housePortrait(rec, req, player{OriginalVilla: true})
+		a.housePortrait(rec, req, player{OriginalVilla: true, HouseAccess: true})
 		if rec.Code != 200 || !bytes.Equal(rec.Body.Bytes(), want) ||
 			rec.Header().Get("Content-Type") != "image/webp" ||
 			rec.Header().Get("Cache-Control") != "private, no-store" {
@@ -34,7 +34,7 @@ func TestBundledHousePortraits(t *testing.T) {
 	req := httptest.NewRequest("GET", "/api/house/portrait/unknown", nil)
 	req.SetPathValue("name", "unknown")
 	rec := httptest.NewRecorder()
-	a.housePortrait(rec, req, player{OriginalVilla: true})
+	a.housePortrait(rec, req, player{OriginalVilla: true, HouseAccess: true})
 	if rec.Code != 404 {
 		t.Fatal("unknown portrait not rejected")
 	}
@@ -57,7 +57,7 @@ func TestPortraitVolumeOverrideAndFallback(t *testing.T) {
 	} {
 		if err := os.WriteFile(path, tc.file, 0600); err != nil { t.Fatal(err) }
 		rec := httptest.NewRecorder()
-		a.housePortrait(rec, req, player{OriginalVilla: true})
+		a.housePortrait(rec, req, player{OriginalVilla: true, HouseAccess: true})
 		if rec.Code != 200 || !bytes.Equal(rec.Body.Bytes(), tc.want) {
 			t.Fatal("portrait override/fallback failed")
 		}

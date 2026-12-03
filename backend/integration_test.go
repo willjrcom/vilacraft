@@ -81,7 +81,10 @@ func TestSharedWorldIntegration(t *testing.T) {
 	call(alice, "GET", "world", nil, 401)
 	call(client(), "POST", "auth/register", map[string]string{"username": "invalid_sex", "password": "testpassword", "sex": "invalid"}, 400)
 	a1 := call(alice, "POST", "auth/register", map[string]string{"username": "alice", "password": "testpassword", "sex": "female"}, 201)
-	call(bob, "POST", "auth/register", map[string]any{"username": "bob", "password": "testpassword", "condo": a1["condo"]}, 201)
+	b1 := call(bob, "POST", "auth/register", map[string]any{"username": "bob", "password": "testpassword", "condo": a1["condo"]}, 201)
+	if _, err := db.Exec(ctx, `INSERT INTO principal_house_access(player_id) VALUES($1)`, b1["id"]); err != nil {
+		t.Fatal(err)
+	}
 	world := call(alice, "GET", "world", nil, 200)
 	initialOutfit := world["player"].(map[string]any)["outfit"].(map[string]any)
 	if initialOutfit["sex"] != "female" || initialOutfit["hair"] != "long" {

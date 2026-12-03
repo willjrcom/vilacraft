@@ -87,3 +87,25 @@ são armazenadas no banco como JPEG 128×128, sem metadados, com acesso autentic
 restrito à vila e remoção disponível. Não solicite nome civil ou e-mail
 das crianças. Configure HTTPS no Dokploy e mantenha a URL do banco exclusivamente
 como segredo de ambiente.
+
+### Painel administrativo — /admin
+
+O painel é separado do jogo. Configure `ADMIN_PASSWORD` no ambiente da aplicação
+(12–72 bytes, segredo exclusivo) e acesse `/admin` com usuário `admin` e essa senha.
+Sem configuração, o painel fica desativado. Para testes locais diretos via localhost,
+`ADMIN_DEV_MODE=1` sem `ADMIN_PASSWORD` permite `admin/admin`; não use esse modo em produção.
+
+- A lista mostra todos os jogadores, o terreno, a construção e o acesso à Casa do Gazalzão.
+- A casa principal fica no terreno N3 da vila original; o proprietário mantém acesso.
+  A migração preserva os acessos existentes uma única vez. Novos moradores só entram
+  nela mediante autorização explícita no painel. Revogar também remove convites
+  e permissões de edição da casa. Autorizar visita não dá permissão de editar
+  ou assumir a propriedade do terreno original.
+- As outras vilas são independentes: a autorização da casa principal é exclusiva
+  dos moradores da vila original. Alterações de terrenos respeitam a vila do jogador.
+- A troca de terreno utiliza a mesma validação e translação do jogo, incluindo
+  restauração de construção guardada. A casa original não pode ser movida ou apagada.
+- Excluir uma construção mantém a conta e o terreno e guarda o registro anterior
+  na tabela `admin_construction_backups` para recuperação administrativa no banco.
+- A sessão do painel é independente, com cookie HttpOnly, política SameSite Strict,
+  duração de oito horas e limite de tentativas de login.

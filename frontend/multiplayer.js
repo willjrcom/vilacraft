@@ -135,7 +135,7 @@ export class VillageClient {
     const socket = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/api/ws');
     this.socket = socket;
     this.onStatus('Conectando…');
-    socket.onopen = () => { this.onStatus('Conectado'); this.onWorld(null); };
+    socket.onopen = () => { this.onStatus('Conectado'); this.onWorld(null, true); };
     socket.onmessage = event => {
       if (this.socket !== socket) return;
       let data; try {data = JSON.parse(event.data);} catch {return;}
@@ -143,7 +143,7 @@ export class VillageClient {
       if (data.type === 'actors' && data.leader === this.leader) this.onActors(data.actors);
       if (data.type === 'pose') this.onPose(data);
       if (data.type === 'leave') this.onLeave(data.id);
-      if (data.type === 'world') this.onWorld(null);
+      if (data.type === 'world') this.onWorld(null, data.admin === true);
       if (['prank','prank-state','prank-remove','prank-trigger'].includes(data.type)) this.onPrank(data);
     };
     socket.onclose = event => {

@@ -77,6 +77,13 @@ func (a *app) grant(w http.ResponseWriter, r *http.Request, p player) {
 		fail(w, 503, "Tente novamente.")
 		return
 	}
+	if in.Allow && p.OriginalVilla && lotID=="N3" {
+		var allowed bool
+		if tx.QueryRow(ctx,`SELECT EXISTS(SELECT 1 FROM principal_house_access WHERE player_id=$1)`,target).Scan(&allowed)!=nil || !allowed {
+			fail(w,403,"O jogador precisa de autorização administrativa para entrar na casa principal.")
+			return
+		}
+	}
 	if in.Allow {
 		_, err = tx.Exec(ctx, `INSERT INTO editor_invites(condo_id,lot_id,owner_id,recipient_id) SELECT $1,$2,$3,$4 WHERE NOT EXISTS(SELECT 1 FROM editors WHERE condo_id=$1 AND lot_id=$2 AND player_id=$4) ON CONFLICT DO NOTHING`, p.Condo, lotID, p.ID, target)
 	} else {
@@ -121,6 +128,13 @@ func (a *app) respondInvite(w http.ResponseWriter, r *http.Request, p player) {
 	if err != nil {
 		fail(w, 503, "Tente novamente.")
 		return
+	}
+	if in.Accept && p.OriginalVilla && lotID=="N3" {
+		var allowed bool
+		if tx.QueryRow(ctx,`SELECT EXISTS(SELECT 1 FROM principal_house_access WHERE player_id=$1)`,p.ID).Scan(&allowed)!=nil || !allowed {
+			fail(w,403,"Acesso à casa principal não autorizado.")
+			return
+		}
 	}
 	if in.Accept {
 		_, err = tx.Exec(ctx, `INSERT INTO editors VALUES($1,$2,$3) ON CONFLICT DO NOTHING`, p.Condo, lotID, p.ID)

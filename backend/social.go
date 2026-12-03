@@ -43,6 +43,7 @@ func (a *app) visitorAction(w http.ResponseWriter,r *http.Request,p player){
  if _,err=tx.Exec(ctx,`SELECT pg_advisory_xact_lock(672220)`);err!=nil{fail(w,503,"Tente novamente.");return}
  var lot string
  if err=tx.QueryRow(ctx,`SELECT lot_id FROM lots WHERE condo_id=$1 AND owner_id=$2`,p.Condo,p.ID).Scan(&lot);err!=nil{fail(w,403,"Você não possui terreno.");return}
+ if p.OriginalVilla && lot=="N3" {fail(w,403,"O acesso à casa principal é gerenciado pelo administrador.");return}
  switch in.Action{
  case "open","invited":_,err=tx.Exec(ctx,`UPDATE lots SET visit_mode=$3 WHERE condo_id=$1 AND lot_id=$2`,p.Condo,lot,in.Action)
  case "allow","revoke":
@@ -55,7 +56,7 @@ func (a *app) visitorAction(w http.ResponseWriter,r *http.Request,p player){
  a.hub.broadcast(p.Condo,map[string]any{"type":"world"},"");reply(w,200,map[string]bool{"ok":true})
 }
 func (a *app) restrictedLots(ctx context.Context,p player)([]box,error){
- rows,err:=a.db.Query(ctx,`SELECT l.lot_id FROM lots l WHERE l.condo_id=$1 AND l.owner_id<>$2 AND l.visit_mode='invited' AND NOT EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$2) AND NOT EXISTS(SELECT 1 FROM visitors v WHERE v.condo_id=l.condo_id AND v.lot_id=l.lot_id AND v.player_id=$2)`,p.Condo,p.ID)
+ rows,err:=a.db.Query(ctx,`SELECT l.lot_id FROM lots l WHERE l.condo_id=$1 AND CASE WHEN $3 AND l.lot_id='N3' THEN l.owner_id IS DISTINCT FROM $2 AND NOT EXISTS(SELECT 1 FROM principal_house_access h WHERE h.player_id=$2) ELSE l.owner_id<>$2 AND l.visit_mode='invited' AND NOT EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$2) AND NOT EXISTS(SELECT 1 FROM visitors v WHERE v.condo_id=l.condo_id AND v.lot_id=l.lot_id AND v.player_id=$2) END`,p.Condo,p.ID,p.OriginalVilla)
  if err!=nil{return nil,err};defer rows.Close()
  var boxes []box
  for rows.Next(){var id string;if err=rows.Scan(&id);err!=nil{return nil,err};if b,ok:=lotBounds(id);ok{boxes=append(boxes,b)}}

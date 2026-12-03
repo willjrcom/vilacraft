@@ -9,6 +9,8 @@ test('all six authenticated faces replace their material texture, not the GPU ca
  assert.match(section,/portraits\[name\]=loaded/);
  assert.match(section,/mat\.map=loaded;mat\.needsUpdate=true/);
  assert.match(section,/map\.dispose\(\);portraitsLoaded\.add\(name\)/);
- assert.doesNotMatch(section,/map\.image=loaded\.image|loaded\.dispose\(\)/);
+ assert.doesNotMatch(section,/map\.image=loaded\.image/);
+ assert.match(section,/if\(!village\?\.player\?\.houseAccess\)\{loaded\.dispose\(\);return\}/);
+ assert.match(section,/placeholderPortraits/);
  assert.match(html,/portraitMaterials\.get\(name\)\.add\(mat\)/);
 });
