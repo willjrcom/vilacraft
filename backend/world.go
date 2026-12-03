@@ -316,7 +316,10 @@ func lotBounds(id string) (box, bool) {
 		return box{}, false
 	}
 	edges := []float64{-52.06, -32.06, -12.06, 12.06, 32.06, 52.06, 72.06, 92.06, 112.06, 132.06, 152.06}
-	b := box{L: edges[n-1], R: edges[n], T: -16.7165, B: 16.683}
+	offset := 0.0
+	if n > 4 { offset += 12 }
+	if n > 8 { offset += 12 }
+	b := box{L: edges[n-1]+offset, R: edges[n]+offset, T: -16.7165, B: 16.683}
 	switch id[0] {
 	case 'N':
 	case 'A':

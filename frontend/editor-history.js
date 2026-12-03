@@ -1,3 +1,4 @@
+import {migrateLegacySnapshot,lotOffsetById} from './village-layout.js?v=__BUILD_ID__';
 // Bounded local history per account/village or offline map. No session credentials.
 // World writes still require the backend's permission and revision checks.
 const KEY='vilacraft-editor-history-v1', LIMIT=20, MAX_CHARS=1_500_000;
@@ -19,7 +20,7 @@ export function saveHistory(storage,scope,undo,redo){
  try{
   const root=read(storage);root[scope]={undo:undo.slice(-LIMIT),redo:redo.slice(-LIMIT),at:Date.now()};
   let json=JSON.stringify(root);
-  for(const k of Object.keys(root).filter(k=>k!==scope).sort((a,b)=>(root[a]?.at||0)-(root[b]?.at||0))){
+  for(const k of Object.keys(root).filter(k=>k!==scope&&k!=='__layoutVersion').sort((a,b)=>(root[a]?.at||0)-(root[b]?.at||0))){
    if(json.length<=MAX_CHARS)break;delete root[k];json=JSON.stringify(root);
   }
   while(json.length>MAX_CHARS&&(root[scope].undo.length||root[scope].redo.length)){
@@ -48,4 +49,20 @@ export function protectBeforeEdit(undo,redo,id,revision){
 export function rebaseHistory(stack,id,revision,state,matches){
  const e=latestForLot(stack,id);
  if(e&&matches(e.to,state))e.revision=revision;
+}
+
+// Upgrade all local snapshots once, atomically with the history format marker.
+export function migrateStoredHistory(storage){
+ const root=read(storage);if(root.__layoutVersion===2)return;
+ for(const [key,history] of Object.entries(root)){
+  if(!history||typeof history!=='object')continue;
+  let scope=[];try{scope=JSON.parse(key)}catch{}
+  const shared=Array.isArray(scope)&&scope[0]==='shared';
+  for(const list of [history.undo,history.redo])if(Array.isArray(list))for(let i=0;i<list.length;i++){
+   const entry=list[i];if(!entry||typeof entry!=='object')continue;
+   if(shared&&entry.from&&entry.to){list[i]={...entry,from:migrateLegacySnapshot(entry.from),to:migrateLegacySnapshot(entry.to),revision:entry.revision+(lotOffsetById(entry.id)?1:0)}}
+   else list[i]=migrateLegacySnapshot(entry);
+  }
+ }
+ root.__layoutVersion=2;storage.setItem(KEY,JSON.stringify(root));
 }

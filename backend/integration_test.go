@@ -293,7 +293,7 @@ func TestSharedWorldIntegration(t *testing.T) {
 	call(bob, "POST", "lots/relocate", map[string]any{"from": "N4", "lot": "N5", "revision": 1}, 200)
 	moved := findLot(bob, "N5")
 	obj := moved["objects"].([]any)[0].(map[string]any)
-	if obj["id"] != "chair-b" || obj["x"].(float64) < 42.059 || obj["x"].(float64) > 42.061 || moved["visitMode"] != "invited" {
+	if obj["id"] != "chair-b" || obj["x"].(float64) < 54.059 || obj["x"].(float64) > 54.061 || moved["visitMode"] != "invited" {
 		t.Fatalf("move failed: %v", moved)
 	}
 	if len(findLot(bob, "N4")["objects"].([]any)) != 0 {
