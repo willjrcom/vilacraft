@@ -244,7 +244,7 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 .profile-tabs button{flex:1;min-width:0;padding:8px 7px;font-size:13px;font-weight:700;border:1px solid transparent;min-height:40px;background:transparent;color:#bfcece;border-radius:10px}
 .profile-tabs button[aria-selected=true]{background:#cfe5d2;color:#18332b;border-color:#d4e9d9}
 .profile-tabs button:hover{border-color:#73968d}.profile-scroll{overflow:auto;overscroll-behavior:contain;padding:18px 20px 12px;min-height:0}
-.profile-panel[hidden],.profile-scroll [hidden],#startProfile[hidden],#profileTabs[hidden],#logoutVillage[hidden]{display:none!important}
+.profile-panel[hidden],.profile-scroll [hidden],#profileTabs[hidden],#logoutVillage[hidden]{display:none!important}
 .profile-panel h3{font-size:15px;margin:0 0 8px;color:#e8f0ee}.profile-panel p{color:#b7ccc8;font-size:12px;line-height:1.45;margin:5px 0 10px}
 .profile-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px;align-items:start}
 .profile-block{border:1px solid #3d595a;border-radius:14px;background:#1a353c;padding:14px;min-width:0}
@@ -267,11 +267,13 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 .friend-avatar{width:36px;height:36px;flex:none;border-radius:50%;overflow:hidden;position:relative;background:#47695e;display:grid;place-items:center;font-weight:750}.friend-avatar img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
 .friend-info{flex:1;min-width:0}.friend-info strong{display:block;overflow-wrap:anywhere}.friend-info small{color:#b4c8c6;font-size:11px}.friend-online{color:#9ceac0}.friend-offline{color:#c4cecf}
 .profile-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}.profile-badge{font-size:11px;color:#cdebd7;background:#28483e;padding:5px 8px;border-radius:20px;white-space:nowrap}
-#startChoices{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}#startWalk{background:#dcead9;color:#17352c;font-weight:800}#startProfile{background:#263c44;color:#eef7f2}
+#startChoices{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}#startWalk{background:#dcead9;color:#17352c;font-weight:800}
 #villageBtn .profile-pill-avatar{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#cfe5d2;color:#203f36;font-size:12px;font-weight:800}
 #villageBtn img{width:24px;height:24px;object-fit:cover;border-radius:50%}#villageBtn .profile-count{font-size:10px;color:#d2f3df}
 @media(max-width:520px) and (orientation:portrait){.profile-grid{grid-template-columns:1fr}.profile-header{padding:12px 14px 8px}.profile-scroll{padding:12px 14px}.profile-avatar{width:74px;height:74px}.profile-tabs{padding:0 9px 8px}.profile-footer{padding:8px 10px}}
 @media(max-height:460px) and (orientation:landscape){#villageDialog{max-height:calc(100dvh - 12px)}.profile-header{padding:7px 14px 5px}.profile-header h2{font-size:19px}.profile-kicker{display:none}.profile-header button{min-height:32px;width:32px}.profile-tabs{padding:0 10px 6px}.profile-tabs button{min-height:32px;padding:5px}.profile-scroll{padding:9px 12px}.profile-block{padding:9px}.profile-avatar{width:62px;height:62px;font-size:22px}.profile-identity strong{font-size:16px}.profile-footer{padding:6px 10px}.profile-footer button{min-height:34px}.profile-panel p{margin:3px 0 5px;font-size:11px}.profile-field{margin-bottom:6px}}
+
+.friend-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:45%}.friend-actions button{font-size:12px;padding:7px 9px}.profile-field select{width:100%;padding:10px;color:#eaf4ef;background:#263c44;border:1px solid #526d72;border-radius:9px} #startChoices{grid-template-columns:1.6fr 1fr}
 </style>
 <div id="view"></div>
 <section id="startMenu" aria-label="Menu inicial">
@@ -284,8 +286,8 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
 </form>
 <div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint" style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><button id="startClaim" style="width:100%;margin-top:6px">Ver mapa de terrenos</button></div>
 <button id="appUpdate" hidden style="width:100%;margin-bottom:8px">Atualizar VilaCraft</button><button id="appRetry" hidden style="width:100%;margin-bottom:8px">Tentar novamente</button><button id="installApp" hidden style="width:100%;margin-bottom:8px">Instalar VilaCraft</button><button id="offlineStart" hidden style="width:100%;margin-bottom:9px">Jogar localmente</button>
-<div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startProfile">Meu perfil</button><button id="startLogout" hidden style="grid-column:1/-1">Sair da conta</button></div>
-<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.3</div>
+<div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startLogout">Sair</button></div>
+<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.4</div>
  </div>
 </section>
 <div id="panel" aria-label="Visualização do projeto">
@@ -408,13 +410,13 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
  </section>
  <section id="friendsPanel" class="profile-panel" role="tabpanel" aria-labelledby="friendsTab" hidden>
   <div class="profile-summary"><h3>Amigos da sua vila</h3><span id="onlineCount" class="profile-badge">0 online</span></div>
-  <p>Veja os moradores que jogam com você e escolha quem pode ajudar a construir.</p>
+  <p>Adicione amigos, aceite convites e veja quem está online. Os acessos de construção ficam em Minha vila.</p><p class="profile-note">Convites de construção ficam na aba Minha vila.</p>
   <div id="villagePlayers"></div>
 
  </section>
  <section id="villaPanel" class="profile-panel" role="tabpanel" aria-labelledby="villaTab" hidden>
   <div class="profile-block"><h3>Seu terreno</h3><p id="myPlot"></p><button id="claimPlot" class="profile-primary">Escolher terreno</button><button id="releasePlot" hidden style="width:100%;margin-top:8px;color:#ffb6ad">Abandonar terreno</button></div>
-  <div class="profile-block"><h3>Quem pode editar minha casa</h3><div id="villagePermissions"></div><label class="profile-field">Nome de usuário<input id="villageEditorName" maxlength="24" placeholder="Selecione um morador ou digite"></label><div class="village-actions"><button id="allowEditor">Convidar</button><button id="revokeEditor">Revogar</button></div></div>
+  <div class="profile-block"><h3>Quem pode visitar</h3><label class="profile-field">Acesso ao terreno<select id="visitMode"><option value="open">Todos os moradores</option><option value="invited">Somente convidados e editores</option></select></label><div id="visitorList"></div><label class="profile-field">Nome de usuário<input id="visitorName" maxlength="24" placeholder="Nome do morador"></label><div class="village-actions"><button id="allowVisitor">Permitir visita</button><button id="revokeVisitor">Revogar visita</button></div></div><div class="profile-block"><h3>Quem pode editar minha casa</h3><div id="villagePermissions"></div><label class="profile-field">Nome de usuário<input id="villageEditorName" maxlength="24" placeholder="Selecione um morador ou digite"></label><div class="village-actions"><button id="allowEditor">Convidar</button><button id="revokeEditor">Revogar</button></div></div>
   <div class="profile-block" style="margin-top:10px"><h3>Convide quem você conhece</h3><p>Compartilhe o link privado da sua vila para que amigos e familiares possam entrar.</p><button id="shareVillage" class="profile-primary">Compartilhar vila</button></div>
  </section>
  <section id="localProfile" class="profile-panel" hidden><h3>Modo local</h3><p>Você está jogando neste aparelho. Volte ao menu principal para continuar ou entrar em uma conta.</p></section>
@@ -438,7 +440,8 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;install.hidden=false});
  install.onclick=async()=>{if(!installEvent)return;try{await installEvent.prompt()}finally{installEvent=null;install.hidden=true}};
  window.addEventListener('appinstalled',()=>{install.hidden=true});
- retry.onclick=()=>location.reload();
+ retry.onclick=async()=>{retry.disabled=true;try{if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.unregister()}if('caches' in window){for(const key of await caches.keys())if(key.startsWith('vilacraft-shell-'))await caches.delete(key)}}catch{}finally{location.reload()}};
+ setTimeout(()=>{if(!window.vilaBooted){byId('startStatus').textContent='O jogo demorou para iniciar. Tente recuperar a instalação.';retry.hidden=false}},20000);
  // If the engine or one of its imports fails, don't leave an endless loading screen.
  window.addEventListener('error',e=>{
   if((e.target===window||e.target?.tagName==='SCRIPT')&&!byId('startMenu').hidden&&(byId('err')||byId('startStatus').textContent==='Carregando a casa…')){
@@ -453,7 +456,7 @@ body.catalog-open #carryActions,body.catalog-open #rotateAction,body.catalog-ope
    const watch=()=>reg.installing?.addEventListener('statechange',show);
    reg.addEventListener('updatefound',watch);watch();
    update.onclick=()=>{if(!reg.waiting)return;reloading=true;update.disabled=true;reg.waiting.postMessage({type:'ACTIVATE_UPDATE'})};
-   show();
+   show();if(reg.waiting&&(!window.vilaBooted||byId('err'))){reloading=true;reg.waiting.postMessage({type:'ACTIVATE_UPDATE'})}
   }).catch(error=>console.warn('VilaCraft: cache offline indisponível',error));
  }
 })();
@@ -1324,7 +1327,7 @@ function applyWalls(){
  }
 }
 function walk(x=0,z=8,level=selectedLevel()){if(ride)stopRide();slideMotion=null;swimBoost=0;setMode('walk');document.activeElement?.blur();walkLevel=level;onStair=false;jumpY=0;jumpV=0;grounded=true;
- if(!originalHouse)level=0;if(level===1&&(!inHouse(x,z,1)||isUpperHole(x/scale+375,z/scale+510))){x=X(306);z=Z(378)}
+ if(restrictedPosition(x,z)){const l=lotAt(x,z);z=l.t-.6;level=0}if(!originalHouse)level=0;if(level===1&&(!inHouse(x,z,1)||isUpperHole(x/scale+375,z/scale+510))){x=X(306);z=Z(378)}
  if(furnitureBlocked(x,z,playerGround(level,x,z))){
   outer:for(let rad=.4;rad<=4;rad+=.4)for(let angle=0;angle<Math.PI*2;angle+=Math.PI/8){
    const nx=x+Math.sin(angle)*rad,nz=z+Math.cos(angle)*rad,y=playerGround(level,nx,nz);
@@ -1432,7 +1435,8 @@ function jump(){
  if(mode!=='walk'||config.open)return;
  if(swimmingAt(cam.position.x,cam.position.z,feetY+jumpY)){swimBoost=.65;jumpV=Math.max(jumpV,2.5);grounded=false;return}
  if(grounded||slideMotion){slideMotion=null;jumpV=JUMP_SPEED;grounded=false}
-} $('run').onpointerdown=e=>{e.preventDefault();if(mode==='walk'&&!config.open){touchRun=!touchRun;$('run').setAttribute('aria-pressed',String(touchRun))}};$('jump').onpointerdown=e=>{e.preventDefault();jump()};$('crouch').onpointerdown=e=>{e.preventDefault();if(mode==='walk'&&!config.open)touchCrouch=!touchCrouch};onkeydown=e=>{if(!$('plotDialog').open&&!$('villageDialog').open&&!config.open&&!$('mapDialog').open&&!$('signDialog').open&&!$('deleteDialog').open&&!$('objectDetails').open&&!$('vehicleDialog').open&&!$('fullscreenHelp').open&&mode==='walk'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){if(e.key==='Control'){e.preventDefault();keys.control=true;return}if(e.code==='Escape'&&buildDraft){e.preventDefault();clearBuildSelection();return}if(e.code==='KeyR'&&buildDraft){e.preventDefault();if(!e.repeat)rotateDraft();return}if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)vehicleAction();return}if(ride&&e.code==='KeyE')return;if(e.code==='KeyE'){e.preventDefault();if(!e.repeat){if(buildDraft)confirmBuild();else togglePetAction()}return}if(e.code==='Space'){e.preventDefault();keys.space=true;if(!e.repeat)jump();return}keys[e.key.toLowerCase()]=true;if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()}};onkeyup=e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space')keys.space=false};function wallBlocked(x,z,y,body=PLAYER_BODY){if(furnitureBlocked(x,z,y,body)||stairRailBlocked(x,z,y,body)||originalDoorBlocked(x,z,y,body))return true;return solids.some(s=>{if(!originalHouse&&!s.public)return false;if(s.variant==='solarium'&&!solariumMode)return false;if(y>=s.y+(s.height||2.65)||y+body<=s.y)return false;let dx=s.x2-s.x1,dz=s.z2-s.z1,t=Math.max(0,Math.min(1,((x-s.x1)*dx+(z-s.z1)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-s.x1-t*dx,z-s.z1-t*dz)<(s.radius||.22)})}
+} $('run').onpointerdown=e=>{e.preventDefault();if(mode==='walk'&&!config.open){touchRun=!touchRun;$('run').setAttribute('aria-pressed',String(touchRun))}};$('jump').onpointerdown=e=>{e.preventDefault();jump()};$('crouch').onpointerdown=e=>{e.preventDefault();if(mode==='walk'&&!config.open)touchCrouch=!touchCrouch};onkeydown=e=>{if(!$('plotDialog').open&&!$('villageDialog').open&&!config.open&&!$('mapDialog').open&&!$('signDialog').open&&!$('deleteDialog').open&&!$('objectDetails').open&&!$('vehicleDialog').open&&!$('fullscreenHelp').open&&mode==='walk'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){if(e.key==='Control'){e.preventDefault();keys.control=true;return}if(e.code==='Escape'&&buildDraft){e.preventDefault();clearBuildSelection();return}if(e.code==='KeyR'&&buildDraft){e.preventDefault();if(!e.repeat)rotateDraft();return}if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)vehicleAction();return}if(ride&&e.code==='KeyE')return;if(e.code==='KeyE'){e.preventDefault();if(!e.repeat){if(buildDraft)confirmBuild();else togglePetAction()}return}if(e.code==='Space'){e.preventDefault();keys.space=true;if(!e.repeat)jump();return}keys[e.key.toLowerCase()]=true;if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()}};onkeyup=e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space')keys.space=false};function restrictedPosition(x,z){return !!(village?.player&&village.lots.get(lotAt(x,z)?.id)?.visitable===false)}
+function wallBlocked(x,z,y,body=PLAYER_BODY){if(restrictedPosition(x,z))return true;if(furnitureBlocked(x,z,y,body)||stairRailBlocked(x,z,y,body)||originalDoorBlocked(x,z,y,body))return true;return solids.some(s=>{if(!originalHouse&&!s.public)return false;if(s.variant==='solarium'&&!solariumMode)return false;if(y>=s.y+(s.height||2.65)||y+body<=s.y)return false;let dx=s.x2-s.x1,dz=s.z2-s.z1,t=Math.max(0,Math.min(1,((x-s.x1)*dx+(z-s.z1)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-s.x1-t*dx,z-s.z1-t*dz)<(s.radius||.22)})}
 // The stair is geometry, not a movement mode. Feet use the nearest real
 // support below them, whether it is a tread, slab, furniture or sloped roof.
 const STEP_HEIGHT=.255;
@@ -2488,7 +2492,7 @@ function animatePets(dt){
  }
  updatePetAction();
 }
-$('startWalk').onclick=()=>{if(touchDevice)void fullLandscape(false);$('startMenu').hidden=true;$('walk').click();if(village?.player){const own=[...village.lots.values()].find(l=>l.owner===village.player.id);const plot=lotById.get(own?.id);if(plot&&plot.id!=='N3')walk((plot.l+plot.r)/2,(plot.t+plot.b)/2,0)}restoreWalkPosition()};
+$('startWalk').onclick=()=>{if(village?.player&&!plotOffered&&![...village.lots.values()].some(l=>l.owner===village.player.id)&&[...village.lots.values()].some(l=>!l.owner)){plotOffered=true;openPlotPicker();return}if(touchDevice)void fullLandscape(false);$('startMenu').hidden=true;$('walk').click();if(village?.player){const own=[...village.lots.values()].find(l=>l.owner===village.player.id);const plot=lotById.get(own?.id);if(plot&&plot.id!=='N3')walk((plot.l+plot.r)/2,(plot.t+plot.b)/2,0)}restoreWalkPosition()};
 $('startWalk').disabled=false;
 
 
@@ -3756,7 +3760,7 @@ let sharedUndo=[],sharedRedo=[],sharedHistoryScope=null;
 function restoreSharedHistory(){const scope=historyScope(village.player);if(scope===sharedHistoryScope)return;sharedHistoryScope=scope;let h={undo:[],redo:[]};try{h=loadHistory(localStorage,scope,sharedEntryShape)}catch{}sharedUndo=h.undo;sharedRedo=h.redo}
 function persistSharedHistory(){try{saveHistory(localStorage,sharedHistoryScope,sharedUndo,sharedRedo)}catch{}}
 const snapshotLot=l=>copyData({objects:l.objects,original:l.original});
-let sharedPermissions=[],onlinePlayers=[],villageMembers=[],savedWalkPosition=null,avatarDraft=null;
+let friendships=[],visitAccess=[],archivedConstruction=false;let sharedPermissions=[],onlinePlayers=[],villageMembers=[],savedWalkPosition=null,avatarDraft=null;
 let sharedRefresh=false,sharedBusy=false,sharedPending=0,sharedDirty=false,poseClock=0,worldReady=false,lastRefresh=0;
 const canonical=arr=>JSON.stringify([...arr].sort((a,b)=>a.id.localeCompare(b.id)).map(o=>Object.fromEntries(Object.entries(o).sort(([a],[b])=>a.localeCompare(b)))));
 var village=new VillageClient(world=>{
@@ -3832,24 +3836,24 @@ function canEditItem(i){
 function renderVillage(){
  const own=[...village.lots.values()].find(l=>l.owner===village.player.id);
  $('accountWelcome').textContent='Olá, '+village.player.name+'!';
- $('myPlot').textContent=own?'Seu terreno: '+(lotById.get(own.id)?.name||own.id):'Você ainda não possui um terreno.';
- const free=[...village.lots.values()].filter(l=>!l.owner).length;
+ $('myPlot').textContent=own?'Seu terreno: '+(lotById.get(own.id)?.name||own.id):(archivedConstruction?'Sua construção está guardada. Escolha um terreno para restaurá-la.':'Você ainda não possui um terreno.');
+ const free=[...village.lots.values()].filter(l=>!l.owner&&!(originalHouse&&l.id==='N3'&&(own||archivedConstruction))).length;
  $('startClaim').disabled=$('claimPlot').disabled=!!own||!free;
  $('accountPlotHint').textContent=own?'Seu terreno: '+(lotById.get(own.id)?.name||own.id):free+' terrenos livres. Escolha no mapa ou visite a vila.';
- $('startClaim').hidden=true;$('claimPlot').hidden=false;$('claimPlot').disabled=!free;$('claimPlot').textContent=own?'Trocar de terreno':'Escolher terreno';$('releasePlot').hidden=!own;$('startLogout').hidden=false;
+ $('startClaim').hidden=true;$('claimPlot').hidden=false;$('claimPlot').disabled=!free||!!(originalHouse&&own?.id==='N3');$('claimPlot').textContent=own?'Trocar de terreno':'Escolher terreno';$('releasePlot').hidden=!own||!!(originalHouse&&own?.id==='N3');$('startLogout').hidden=false;
  if($('plotDialog').open)renderPlotPicker();
  $('accountReady').hidden=false;$('accountForm').hidden=true;$('offlineStart').hidden=true;$('startChoices').hidden=false;
- $('villageBtn').hidden=false;$('networkStatus').hidden=false;$('startProfile').textContent='Meu perfil';
+ $('villageBtn').hidden=false;$('networkStatus').hidden=false;
  renderProfileFields();renderAvatarPreview();
  $('startStatus').textContent=own?'Seu progresso fica salvo na vila.':'Escolha um terreno ou explore como visitante.';
  $('allowEditor').disabled=$('revokeEditor').disabled=!own;
  $('buildUndo').parentElement.hidden=false;refreshSharedHistory();document.querySelector('#deleteDialog .delete-note').textContent='A exclusão é salva na vila.';
  $('settings').disabled=false;if(!originalFilterAllowed()&&(appliedWalls!==1||appliedRoof!==(mode!=='top'))){appliedWalls=1;appliedRoof=mode!=='top';applyWalls();updateVisibility()}
- refreshOnlinePlayers();renderPermissions();
- if(!own&&free&&!plotOffered&&!$('startMenu').hidden){plotOffered=true;openPlotPicker()}
+ refreshOnlinePlayers();renderPermissions();renderVisitors();
+
 }
 function renderPermissions(){
- const root=$('villagePermissions');root.replaceChildren();const count=sharedPermissions.filter(p=>p.kind==='received').length;$('inviteCount').textContent=count?'('+count+')':'';
+ const root=$('villagePermissions');root.replaceChildren();const count=sharedPermissions.filter(p=>p.kind==='received').length+friendships.filter(p=>p.kind==='received').length;$('inviteCount').textContent=count?'('+count+')':'';
  if(!sharedPermissions.length){root.textContent='Nenhum convite ou acesso.';return}
  for(const p of sharedPermissions){const row=document.createElement('div');row.className='village-player';const label=document.createElement('span');label.textContent=p.username+' · '+({received:'Convite recebido',sent:'Aguardando aceite',granted:'Pode editar',access:'Você pode editar'}[p.kind]);row.append(label);
  const button=(name,fn)=>{const b=document.createElement('button');b.textContent=name;b.onclick=async()=>{b.disabled=true;try{await villageAction(fn)}finally{b.disabled=false}};row.append(b)};
@@ -3858,7 +3862,7 @@ function renderPermissions(){
 }
 function applySharedWorld(world){
  if(heldItem||heldPet||buildDraft||sharedPending){sharedRefresh=true;return false}
- worldReady=true;sharedRefresh=false;sharedPermissions=world.permissions||[];villageMembers=world.members||[];if(!$('startMenu').hidden)savedWalkPosition=world.position||null;
+ worldReady=true;sharedRefresh=false;sharedPermissions=world.permissions||[];friendships=world.friends||[];visitAccess=world.visitors||[];archivedConstruction=!!world.archivedConstruction;villageMembers=world.members||[];if(!$('startMenu').hidden)savedWalkPosition=world.position||null;
  const objects=world.lots.flatMap(l=>l.objects.map(cleanBuild).filter(Boolean));
  originalHouse=world.player.originalVilla!==false;houseRoot.visible=originalHouse;vacantN3.visible=!originalHouse;
  const houseLot=lotById.get('N3');houseLot.name=originalHouse?'Casa do Gazalzão':'Norte · terreno 3';
@@ -3868,6 +3872,7 @@ function applySharedWorld(world){
  undoStack=[];redoStack=[];restoreSharedHistory();
  applyEditorData({objects,original,variant:true,lot:own?.id||'N3'});
  renderVillage();
+ if(mode==='walk'&&restrictedPosition(cam.position.x,cam.position.z)){const lot=lotAt(cam.position.x,cam.position.z);walk((lot.l+lot.r)/2,lot.t-.6,0)}
  return true;
 }
 async function saveSharedEditor(){
@@ -3958,8 +3963,8 @@ $('accountForm').onsubmit=async e=>{
 async function villageAction(fn){$('villageMessage').textContent='';try{await fn();$('villageMessage').textContent='Pronto.'}catch(e){$('villageMessage').textContent=e.message;if(!$('accountForm').hidden)showAccountError(e)}}
 let selectedPlot=null,plotBusy=false,plotScale=1,plotOffered=false;
 function renderPlotPicker(){
- const state=village.lots,free=[...state.values()].filter(l=>!l.owner).length;
- if(selectedPlot&&(!state.has(selectedPlot)||state.get(selectedPlot).owner))selectedPlot=null;
+ const own=[...village.lots.values()].find(l=>l.owner===village.player?.id);const state=new Map(village.lots);if(originalHouse&&(own||archivedConstruction)&&state.has('N3')&&!state.get('N3').owner)state.set('N3',{...state.get('N3'),owner:'reserved',ownerName:'Protegida'});const free=[...state.values()].filter(l=>!l.owner).length;
+ if(selectedPlot&&(!state.has(selectedPlot)||state.get(selectedPlot).owner)){selectedPlot=null;if(!plotBusy)$('plotMessage').textContent='Este terreno ficou indisponível. Escolha outro.'}
  $('plotCount').textContent=free+' de '+state.size+' livres';
  drawPlotMap($('plotMap'),state,selectedPlot,id=>{selectedPlot=id;$('plotMessage').textContent='';renderPlotPicker();$('plotMap').querySelector('[data-lot="'+id+'"]')?.focus({preventScroll:true})},originalHouse);
  const l=lotById.get(selectedPlot);
@@ -3975,8 +3980,8 @@ $('plotClose').onclick=()=>$('plotDialog').close();
 $('plotVisit').onclick=()=>{$('plotDialog').close();if($('villageDialog').open)$('villageDialog').close();if(!$('startMenu').hidden)$('startWalk').click()};
 for(const [id,dir] of [['plotPlus',1],['plotMinus',-1]])$(id).onclick=()=>{plotScale=Math.max(1,Math.min(3,plotScale+dir*.35));$('plotMap').style.width=(plotScale*100)+'%';$('plotMap').style.height=(plotScale*100)+'%'};
 $('confirmPlot').onclick=async()=>{
- if(plotBusy||!selectedPlot)return;plotBusy=true;$('confirmPlot').disabled=true;$('plotMessage').textContent='';
- try{const own=[...village.lots.values()].find(l=>l.owner===village.player?.id);if(own){if(!confirm('Trocar para este terreno? Apenas terrenos sem construções personalizadas podem ser trocados.'))return;await village.move(own,selectedPlot)}else await village.claim(selectedPlot);$('plotDialog').close()}
+ if(plotBusy||!selectedPlot)return;const target=selectedPlot;plotBusy=true;$('confirmPlot').disabled=true;$('plotMessage').textContent='';
+ try{const own=[...village.lots.values()].find(l=>l.owner===village.player?.id);if(own){if(!confirm('Trocar para este terreno? Sua construção e permissões serão transferidas.'))return;await village.move(own,target)}else await village.claim(target);const plot=lotById.get(target);savedWalkPosition=null;if(plot){savedWalkPosition={x:(plot.l+plot.r)/2,y:0,z:(plot.t+plot.b)/2,yaw:0};if(mode==='walk')walk(savedWalkPosition.x,savedWalkPosition.z,0)}$('plotDialog').close();if(!$('startMenu').hidden)$('startWalk').click()}
  catch(e){$('plotMessage').textContent=e.message;try{await village.enter()}catch{}}
  finally{plotBusy=false;renderPlotPicker()}
 };
@@ -4013,6 +4018,14 @@ $('avatarFile').onchange=async()=>{
 $('avatarSave').onclick=()=>villageAction(async()=>{if(!avatarDraft)return;await village.avatar(avatarDraft);avatarDraft=null;$('avatarFile').value='';renderAvatarPreview()});
 $('avatarRemove').onclick=()=>villageAction(async()=>{if(village.player?.hasAvatar)await village.avatar('');avatarDraft=null;$('avatarFile').value='';renderAvatarPreview()});
 
+function renderVisitors(){
+ const own=[...village.lots.values()].find(l=>l.owner===village.player?.id);
+ $('visitMode').value=own?.visitMode||'open';for(const id of ['visitMode','visitorName','allowVisitor','revokeVisitor'])$(id).disabled=!own;
+ $('visitorList').textContent=visitAccess.length?'Convidados: '+visitAccess.join(', '):'Nenhum convidado específico.';
+}
+$('visitMode').onchange=()=>villageAction(()=>village.visitor('', $('visitMode').value)).then(renderVisitors);
+$('allowVisitor').onclick=()=>villageAction(()=>village.visitor($('visitorName').value,'allow'));
+$('revokeVisitor').onclick=()=>villageAction(()=>village.visitor($('visitorName').value,'revoke'));
 $('allowEditor').onclick=()=>villageAction(()=>village.grant($('villageEditorName').value,true));
 $('revokeEditor').onclick=()=>villageAction(()=>village.grant($('villageEditorName').value,false));
 $('shareVillage').onclick=()=>villageAction(async()=>{
@@ -4033,9 +4046,9 @@ function openProfile(){
  $('villageDialog').showModal();
 }
 $('logoutVillage').onclick=async()=>{if(!village.player)return;$('logoutVillage').disabled=true;try{await village.logout()}catch(e){$('villageMessage').textContent=e.message;$('logoutVillage').disabled=false}};
-$('startLogout').onclick=async()=>{if(!village.player)return;$('startLogout').disabled=true;try{await village.logout()}catch(e){$('startStatus').textContent=e.message;$('startLogout').disabled=false}};
-$('releasePlot').onclick=async()=>{const own=[...village.lots.values()].find(l=>l.owner===village.player?.id);if(!own||!confirm('Abandonar o terreno? Apenas terrenos sem construções personalizadas podem ser liberados.'))return;$('releasePlot').disabled=true;try{await village.release(own);$('villageMessage').textContent='Terreno liberado.'}catch(e){$('villageMessage').textContent=e.message}finally{$('releasePlot').disabled=false}};
-$('villageBtn').onclick=$('startProfile').onclick=openProfile;
+$('startLogout').onclick=async()=>{if(!village.player){$('startChoices').hidden=true;$('accountForm').hidden=false;$('offlineStart').hidden=false;$('startStatus').textContent='Entre na sua vila ou jogue localmente.';return}$('startLogout').disabled=true;try{await village.logout()}catch(e){$('startStatus').textContent=e.message;$('startLogout').disabled=false}};
+$('releasePlot').onclick=async()=>{const own=[...village.lots.values()].find(l=>l.owner===village.player?.id);if(!own||!confirm('Abandonar o terreno? Sua construção será guardada para o próximo terreno. Os acessos concedidos serão revogados.'))return;$('releasePlot').disabled=true;try{await village.release(own);$('villageMessage').textContent='Terreno liberado. Sua construção, se houver, está guardada.'}catch(e){$('villageMessage').textContent=e.message}finally{$('releasePlot').disabled=false}};
+$('villageBtn').onclick=openProfile;
 $('villageClose').onclick=()=>$('villageDialog').close();
 $('villageDialog').addEventListener('close',()=>{keys={};resetJoystick();cameraPointer=null;drag=false;document.activeElement?.blur()});
 $('backMainMenu').onclick=()=>{
@@ -4043,7 +4056,7 @@ $('backMainMenu').onclick=()=>{
  $('villageDialog').close();$('startMenu').hidden=false;keys={};resetJoystick();
  if(!village.player){$('accountForm').hidden=false;$('offlineStart').hidden=false;$('startChoices').hidden=true;$('startStatus').textContent='Entre na sua vila ou jogue localmente.'}
 };
-$('offlineStart').onclick=()=>{$('accountForm').hidden=true;$('offlineStart').hidden=true;$('startChoices').hidden=false;$('startProfile').textContent='Menu';$('villageBtn').hidden=false;$('villageBtn').textContent='Menu';$('startStatus').textContent='Modo local · alterações ficam neste aparelho.'};
+$('offlineStart').onclick=()=>{$('accountForm').hidden=true;$('offlineStart').hidden=true;$('startChoices').hidden=false;$('villageBtn').hidden=false;$('villageBtn').textContent='Menu';$('startStatus').textContent='Modo local · alterações ficam neste aparelho.'};
 async function initVillage(){
  try{await village.enter();village.connect()}
  catch(e){
@@ -4106,20 +4119,27 @@ function refreshOnlinePlayers(){
  const online=new Set(onlinePlayers.map(p=>p.id)),members=new Map(villageMembers.map(p=>[p.id,p]));
  for(const p of onlinePlayers)if(!members.has(p.id))members.set(p.id,{...p,username:p.username||p.name});
  const others=[...members.values()].filter(p=>p.id!==village.player.id).sort((a,b)=>Number(online.has(b.id))-Number(online.has(a.id))||a.name.localeCompare(b.name));
- const signature=JSON.stringify([village.player,others,onlinePlayers.map(p=>p.id).sort(),sharedPermissions.some(p=>p.kind==='received')]);if(signature===rosterSignature)return;rosterSignature=signature;root.replaceChildren();
+ const signature=JSON.stringify([village.player,others,onlinePlayers.map(p=>p.id).sort(),sharedPermissions.some(p=>p.kind==='received'),friendships]);if(signature===rosterSignature)return;rosterSignature=signature;root.replaceChildren();
  for(const p of others){
   const row=document.createElement('div');row.className='village-player';
   const avatar=document.createElement('div');avatar.className='friend-avatar';avatar.textContent=profileInitial(p.name);if(Number.isInteger(p.color))avatar.style.background='#'+p.color.toString(16).padStart(6,'0');
   if(p.hasAvatar){const img=document.createElement('img');img.alt='';img.loading='lazy';img.src=avatarURL(p.id,p.avatarVersion);img.onerror=()=>img.remove();avatar.append(img)}
   const info=document.createElement('div');info.className='friend-info';const name=document.createElement('strong');name.textContent=p.name;const status=document.createElement('small');status.textContent='@'+p.username+' · '+(online.has(p.id)?'Online':'Offline');status.className=online.has(p.id)?'friend-online':'friend-offline';info.append(name,status);
-  const btn=document.createElement('button');btn.textContent='Permissões';btn.onclick=()=>{$('villageEditorName').value=p.username;$('villageEditorName').focus()};row.append(avatar,info,btn);root.append(row);
+  const relation=friendships.find(f=>f.username===p.username)?.kind;
+  status.textContent+=' · '+({accepted:'Amigo',sent:'Convite enviado',received:'Convite recebido'}[relation]||'Morador');
+  const actions=document.createElement('div');actions.className='friend-actions';
+  const action=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=async()=>{b.disabled=true;try{await villageAction(fn)}finally{b.disabled=false}};actions.append(b)};
+  if(relation==='received'){action('Aceitar',()=>village.friend(p.username,'accept'));action('Recusar',()=>village.friend(p.username,'decline'))}
+  else if(relation==='accepted'||relation==='sent')action(relation==='accepted'?'Remover':'Cancelar',()=>village.friend(p.username,'remove'));
+  else action('Adicionar',()=>village.friend(p.username,'invite'));
+  const btn=document.createElement('button');btn.textContent='Acessos';btn.onclick=()=>{selectProfileTab('villa');$('villageEditorName').value=p.username;$('visitorName').value=p.username};actions.append(btn);row.append(avatar,info,actions);root.append(row);
  }
  if(!others.length)root.textContent='Ainda não há outros moradores. Convide seus amigos na aba Minha vila.';
  $('onlineCount').textContent=(onlinePlayers.length+1)+' online';
  const btn=$('villageBtn'),p=village.player,icon=document.createElement('span');icon.className='profile-pill-avatar';icon.textContent=profileInitial(p.name);
  if(p.hasAvatar){const img=document.createElement('img');img.alt='';img.src=avatarURL(p.id,p.avatarVersion);img.onerror=()=>img.replaceWith(icon);btn.replaceChildren(img)}else btn.replaceChildren(icon);
  const label=document.createElement('span');label.textContent='Perfil';btn.append(label);
- if(sharedPermissions.some(p=>p.kind==='received')){const badge=document.createElement('span');badge.className='profile-count';badge.textContent='•';btn.append(badge)}
+ if(sharedPermissions.some(p=>p.kind==='received')||friendships.some(p=>p.kind==='received')){const badge=document.createElement('span');badge.className='profile-count';badge.textContent='•';btn.append(badge)}
 }
 function tickVillage(dt){
  if(!village.player)return;
@@ -4141,7 +4161,7 @@ function measureCatalog(){
 }
 const hudResize=new ResizeObserver(measureCatalog);for(const id of ['panel','buildBtn','villageBtn'])hudResize.observe($(id));
 window.addEventListener('resize',measureCatalog);measureCatalog();
-void initVillage();
+window.vilaBooted=true;void initVillage();
 
 const vehicleGeo={box:new T.BoxGeometry(1,1,1),wheel:new T.CylinderGeometry(1,1,1,16),ring:new T.TorusGeometry(1,.075,7,16)};
 function vehicleModel(kind,color=0x5795b4){

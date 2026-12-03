@@ -101,7 +101,9 @@ func (a *app) handler(dir string) http.Handler {
 	mux.HandleFunc("POST /api/avatar", a.protected(a.updateAvatar))
 	mux.HandleFunc("GET /api/avatar/{id}", a.protected(a.avatar))
 	mux.HandleFunc("GET /api/house/portrait/{name}", a.protected(a.housePortrait))
-	mux.HandleFunc("POST /api/editors", a.protected(a.grant))
+	mux.HandleFunc("POST /api/friends", a.protected(a.friendAction))
+ mux.HandleFunc("POST /api/visitors", a.protected(a.visitorAction))
+ mux.HandleFunc("POST /api/editors", a.protected(a.grant))
 	mux.HandleFunc("POST /api/editor-invites/respond", a.protected(a.respondInvite))
 	mux.HandleFunc("GET /api/ws", a.protected(a.socket))
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {

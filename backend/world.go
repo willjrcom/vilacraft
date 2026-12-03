@@ -26,13 +26,15 @@ type lot struct {
 	Owner     string          `json:"owner"`
 	OwnerName string          `json:"ownerName"`
 	Editable  bool            `json:"editable"`
+	Visitable bool `json:"visitable"`
+	VisitMode string `json:"visitMode"`
 	Revision  int64           `json:"revision"`
 	Objects   json.RawMessage `json:"objects"`
 	Original  json.RawMessage `json:"original"`
 }
 
 func (a *app) world(w http.ResponseWriter, r *http.Request, p player) {
-	rows, err := a.db.Query(r.Context(), `SELECT l.lot_id,coalesce(l.owner_id::text,''),coalesce(u.display_name,''),coalesce(l.owner_id=$2,false) OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$2),l.revision,l.objects,l.original FROM lots l LEFT JOIN players u ON u.id=l.owner_id WHERE l.condo_id=$1 ORDER BY l.lot_id`, p.Condo, p.ID)
+	rows, err := a.db.Query(r.Context(), `SELECT l.lot_id,coalesce(l.owner_id::text,''),coalesce(u.display_name,''),coalesce(l.owner_id=$2,false) OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$2),(l.visit_mode='open' OR l.owner_id IS NULL OR l.owner_id=$2 OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$2) OR EXISTS(SELECT 1 FROM visitors v WHERE v.condo_id=l.condo_id AND v.lot_id=l.lot_id AND v.player_id=$2)),l.visit_mode,l.revision,l.objects,l.original FROM lots l LEFT JOIN players u ON u.id=l.owner_id WHERE l.condo_id=$1 ORDER BY l.lot_id`, p.Condo, p.ID)
 	if err != nil {
 		fail(w, 503, "Vila indisponível.")
 		return
@@ -41,7 +43,7 @@ func (a *app) world(w http.ResponseWriter, r *http.Request, p player) {
 	list := []lot{}
 	for rows.Next() {
 		var l lot
-		if err = rows.Scan(&l.ID, &l.Owner, &l.OwnerName, &l.Editable, &l.Revision, &l.Objects, &l.Original); err != nil {
+		if err = rows.Scan(&l.ID, &l.Owner, &l.OwnerName, &l.Editable, &l.Visitable, &l.VisitMode, &l.Revision, &l.Objects, &l.Original); err != nil {
 			fail(w, 500, "Erro ao carregar terreno.")
 			return
 		}
@@ -67,60 +69,60 @@ func (a *app) world(w http.ResponseWriter, r *http.Request, p player) {
 		fail(w, 503, "Moradores indisponíveis.")
 		return
 	}
-	reply(w, 200, map[string]any{"player": p, "lots": list, "permissions": permissions, "position": position, "members": members})
+	friends, visitors, archived, err := a.social(r.Context(),p)
+ if err != nil { fail(w,503,"Dados sociais indisponíveis."); return }
+ reply(w, 200, map[string]any{"friends":friends,"visitors":visitors,"archivedConstruction":archived,"player": p, "lots": list, "permissions": permissions, "position": position, "members": members})
 }
-func (a *app) claim(w http.ResponseWriter, r *http.Request, p player) {
-	var in struct{ Lot string }
-	if !read(w, r, &in) {
-		return
-	}
-	ctx := r.Context()
-	tx, err := a.db.Begin(ctx)
-	if err != nil {
-		fail(w, 503, "Tente novamente.")
-		return
-	}
-	defer tx.Rollback(ctx)
-	if _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(672219)`); err != nil {
-		fail(w, 503, "Tente novamente.")
-		return
-	}
-	result, err := tx.Exec(ctx, `UPDATE lots SET owner_id=$1 WHERE condo_id=$2 AND lot_id=$3 AND owner_id IS NULL AND NOT EXISTS(SELECT 1 FROM lots WHERE condo_id=$2 AND owner_id=$1)`, p.ID, p.Condo, in.Lot)
-	if err != nil || result.RowsAffected() != 1 {
-		fail(w, 409, "Terreno indisponível ou você já possui um terreno.")
-		return
-	}
-	if err = tx.Commit(ctx); err != nil {
-		fail(w, 503, "Tente novamente.")
-		return
-	}
-	a.hub.broadcast(p.Condo, map[string]any{"type": "world"}, "")
-	reply(w, 200, map[string]bool{"ok": true})
+// Shift the construction without changing its relative layout or dimensions.
+func translateConstruction(raw json.RawMessage, from, to string) (json.RawMessage, bool) {
+ src, ok := lotBounds(from); if !ok { return nil,false }
+ dst, ok := lotBounds(to); if !ok { return nil,false }
+ var objects []object
+ if json.Unmarshal(raw,&objects)!=nil || objects==nil { return nil,false }
+ dx,dz := (dst.L+dst.R-src.L-src.R)/2,(dst.T+dst.B-src.T-src.B)/2
+ for i:=range objects { objects[i].X+=dx;objects[i].Z+=dz;if !validObject(objects[i],dst){return nil,false} }
+ result,err:=json.Marshal(objects);return result,err==nil
 }
-
-// Relocate or release an empty lot without deleting any construction.
-func (a *app) relocate(w http.ResponseWriter, r *http.Request, p player) {
- var in struct { From string; Lot string; Revision int64 }
- if !read(w,r,&in) { return }
- if _,ok:=lotBounds(in.From); !ok || in.From==in.Lot { fail(w,400,"Terreno inválido."); return }
- if in.Lot!="" { if _,ok:=lotBounds(in.Lot); !ok { fail(w,400,"Terreno inválido."); return } }
- if p.OriginalVilla && (in.From=="N3" || in.Lot=="N3") { fail(w,409,"A casa original está protegida."); return }
- ctx:=r.Context()
- tx,err:=a.db.Begin(ctx)
- if err!=nil { fail(w,503,"Tente novamente."); return }
- defer tx.Rollback(ctx)
- if _,err=tx.Exec(ctx,`SELECT pg_advisory_xact_lock(672219)`);err!=nil { fail(w,503,"Tente novamente."); return }
- result,err:=tx.Exec(ctx,`UPDATE lots SET owner_id=NULL,revision=revision+1 WHERE condo_id=$1 AND lot_id=$2 AND owner_id=$3 AND revision=$4 AND objects='[]'::jsonb AND original='[]'::jsonb`,p.Condo,in.From,p.ID,in.Revision)
- if err!=nil || result.RowsAffected()!=1 { fail(w,409,"Terreno alterado ou com construções. Nenhum dado foi removido."); return }
- if in.Lot!="" {
-  result,err=tx.Exec(ctx,`UPDATE lots SET owner_id=$1,revision=revision+1 WHERE condo_id=$2 AND lot_id=$3 AND owner_id IS NULL AND objects='[]'::jsonb AND original='[]'::jsonb`,p.ID,p.Condo,in.Lot)
-  if err!=nil || result.RowsAffected()!=1 { fail(w,409,"Novo terreno indisponível."); return }
+func (a *app) claim(w http.ResponseWriter,r *http.Request,p player) {
+ var in struct{Lot string}; if !read(w,r,&in){return}
+ if _,ok:=lotBounds(in.Lot);!ok{fail(w,400,"Terreno inválido.");return}
+ ctx:=r.Context();tx,err:=a.db.Begin(ctx);if err!=nil{fail(w,503,"Tente novamente.");return};defer tx.Rollback(ctx)
+ if _,err=tx.Exec(ctx,`SELECT pg_advisory_xact_lock(672219),pg_advisory_xact_lock(672220)`);err!=nil{fail(w,503,"Tente novamente.");return}
+ var from string;var raw json.RawMessage
+ err=tx.QueryRow(ctx,`SELECT source_lot,objects FROM lot_archives WHERE condo_id=$1 AND player_id=$2`,p.Condo,p.ID).Scan(&from,&raw)
+ restored:=json.RawMessage("[]")
+ if err==nil {
+  if p.OriginalVilla&&in.Lot=="N3"{fail(w,409,"Escolha outro terreno para restaurar sua construção.");return}
+  var ok bool;restored,ok=translateConstruction(raw,from,in.Lot);if !ok{fail(w,409,"Sua construção não cabe neste terreno. Escolha outro.");return}
+ }else if !errors.Is(err,pgx.ErrNoRows){fail(w,503,"Tente novamente.");return}
+ result,err:=tx.Exec(ctx,`UPDATE lots SET owner_id=$1,objects=$4::jsonb,revision=revision+CASE WHEN $4::jsonb='[]'::jsonb THEN 0 ELSE 1 END,visit_mode='open' WHERE condo_id=$2 AND lot_id=$3 AND owner_id IS NULL AND objects='[]'::jsonb AND original='[]'::jsonb AND NOT EXISTS(SELECT 1 FROM lots WHERE condo_id=$2 AND owner_id=$1)`,p.ID,p.Condo,in.Lot,string(restored))
+ if err!=nil||result.RowsAffected()!=1{fail(w,409,"Terreno indisponível ou você já possui um terreno.");return}
+ if _,err=tx.Exec(ctx,`DELETE FROM lot_archives WHERE condo_id=$1 AND player_id=$2`,p.Condo,p.ID);err!=nil||tx.Commit(ctx)!=nil{fail(w,503,"Tente novamente.");return}
+ a.hub.broadcast(p.Condo,map[string]any{"type":"world"},"");reply(w,200,map[string]bool{"ok":true})
+}
+func (a *app) relocate(w http.ResponseWriter,r *http.Request,p player) {
+ var in struct{From string;Lot string;Revision int64};if !read(w,r,&in){return}
+ if _,ok:=lotBounds(in.From);!ok||in.From==in.Lot{fail(w,400,"Terreno inválido.");return}
+ if in.Lot!=""{if _,ok:=lotBounds(in.Lot);!ok{fail(w,400,"Terreno inválido.");return}}
+ if p.OriginalVilla&&(in.From=="N3"||in.Lot=="N3"){fail(w,409,"A casa original está protegida.");return}
+ ctx:=r.Context();tx,err:=a.db.Begin(ctx);if err!=nil{fail(w,503,"Tente novamente.");return};defer tx.Rollback(ctx)
+ if _,err=tx.Exec(ctx,`SELECT pg_advisory_xact_lock(672219),pg_advisory_xact_lock(672220)`);err!=nil{fail(w,503,"Tente novamente.");return}
+ var raw json.RawMessage;var mode string
+ err=tx.QueryRow(ctx,`SELECT objects,visit_mode FROM lots WHERE condo_id=$1 AND lot_id=$2 AND owner_id=$3 AND revision=$4 AND original='[]'::jsonb FOR UPDATE`,p.Condo,in.From,p.ID,in.Revision).Scan(&raw,&mode)
+ if err!=nil{fail(w,409,"Terreno alterado. Atualize e tente novamente.");return}
+ var moved json.RawMessage
+ if in.Lot!=""{var ok bool;moved,ok=translateConstruction(raw,in.From,in.Lot);if !ok{fail(w,409,"Sua construção não cabe neste terreno. Nada foi alterado.");return}}
+ if _,err=tx.Exec(ctx,`UPDATE lots SET owner_id=NULL,objects='[]',revision=revision+1,visit_mode='open' WHERE condo_id=$1 AND lot_id=$2`,p.Condo,in.From);err!=nil{fail(w,503,"Tente novamente.");return}
+ if in.Lot!=""{
+  result,e:=tx.Exec(ctx,`UPDATE lots SET owner_id=$1,objects=$4::jsonb,revision=revision+1,visit_mode=$5 WHERE condo_id=$2 AND lot_id=$3 AND owner_id IS NULL AND objects='[]'::jsonb AND original='[]'::jsonb`,p.ID,p.Condo,in.Lot,string(moved),mode)
+  if e!=nil||result.RowsAffected()!=1{fail(w,409,"Novo terreno indisponível.");return}
+  for _,table:=range []string{"editors","editor_invites","visitors"}{if _,err=tx.Exec(ctx,"UPDATE "+table+" SET lot_id=$3 WHERE condo_id=$1 AND lot_id=$2",p.Condo,in.From,in.Lot);err!=nil{fail(w,503,"Tente novamente.");return}}
+ }else{
+  if string(raw)!="[]"{if _,err=tx.Exec(ctx,`INSERT INTO lot_archives(condo_id,player_id,source_lot,objects) VALUES($1,$2,$3,$4::jsonb)`,p.Condo,p.ID,in.From,string(raw));err!=nil{fail(w,503,"Não foi possível guardar a construção.");return}}
+  for _,table:=range []string{"editors","editor_invites","visitors"}{if _,err=tx.Exec(ctx,"DELETE FROM "+table+" WHERE condo_id=$1 AND lot_id=$2",p.Condo,in.From);err!=nil{fail(w,503,"Tente novamente.");return}}
  }
- if _,err=tx.Exec(ctx,`DELETE FROM editors WHERE condo_id=$1 AND lot_id=$2`,p.Condo,in.From);err!=nil { fail(w,503,"Tente novamente."); return }
- if _,err=tx.Exec(ctx,`DELETE FROM editor_invites WHERE condo_id=$1 AND lot_id=$2`,p.Condo,in.From);err!=nil { fail(w,503,"Tente novamente."); return }
- if err=tx.Commit(ctx);err!=nil { fail(w,503,"Tente novamente."); return }
- a.hub.broadcast(p.Condo,map[string]any{"type":"world"},"")
- reply(w,200,map[string]bool{"ok":true})
+ if _,err=tx.Exec(ctx,`DELETE FROM player_positions WHERE player_id=$1`,p.ID);err!=nil||tx.Commit(ctx)!=nil{fail(w,503,"Tente novamente.");return}
+ a.hub.broadcast(p.Condo,map[string]any{"type":"world"},"");reply(w,200,map[string]bool{"ok":true})
 }
 
 // List only members of the authenticated player's villa, with public-in-villa profile fields.

@@ -163,7 +163,9 @@ func (a *app) socket(w http.ResponseWriter, r *http.Request, p player) {
 	var carryKey string
 	var carryAllowed bool
 	var carryChecked time.Time
-	var latest pose
+	var restricted []box
+ var policyChecked time.Time
+ var latest pose
 	var latestAt, lastSave time.Time
 	defer func() {
 		if latestAt.After(lastSave) {
@@ -208,7 +210,11 @@ func (a *app) socket(w http.ResponseWriter, r *http.Request, p player) {
 		if !validPose(s) {
 			continue
 		}
-		if !validVehiclePose(s) {
+		if time.Since(policyChecked)>time.Second {
+  var err error;restricted,err=a.restrictedLots(r.Context(),p);if err!=nil{continue};policyChecked=time.Now()
+ }
+ if forbiddenPosition(restricted,s.X,s.Z){continue}
+ if !validVehiclePose(s) {
 			s.Vehicle = ""
 		}
 		if s.Vehicle != "" {

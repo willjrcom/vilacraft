@@ -68,6 +68,8 @@ export class VillageClient {
     await this.enter();
   }
   async release(own) { await this.move(own, ''); }
+  async friend(username, action) { await this.request("friends", "POST", {username, action}); await this.enter(); }
+  async visitor(username, action) { await this.request("visitors", "POST", {username, action}); await this.enter(); }
   async respondInvite(id, accept) {
     await this.request("editor-invites/respond", "POST", {id, accept});
     await this.enter();

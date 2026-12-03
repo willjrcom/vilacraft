@@ -75,3 +75,22 @@ CREATE UNIQUE INDEX IF NOT EXISTS condominiums_single_original ON condominiums(i
 UPDATE condominiums SET is_original=true
 WHERE id=(SELECT id FROM condominiums ORDER BY created_at,id LIMIT 1)
 AND NOT EXISTS(SELECT 1 FROM condominiums WHERE is_original);
+
+ALTER TABLE lots ADD COLUMN IF NOT EXISTS visit_mode text NOT NULL DEFAULT 'open' CHECK(visit_mode IN ('open','invited'));
+CREATE TABLE IF NOT EXISTS visitors (
+ condo_id uuid NOT NULL, lot_id text NOT NULL, player_id uuid NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+ PRIMARY KEY(condo_id,lot_id,player_id), FOREIGN KEY(condo_id,lot_id) REFERENCES lots(condo_id,lot_id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS lot_archives (
+ condo_id uuid NOT NULL REFERENCES condominiums(id) ON DELETE CASCADE,
+ player_id uuid NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+ source_lot text NOT NULL, objects jsonb NOT NULL, PRIMARY KEY(condo_id,player_id)
+);
+CREATE TABLE IF NOT EXISTS friendships (
+ condo_id uuid NOT NULL REFERENCES condominiums(id) ON DELETE CASCADE,
+ requester_id uuid NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+ recipient_id uuid NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+ accepted boolean NOT NULL DEFAULT false, CHECK(requester_id<>recipient_id),
+ PRIMARY KEY(condo_id,requester_id,recipient_id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS friendships_pair ON friendships(condo_id,least(requester_id,recipient_id),greatest(requester_id,recipient_id));
