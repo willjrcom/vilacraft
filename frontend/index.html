@@ -329,7 +329,7 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
 <div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint" style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><button id="startClaim" style="width:100%;margin-top:6px">Ver mapa de terrenos</button></div>
 <button id="appUpdate" hidden style="width:100%;margin-bottom:8px">Atualizar VilaCraft</button><button id="appRetry" hidden style="width:100%;margin-bottom:8px">Tentar novamente</button><button id="installApp" hidden style="width:100%;margin-bottom:8px">Instalar VilaCraft</button><button id="offlineStart" hidden style="width:100%;margin-bottom:9px">Jogar localmente</button>
 <div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startLogout">Sair <span aria-hidden="true">↗</span></button></div>
-<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.7</div>
+<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.8</div>
  </div>
 </section>
 <div id="panel" aria-label="Visualização do projeto">
@@ -503,7 +503,7 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
 <div id="rotateNotice"><div class="rotate-card"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="12" y="17" width="28" height="47" rx="5"/><rect x="36" y="34" width="40" height="26" rx="5"/><path d="M51 12a19 19 0 0 1 18 17m-9-6 9 6 4-10"/></svg><h2>Gire o celular</h2><p>Use a tela deitada para caminhar e explorar a casa com mais espaço.</p><button id="rotateFull">Tela cheia e girar</button><p id="rotateHint" aria-live="polite">Se necessário, ative a rotação automática do aparelho.</p><button id="rotateBack">Voltar para 3D</button></div></div><div id="err">Carregando engine 3D…</div><script>
 (()=>{
  const byId=id=>document.getElementById(id),install=byId('installApp'),update=byId('appUpdate'),retry=byId('appRetry');
- let installEvent=null,reloading=false;
+ let installEvent=null,reloading=false,pendingReload=false;const hadController=!!navigator.serviceWorker?.controller;
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;install.hidden=false});
  install.onclick=async()=>{if(!installEvent)return;try{await installEvent.prompt()}finally{installEvent=null;install.hidden=true}};
  window.addEventListener('appinstalled',()=>{install.hidden=true});
@@ -533,12 +533,16 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
    // Release the UI if activation cannot finish, e.g. if another tab is stale.
    setTimeout(()=>{if(reloading){reloading=false;update.disabled=false;retry.hidden=false}},12000);
   };
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading)location.reload()});
+  const safeToReload=()=>!byId('startMenu').hidden&&(byId('accountForm').hidden||(!byId('accountUser').value&&!byId('accountPassword').value));
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+   if(reloading){location.reload();return}
+   if(hadController){pendingReload=true;update.hidden=false;if(safeToReload())location.reload()}
+  });
   navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(reg=>{
-   const show=()=>{update.hidden=!reg.waiting||!navigator.serviceWorker.controller;if(!update.hidden&&!byId('startMenu').hidden)activate(reg)};
+   const show=()=>{if(pendingReload){update.hidden=false;if(safeToReload())location.reload();return}update.hidden=!reg.waiting||!navigator.serviceWorker.controller;if(!update.hidden&&!byId('startMenu').hidden)activate(reg)};
    const watch=()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',show)};
    reg.addEventListener('updatefound',watch);watch();
-   update.onclick=()=>activate(reg,true);
+   update.onclick=()=>{if(pendingReload){location.reload();return}activate(reg,true)};
    // Check on launch and when the installed app is brought to the foreground.
    const check=()=>{show();reg.update().catch(()=>{})};
    document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
@@ -1451,7 +1455,7 @@ async function returnPortrait(){
 $('portraitAction').onclick=()=>returnPortrait();
 screen.orientation?.addEventListener?.('change',syncLoginOrientation);window.addEventListener('orientationchange',syncLoginOrientation);
 for(const id of ['accountForm','startMenu'])new MutationObserver(syncLoginOrientation).observe($(id),{attributes:true,attributeFilter:['hidden']});
-syncLoginOrientation();if(touchDevice&&appWindow()&&screen.orientation?.type?.startsWith('landscape'))void returnPortrait();
+syncLoginOrientation();if(touchDevice&&appWindow())void returnPortrait();
 async function fullLandscape(manual=false){
  let full=!!fullscreenElement()||appWindow();
  if(!full){
@@ -2604,7 +2608,7 @@ positionUpper(grayCat,280,465);positionUpper(fatCat,306,400);animateFat(fatCat,0
 // Four original, fully clothed 3D figurines. Only the extracted portraits are
 // used as face textures. Full original photographs are not shipped.
 const humanSphere=new T.SphereGeometry(1,touchDevice?20:28,touchDevice?14:20),humanTorsoGeo=new T.LatheGeometry([[-.95,.5],[-.82,.79],[-.5,.92],[0,.98],[.45,1],[.78,.80],[.95,.50]].map(([y,x])=>new T.Vector2(x,y)),touchDevice?20:28),portraitLoader=new T.TextureLoader();
-const portraits={};
+const portraits={},portraitMaterials=new Map();
 for(const name of ['rapaz','homem','mulher','senhora','menina','pai']){
  // The authorized portraits are bundled by the backend and fetched only in the original villa.
  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const c=canvas.getContext('2d');c.clearRect(0,0,256,256);
@@ -2622,7 +2626,14 @@ function loadHousePortraits(){
   if(portraitsLoaded.has(name)||portraitsPending.has(name)||(portraitRetries.get(name)||0)>Date.now())continue;
   portraitsPending.add(name);
   portraitLoader.load('/api/house/portrait/'+name,loaded=>{
-   portraitsPending.delete(name);portraitsLoaded.add(name);map.image=loaded.image;map.needsUpdate=true;loaded.dispose()
+   portraitsPending.delete(name);
+   // CanvasTexture is already allocated at 256×256 on the GPU; changing its
+   // image to a differently sized photo can leave the old canvas on screen.
+   // Keep the decoded photograph as a fresh Texture and replace the material map.
+   loaded.colorSpace=T.SRGBColorSpace;loaded.anisotropy=Math.min(4,r.capabilities.getMaxAnisotropy());loaded.needsUpdate=true;
+   portraits[name]=loaded;
+   for(const mat of portraitMaterials.get(name)||[]){mat.map=loaded;mat.needsUpdate=true}
+   map.dispose();portraitsLoaded.add(name)
   },undefined,()=>{
    portraitsPending.delete(name);portraitRetries.set(name,Date.now()+15000);
    const attempts=(portraitAttempts.get(name)||0)+1;portraitAttempts.set(name,attempts);
@@ -2648,6 +2659,7 @@ function portraitSurface(g,name,w,h,depth){
  }
  pos.needsUpdate=true;geo.computeVertexNormals();
  const mat=new T.MeshBasicMaterial({map:portraits[name],transparent:true,alphaTest:.12,depthWrite:true,toneMapped:false,side:T.FrontSide});
+ if(!portraitMaterials.has(name))portraitMaterials.set(name,new Set());portraitMaterials.get(name).add(mat);
  const m=new T.Mesh(geo,mat);m.renderOrder=1;g.add(m);return m;
 }
 function makePerson(name,{shirt,pants,skin,hair,bodyWidth,bodyDepth,headW,headH,lying=false,broad=false,seated=false}){

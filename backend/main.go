@@ -117,6 +117,13 @@ func (a *app) handler(dir string) http.Handler {
 	mux.Handle("/api/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fail(w, 404, "Rota não encontrada.") }))
 	mux.HandleFunc("GET /{$}", indexPage(dir))
 	mux.HandleFunc("GET /index.html", indexPage(dir))
-	mux.Handle("/", http.FileServer(http.Dir(dir)))
+	files := http.FileServer(http.Dir(dir))
+	mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Installed clients must always check the current worker and manifest.
+		if r.URL.Path == "/sw.js" || r.URL.Path == "/manifest.webmanifest" {
+			w.Header().Set("Cache-Control", "no-cache, must-revalidate")
+		}
+		files.ServeHTTP(w, r)
+	}))
 	return mux
 }

@@ -42,7 +42,7 @@ test('private traffic and writes do not enter CacheStorage; activation preserves
  const w=worker();await w.fire('install');w.storage.set('vilacraft-shell-v3',new Map());w.storage.set('other-app',new Map());
  for(const request of [w.request('/api/world'),w.request('/api/avatar/1'),w.request('/assets/rosto-1.png'),w.request('/api/auth/login','cors','POST'),w.request('https://other.example/index.html')])assert.equal(await w.fire('fetch',{request}),undefined);
  await w.fire('activate');assert.equal(w.storage.has('vilacraft-shell-v3'),false);assert.equal(w.storage.has('other-app'),true);assert.equal(w.claimed(),true);
- assert.equal(w.skipped(),false);await w.fire('message',{data:{type:'ACTIVATE_UPDATE'}});assert.equal(w.skipped(),true);
+ assert.equal(w.skipped(),true);await w.fire('message',{data:{type:'ACTIVATE_UPDATE'}});assert.equal(w.skipped(),true);
 });
 
 test('an evicted shell while offline returns a recovery page and never exposes API data',async()=>{
@@ -51,8 +51,8 @@ test('an evicted shell while offline returns a recovery page and never exposes A
  assert.equal(response.status,503);assert.match(await response.text(),/Tentar novamente/);
  assert.equal(await w.fire('fetch',{request:w.request('/api/world')}),undefined);
 });
-test('manifest launches standalone in portrait before playing',()=>{
+test('manifest allows manual rotation when orientation locking is unavailable',()=>{
  const manifest=JSON.parse(readFileSync(new URL('manifest.webmanifest',root),'utf8'));
- assert.equal(manifest.display,'standalone');assert.equal(manifest.orientation,'portrait');
+ assert.equal(manifest.display,'standalone');assert.equal(manifest.orientation,'any');
  assert.ok(!manifest.display_override.includes('fullscreen'));
 });
