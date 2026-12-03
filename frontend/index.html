@@ -359,7 +359,7 @@ body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#
 <div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint" style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><button id="startClaim" style="width:100%;margin-top:6px">Ver mapa de terrenos</button></div>
 <button id="appUpdate" hidden style="width:100%;margin-bottom:8px">Atualizar VilaCraft</button><button id="appRetry" hidden style="width:100%;margin-bottom:8px">Tentar novamente</button><button id="installApp" hidden style="width:100%;margin-bottom:8px">Instalar VilaCraft</button><button id="offlineStart" hidden style="width:100%;margin-bottom:9px">Jogar localmente</button>
 <div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startLogout">Sair <span aria-hidden="true">↗</span></button></div>
-<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.15</div>
+<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.16</div>
  </div>
 </section>
 <div id="panel" aria-label="Visualização do projeto">
@@ -1219,7 +1219,17 @@ function rotatedExtent(w,d,a){const c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(
 function itemExtent(item,a=item.held?item.holdingYaw:item.yaw){return rotatedExtent(item.size.x,item.size.z,a||0)}
 function syncItemObstacle(item){const p=item.group.position,e=rotatedExtent(item.baseObstacle.w,item.baseObstacle.d,item.yaw);Object.assign(item.obstacle,{x:p.x,y:p.y,z:p.z,w:e.x,d:e.z})}
 function itemParent(level,sol){return sol?solarium:level===1?furnishings[1]:level===2?furnishings[2]:furnishings[0]}
-function positionItem(item,pos){resetCartoonDefeat(item);
+function restoreCarriedPreview(item){
+ const preview=item?.carryPreview;if(!preview)return;
+ for(const entry of preview.meshes){entry.mesh.material=entry.material;entry.mesh.castShadow=entry.castShadow;entry.mesh.receiveShadow=entry.receiveShadow}
+ preview.material.dispose();delete item.carryPreview;delete item.lastPreviewPosition;
+}
+function enableCarriedPreview(item){
+ restoreCarriedPreview(item);const material=new T.MeshBasicMaterial({color:0x73d9a1,transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide});const meshes=[];
+ item.group.traverse(mesh=>{if(!mesh.isMesh||!mesh.material)return;meshes.push({mesh,material:mesh.material,castShadow:mesh.castShadow,receiveShadow:mesh.receiveShadow});mesh.material=Array.isArray(mesh.material)?mesh.material.map(()=>material):material;mesh.castShadow=false;mesh.receiveShadow=false});
+ item.carryPreview={material,meshes};
+}
+function positionItem(item,pos){restoreCarriedPreview(item);resetCartoonDefeat(item);
  item.yaw=Number.isFinite(pos.yaw)?pos.yaw:0;
  item.level=pos.level;item.sol=item.custom?false:!!pos.sol;item.stacked=!!pos.stacked;item.held=false;
  (item.custom?buildParent(pos.x,pos.z):itemParent(item.level,item.sol)).add(item.group);item.group.position.set(pos.x,pos.y,pos.z);item.group.scale.set(1,1,1);item.group.rotation.set(0,item.yaw,0);
@@ -2381,13 +2391,14 @@ function pickupFurniture(item){resetCartoonDefeat(item);
  const pos=item.group.position;item.lastPosition={x:pos.x,y:pos.y,z:pos.z,level:item.level,sol:item.sol,stacked:!!item.stacked,yaw:item.yaw,mounted:item.wallMounted};
  item.rotationLocked=false;item.holdingYaw=item.wallMounted?item.yaw:Math.round(yaw/(Math.PI/2))*Math.PI/2;
  heldItem=item;item.held=true;carryMessageUntil=0;scene.add(item.group);if(item.group.userData.doorRig){const rig=item.group.userData.doorRig;rig.open=false;doorPose(rig,0,1)}
- item.group.scale.setScalar(1);item.group.visible=true;if(item.custom&&isBuiltPool(item.buildType))refreshPoolMask();refreshPetMaps();
+ enableCarriedPreview(item);item.lastPreviewPosition={x:pos.x,y:pos.y,z:pos.z,yaw:item.yaw};item.group.scale.setScalar(1);item.group.visible=true;if(item.custom&&isBuiltPool(item.buildType))refreshPoolMask();refreshPetMaps();
 }
 function carryFurnitureFrame(){
  if(!heldItem)return;
  if(mode!=='walk'){positionItem(heldItem,heldItem.lastPosition||heldItem.origin);heldItem=null;refreshPetMaps();return}
- const pos=findFurnitureDrop(heldItem),p=pos||lastDropCandidate;heldDropValid=!!pos;document.body.classList.toggle('drop-invalid',!pos);
- heldItem.group.visible=!!p;if(!p)return;
+ const pos=findFurnitureDrop(heldItem),p=pos||lastDropCandidate||heldItem.lastPreviewPosition;heldDropValid=!!pos;document.body.classList.toggle('drop-invalid',!pos);
+ if(heldItem.carryPreview)heldItem.carryPreview.material.color.setHex(pos?0x73d9a1:0xf2766c);
+ heldItem.group.visible=!!p;if(!p)return;heldItem.lastPreviewPosition={...p};
  heldItem.group.scale.setScalar(1);heldItem.group.position.set(p.x,p.y,p.z);heldItem.group.rotation.y=Number.isFinite(p.yaw)?p.yaw:heldItem.holdingYaw;
 }
 function rectangleHitsWall(x,z,y,item,ignore=null){
@@ -3445,7 +3456,7 @@ function addBuildItem(rec){
  item.obstacle={x:rec.x,y:rec.y,z:rec.z,w:rec.w,d:rec.d,h:rec.h,item};movableItems.push(item);furnitureObstacles.push(item.obstacle);
  buildParent(rec.x,rec.z).add(item.group);item.group.position.set(rec.x,rec.y,rec.z);item.group.rotation.y=rec.angle;if(catalog[rec.type].animal){item.animal=true;item.animalModel=model;item.home=item.group.position.clone();item.animalPhase=Math.random()*6;item.animalWait=0}syncItemObstacle(item);if(isBuiltPool(rec.type))refreshPoolMask();return item;
 }
-function removeBuildItem(i){resetCartoonDefeat(i);
+function removeBuildItem(i){restoreCarriedPreview(i);resetCartoonDefeat(i);
  if(!i.custom){i.editorRemoved=true;i.group.visible=false;return}
  i.group.removeFromParent();disposeBuildGeometry(i.group);i.group.traverse(m=>{if(m.isInstancedMesh)m.dispose()});const m=movableItems.indexOf(i);if(m>=0)movableItems.splice(m,1);const n=furnitureObstacles.indexOf(i.obstacle);if(n>=0)furnitureObstacles.splice(n,1);if(isBuiltPool(i.buildType))refreshPoolMask();
 }
@@ -3729,9 +3740,9 @@ function updateBuildAim(){
  if(!buildDraft||!ghostBuild)return;
  const d=buildDraft,hit=aimBuildRecord(d,buildLift);let snapped=false;
  if(hit){
-  Object.assign(d,hit);const aligned=smartBuildSnap(d);if(aligned){Object.assign(d,aligned);snapped=true}ghostBuild.group.visible=true;ghostBuild.group.position.set(d.x,d.y,d.z);ghostBuild.group.rotation.y=d.angle;
+  Object.assign(d,hit);const aligned=smartBuildSnap(d);if(aligned){Object.assign(d,aligned);snapped=true}ghostBuild.group.visible=true;ghostBuild.group.userData.hasPreviewPosition=true;ghostBuild.group.position.set(d.x,d.y,d.z);ghostBuild.group.rotation.y=d.angle;
   buildValid=buildPlacementValid(d);
- }else{ghostBuild.group.visible=false;buildValid=false}
+ }else{ghostBuild.group.visible=!!ghostBuild.group.userData.hasPreviewPosition;buildValid=false}
  ghostBuild.previewMat.color.setHex(buildValid?0x73d9a1:0xf2766c);
  $('buildConfirm').disabled=!buildValid;
  const message=buildValid?(snapped?'Encaixado automaticamente · E para colocar':catalog[d.type].elevated?'Encaixado no topo da parede · E para colocar':isBuiltPool(d.type)?'Piscina no nível do solo · E para colocar':isLevelFloor(d.type)?'Piso nivelado · E para colocar':'Posição livre · E para colocar'):catalog[d.type].aquatic?'Mire na água de uma piscina com espaço para o animal.':hit?catalog[d.type].elevated?'Encaixe ocupado. Mire em outra parede ou gire.':isLevelFloor(d.type)?'Piso sobreposto ou fora do nível. Escolha outro ponto.':'Sem espaço aqui. Mire em outro ponto.':catalog[d.type].elevated?'Mire na face de uma parede livre. O teto encaixa no topo.':'Mire no chão próximo para posicionar.';
@@ -3739,7 +3750,7 @@ function updateBuildAim(){
 }
 function aimBuildRecord(d,lift=0){
  cam.updateMatrixWorld();cam.getWorldDirection(placementDirection);
- const direction=placementDirection,foot=feetY+jumpY,reach=Math.max(6,Math.min(10,Math.hypot(d.w,d.d)+3));let hit=null;
+ const direction=placementDirection,foot=feetY+jumpY,reach=Math.max(10,Math.min(16,Math.hypot(d.w,d.d)+8));let hit=null;
  if(catalog[d.type]?.elevated)return roofSnap(d,cam.position,direction,reach);
  // Aiming directly at an existing wall also attracts the preview to its nearest end.
  // This works even when the crosshair does not intersect the ground.
@@ -3768,6 +3779,9 @@ function aimBuildRecord(d,lift=0){
    if(y<=support+.035&&support<=foot+.20){hit={x,z,y:support};break}
   }
  }
+ // Shallow downward aim can extend beyond the ray's ground intersection.
+ // Keep a ground-aligned preview at the edge of the reach instead of hiding it.
+ if(!hit&&direction.y<-.005){const x=cam.position.x+direction.x*reach,z=cam.position.z+direction.z*reach,y=buildSurface(x,z,foot+.08);if(y<=foot+.2)hit={x,z,y}}
  if(!hit)return null;
  const x=Math.round(hit.x*20)/20,z=Math.round(hit.z*20)/20,base=buildSurface(x,z,hit.y+.04);
  if(isLevelFloor(d.type))return {x,z,y:floorBase(x,z,d.h,lift)};
