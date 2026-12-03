@@ -53,3 +53,16 @@ test('walls close a visible gap while aligning their faces',()=>{
  assert.equal(snapped.x,3);
  assert.equal(snapped.z,0);
 });
+
+test('wall snapping closes an offset gap and retains the face alignment',async()=>{
+ const {chooseWallSnap}=await import('../frontend/construction-snap.js');
+ const n={x:0,z:0,w:3,d:.18,angle:0},d={...n,x:3.65,z:.4};
+ assert.deepEqual(chooseWallSnap(d,[n],()=>true),{...d,x:3,z:0});
+});
+test('wall snapping joins a perpendicular wall at its corner',async()=>{
+ const {chooseWallSnap}=await import('../frontend/construction-snap.js');
+ const n={x:0,z:0,w:3,d:.18,angle:0},d={x:1.65,z:1.7,w:3,d:.18,angle:Math.PI/2};
+ const p=chooseWallSnap(d,[n],()=>true);
+ assert.ok(Math.abs(p.x-1.59)<1e-8);assert.ok(Math.abs(p.z-1.59)<1e-8);
+ assert.equal(chooseWallSnap(d,[n],()=>false),null);
+});
