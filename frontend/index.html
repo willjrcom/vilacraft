@@ -317,12 +317,33 @@ body.login-landscape #accountForm{display:none!important}body.login-landscape #l
 @media(max-width:500px) and (orientation:portrait){.wardrobe-layout{grid-template-columns:1fr;padding:10px 14px;gap:10px}.wardrobe-preview{min-height:130px}.wardrobe-preview canvas{max-height:190px}.wardrobe-head{padding:10px 14px}.wardrobe-footer{padding:9px 14px}}
 @media(max-height:460px) and (orientation:landscape){.wardrobe-head{padding:7px 12px}.wardrobe-head h2{font-size:18px}.wardrobe-layout{padding:8px 12px;gap:10px}.wardrobe-preview canvas{max-height:200px}.wardrobe-preview{min-height:128px}#wardrobeTabs{margin-bottom:6px}.wardrobe-footer{padding:6px 12px}.wardrobe-footer button{min-height:34px}#wardrobeOptions button{min-height:33px}#wardrobeColorRow{margin-top:7px}}
 
+/* Keep the map above the run control when the browser reduces the game viewport. */
+@media(pointer:coarse),(max-width:850px){
+ #minimap canvas{height:min(77px,max(0px,calc(100dvh - var(--catalog-top,70px) - max(21px,env(safe-area-inset-bottom)) - 142px)));width:auto;aspect-ratio:290 / 200}
+}
+@media(max-height:220px){#minimap{display:none!important}}
 /* Construction tools stay together at the right, leaving the world visible. */
 #builder{top:max(6px,env(safe-area-inset-top));z-index:15}
 #placementHud{left:auto;right:max(8px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 48px);bottom:auto;transform:none;width:min(164px,34vw);min-width:0;max-height:calc(100dvh - 150px);overflow:auto;padding:8px;text-align:left}
 #placementHud strong{font-size:13px}#buildStatus{font-size:11px;margin:3px 0 6px}#placementHud button{width:100%;min-height:32px;padding:5px;font-size:12px}#placementHud #buildRotate{position:static;margin:4px 0;z-index:auto}#placementHud .placement-actions{flex-direction:column}#placementHud .placement-actions button{flex:none}#buildScaleRow{display:block;font-size:12px}#buildScaleValue{float:right}#buildScale{display:block;width:100%;margin:4px 0;accent-color:#55c882}#buildDetails,#buildSignEdit{margin:3px 0!important}#buildHeightRow{font-size:11px}#buildHeightRow button{width:auto}
 body.placing-held #carryActions{left:auto;right:max(8px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 48px);bottom:auto;transform:none;width:min(145px,32vw);min-width:0;display:flex;flex-direction:column;padding:7px}body.placing-held #carryActions button{flex:none;width:100%}body.placing-held #rotateAction,body.placing-held #deleteAction{position:static;top:auto;right:auto;pointer-events:auto}
 #objectDetails .object-size-label,#objectDetails .object-size-controls,#objectDetails .object-size-caption{display:none}
+
+
+/* Construction actions use the space formerly reserved for movement buttons. */
+body:has(#placementHud:not([hidden])) :is(#jump,#crouch),body.placing-held :is(#jump,#crouch,#run){display:none!important}
+#placementHud{bottom:auto;max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)) - 48px);overflow-y:auto}
+#placementHud #buildStatus{display:none}
+#placementHud:has(#buildConfirm:disabled) #buildStatus{display:block}
+@media(max-height:450px){#placementHud{padding:6px}#placementHud button{min-height:29px;padding:3px}#placementHud .placement-actions{gap:4px}#buildScale{margin:2px 0}}
+#config[open]{display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;max-height:min(85dvh,calc(100dvh - 16px));padding:0}
+#config .dialog-head{padding:14px 18px 8px;margin:0;flex:none}
+#config .config-scroll{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:0 18px;flex:1}
+#config .config-footer{flex:none;padding:8px 18px 12px;border-top:1px solid #41535d;background:#1c2b33}
+#config #done{margin:0}
+#perspectiveChoices{display:flex;gap:6px}
+#perspectiveChoices button{flex:1;min-width:0;padding:8px;font-size:13px}
+#perspectiveChoices button[aria-pressed=true]{background:#cfe5d2;color:#19342c;border-color:#cfe5d2;font-weight:700}
 
 </style>
 <div id="view"></div>
@@ -338,7 +359,7 @@ body.placing-held #carryActions{left:auto;right:max(8px,env(safe-area-inset-righ
 <div id="accountReady" hidden><strong id="accountWelcome"></strong><p id="accountPlotHint" style="margin:5px 0 9px">Escolha um terreno livre ou visite a vila.</p><button id="startClaim" style="width:100%;margin-top:6px">Ver mapa de terrenos</button></div>
 <button id="appUpdate" hidden style="width:100%;margin-bottom:8px">Atualizar VilaCraft</button><button id="appRetry" hidden style="width:100%;margin-bottom:8px">Tentar novamente</button><button id="installApp" hidden style="width:100%;margin-bottom:8px">Instalar VilaCraft</button><button id="offlineStart" hidden style="width:100%;margin-bottom:9px">Jogar localmente</button>
 <div class="start-actions" id="startChoices" hidden><button id="startWalk" disabled>Jogar <span aria-hidden="true">▶</span></button><button id="startLogout">Sair <span aria-hidden="true">↗</span></button></div>
-<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.14</div>
+<div id="appBuildVersion" style="margin-top:10px;text-align:center;font-size:11px;line-height:1.4;color:#b7ccc8;font-variant-numeric:tabular-nums">Build 1.1.15</div>
  </div>
 </section>
 <div id="panel" aria-label="Visualização do projeto">
@@ -364,13 +385,13 @@ body.placing-held #carryActions{left:auto;right:max(8px,env(safe-area-inset-righ
 </dialog>
 <dialog id="config" aria-labelledby="configTitle">
   <div class="dialog-head"><h2 id="configTitle">Configurações</h2><button id="closeConfig" aria-label="Fechar">×</button></div>
-  <p id="filterNote"></p><label class="field"><span class="field-title">Visão do personagem</span><select id="cameraPerspective"><option value="first">Primeira pessoa</option><option value="third">Terceira pessoa</option></select></label><label class="field"><span class="field-title">Qualidade gráfica</span><select id="graphicsQuality"><option value="low">Baixa · mais desempenho</option><option value="medium">Média · equilibrada</option><option value="high">Alta · mais detalhes</option></select></label><label class="field"><span class="field-title">Iluminação</span><select id="timeOfDay"><option value="day">Dia</option><option value="sunset">Fim de tarde</option><option value="night">Noite</option></select></label><label class="field" id="roomFilter"><span class="field-title">Localizar ambiente</span><select id="room"><option value="">Escolha um ambiente</option></select></label>
+  <div class="config-scroll"><p id="filterNote"></p><div class="field"><span class="field-title">Visão do personagem</span><select id="cameraPerspective" hidden><option value="first">Primeira pessoa</option><option value="third">Terceira pessoa</option></select><div id="perspectiveChoices" role="group" aria-label="Visão do personagem"><button type="button" data-perspective="first" aria-pressed="true">Primeira pessoa</button><button type="button" data-perspective="third" aria-pressed="false">Terceira pessoa</button></div></div><label class="field"><span class="field-title">Qualidade gráfica</span><select id="graphicsQuality"><option value="low">Baixa · mais desempenho</option><option value="medium">Média · equilibrada</option><option value="high">Alta · mais detalhes</option></select></label><label class="field"><span class="field-title">Iluminação</span><select id="timeOfDay"><option value="day">Dia</option><option value="sunset">Fim de tarde</option><option value="night">Noite</option></select></label><label class="field" id="roomFilter"><span class="field-title">Localizar ambiente</span><select id="room"><option value="">Escolha um ambiente</option></select></label>
   <label class="toggle" id="roofFilter"><span>Mostrar telhado</span><input id="roof" type="checkbox"></label>
   <label class="toggle"><span>Mostrar mobiliário</span><input id="furnitureToggle" type="checkbox" checked></label>
   <label class="field" id="wallsFilter"><span class="field-title">Altura das paredes <output id="wallValue" for="walls">100%</output></span><input id="walls" type="range" min="0.15" max="1" step=".05" value="1"></label>
   <button id="reset">Restaurar câmera</button>
   <button id="resetFurniture" type="button">Restaurar mobília original</button>
-  <button id="manageMaps" type="button">Meus mapas</button><button id="done">Concluir</button>
+  <button id="manageMaps" type="button">Meus mapas</button></div><div class="config-footer"><button id="done">Concluir</button></div>
 </dialog>
 <div id="info">Modelo preliminar • térreo estimado<br>Arraste para girar; botão direito para deslocar; rolagem para zoom.</div><div id="move" role="group" aria-label="Joystick flutuante de movimento"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#3b5568" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M42 19l8-8 8 8M81 42l8 8-8 8M42 81l8 8 8-8M19 42l-8 8 8 8"/></g></svg><div class="joystick-knob" id="joystickKnob"></div></div>
 <button id="jump" aria-label="Pular"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V4m-6 6 6-6 6 6M6 22h12"/></svg><span id="jumpText">PULAR</span></button><button id="crouch" aria-label="Agachar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="m6 13 5-5 5 5-4 4h6l2 4M6 21h7l-3-5"/></svg>AGACHAR</button><button id="run" aria-label="Correr" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4" r="2"/><path d="m5 10 5-3 4 4 5 1M13 10l-4 5 5 3 1 4M9 15l-4 5H2"/></svg>CORRER</button>
@@ -1363,7 +1384,9 @@ applyGraphicsQuality(graphicsQuality);
 function changeLighting(){lightMode=$('timeOfDay').value;const night=lightMode==='night',dusk=lightMode==='sunset';ambientLight.intensity=night?.65:dusk?1.25:1.65;ambientLight.color.setHex(night?0x9cb8ed:0xf8faff);sun.intensity=night?.20:dusk?1.9:2.6;sun.color.setHex(night?0x9ab9ff:dusk?0xffc18f:0xfff1dd);sun.position.set(dusk?-25:-12,dusk?9:27,14);fill.intensity=night?.30:.45;landFog.color.setHex(night?0x233650:dusk?0xc8a799:0xdbe9eb);updateVisibility();updateStreetLights()}
 $('timeOfDay').onchange=changeLighting;
 const config=$('config');let cameraPerspective='first';try{cameraPerspective=localStorage.getItem('vilacraft-perspective')==='third'?'third':'first'}catch{}let appliedRoof=true,appliedWalls=1,restoreRequested=false;const roofByMode={orbit:true,top:false,walk:true};
-$('settings').onclick=()=>{$('cameraPerspective').value=cameraPerspective;if(editorReady){setBuilder(false);clearBuildSelection()}keys={};resetJoystick();cameraPointer=null;drag=false;restoreRequested=false;$('room').value='';const original=originalFilterAllowed();for(const id of ['roofFilter','wallsFilter'])$(id).style.display=original?'':'none';for(const option of $('room').options){option.hidden=option.value!==''&&!original&&rooms[+option.value]?.[3]>=-1;option.disabled=option.hidden}$('filterNote').textContent=village?.player?'Os filtros afetam apenas seu próprio terreno.':'Personalize a visualização da casa.';$('roof').checked=appliedRoof;$('furnitureToggle').checked=furnitureVisible;$('walls').value=appliedWalls;$('wallValue').value=Math.round(appliedWalls*100)+'%';$('reset').textContent='Restaurar câmera';config.showModal()};
+function updatePerspectiveChoices(){document.querySelectorAll('#perspectiveChoices button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.perspective===$('cameraPerspective').value)))}
+document.querySelectorAll('#perspectiveChoices button').forEach(b=>b.onclick=()=>{$('cameraPerspective').value=b.dataset.perspective;updatePerspectiveChoices()});
+$('settings').onclick=()=>{$('cameraPerspective').value=cameraPerspective;updatePerspectiveChoices();if(editorReady){setBuilder(false);clearBuildSelection()}keys={};resetJoystick();cameraPointer=null;drag=false;restoreRequested=false;$('room').value='';const original=originalFilterAllowed();for(const id of ['roofFilter','wallsFilter'])$(id).style.display=original?'':'none';for(const option of $('room').options){option.hidden=option.value!==''&&!original&&rooms[+option.value]?.[3]>=-1;option.disabled=option.hidden}$('filterNote').textContent=village?.player?'Os filtros afetam apenas seu próprio terreno.':'Personalize a visualização da casa.';$('roof').checked=appliedRoof;$('furnitureToggle').checked=furnitureVisible;$('walls').value=appliedWalls;$('wallValue').value=Math.round(appliedWalls*100)+'%';$('reset').textContent='Restaurar câmera';config.showModal()};
 $('closeConfig').onclick=()=>config.close();
 $('done').onclick=()=>{cameraPerspective=$('cameraPerspective').value;try{localStorage.setItem('vilacraft-perspective',cameraPerspective)}catch{}const room=$('room').value;if(originalFilterAllowed()){appliedRoof=$('roof').checked;appliedWalls=+$('walls').value;applyWalls()}furnitureVisible=$('furnitureToggle').checked;updateVisibility();config.close();if(restoreRequested){if(mode==='walk')walk(walkLevel===1?X(306):0,walkLevel===1?Z(378):8,walkLevel);else reset(mode)}if(room!=='')locateRoom(+room);restoreRequested=false};
 config.addEventListener('click',e=>{if(e.target===config)config.close()});
@@ -3509,8 +3532,8 @@ function installEntryGate(type){
 }
 function clearGhost(){if(ghostBuild){ghostBuild.group.removeFromParent();disposeBuildGeometry(ghostBuild.group);ghostBuild.group.traverse(m=>{if(m.isInstancedMesh)m.dispose()});ghostBuild.previewMat.dispose();ghostBuild=null}}
 var buildEditSource=null;
-let buildScaleBase=null,propertyEditItem=null;
-function snapCategory(type){const c=catalog[type];return isLevelFloor(type)?'floor':c?.cat==='walls'||c?.cat==='doors'?'wall':null}
+let buildScaleBase=null,propertyEditItem=null,buildManualRotation=false;
+function snapCategory(type){const c=catalog[type];return isLevelFloor(type)?'floor':c?.cat==='roofs'?'roof':c?.cat==='walls'||c?.cat==='doors'?'wall':null}
 function smartBuildSnap(d,ignore=null){
  const kind=snapCategory(d.type),lot=lotAt(d.x,d.z);if(!kind||!lot)return null;
  const neighbors=[];
@@ -3521,7 +3544,9 @@ function smartBuildSnap(d,ignore=null){
   if(lotAt(p.x,p.z)?.id!==lot.id||Math.abs((kind==='floor'?p.y+i.size.y:p.y)-(kind==='floor'?d.y+d.h:d.y))>.05)continue;
   neighbors.push({x:p.x,z:p.z,w:i.size.x,d:i.size.z,angle:i.yaw});
  }
- const valid=candidate=>buildPlacementValid(candidate,ignore);return kind==='wall'?chooseWallSnap(d,neighbors,valid,Math.max(2.6,d.w*1.1)):chooseSnap(d,neighbors,valid);
+ const valid=candidate=>buildPlacementValid(candidate,ignore);
+ if(kind==='wall'){const radius=Math.max(2.6,d.w*1.1);let best=null,bestDistance=Infinity;for(const n of neighbors){const autoAlign=ignore?!ignore.rotationLocked:!buildManualRotation;const aligned=autoAlign?{...d,angle:n.angle}:d;const candidate=chooseWallSnap(aligned,[n],valid,radius);if(candidate){const distance=Math.hypot(candidate.x-d.x,candidate.z-d.z);if(distance<bestDistance){best=candidate;bestDistance=distance}}}return best}
+ return chooseSnap(d,neighbors,valid,kind==='roof'?1.5:.65);
 }
 function clearBuildSelection(){
  if(buildEditSource){buildEditSource.held=false;buildEditSource.group.visible=itemFilterVisible(buildEditSource);buildEditSource=null;refreshPoolMask()}
@@ -3531,7 +3556,7 @@ function startBuild(type,template=null,editSource=null){
  const c=catalog[type];if(!c)return;
  if(!editSource&&!village?.player&&movableItems.filter(i=>i.custom).length>=MAX_OBJECTS){alert('Limite de '+MAX_OBJECTS+' objetos adicionados.');return}
  if(!editSource&&!village?.player&&c.animal&&movableItems.filter(i=>i.animal).length>=MAX_ANIMALS){alert('Limite de '+MAX_ANIMALS+' novos animais por mapa para manter o desempenho.');return}
- setBuilder(false);clearBuildSelection();
+ setBuilder(false);clearBuildSelection();buildManualRotation=false;
  if(!furnitureVisible){furnitureVisible=true;updateVisibility()}
  buildDraft={id:genId(),type,x:cam.position.x,z:cam.position.z,y:feetY,w:c.dims[0],h:c.dims[1],d:c.dims[2],angle:Math.round(yaw/(Math.PI/2))*Math.PI/2,color:c.color};
  if(template)Object.assign(buildDraft,{w:template.w,h:template.h,d:template.d,color:template.color,finish:normalizeFinish(template.finish),angle:template.angle,...(c.sign?{text:template.text}: {})});
@@ -3670,6 +3695,10 @@ function floorPlacementValid(d,ignore=null){
 }
 function fitsLot(x,z,hw,hd){const l=lotAt(x,z);return !!l&&x-hw>=l.l+.08&&x+hw<=l.r-.08&&z-hd>=l.t+.08&&z+hd<=l.b-.08}
 function buildPlacementValid(d,ignore=null){
+ const oldYaw=ignore?.holdingYaw;if(ignore?.held)ignore.holdingYaw=d.angle;
+ try{return buildPlacementValidAtAngle(d,ignore)}finally{if(ignore?.held)ignore.holdingYaw=oldYaw}
+}
+function buildPlacementValidAtAngle(d,ignore=null){
  if(village?.player){
   const lot=lotAt(d.x,d.z),extent=rotatedExtent(d.w,d.d,d.angle);
   if(buildEditSource&&lot?.id!==lotAt(buildEditSource.lastPosition.x,buildEditSource.lastPosition.z)?.id)return false;
@@ -3723,7 +3752,7 @@ function aimBuildRecord(d,lift=0){
    const p=i.group.position;if(Math.abs(p.y-foot)>.25||lotAt(p.x,p.z)?.id!==lotAt(point.x,point.z)?.id)continue;
    closestDistance=distance;closest={point:{x:point.x,z:point.z},wall:{x:p.x,z:p.z,w:i.size.x,d:i.size.z,angle:i.yaw},y:p.y};
   }
-  if(closest){const aimed={...d,...closest.point,y:closest.y},snapped=chooseWallSnap(aimed,[closest.wall],candidate=>buildPlacementValid(candidate,heldItem),Math.max(2.6,d.w*1.5));if(snapped)return {x:snapped.x,z:snapped.z,y:snapped.y}}
+  if(closest){const aimed={...d,...closest.point,y:closest.y,...((heldItem?!heldItem.rotationLocked:!buildManualRotation)?{angle:closest.wall.angle}:{})},snapped=chooseWallSnap(aimed,[closest.wall],candidate=>buildPlacementValid(candidate,heldItem),Math.max(2.6,d.w*1.5));if(snapped)return {x:snapped.x,z:snapped.z,y:snapped.y,angle:snapped.angle}}
  }
  if(catalog[d.type]?.aquatic){
   let best=null,bestT=reach;if(direction.y>=-.035)return null;
@@ -3744,7 +3773,7 @@ function aimBuildRecord(d,lift=0){
  if(isLevelFloor(d.type))return {x,z,y:floorBase(x,z,d.h,lift)};
  return {x,z,y:isBuiltPool(d.type)?poolBase(d.h):Math.round(base*1000)/1000};
 }
-function rotateDraft(){if(!buildDraft)return;buildDraft.angle=(buildDraft.angle+Math.PI/2)%(Math.PI*2);updateBuildAim();document.activeElement?.blur()}
+function rotateDraft(){if(!buildDraft)return;buildManualRotation=true;buildDraft.angle=(buildDraft.angle+Math.PI/2)%(Math.PI*2);updateBuildAim();document.activeElement?.blur()}
 function confirmBuild(){
  if(!buildDraft||mode!=='walk'||config.open||$('objectDetails').open)return;updateBuildAim();if(!buildValid)return;
  const d=copyData(buildDraft),editing=!!buildEditSource,repeat=!editing&&['walls','floors','roofs'].includes(catalog[d.type].cat);
@@ -4184,6 +4213,20 @@ $('profileForm').onsubmit=async e=>{
  finally{profileSaving=false;$('saveColor').disabled=false;$('cancelProfile').disabled=false}
 };
 function avatarURL(id,version){return '/api/avatar/'+encodeURIComponent(id)+'?v='+version}
+async function prepareFaceTexture(texture){
+ const image=texture.image;if(!image)return texture;let box=null;
+ try{if('FaceDetector' in window){const faces=await new FaceDetector({fastMode:true,maxDetectedFaces:1}).detect(image);box=faces[0]?.boundingBox||null}}catch{}
+ const width=image.naturalWidth||image.width,height=image.naturalHeight||image.height;if(!width||!height)return texture;
+ const side=box?Math.min(Math.min(width,height),Math.max(box.width,box.height)*1.35):Math.min(width,height);
+ const x=box?Math.max(0,Math.min(width-side,box.x+box.width/2-side/2)):(width-side)/2;
+ const y=box?Math.max(0,Math.min(height-side,box.y+box.height/2-side/2)):(height-side)/2;
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d');
+ ctx.beginPath();ctx.ellipse(128,128,122,127,0,0,Math.PI*2);ctx.clip();ctx.drawImage(image,x,y,side,side,0,0,256,256);
+ const result=new T.CanvasTexture(canvas);result.colorSpace=T.SRGBColorSpace;texture.dispose();return result;
+}
+function setAvatarFace(avatar,texture,valid=()=>true,onDone=()=>{}){
+ prepareFaceTexture(texture).then(face=>{if(!valid()){face.dispose();onDone();return}avatar.face.material.map?.dispose();avatar.face.material.map=face;avatar.face.material.transparent=true;avatar.face.material.alphaTest=.1;avatar.face.material.needsUpdate=true;avatar.face.visible=true;avatar.nose.visible=false;avatar.eyes.forEach(e=>e.visible=false);onDone()}).catch(()=>{texture.dispose();onDone()});
+}
 function renderAvatarPreview(){
  const preview=$('avatarPreview'),p=village.player;preview.hidden=avatarRemoved||(!avatarDraft&&!p?.hasAvatar);
  if(!preview.hidden){const src=avatarDraft?'data:image/jpeg;base64,'+avatarDraft:avatarURL(p.id,p.avatarVersion);if(preview.getAttribute('src')!==src)preview.src=src}else preview.removeAttribute('src');
@@ -4307,7 +4350,7 @@ function makePlayerAvatar(data){
  avatar.ready=loadCharacterModels().then(models=>{
   if(!avatar.alive)return;const modern=composeCharacter(models);if(!avatar.alive)return;avatar.modern=modern;body.add(modern.model);legacy.visible=false;
   for(const node of [cap,beanie,round,square,sunglasses])body.add(node);
-  modern.head.add(face);face.position.set(0,.10,.005);face.rotation.set(0,0,0);face.scale.setScalar(.67);
+  modern.head.add(face);face.position.set(0,.065,.06);face.rotation.set(0,0,0);face.scale.set(.56,.62,.56);
   modern.appearance(normalizeOutfit(avatar.appearance),avatar.color.color.getHex());
   if(typeof wardrobeModel!=='undefined'&&wardrobeModel===avatar&&$('wardrobeDialog').open){renderWardrobeOptions();renderWardrobePreview()}
  }).catch(error=>{console.warn('Modelo indisponível; personagem padrão mantido.',error)});return avatar;
@@ -4335,7 +4378,7 @@ function updateRemoteFace(p,data){
  if(!data.hasAvatar)return;
  const expected=version;new T.TextureLoader().load(avatarURL(data.id,version),texture=>{
   if(remotePlayers.get(data.id)!==p||p.avatarVersion!==expected){texture.dispose();return}
-  texture.colorSpace=T.SRGBColorSpace;p.face.material.map=texture;p.face.material.needsUpdate=true;p.face.visible=true;p.nose.visible=false;p.eyes.forEach(e=>e.visible=false)
+  setAvatarFace(p,texture,()=>remotePlayers.get(data.id)===p&&p.avatarVersion===expected)
  },undefined,()=>{});
 }
 const photoCamera=new T.PerspectiveCamera(48,1,.045,500);
@@ -4360,7 +4403,7 @@ function openSelfie(){
  if(selfie||mode!=='walk'||buildDraft||heldItem||heldPet)return;
  keys={};resetJoystick();cameraPointer=null;drag=false;touchRun=false;touchCrouch=false;
  const p=wardrobePlayer();const avatar=makePlayerAvatar(p);selfie=avatar;selfieAngle=0;selfieElevation=.08;selfiePose=1;$('selfiePose').value='1';if(ride){ride.speed=0;avatar.body.position.set(0,ride.kind==='bike'?.27:.18,ride.kind==='bike'?.24:.15);avatar.body.scale.setScalar(ride.kind==='bike'?.88:.8);avatar.limbs.forEach((limb,i)=>limb.rotation.x=i%2?1.05:.85)}scene.add(avatar.root);if(!ride)poseAvatar(avatar,selfiePose);
- if(p.hasAvatar)new T.TextureLoader().load(avatarURL(p.id,p.avatarVersion),tex=>{if(selfie!==avatar){tex.dispose();return}tex.colorSpace=T.SRGBColorSpace;avatar.face.material.map=tex;avatar.face.material.needsUpdate=true;avatar.face.visible=true;avatar.nose.visible=false;avatar.eyes.forEach(e=>e.visible=false)},undefined,()=>{});
+ if(p.hasAvatar)new T.TextureLoader().load(avatarURL(p.id,p.avatarVersion),tex=>{if(selfie!==avatar){tex.dispose();return}setAvatarFace(avatar,tex,()=>selfie===avatar)},undefined,()=>{});
  document.body.classList.add('selfie-mode');$('selfieHud').hidden=false;$('selfieStatus').textContent='Arraste para girar a câmera';updateSelfieCamera();
 }
 $('selfieHud').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;selfiePointer={id:e.pointerId,x:e.clientX,y:e.clientY};$('selfieHud').setPointerCapture(e.pointerId)});
@@ -4374,7 +4417,7 @@ $('selfieCapture').onclick=()=>{
 };
 window.addEventListener('keydown',e=>{if(selfie&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeSelfie()}},true);
 let thirdAvatar=null,thirdSignature='',thirdCamera=new T.PerspectiveCamera(55,1,.05,500);
-function applyPlayerTexture(avatar,p,valid,onDone=()=>{}){if(!p.hasAvatar){onDone();return}new T.TextureLoader().load(avatarURL(p.id,p.avatarVersion),tex=>{if(!valid()){tex.dispose();onDone();return}tex.colorSpace=T.SRGBColorSpace;avatar.face.material.map=tex;avatar.face.material.needsUpdate=true;avatar.face.visible=true;avatar.nose.visible=false;avatar.eyes.forEach(e=>e.visible=false);onDone()},undefined,()=>onDone())}
+function applyPlayerTexture(avatar,p,valid,onDone=()=>{}){if(!p.hasAvatar){onDone();return}new T.TextureLoader().load(avatarURL(p.id,p.avatarVersion),tex=>{if(!valid()){tex.dispose();onDone();return}setAvatarFace(avatar,tex,valid,onDone)},undefined,()=>onDone())}
 function renderThirdPerson(dt){
  const p=wardrobePlayer(),sig=JSON.stringify([p.id,p.color,p.outfit,p.hasAvatar,p.avatarVersion]);
  if(!thirdAvatar||thirdSignature!==sig){if(thirdAvatar)disposeAvatar(thirdAvatar);thirdSignature=sig;thirdAvatar=makePlayerAvatar(p);const current=thirdAvatar;scene.add(current.root);applyPlayerTexture(current,p,()=>thirdAvatar===current)}
@@ -4382,7 +4425,7 @@ function renderThirdPerson(dt){
  const moving=!!(keys.w||keys.a||keys.s||keys.d||Math.hypot(joystick.x,joystick.y)>.08),step=moving?Math.sin(performance.now()*.011)*.5:0,group=photoGroupAt(cam.position.x,cam.position.z);if(group&&!ride)poseAvatar(model,group);else model.limbs.forEach((limb,i)=>{limb.rotation.z=0;limb.rotation.x=ride?.kind==='bike'?(i%2?1.05:.85+step*.2):step*(i===0||i===3?1:-1)});
  const target=new T.Vector3(cam.position.x,foot+1.12,cam.position.z),back=new T.Vector3(Math.sin(yaw),0,Math.cos(yaw)),max=ride?.kind==='car'?5:3.2;let distance=max;
  for(let d=.3;d<=max;d+=.12){if(wallBlocked(target.x+back.x*d,target.z+back.z*d,target.y-.08,.16)){distance=Math.max(.25,d-.16);break}}
- if(model.modern){model.modern.play(group===2?'Wave':moving?'Walk':'Idle');model.modern.update(dt);model.modern.pose(group)}thirdCamera.position.copy(target).addScaledVector(back,distance);thirdCamera.position.y+=.55;thirdCamera.aspect=cam.aspect;thirdCamera.fov=cam.fov;thirdCamera.updateProjectionMatrix();thirdCamera.lookAt(target);model.root.visible=distance>.55;r.render(scene,thirdCamera);model.root.visible=false;
+ if(model.modern){model.modern.play(group===2?'Wave':moving?((keys.s||joystick.y>.2)&&!(keys.w||joystick.y<-.2)?'Run_Back':'Walk'):'Idle');model.modern.update(dt);model.modern.pose(group)}thirdCamera.position.copy(target).addScaledVector(back,distance);thirdCamera.position.y+=.55;thirdCamera.aspect=cam.aspect;thirdCamera.fov=cam.fov;thirdCamera.updateProjectionMatrix();thirdCamera.lookAt(target);model.root.visible=distance>.55;r.render(scene,thirdCamera);model.root.visible=false;
 }
 let profilePreviewToken=0;
 function renderProfileCharacter(){
@@ -4425,7 +4468,7 @@ function openWardrobe(onboarding=false){
  const p=wardrobePlayer();wardrobeDraft=normalizeOutfit(p.outfit);wardrobeTop=p.color??DEFAULT_SHIRT;wardrobeTab='shirt';wardrobeAngle=0;
  wardrobeScene=new T.Scene();wardrobeScene.background=new T.Color(0x294a4c);wardrobeScene.add(new T.HemisphereLight(0xf8faff,0xc2b6a2,2));const light=new T.DirectionalLight(0xffefd8,2);light.position.set(-2,4,-3);wardrobeScene.add(light);
  wardrobeModel=makePlayerAvatar(p);wardrobeScene.add(wardrobeModel.root);
- if(p.hasAvatar){const model=wardrobeModel;new T.TextureLoader().load(avatarURL(p.id,p.avatarVersion),tex=>{if(wardrobeModel!==model){tex.dispose();return}tex.colorSpace=T.SRGBColorSpace;model.face.material.map=tex;model.face.material.needsUpdate=true;model.face.visible=true;model.nose.visible=false;model.eyes.forEach(e=>e.visible=false);renderWardrobeOptions();renderWardrobePreview()},undefined,()=>{})}
+ if(p.hasAvatar){const model=wardrobeModel;new T.TextureLoader().load(avatarURL(p.id,p.avatarVersion),tex=>{if(wardrobeModel!==model){tex.dispose();return}setAvatarFace(model,tex,()=>wardrobeModel===model,()=>{renderWardrobeOptions();renderWardrobePreview()})},undefined,()=>{})}
  $('wardrobeKicker').textContent=onboarding?'ETAPA FINAL · SEU PERSONAGEM':'MEU PERSONAGEM';$('wardrobeTitle').textContent=onboarding?'Escolha seu visual':'Guarda-roupa';$('wardrobeSave').textContent=onboarding?'Salvar e jogar':'Salvar visual';$('wardrobeMessage').textContent='';
  renderWardrobeOptions();$('wardrobeDialog').showModal();renderWardrobePreview();
 }
