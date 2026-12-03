@@ -24,3 +24,30 @@ export function chooseSnap(d,neighbors,isValid,radius=.65){
  }
  return null;
 }
+
+// Structural pieces attach at their ends, keeping parallel wall faces aligned.
+// An end-to-end candidate takes precedence over overlapping side faces.
+export function chooseWallSnap(d,neighbors,isValid,radius=1.2){
+ const a=extent(d),candidates=[];
+ for(const n of neighbors){
+  const b=extent(n),parallel=Math.abs(Math.sin(d.angle-n.angle))<.01;
+  const longX=a.x>=a.z;
+  if(parallel){
+   for(const sign of [-1,1]){
+    const x=longX?n.x+sign*(a.x+b.x):n.x;
+    const z=longX?n.z:n.z+sign*(a.z+b.z);
+    const dist=Math.hypot(x-d.x,z-d.z);
+    if(dist<=radius)candidates.push({x,z,dist});
+   }
+  }else{
+   // Perpendicular pieces meet at an outside corner without overlapping.
+   for(const sx of [-1,1])for(const sz of [-1,1]){
+    const x=n.x+sx*(a.x+b.x),z=n.z+sz*(a.z+b.z),dist=Math.hypot(x-d.x,z-d.z);
+    if(dist<=radius)candidates.push({x,z,dist});
+   }
+  }
+ }
+ candidates.sort((a,b)=>a.dist-b.dist);
+ for(const {x,z} of candidates){const candidate={...d,x,z};if(isValid(candidate))return candidate}
+ return null;
+}
