@@ -364,3 +364,29 @@ test('a guardrail and wall meet the face of a perpendicular guardrail on a slab 
   assert.equal(snap.slabFootprintSupport(fit,[slab]),slab.top);
  }
 });
+
+test('an upper brick wall fits between both inside faces on the aimed slab edge',()=>{
+ const slab={l:0,r:3,t:0,b:3,top:2.65};
+ const left={...wall,id:'left',x:1,z:1,w:2,y:2.65,angle:Math.PI/2};
+ const right={...left,id:'right',x:2};
+ const draft={...wall,type:'brickwall',w:1,angle:0};
+ const positions=snap.slabLinearCandidates(draft,[slab],{x:1.5,y:4.2,z:.04},{x:0,y:-1,z:0},6,{autoRotate:false,neighbors:[left,right]});
+ const fit=positions.find(p=>p.z<.1&&Math.abs(p.x-1.5)<.01);
+ assert.ok(fit);
+ near(fit.w,.82);
+ assert.equal(snap.structuralOverlap(fit,left),false);
+ assert.equal(snap.structuralOverlap(fit,right),false);
+});
+
+test('saved glass and metal guardrails survive client map sanitation at catalog depth',()=>{
+ const c=scene();
+ Object.assign(c,{canFinish:()=>false,normalizeFinish:()=>'',lotAt:()=>({l:-4,r:4,t:-4,b:4})});
+ for(const type of ['glassrail','metalrail'])c.catalog[type]={cat:'fences'};
+ vm.runInContext(cut('cleanBuild','cleanOriginal'),c);
+ for(const [type,d] of [['glassrail',.09],['metalrail',.10]]){
+  const rail={...wall,id:type,type,w:1,h:1.05,d,y:2.65,color:0x334455};
+  assert.equal(c.cleanBuild(rail)?.d,d);
+  assert.equal(c.cleanBuild({...rail,d:d-.01}),null);
+ }
+ assert.equal(c.cleanBuild({...wall,id:'wall',d:.09,color:0}),null);
+});

@@ -4158,7 +4158,8 @@ window.addEventListener('pagehide',flushLocalStore);document.addEventListener('v
 function cleanBuild(raw){
  if(!raw||!Object.hasOwn(catalog,raw.type)||!['x','y','z','w','h','d','angle','color'].every(k=>Number.isFinite(raw[k])))return null;
  const v={id:typeof raw.id==='string'&&raw.id.length<100?raw.id:genId(),type:raw.type,x:raw.x,y:raw.y,z:raw.z,w:raw.w,h:raw.h,d:raw.d,angle:Math.round(raw.angle/(Math.PI/2))*Math.PI/2,color:Math.floor(raw.color)};
- if(v.w<.15||v.w>12||v.d<.15||v.d>12||v.h<.05||v.h>5||v.y<(isBuiltPool(v.type)?-5:catalog[v.type].aquatic?-1.5:isLevelFloor(v.type)?-v.h-.02:-.02)||v.y>10||v.color<0||v.color>0xffffff)return null;
+ const minDepth=v.type==='glassrail' ? .09 : v.type==='metalrail' ? .10 : .15;
+ if(v.w<.15||v.w>12||v.d<minDepth||v.d>12||v.h<.05||v.h>5||v.y<(isBuiltPool(v.type)?-5:catalog[v.type].aquatic?-1.5:isLevelFloor(v.type)?-v.h-.02:-.02)||v.y>10||v.color<0||v.color>0xffffff)return null;
  if(!catalog[v.type].animal&&canFinish(v.type)&&normalizeFinish(raw.finish))v.finish=normalizeFinish(raw.finish);
  if(isBuiltPool(v.type))v.y=poolBase(v.h);
  if(isLevelFloor(v.type))v.y=normalizeFloor(v).y;

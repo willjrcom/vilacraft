@@ -344,18 +344,19 @@ export function roofWallAim(w,origin,dir,reach){
  return {t:lo,along:Math.max(0,Math.min(len,(x+lo*dir.x)*ux+(z+lo*dir.z)*uz))};
 }
 
-function fitGuardrailJoint(piece,neighbors){
+function fitSlabLinearEnds(piece,neighbors){
  const rail=type=>type==='glassrail'||type==='metalrail';
  const u=axis(piece.angle),v=axis(piece.angle-Math.PI/2);
  let lo=-piece.w/2,hi=piece.w/2;
  for(const n of neighbors){
   if(!modularTypes.has(n.type)&&!fenceTypes.has(n.type))continue;
-  if(!rail(piece.type)&&!rail(n.type))continue;
+  if(!rail(piece.type)&&!rail(n.type)&&!(modularTypes.has(piece.type)&&modularTypes.has(n.type)))continue;
   if(Math.abs(Math.cos(n.angle-piece.angle))>.01||Math.min(piece.y+piece.h,n.y+n.h)-Math.max(piece.y,n.y)<.015)continue;
   const delta={x:n.x-piece.x,z:n.z-piece.z},along=dot(delta,u),across=dot(delta,v);
   if(Math.abs(across)>=n.w/2+piece.d/2-.004)continue;
-  if(along>=hi-n.d/2-.004&&along<=hi+n.d/2+.004)hi=Math.min(hi,along-n.d/2);
-  if(along<=lo+n.d/2+.004&&along>=lo-n.d/2-.004)lo=Math.max(lo,along+n.d/2);
+  const tolerance=n.d/2+.004;
+  if(Math.abs(along-piece.w/2)<=tolerance)hi=Math.min(hi,along-n.d/2);
+  if(Math.abs(along+piece.w/2)<=tolerance)lo=Math.max(lo,along+n.d/2);
  }
  if(hi-lo<.15||hi-lo>=piece.w-.0001)return piece;
  return {...piece,...add(piece,u,(lo+hi)/2),w:hi-lo};
@@ -388,7 +389,7 @@ export function slabLinearCandidates(d,surfaces,origin,dir,reach,{autoRotate=tru
  const add=(c,logical=c,bonus=0)=>{
   const dist=Math.hypot(logical.x-hit.x,logical.z-hit.z);
   if(dist>Math.max(.9,d.w/2+.32))return;
-  c=fitGuardrailJoint(c,neighbors);
+  c=fitSlabLinearEnds(c,neighbors);
   const k=[c.x,c.z,c.angle,c.w].map(v=>v.toFixed(5)).join(',');
   if(seen.has(k))return;
   const top=slabFootprintSupport(c,layer);
