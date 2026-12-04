@@ -1212,7 +1212,7 @@ function structureBands(x,z){
  }return bands;
 }
 function structuralSupport(x,z,base,limit){let top=base;for(const b of structureBands(x,z))if(b.top<=limit+.015)top=Math.max(top,b.top);return top}
-function structuralCeiling(x,z,foot){let ceiling=Infinity;for(const [dx,dz] of [[0,0],[.10,0],[-.10,0],[0,.10],[0,-.10]])for(const b of structureBands(x+dx,z+dz))if(b.bottom>=foot-.015&&b.top>foot+.04&&(b.kind!=='stair'||b.bottom>foot+.31))ceiling=Math.min(ceiling,b.bottom);return ceiling}
+function structuralCeiling(x,z,foot,margin=.10){let ceiling=Infinity;for(const [dx,dz] of [[0,0],[margin,0],[-margin,0],[0,margin],[0,-margin]])for(const b of structureBands(x+dx,z+dz))if(b.bottom>=foot-.015&&b.top>foot+.04&&(b.kind!=='stair'||b.bottom>foot+.31))ceiling=Math.min(ceiling,b.bottom);return ceiling}
 function wall(x1,z1,x2,z2,y,g){let m=box((x1+x2)/2,(z1+z2)/2,Math.hypot(x2-x1,z2-z1),6,y,2.65,0xece4d7,g);m.rotation.y=-Math.atan2(z2-z1,x2-x1);const trim=box((x1+x2)/2,(z1+z2)/2,Math.hypot(x2-x1,z2-z1),7.2,y,.085,0xc8b7a2,g);trim.rotation.y=m.rotation.y;walls.push({m,y});const solid={x1:X(x1),z1:Z(z1),x2:X(x2),z2:Z(z2),y,thickness:6*scale};solids.push(solid);mountWalls.push({solid,level:g===levels[1]?1:0});return m}function slab(a,b,c,d,y,g,col=0xd0c4b2,kind='tile',finish=false){
  const n=g===levels[1]?1:0,h=finish?.015:n===1?.25:.13;
  const draw=(x1,z1,x2,z2)=>{if(x2-x1>.01&&z2-z1>.01){rect(x1,z1,x2,z2,y-h,h,col,g,kind);if(n===1&&!finish)registerFlat(x1,z1,x2,z2,y,h)}};
@@ -2962,6 +2962,9 @@ function carryFurnitureFrame(){
  heldItem.group.visible=!!p;if(!p)return;heldItem.lastPreviewPosition={...p};
  heldItem.group.scale.set(Number.isFinite(p.w)?p.w/heldItem.size.x:1,Number.isFinite(p.h)?p.h/heldItem.size.y:1,Number.isFinite(p.d)?p.d/heldItem.size.z:1);heldItem.group.position.set(p.x,p.y,p.z);heldItem.group.rotation.y=Number.isFinite(p.yaw)?p.yaw:heldItem.holdingYaw;
 }
+function fitsFurnitureCell(item,e){
+ return !item.wallMounted&&['sala','quarto','cozinha','banheiro','externo'].includes(catalog[item.buildType]?.cat)&&Math.max(e.x,e.z)<=BUILD_UNIT+.000001;
+}
 function rectangleHitsWall(x,z,y,item,ignore=null,construction=null,wallTolerance=0){
  const e=itemExtent(item),hw=e.x/2,hd=e.z/2,h=item.size.y;
  for(const s of solids){if(!originalHouse&&!s.public)continue;
@@ -2999,8 +3002,7 @@ function validateItemDrop(item,x,z,y,level,ignore=null,construction=null,explain
  }
  const playerDx=Math.max(0,Math.abs(x-cam.position.x)-hw),playerDz=Math.max(0,Math.abs(z-cam.position.z)-hd);
  if(Math.hypot(playerDx,playerDz)<.22&&y<feetY+jumpY+EYE_HEIGHT&&y+item.size.y>feetY+jumpY)return fail('Afaste o personagem da posição de encaixe.');
- const category=catalog[item.buildType]?.cat;
- const oneCell=!item.wallMounted&&['sala','quarto','cozinha','banheiro','externo'].includes(category)&&Math.max(e.x,e.z)<=BUILD_UNIT+.000001;
+ const oneCell=fitsFurnitureCell(item,e);
  const wallTolerance=oneCell ? .10 : 0;
  if(rectangleHitsWall(x,z,y,item,ignore,construction,wallTolerance))return fail('A peça sobrepõe uma parede ou o limite do terreno.');
  for(const other of movableItems){
@@ -4673,11 +4675,14 @@ function buildPlacementValidAtAngle(d,ignore=null,flatSurfaces=null,explain=fals
   if(top===null||Math.abs(top-d.y)>.016)return fail('Falta apoio na laje ou no piso superior.');
  }
  const drop=validateItemDrop(proxy,d.x,d.z,d.y,0,null,linear?d:null,explain);if(explain?!!drop:!drop)return drop;
+ // Furniture collisions were checked against the full footprint above.
+ // The walking headroom buffer can reach into a neighboring countertop.
+ const oneCell=fitsFurnitureCell(proxy,e);
  let supports=0;
  for(const dx of [-hw+.02,hw-.02])for(const dz of [-hd+.02,hd-.02]){
   const x=d.x+dx,z=d.z+dz;if(poolBlocksHeight(x,z,d.y))return fail('Uma parte da peça está sobre a piscina.');
   if(upperLinear||Math.abs(buildSurface(x,z,d.y+.04)-d.y)<.09)supports++;
-  if(linear?structureBands(x,z).some(b=>b.bottom<d.y+d.h-.025&&b.top>d.y+.025):overhead(x,z,d.y)<d.y+d.h-.02)return fail('A altura da peça interfere em uma laje ou cobertura.');
+  if(linear?structureBands(x,z).some(b=>b.bottom<d.y+d.h-.025&&b.top>d.y+.025):(oneCell?structuralCeiling(x,z,d.y,0):overhead(x,z,d.y))<d.y+d.h-.02)return fail('A altura da peça interfere em uma laje ou cobertura.');
  }
  if(!(elevated?supports>=2:supports===4))return fail('A base da peça precisa estar apoiada no mesmo nível.');
  return explain?'':true;
@@ -4709,7 +4714,7 @@ function updateBuildAim(){
   const count=movableItems.filter(i=>i.custom&&!i.editorRemoved&&(!village?.player||lotAt(i.animal?i.home.x:i.group.position.x,i.animal?i.home.z:i.group.position.z)?.id===lot.id)).length;
   if(count>=limit)capacityMessage='Terreno no limite de '+limit.toLocaleString('pt-BR')+' objetos. Remova peças para adicionar mais.';
  }
- const message=capacityMessage||(insertedWindowTypes.has(d.type)?windowBuildMessage(d,hit,buildValid) :buildValid?(snapped?'Encaixado automaticamente · E para colocar':catalog[d.type].elevated?'Encaixado · E para colocar':isBuiltPool(d.type)?'Piscina no nível do solo · E para colocar':isLevelFloor(d.type)?'Piso encaixado na superfície · E para colocar':'Posição livre · E para colocar'):catalog[d.type].aquatic?'Mire na água de uma piscina com espaço para o animal.':hit?catalog[d.type].elevated?'Encaixe ocupado. Mire em outra borda ou gire.':isLevelFloor(d.type)?'O piso precisa de uma superfície plana sob toda a peça.':linearTypes.has(d.type)?(buildPlacementValidAtAngle(d,null,null,true)||'Sem espaço aqui. Mire em outro ponto.'):'Sem espaço aqui. Mire em outro ponto.':catalog[d.type].elevated?'Mire no topo de uma parede ou na borda de outro telhado.':isLevelFloor(d.type)?'Mire no chão ou em uma laje plana.':stairTypes.has(d.type)?'Mire na borda da laje para encaixar a escada, ou no chão.':'Mire no chão próximo para posicionar.');
+ const message=capacityMessage||(insertedWindowTypes.has(d.type)?windowBuildMessage(d,hit,buildValid) :buildValid?(snapped?'Encaixado automaticamente · E para colocar':catalog[d.type].elevated?'Encaixado · E para colocar':isBuiltPool(d.type)?'Piscina no nível do solo · E para colocar':isLevelFloor(d.type)?'Piso encaixado na superfície · E para colocar':'Posição livre · E para colocar'):catalog[d.type].aquatic?'Mire na água de uma piscina com espaço para o animal.':hit?catalog[d.type].elevated?'Encaixe ocupado. Mire em outra borda ou gire.':isLevelFloor(d.type)?'O piso precisa de uma superfície plana sob toda a peça.':(buildPlacementValidAtAngle(d,null,null,true)||'Sem espaço aqui. Mire em outro ponto.'):catalog[d.type].elevated?'Mire no topo de uma parede ou na borda de outro telhado.':isLevelFloor(d.type)?'Mire no chão ou em uma laje plana.':stairTypes.has(d.type)?'Mire na borda da laje para encaixar a escada, ou no chão.':'Mire no chão próximo para posicionar.');
  if($('buildStatus').textContent!==message)buildStatus(message);
  const confirm=$('buildConfirm'),label='Colocar '+catalog[d.type].name+(buildValid?'':' · '+message);
  if(confirm.getAttribute('aria-label')!==label){confirm.setAttribute('aria-label',label);confirm.title=label+' (E)';}

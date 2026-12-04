@@ -52,7 +52,7 @@ test('at the limit the placement message reports 3000 for the individual target 
   linearTypes:new Set(['wall']),validateItemDrop:()=>'',buildSurface:()=>0,structureBands:()=>[],movableItems:[]};
  const item=x=>({custom:true,group:{position:{x,z:0}}});
  ctx.movableItems=[...Array.from({length:2999},()=>item(0)),...Array.from({length:3000},()=>item(200))];
- vm.createContext(ctx);vm.runInContext(cut('buildPlacementValidAtAngle','windowBuildMessage'),ctx);
+ vm.createContext(ctx);vm.runInContext(cut('fitsFurnitureCell','rectangleHitsWall')+cut('buildPlacementValidAtAngle','windowBuildMessage'),ctx);
  assert.equal(ctx.buildPlacementValidAtAngle(draft,null,null,true),'');
  ctx.movableItems.push(item(0));
  assert.match(ctx.buildPlacementValidAtAngle(draft,null,null,true),/Limite de 3000 objetos/);

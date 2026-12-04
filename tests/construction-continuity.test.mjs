@@ -27,7 +27,7 @@ function scene(records=[],{camera={x:0,y:1.52,z:4},obstructed=false,fixedWalls=[
   itemParts:(i,fn)=>{const e=extent(i.size.x,i.size.z,i.yaw),p=i.group.position;return fn(p.x-e.x/2,p.x+e.x/2,p.y,p.y+i.size.y,p.z-e.z/2,p.z+e.z/2)},
   MAX_OBJECTS:300,MAX_ANIMALS:20
  };
- const code=cut('validateItemDrop','findACDrop')+cut('snapCategory','clearBuildSelection')+cut('roofSupports','poolPlacementValid')+cut('fitsLot','updateBuildAim');
+ const code=cut('fitsFurnitureCell','rectangleHitsWall')+cut('validateItemDrop','findACDrop')+cut('snapCategory','clearBuildSelection')+cut('roofSupports','poolPlacementValid')+cut('fitsLot','updateBuildAim');
  vm.createContext(ctx);vm.runInContext(code,ctx);if(fixedWalls.length)vm.runInContext(cut('rectangleHitsWall','validateItemDrop'),ctx);
  return ctx;
 }
@@ -171,8 +171,14 @@ test('one-cell counter fits against both walls and a neighboring counter with sh
  const c=scene([left,neighbor],{fixedWalls:[fixedBack]});
  Object.assign(c.catalog.wall,{cat:'walls'});
  c.catalog.countermodule={cat:'cozinha'};
- c.overhead=()=>10;
+ // The walking headroom check looks 10 cm sideways and can sample the
+ // underside of the adjacent countertop, even when the furniture fits.
+ c.overhead=x=>x>=neighbor.x-neighbor.w/2-.10 ? .86 : 10;
+ c.structuralCeiling=()=>10;
  assert.equal(c.buildPlacementValid(counter),true);
+ c.structuralCeiling=()=>.80;
+ assert.match(c.buildPlacementValidAtAngle(counter,null,null,true),/laje ou cobertura/);
+ c.structuralCeiling=()=>10;
  assert.equal(c.buildPlacementValid({...counter,x:.45}),false);
  assert.equal(c.buildPlacementValid({...counter,z:.25}),false);
  assert.equal(c.buildPlacementValid({...counter,w:1.04}),false);
