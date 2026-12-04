@@ -406,7 +406,7 @@ func minimumHeight(o object) float64 {
 	}
 }
 
-var finishes = map[string]bool{"": true, "matte": true, "satin": true, "oak": true, "walnut": true, "linen": true, "marble": true, "concrete": true, "steel": true}
+var finishes = map[string]bool{"": true, "matte": true, "satin": true, "oak": true, "walnut": true, "linen": true, "marble": true, "ceramic": true, "concrete": true, "steel": true}
 
 func finishable(kind string) bool {
 	if animalTypes[kind] {

@@ -1180,6 +1180,7 @@ function finishTexture(kind){
   if(kind==='fabric')v=215+15*((x%4===0||y%4===0)?-1:1)+rnd()*13;
   if(kind==='marble'){const wave=Math.sin(x*.053+y*.097+2*Math.sin(x*.023-y*.043));v=249-Math.pow(Math.max(0,wave),20)*64-rnd()*7}
   if(kind==='concrete')v=218+12*Math.sin(x*.09+Math.sin(y*.14))+rnd()*25;
+  if(kind==='ceramic')v=x%32<1||y%32<1?157:246+((Math.floor(x/32)+Math.floor(y/32)*3)%4)*2;
   if(kind==='metal')v=225+Math.sin(y*2.4)*12+rnd()*10;
   pixels.data[k]=pixels.data[k+1]=pixels.data[k+2]=Math.min(255,v);pixels.data[k+3]=255;
  }
@@ -3859,10 +3860,10 @@ function buildSlideChute(g,rec,previewMat,parts){
 function disposeBuildGeometry(g){releaseAnimalModel(g);disposeSign(g);g.userData.slideGeometry?.dispose();g.userData.grassGeometry?.dispose();g.userData.roofGeometry?.dispose()}
 function makeDoorLeaves(g,rec,previewMat,part){
  const {w,h,d,type,color}=rec,style=catalog[type].doorStyle,low=['gatewood','gatemetal','saloon','gatedouble'].includes(style),double=['double','french','saloon','gatedouble'].includes(style),sliding=style==='sliding',glass=['glass','french','sliding'].includes(style),metal=['gatemetal','gatedouble'].includes(style),frameColor=metal||sliding||style==='glass'?0x384448:0x654831;
- const post=Math.min(.09,w*.065),gap=w-2*post-.025,leafH=low?(style==='saloon'?h*.61:h-.16):h*.80-.055,base=style==='saloon'?h*.19:.035;
  const zThickness=Math.min(.065,d*.48);
+ const post=Math.min(.09,w*.065),gap=w-2*post-(sliding ? .025 : Math.max(.025,zThickness+.024)),leafH=low?(style==='saloon'?h*.61:h-.16):h*.80-.055,base=style==='saloon'?h*.19:.035;
  // Fixed jambs, and a lintel only for full height doorway models.
- for(const x of [-(w-post)/2,(w-post)/2])part(x/w,0,0,post/w,low?1:.84,1,frameColor);
+ for(const x of [-(w-post)/2,(w-post)/2])part(x/w,0,0,post/w,low?1:.82,1,frameColor);
  if(!low)part(0,.82,0,1,.18,1,0xece4d7);
  const doors=[],makeLeaf=(hinge,side,width,z=0)=>{
   const pivot=new T.Group();pivot.position.set(hinge,base,z);g.add(pivot);
@@ -3895,7 +3896,7 @@ function makeDoorLeaves(g,rec,previewMat,part){
 }
 function doorPose(rig,progress,direction){
  rig.progress=progress;rig.direction=direction;
- for(const l of rig.leaves){l.pivot.rotation.y=rig.sliding?0:l.side*direction*progress*Math.PI*.51;l.pivot.position.x=l.hinge+(rig.sliding?(l.slideOffset??l.width)*progress:0)}
+ for(const l of rig.leaves){l.pivot.rotation.y=rig.sliding?0:l.side*direction*progress*Math.PI/2;l.pivot.position.x=l.hinge+(rig.sliding?(l.slideOffset??l.width)*progress:0)}
 }
 function doorCollisionParts(item,fn){
  const rig=item.group.userData.doorRig;if(!rig)return false;
@@ -4322,7 +4323,7 @@ function startBuild(type,template=null,editSource=null){
  $('modularLength').hidden=isLevelFloor(type)||!(modularTypes.has(type)||rectangularTypes.has(type));$('modularDepthRow').hidden=isLevelFloor(type)||!rectangularTypes.has(type);$('buildScaleRow').hidden=gridTypes.has(type)||insertedWindowTypes.has(type);updateModularLength();
  buildScaleBase={w:buildDraft.w,h:buildDraft.h,d:buildDraft.d};const limits=scaleRange(buildScaleBase);Object.assign($('buildScale'),{min:Math.min(100,Math.ceil(limits.min/10)*10),max:Math.max(100,Math.floor(limits.max/10)*10),value:100});$('buildScaleValue').textContent='100%';
  ghostBuild=makeBuildModel(buildDraft,true);scene.add(ghostBuild.group);
- $('buildObjectName').textContent=(editSource?'Editando · ':'')+c.name+(gridTypes.has(type)&&!rectangularTypes.has(type)?' · '+Number(buildDraft.w.toFixed(2)).toLocaleString('pt-BR')+' m':'');$('placementHud').hidden=false;$('buildRotate').hidden=type==='wallcabinet'||insertedWindowTypes.has(type);$('buildDetails').hidden=c.cat==='walls'||c.cat==='fences';updateBuildAim();document.activeElement?.blur();if(c.sign&&!template)openSignEditor('draft');
+ $('buildObjectName').textContent=(editSource?'Editando · ':'')+c.name+(gridTypes.has(type)&&!rectangularTypes.has(type)?' · '+Number(buildDraft.w.toFixed(2)).toLocaleString('pt-BR')+' m':'');$('placementHud').hidden=false;$('buildRotate').hidden=type==='wallcabinet'||insertedWindowTypes.has(type);$('buildDetails').hidden=c.cat==='fences'||c.cat==='walls'&&!canFinish(type);updateBuildAim();document.activeElement?.blur();if(c.sign&&!template)openSignEditor('draft');
 }
 $('editObjectAction').onclick=()=>{const i=carryTarget()?.item;if(!i?.custom||village?.player&&!canEditItem(i))return;propertyEditItem=i;cam.getWorldDirection(rayDir);itemRay.set(cam.position,rayDir);const hit=itemRay.intersectBox(boundsOfItem(i),itemHit);propertyEditPoint=hit?{x:hit.x,z:hit.z}:null;openObjectDetails(serializeBuild(i),true)};
 $('buildScale').oninput=()=>{if(!buildDraft||!buildScaleBase||insertedWindowTypes.has(buildDraft.type))return;const percent=Number($('buildScale').value);$('buildScaleValue').textContent=percent+'%';Object.assign(buildDraft,scaledDimensions(buildScaleBase,percent));buildNominalWidth=buildGhostWidth=buildDraft.w;buildNominalDepth=buildGhostDepth=buildDraft.d;buildGhostHeight=buildDraft.h;clearGhost();ghostBuild=makeBuildModel(buildDraft,true);scene.add(ghostBuild.group);updateBuildAim()};

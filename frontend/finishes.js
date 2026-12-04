@@ -6,6 +6,7 @@ export const FINISHES=Object.freeze({
  oak:{label:'Madeira · Carvalho',roughness:.65,metalness:0,pattern:'wood',color:0xc3a176},
  walnut:{label:'Madeira · Nogueira',roughness:.67,metalness:0,pattern:'wood',color:0x846049},
  linen:{label:'Tecido · Linho',roughness:1,metalness:0,pattern:'fabric',color:0xd2c3ab},
+ ceramic:{label:'Azulejo cerâmico',roughness:.34,metalness:0,pattern:'ceramic',color:0xf3eee3},
  marble:{label:'Mármore',roughness:.28,metalness:0,pattern:'marble',color:0xe9e5df},
  concrete:{label:'Cimento queimado',roughness:.85,metalness:0,pattern:'concrete',color:0xaca9a2},
  steel:{label:'Metal escovado',roughness:.33,metalness:.65,pattern:'metal',color:0xa8b2b7}

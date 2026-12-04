@@ -31,7 +31,7 @@ func TestVehiclePose(t *testing.T) {
 func TestFinishes(t *testing.T) {
 	b := box{L: -10, R: 10, T: -10, B: 10}
 	o := object{ID: "chair1", Type: "chair", X: 0, Z: 0, W: .5, H: .9, D: .5, Color: 0xabcdef}
-	for _, f := range []string{"", "oak", "matte", "satin", "linen", "marble", "concrete", "steel", "walnut"} {
+	for _, f := range []string{"", "oak", "matte", "satin", "linen", "marble", "ceramic", "concrete", "steel", "walnut"} {
 		o.Finish = f
 		if !validObject(o, b) {
 			t.Fatalf("rejected finish %q", f)

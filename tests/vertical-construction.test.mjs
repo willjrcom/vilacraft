@@ -118,3 +118,20 @@ test('aiming at the lower landing joins the same stairs to the upper slab',()=>{
  const choices=stairWallCandidates(rec,wall,{along:2.5},{x:1,z:2.5},()=>.08);
  assert.ok(choices.some(c=>Math.abs(c.x+.4)<1e-8&&Math.abs(c.z-2.5)<1e-8&&Math.abs(c.y+c.h-2.95)<1e-8));
 });
+
+test('swing door has clearance at the jamb and its lintel meets the posts without overlap',()=>{
+ const c=vm.createContext({T,catalog:{doorwhite:{doorStyle:'panel'}},buildMaterial:color=>new T.MeshStandardMaterial({color}),unitCube:new T.BoxGeometry(1,1,1)});
+ vm.runInContext(cut('makeDoorLeaves','doorCollisionParts'),c);
+ const group=new T.Group(),fixed=[];
+ c.makeDoorLeaves(group,{type:'doorwhite',w:1,h:2.65,d:.18,color:0xf1eee6},null,(_x,y,_z,_w,h)=>fixed.push({y,h}));
+ near(fixed[0].y+fixed[0].h,fixed[2].y);
+ near(fixed[1].y+fixed[1].h,fixed[2].y);
+ const rig=group.userData.doorRig,leaf=rig.leaves[0];
+ const innerJamb=-.5+.065;
+ for(const direction of [-1,1]){
+  c.doorPose(rig,1,direction);
+  near(Math.abs(leaf.pivot.rotation.y),Math.PI/2);
+  const panelEdge=leaf.thickness*.52+.006;
+  assert.ok(leaf.hinge-panelEdge>innerJamb);
+ }
+});
