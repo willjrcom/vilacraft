@@ -21,11 +21,15 @@ export function createStaticBatches(T,{cellSize=16,levelHeight=3,geometryKey=mes
   let region=regions.get(key);
   if(!region){
    const root=new T.Group();root.name='static-render-batch';parent.add(root);
-   region={key,root,entries:new Set(),meshes:new Map(),bounds:new T.Box3()};regions.set(key,region);
+   region={key,root,entries:new Set(),meshes:new Map(),members:new Map(),dirtyKeys:new Set(),bounds:new T.Box3()};regions.set(key,region);
   }
   return region;
  }
- function mark(region){dirty.add(region)}
+ function mark(entry){
+  const {region,parts}=entry;
+  for(const {key} of parts)region.dirtyKeys.add(key);
+  dirty.add(region);
+ }
  function track(item,origin={x:0,z:0}){
   if(tracked.has(item)||item.held||item.remoteHeld||item.animal||item.group.userData.doorRig||item.group.userData.signFace||!item.group.parent)return;
   // Only direct, static mesh children. Animated rigs and transparent glass/water
@@ -33,44 +37,58 @@ export function createStaticBatches(T,{cellSize=16,levelHeight=3,geometryKey=mes
   const meshes=item.group.children.filter(opaque);
   if(!meshes.length)return;
   const parent=item.group.parent,region=regionFor(parent,item,origin);
-  const entry={item,region,parent,meshes,visible:item.group.visible};
+  const parts=meshes.map(mesh=>({mesh,key:keyFor(item,mesh)}));
+  const entry={item,region,parent,meshes,parts,visible:item.group.visible};
+  for(const {key} of parts){
+   if(!region.members.has(key))region.members.set(key,new Set());
+   region.members.get(key).add(entry);
+  }
   tracked.set(item,entry);region.entries.add(entry);
   for(const mesh of meshes)item.group.remove(mesh);
   // Avoid traversing thousands of empty item groups on every render. Their
   // logical transforms remain on the item and are restored on demand.
   if(!item.group.children.length)item.group.removeFromParent();
-  mark(region);
+  mark(entry);
  }
  function untrack(item){
   const entry=tracked.get(item);if(!entry)return;
   // Restore exact source meshes before preview, cloning, disposal or rebuilding.
   if(!item.group.parent)entry.parent.add(item.group);
   for(const mesh of entry.meshes)item.group.add(mesh);
-  tracked.delete(item);entry.region.entries.delete(entry);mark(entry.region);
+  tracked.delete(item);entry.region.entries.delete(entry);
+  for(const {key} of entry.parts){
+   const members=entry.region.members.get(key);
+   members.delete(entry);if(!members.size)entry.region.members.delete(key);
+  }
+  mark(entry);
  }
  function setVisible(item,visible){
   item.group.visible=visible;
   const entry=tracked.get(item);
-  if(entry&&entry.visible!==visible){entry.visible=visible;mark(entry.region)}
+  if(entry&&entry.visible!==visible){entry.visible=visible;mark(entry)}
  }
  function disposeBatch(batch){
   batch.mesh.removeFromParent();batch.mesh.dispose();batch.mesh.geometry.dispose();
  }
  function rebuild(region){
   const buckets=new Map();
-  for(const {item,meshes,visible} of region.entries){
+  for(const key of region.dirtyKeys)for(const {item,parts,visible} of region.members.get(key)||[]){
    if(!visible)continue;
    item.group.updateMatrix();
-   for(const mesh of meshes){
+   for(const part of parts){
+    if(part.key!==key)continue;
+    const mesh=part.mesh;
     mesh.updateMatrix();
-    const key=keyFor(item,mesh);
     let bucket=buckets.get(key);
     if(!bucket){bucket={source:mesh,parts:[],count:0};buckets.set(key,bucket)}
     const count=mesh.isInstancedMesh?mesh.count:1;
     bucket.parts.push({matrix:item.group.matrix.clone().multiply(mesh.matrix),mesh,count});bucket.count+=count;
    }
   }
-  for(const [key,prior] of region.meshes)if(!buckets.has(key)){disposeBatch(prior);region.meshes.delete(key)}
+  for(const key of region.dirtyKeys)if(!buckets.has(key)){
+   const prior=region.meshes.get(key);if(prior){disposeBatch(prior);region.meshes.delete(key)}
+  }
+  region.dirtyKeys.clear();
   for(const [key,{source,parts,count}] of buckets){
    if(!count)continue;
    let batch=region.meshes.get(key);
