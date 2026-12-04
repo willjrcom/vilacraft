@@ -350,3 +350,17 @@ test('wall-edge clearance applies to large and small furniture, in either placem
   assert.equal(configure([furniture]).buildPlacementValid({...edge,z:.06}),false,type);
  }
 });
+
+test('a guardrail and wall meet the face of a perpendicular guardrail on a slab corner',()=>{
+ const slab={l:0,r:3,t:0,b:3,top:2.65};
+ const side={type:'glassrail',x:2.955,z:.5,y:2.65,w:1,h:1.05,d:.09,angle:Math.PI/2};
+ const origin={x:2.5,y:4.15,z:.05},dir={x:0,y:-1,z:0};
+ for(const draft of [{...side,angle:0},{...wall,w:1,angle:0}]){
+  const candidates=snap.slabLinearCandidates(draft,[slab],origin,dir,6,{autoRotate:false,neighbors:[side]});
+  const fit=candidates.find(p=>p.z<.12&&Math.abs(p.x-2.455)<.01);
+  assert.ok(fit,draft.type);
+  near(snap.footprintBounds(fit).r,snap.footprintBounds(side).l);
+  assert.equal(snap.structuralOverlap(fit,side),false);
+  assert.equal(snap.slabFootprintSupport(fit,[slab]),slab.top);
+ }
+});

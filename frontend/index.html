@@ -4956,11 +4956,15 @@ function aimBuildRecord(d){
  // is inset by half the object's thickness, rather than balanced on the void.
  if(linearTypes.has(d.type)&&foot>.30){
   const surfaces=floorTargets(heldItem).filter(s=>s.top>.30&&s.top<=foot+.20);
-  const stairParts=[];
+  const stairParts=[],neighbors=[];
+  for(const i of movableItems){
+   if(i===heldItem||i===buildEditSource||!i.custom||!itemEnabled(i)||!linearTypes.has(i.buildType))continue;
+   neighbors.push(i.joinedPanel||structuralRecord(i));
+  }
   for(const i of movableItems)if(i!==heldItem&&i!==buildEditSource&&i.custom&&itemEnabled(i)&&stairTypes.has(i.buildType)){
    itemParts(i,(l,r,bottom,top,t,b)=>{stairParts.push({l,r,t,b,bottom,top});return false},false);
   }
-  const candidates=slabLinearCandidates(d,surfaces,cam.position,direction,reach,{autoRotate:heldItem?!heldItem.rotationLocked:!buildManualRotation,lotForPoint:lotAt,stairParts});
+  const candidates=slabLinearCandidates(d,surfaces,cam.position,direction,reach,{autoRotate:heldItem?!heldItem.rotationLocked:!buildManualRotation,lotForPoint:lotAt,stairParts,neighbors});
   for(const c of candidates)if(buildPlacementValid(c,heldItem,surfaces))return {...c,snapped:true};
   if(candidates.length)return {...candidates[0],snapped:true};
  }
