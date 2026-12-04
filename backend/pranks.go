@@ -119,7 +119,11 @@ func (h *hub) prunePranksLocked(room string, now int64) []prankEvent {
 	for i := len(out); i < len(items); i++ {
 		items[i] = prankEvent{}
 	}
-	h.pranks[room] = out
+	if len(out) == 0 {
+		delete(h.pranks, room)
+	} else {
+		h.pranks[room] = out
+	}
 	return out
 }
 

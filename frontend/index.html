@@ -2152,7 +2152,7 @@ function jump(){
  if(grounded||slideMotion){slideMotion=null;jumpV=JUMP_SPEED;grounded=false}
 } $('run').onpointerdown=e=>{e.preventDefault();if(mode!=='walk'||config.open||runPointer!==null||ride||!gameOnline())return;runPointer=e.pointerId;$('run').setPointerCapture(e.pointerId);touchRun=true;$('run').setAttribute('aria-pressed','true')};
 for(const event of ['pointerup','pointercancel','lostpointercapture'])$('run').addEventListener(event,e=>{if(e.pointerId===runPointer)releaseRun()});
-$('jump').onpointerdown=e=>{e.preventDefault();jump()};onkeydown=e=>{if(!gameOnline()||$('worldMapDialog').open||selfie||$('wardrobeDialog').open)return;if(!$('plotDialog').open&&!$('villageDialog').open&&!config.open&&!$('mapDialog').open&&!$('signDialog').open&&!$('deleteDialog').open&&!$('objectDetails').open&&!$('bulkEditDialog').open&&!$('vehicleDialog').open&&!$('fullscreenHelp').open&&mode==='walk'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){if(localBedRest){if(!e.repeat&&(e.code==='KeyE'||e.code==='Space'))toggleLocalBedRest();e.preventDefault();return}if(e.key==='Control'){e.preventDefault();keys.control=true;return}if(e.code==='Escape'&&prankSelected){e.preventDefault();clearPrankTool();return}if(e.code==='Escape'&&bulkSelection){e.preventDefault();clearBulkSelection();return}if(e.code==='Escape'&&buildDraft){e.preventDefault();clearBuildSelection();return}if(e.code==='KeyR'&&buildDraft){e.preventDefault();if(!e.repeat)rotateDraft();return}if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)vehicleAction();return}if(ride&&e.code==='KeyE')return;if(e.code==='KeyE'){e.preventDefault();if(prankSelected){if(!e.repeat)beginPrankUse();return}if(!e.repeat){if(buildDraft)confirmBuild();else if(!toggleLocalBedRest())togglePetAction()}return}if(e.code==='Space'){e.preventDefault();keys.space=true;if(!e.repeat)jump();return}keys[e.key.toLowerCase()]=true;if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()}};onkeyup=e=>{keys[e.key.toLowerCase()]=false;if(e.code==='KeyE')endPrankUse();if(e.code==='Space')keys.space=false};function restrictedPosition(x,z){return !!(village?.player&&village.lots.get(lotAt(x,z)?.id)?.visitable===false)}
+$('jump').onpointerdown=e=>{e.preventDefault();jump()};onkeydown=e=>{if(!gameOnline()||$('worldMapDialog').open||selfie||$('wardrobeDialog').open)return;if(!$('plotDialog').open&&!$('villageDialog').open&&!config.open&&!$('mapDialog').open&&!$('signDialog').open&&!$('deleteDialog').open&&!$('objectDetails').open&&!$('bulkEditDialog').open&&!$('vehicleDialog').open&&!$('fullscreenHelp').open&&mode==='walk'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){if(localBedRest){if(!e.repeat&&(e.code==='KeyE'||e.code==='Space'))toggleLocalBedRest();e.preventDefault();return}if(e.key==='Control'){e.preventDefault();keys.control=true;return}if(e.code==='Escape'&&prankSelected){e.preventDefault();storePrankTool(null);clearPrankTool();return}if(e.code==='Escape'&&bulkSelection){e.preventDefault();clearBulkSelection();return}if(e.code==='Escape'&&buildDraft){e.preventDefault();clearBuildSelection();return}if(e.code==='KeyR'&&buildDraft){e.preventDefault();if(!e.repeat)rotateDraft();return}if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)vehicleAction();return}if(ride&&e.code==='KeyE')return;if(e.code==='KeyE'){e.preventDefault();if(prankSelected){if(!e.repeat)beginPrankUse();return}if(!e.repeat){if(buildDraft)confirmBuild();else if(!toggleLocalBedRest())togglePetAction()}return}if(e.code==='Space'){e.preventDefault();keys.space=true;if(!e.repeat)jump();return}keys[e.key.toLowerCase()]=true;if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()}};onkeyup=e=>{keys[e.key.toLowerCase()]=false;if(e.code==='KeyE')endPrankUse();if(e.code==='Space')keys.space=false};function restrictedPosition(x,z){return !!(village?.player&&village.lots.get(lotAt(x,z)?.id)?.visitable===false)}
 function wallBlocked(x,z,y,body=PLAYER_BODY,ignoreVisitPermission=false){if(!ignoreVisitPermission&&restrictedPosition(x,z))return true;if(furnitureBlocked(x,z,y,body)||stairRailBlocked(x,z,y,body)||originalDoorBlocked(x,z,y,body))return true;return solids.some(s=>{if(s.passable||!originalHouse&&!s.public)return false;if(s.variant==='solarium'&&!solariumMode)return false;if(y>=s.y+(s.height||2.65)||y+body<=s.y)return false;let dx=s.x2-s.x1,dz=s.z2-s.z1,t=Math.max(0,Math.min(1,((x-s.x1)*dx+(z-s.z1)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-s.x1-t*dx,z-s.z1-t*dz)<(s.radius||.22)})}
 // The stair is geometry, not a movement mode. Feet use the nearest real
 // support below them, whether it is a tread, slab, furniture or sloped roof.
@@ -5260,6 +5260,20 @@ const canonical=arr=>JSON.stringify([...arr].sort((a,b)=>a.id.localeCompare(b.id
 var prankSelected=null,prankPressed=false,prankLastSend=-1000,prankLastTrigger=-1000,prankSlipUntil=0,prankScope=null,prankNoticeTimer=0,prankAudio=null;
 const prankStore=new PrankStore(),prankRenderer=new PrankRenderer(scene),prankRay=new T.Raycaster();
 function prankOwnLot(){if(village?.player){const own=[...village.lots.values()].find(l=>l.owner===village.player.id);return lotById.get(own?.id)}return lotById.get($('buildLot').value)||lotById.get('N3')}
+function prankPreferenceKey(){return 'vilacraft-prank-tool:'+prankScopeKey()+':'+(village?.player?.id||'local')}
+function storePrankTool(kind=prankSelected){
+ try{
+  localStorage.setItem(prankPreferenceKey(),JSON.stringify({kind,color:$('prankColor').value}));
+ }catch{}
+}
+function restorePrankTool(){
+ if(localBedRest)return;
+ let pref;
+ try{pref=JSON.parse(localStorage.getItem(prankPreferenceKey())||'null')}catch{return}
+ if(/^#[0-9a-f]{6}$/i.test(pref?.color))$('prankColor').value=pref.color;
+ if(pref?.kind&&Object.hasOwn(PRANK_TOOLS,pref.kind))selectPrank(pref.kind);
+}
+$('prankColor').addEventListener('change',()=>storePrankTool());
 function clearPrankTool(){
  if(!prankSelected)return;endPrankUse();prankSelected=null;
  $('prankHud').hidden=true;document.body.classList.remove('prank-active');$('prankUse').classList.remove('pressed');
@@ -5268,7 +5282,7 @@ function prankCanUse(){return !!prankSelected&&mode==='walk'&&!ride&&!selfie&&!b
 function selectPrank(kind){
  if(!PRANK_TOOLS[kind]||mode!=='walk'||ride)return;
  setBuilder(false);clearBuildSelection();if(heldItem||heldPet)returnCarried();
- prankSelected=kind;document.body.classList.add('prank-active');
+ prankSelected=kind;storePrankTool();document.body.classList.add('prank-active');
  const use=$('prankUse'),spray=kind==='spray';
  use.classList.toggle('spray-control',spray);
  if(spray)use.setAttribute('aria-label','Pintar. Segure e arraste para mirar. Atalho E.');else use.removeAttribute('aria-label');
@@ -5380,7 +5394,7 @@ function updateSprayAim(dt){
  yaw-=sprayAim.x*dt*1.9;
  pitch=Math.max(-1.4,Math.min(1.4,pitch-sprayAim.y*dt*1.9));
 }
-$('prankClose').onclick=clearPrankTool;
+$('prankClose').onclick=()=>{storePrankTool(null);clearPrankTool()};
 $('prankUse').onpointerdown=e=>{
  e.preventDefault();e.stopPropagation();
  if(prankPointer!==null||e.button!==0||!prankCanUse())return;
@@ -6298,6 +6312,7 @@ function resumeGame(){
  const pose=recentPosition(recentPositions.get(village.player?.id),Date.now());
  const spawn=chooseResumeSpawn(pose,resumeSafe);
  if(spawn)placeSpawn(spawn);else spawnAtHome();
+ restorePrankTool();
 }
 function spawnAtHome(){
  const plan=village.player?homeRest(village.player):null,spawn=plan?.spawn;

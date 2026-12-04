@@ -92,3 +92,25 @@ func TestPrankValidationAndBoundedLiveBuffer(t *testing.T) {
 	h.applyPrank(p,prankRequest{Kind:"clean",X:1,Y:1,NX:1,Surface:true},pos,nil,nil,now)
 	if len(h.pranks["room"]) != 0 {t.Fatal("sponge did not remove nearby marks")}
 }
+
+func TestPrankSnapshotAfterLastPlayerReconnects(t *testing.T) {
+	first := &peer{p: player{ID: "solo", Condo: "vila"}, out: make(chan []byte, 32)}
+	h := &hub{rooms: map[string]map[string]*peer{"vila": {"solo": first}}}
+	spray := prankRequest{Kind: "spray", X: 1, Y: 1, NX: 1, Surface: true, Color: 0xff00ff}
+	h.applyPrank(first, spray, pose{}, nil, nil, time.Now())
+	h.remove(first)
+	reconnected := &peer{p: first.p, out: make(chan []byte, 32)}
+	h.add(reconnected)
+	var snapshot struct {
+		Type   string       `json:"type"`
+		Events []prankEvent `json:"events"`
+	}
+	if err := json.Unmarshal(<-reconnected.out, &snapshot); err != nil || snapshot.Type != "prank-state" || len(snapshot.Events) != 1 {
+		t.Fatalf("spray mark missing after reconnect: %+v, %v", snapshot, err)
+	}
+	h.remove(reconnected)
+	h.prunePranksLocked("vila", snapshot.Events[0].Expires)
+	if _, ok := h.pranks["vila"]; ok {
+		t.Fatal("expired room effects still retained")
+	}
+}

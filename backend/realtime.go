@@ -69,7 +69,13 @@ func (h *hub) add(p *peer) {
 		old.c.Close()
 	}
 	room[p.p.ID] = p
-	h.prankSnapshotLocked(p, time.Now().UnixMilli())
+	now := time.Now().UnixMilli()
+	for id := range h.pranks {
+		if len(h.rooms[id]) == 0 {
+			h.prunePranksLocked(id, now)
+		}
+	}
+	h.prankSnapshotLocked(p, now)
 	if h.leaders == nil {
 		h.leaders = map[string]string{}
 	}
@@ -121,7 +127,7 @@ func (h *hub) remove(p *peer) {
 	if len(h.rooms[p.p.Condo]) == 0 {
 		delete(h.rooms, p.p.Condo)
 		delete(h.leaders, p.p.Condo)
-		delete(h.pranks, p.p.Condo)
+		h.prunePranksLocked(p.p.Condo, time.Now().UnixMilli())
 	} else if h.leaders[p.p.Condo] == p.p.ID {
 		ids := []string{}
 		for id := range h.rooms[p.p.Condo] {

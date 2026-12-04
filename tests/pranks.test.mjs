@@ -95,3 +95,23 @@ test('dragging the held spray button aims while painting and release stops both'
  assert.equal(context.prankPressed,false);
  assert.equal(captured,null);
 });
+
+test('the saved spray selection and color restore per player and room after reload',()=>{
+ const html=readFileSync(new URL('../frontend/index.html',import.meta.url),'utf8'),storage=new Map();
+ const start=html.indexOf('function prankPreferenceKey()'),end=html.indexOf('function clearPrankTool()',start);
+ const makeContext=(room,id)=>{
+  const input={value:'#ff3f74',addEventListener(){}},selected=[];
+  const c=vm.createContext({
+   $:()=>input,PRANK_TOOLS,village:{player:{id}},prankScopeKey:()=>room,prankSelected:null,localBedRest:null,
+   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},selectPrank:kind=>selected.push(kind)
+  });
+  vm.runInContext(html.slice(start,end),c);
+  return {c,input,selected};
+ };
+ const before=makeContext('room:a','p1');before.input.value='#00aa99';before.c.storePrankTool('spray');
+ const after=makeContext('room:a','p1');after.c.restorePrankTool();
+ assert.deepEqual(after.selected,['spray']);assert.equal(after.input.value,'#00aa99');
+ const other=makeContext('room:b','p1');other.c.restorePrankTool();assert.deepEqual(other.selected,[]);
+ after.c.storePrankTool(null);
+ const closed=makeContext('room:a','p1');closed.c.restorePrankTool();assert.deepEqual(closed.selected,[]);
+});
