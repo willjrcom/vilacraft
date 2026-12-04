@@ -142,3 +142,16 @@ test('actual game model generators batch repeated tiles, walls, roofs, fences, r
   assert.deepEqual(items.map(i=>i.parts.length),partCount,type);
  }
 });
+
+
+test('raycast rejects distant regions before updating individual mesh transforms',()=>{
+ const s=scenario();
+ for(let i=0;i<30;i++)s.batches.track(make(s.lot,i*32+.5,.5));
+ s.batches.flush();
+ const meshes=rendered(s.scene);let updates=0;
+ for(const mesh of meshes){const original=mesh.updateWorldMatrix;mesh.updateWorldMatrix=function(...args){updates++;return original.apply(this,args)}}
+ assert.equal(roots(s,.5,.5).length,1);
+ assert.equal(updates,1);
+ assert.equal(roots(s,16,.5).length,0);
+ assert.equal(updates,1);
+});
