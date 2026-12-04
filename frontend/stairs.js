@@ -162,10 +162,10 @@ export function stairWallCandidates(d,w,hit,origin,baseAt,{autoRotate=true,surfa
 // A slab snap uses a metre grid. A neighbouring wall can occupy half of the
 // grid border. Slide the flight sideways by that half-thickness, preserving
 // the upper/lower port's edge and height; sample the usable landing width.
-export function stairSideSnapCandidates(candidates,walls,surfaces,baseAt,{requireLanding=true}={}){
+export function stairSideSnapCandidates(candidates,walls,surfaces,baseAt,{requireLanding=true,fitWidth=false}={}){
  const out=[],seen=new Set();
  for(const d of candidates){
-  const e=horizontalExtent(d),upper=stairPort(d,'upper'),width=stairGeometry(d).width;
+  const e=horizontalExtent(d),upper=stairPort(d,'upper');
   for(const w of walls){
    const f=wallFrame(w);if(!f)continue;
    const {len,ux,uz,nx,nz}=f,along=(d.x-w.a)*ux+(d.z-w.b)*uz,alongHalf=Math.abs(ux)*e.x+Math.abs(uz)*e.z;
@@ -174,14 +174,18 @@ export function stairSideSnapCandidates(candidates,walls,surfaces,baseAt,{requir
    if(requireLanding&&Math.abs(upper.dx*nx+upper.dz*nz)>.01)continue;
    const across=(d.x-w.a)*nx+(d.z-w.b)*nz,half=Math.abs(nx)*e.x+Math.abs(nz)*e.z,desired=(half+(w.thickness??.18)/2)*(Math.sign(across)||1),shift=desired-across;
    if(Math.abs(shift)>.24)continue;
-   const next={...d,x:d.x+nx*shift,z:d.z+nz*shift},port=stairPort(next,'upper'),lower=stairPort(next,'lower');
+   const overlap=Math.abs(desired)-Math.abs(across);
+   if(fitWidth&&(d.type==='stairsl'||Math.abs(upper.dx*nx+upper.dz*nz)>.01||overlap<=.004||d.w-overlap<.80))continue;
+   const displacement=fitWidth?shift/2:shift;
+   const next={...d,w:fitWidth?d.w-overlap:d.w,x:d.x+nx*displacement,z:d.z+nz*displacement};
+   const port=stairPort(next,'upper'),lower=stairPort(next,'lower'),width=stairGeometry(next).width;
    // A 9cm wall overlap at the slab border is not a 1m gap. Preserve the
    // central, walkable landing strip; never shift onto unsupported space.
    const supports=(p,height)=>[-width/2+.12,0,width/2-.12].every(span=>containing(surfaces,p.x+p.dx*.055-p.dz*span,p.z+p.dz*.055+p.dx*span).some(s=>Math.abs(s.top-height)<.045));
    if(requireLanding&&!supports(port,port.y))continue;
    if(!requireLanding&&lower.dx*nx*Math.sign(across)+lower.dz*nz*Math.sign(across)<-.9&&d.y<w.y-.04)continue;
    const base=baseAt(lower.x+lower.dx*.07,lower.z+lower.dz*.07,port.y-.36);if(!Number.isFinite(base)||Math.abs(base-d.y)>.08)continue;
-   next.y=base;next.h=port.y-base;const key=[next.x,next.z,next.y,next.h,next.angle].map(v=>v.toFixed(4)).join(',');
+   next.y=base;next.h=port.y-base;const key=[next.x,next.z,next.y,next.h,next.angle,next.w].map(v=>v.toFixed(4)).join(',');
    if(seen.has(key))continue;seen.add(key);out.push(next);
   }
  }

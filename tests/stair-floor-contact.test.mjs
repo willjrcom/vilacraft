@@ -286,3 +286,16 @@ test('wall-window preview explains actual blockers instead of reporting all of t
  c.add({...win,type:'wall'});assert.match(explain(win),/Encaixe ocupado: Parede/);
  assert.equal(c.buildPlacementValid(win),false);
 });
+
+test('a straight stair shares the grid cell with the edge wall when a full-width shift is blocked',()=>{
+ const c=context();
+ c.add(wall);
+ const candidate={...stair,x:.5,z:2.5,h:2.65};
+ const results=stairs.stairSideSnapCandidates([candidate],[wallSegment],[],()=>0,{requireLanding:false,fitWidth:true});
+ assert.equal(results.length,1);
+ const [fitted]=results;
+ near(fitted.x-fitted.w/2,.09);
+ near(fitted.x+fitted.w/2,1);
+ assert.ok(c.stairPlacementValid(fitted));
+ assert.deepEqual(stairs.stairSideSnapCandidates([{...candidate,x:.2}],[wallSegment],[],()=>0,{requireLanding:false,fitWidth:true}),[]);
+});

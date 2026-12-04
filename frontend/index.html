@@ -4329,7 +4329,11 @@ function gridBuildPosition(d){
   // Free placement on the ground uses the same wall-face contact as a
   // landing snap, without requiring an upper slab to exist already.
   const baseAt=(x,z,limit)=>Math.round(buildSurface(x,z,limit)*1000)/1000;
-  const choices=stairSideSnapCandidates([p],roofSupports(.25),[],baseAt,{requireLanding:false});
+  const walls=roofSupports(.25);
+  const choices=[
+   ...stairSideSnapCandidates([p],walls,[],baseAt,{requireLanding:false}),
+   ...stairSideSnapCandidates([p],walls,[],baseAt,{requireLanding:false,fitWidth:true})
+  ];
   for(const candidate of choices)if(buildPlacementValid(candidate,heldItem))return candidate;
  }
  if(isLevelFloor(d.type)){
@@ -4861,8 +4865,10 @@ function aimBuildRecord(d){
   // First try the slab-aligned flight against the actual wall face. A wall's
   // centreline is not the same as its face; the difference is half its thickness.
   const wallChoices=walls.length?stairWallCandidates(d,walls[0].w,walls[0].hit,cam.position,baseAt,{autoRotate,surfaces}):[];
-  const sideChoices=stairSideSnapCandidates(candidates.slice(0,12),walls.length?[walls[0].w]:nearbyWalls,surfaces,baseAt);
-  for(const candidate of [...sideChoices,...wallChoices,...candidates])if(buildPlacementValid(candidate,heldItem))return {...candidate,snapped:true};
+  const sideWalls=walls.length?[walls[0].w]:nearbyWalls;
+  const sideChoices=stairSideSnapCandidates(candidates.slice(0,12),sideWalls,surfaces,baseAt);
+  const fitted=stairSideSnapCandidates(candidates.slice(0,12),sideWalls,surfaces,baseAt,{fitWidth:true});
+  for(const candidate of [...sideChoices,...wallChoices,...candidates,...fitted])if(buildPlacementValid(candidate,heldItem))return {...candidate,snapped:true};
   if(wallChoices.length||candidates.length)invalidStair={...(wallChoices[0]||candidates[0]),snapped:true};
   if(invalidStair&&direction.y>=-.005)return invalidStair;
  }
