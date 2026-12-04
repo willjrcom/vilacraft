@@ -1,3 +1,4 @@
+import {fenceTypes,modularTypes,openingTypes,footprintBounds} from './construction-snap.js?v=__BUILD_ID__';
 // Independent window inserts. The host wall remains a single saved object;
 // its visible and physical parts are rebuilt from the saved window coordinates.
 export const insertedWindowTypes=new Set(['windowinsert','widewindowinsert']);
@@ -61,6 +62,30 @@ export function wallWindowCuts(wall,windows){
   const [lo,hi]=alongRange(w,u);
   return {l:Math.max(-wall.w/2,lo-center),r:Math.min(wall.w/2,hi-center),b:Math.max(0,w.y-wall.y),t:Math.min(wall.h,w.y+w.h-wall.y)};
  }).filter(c=>c.r-c.l>EPS&&c.t-c.b>EPS).sort((a,b)=>a.l-b.l||a.b-b.b||a.r-b.r||a.t-b.t);
+}
+export const frameCutHostTypes=new Set([...modularTypes,...fenceTypes]);
+
+// A framed opening owns the space it occupies. Cut the host in its own
+// coordinates, including a perpendicular end that reaches into the jamb.
+export function frameWallCuts(wall,frames){
+ if(!frameCutHostTypes.has(wall.type))return [];
+ const u=axis(wall.angle),v=normal(wall.angle),center=dot(wall,u),plane=dot(wall,v),cuts=[];
+ for(const frame of frames){
+  if(!openingTypes.has(frame.type))continue;
+  const b=footprintBounds(frame),points=[{x:b.l,z:b.t},{x:b.r,z:b.b}];
+  const across=points.map(p=>dot(p,v)),along=points.map(p=>dot(p,u)-center);
+  if(Math.max(...across)<=plane-wall.d/2+1e-6||Math.min(...across)>=plane+wall.d/2-1e-6)continue;
+  const cut={l:Math.max(-wall.w/2,Math.min(...along)),r:Math.min(wall.w/2,Math.max(...along)),b:Math.max(0,frame.y-wall.y),t:Math.min(wall.h,frame.y+frame.h-wall.y)};
+  if(cut.r-cut.l<=1e-6||cut.t-cut.b<=1e-6)continue;
+  // Integrated windows remain whole wall modules. Give their frames
+  // clearance at a shared end, without replacing a whole solid wall.
+  if(frame.type==='window'||frame.type==='widewindow'){
+   const edge=Math.abs(cut.l+wall.w/2)<1e-6||Math.abs(cut.r-wall.w/2)<1e-6;
+   if(!edge||cut.r-cut.l>wall.w-.015||cut.r-cut.l>.22)continue;
+  }
+  cuts.push(cut);
+ }
+ return cuts;
 }
 export function wallRectangles(wall,cuts){
  const xs=[...new Set([-wall.w/2,wall.w/2,...cuts.flatMap(c=>[c.l,c.r])])].sort((a,b)=>a-b),out=[];

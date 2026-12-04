@@ -196,3 +196,34 @@ test('batched wall render geometry opens and restores window holes without alter
  batcher.flush();assert.ok(rayHits(.15));assert.equal(batcher.stats().instances,2);
  assert.equal(a.parts.length,1);assert.equal(neighbor.parts,otherParts);
 });
+
+test('a door frame cuts brick and collision at a shallow joint and moving it restores the wall',()=>{
+ const c=renderContext(),scene=new T.Group(),brick={...wall,id:'brick',type:'brickwall',color:0xa75236};
+ const door={...wall,id:'door',type:'door',x:.96};
+ const m=c.makeBuildModel(brick),host={id:brick.id,rec:brick,custom:true,buildType:brick.type,group:m.group,parts:m.parts};
+ const opening={id:door.id,rec:door,custom:true,buildType:door.type,group:new T.Group()};
+ scene.add(host.group);
+ Object.assign(c,{movableItems:[host,opening],lotAt:()=>({id:'mine'}),markPetDirty:()=>{},disposeBuildGeometry:()=>{},serializeBuild:i=>i.rec});
+ vm.runInContext(html.slice(html.indexOf('let windowSyncBatch=0;'),html.indexOf('function currentWindowWalls')),c);
+ c.queueWindowSync(door);
+ const bounds=new T.Box3().setFromObject(host.group);
+ near(bounds.max.x,.46);
+ near(Math.max(...host.parts.map(p=>p.max.x)),.46);
+ opening.rec={...door,x:2};c.queueWindowSync(door,opening.rec);
+ near(new T.Box3().setFromObject(host.group).max.x,.5);
+ near(Math.max(...host.parts.map(p=>p.max.x)),.5);
+});
+
+test('framed openings clear only neighboring host pieces and never cut other frames',()=>{
+ const door={...wall,type:'sliding',x:.94};
+ const glass={...wall,type:'glasswall'};
+ const railing={...wall,type:'glassrail',d:.09,h:1.05};
+ for(const host of [glass,railing]){
+  const [cut]=windows.frameWallCuts(host,[door]);assert.ok(cut);
+  near(cut.l,.44);near(cut.t,host.h);
+ }
+ assert.deepEqual(windows.frameWallCuts({...door,x:0},[door]),[]);
+ const integrated={...door,type:'window'};
+ assert.equal(windows.frameWallCuts(wall,[integrated]).length,1);
+ assert.deepEqual(windows.frameWallCuts(wall,[{...integrated,x:0}]),[]);
+});
