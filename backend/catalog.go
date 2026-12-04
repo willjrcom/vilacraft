@@ -13,6 +13,7 @@ var catalogTypes = map[string]bool{
 	"stove":       true,
 	"counter":     true,
 	"countermodule": true,
+	"wallcabinet":    true,
 	"kitchensink": true,
 	"kitchensinkdouble": true,
 	"bathvanity": true,

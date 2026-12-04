@@ -491,6 +491,8 @@ body.placing-held #rotateAction,body.placing-held #deleteAction{position:static;
 body.prank-active #worldMapBtn,body.prank-active #carryActions{display:none!important}
 #prankUse.spray-aim{position:relative;overflow:visible}
 #prankUse.spray-aim::after{content:"";position:absolute;left:50%;top:50%;width:36px;height:36px;border-radius:50%;border:2px solid #e4f4ed;background:#17362a66;pointer-events:none;transform:translate(calc(-50% + var(--aim-x,0px)),calc(-50% + var(--aim-y,0px)))}
+#bedAction{pointer-events:auto;min-height:44px;padding:8px 15px;background:#bde6cb;color:#173a2c;font-weight:700}
+body.bed-resting :is(#carryActions,#move,#jump,#run,#buildBtn,#worldMapBtn,#selfieBtn){display:none!important}
 #prankFlash{position:fixed;inset:0;z-index:3;pointer-events:none}
 #prankToast{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(var(--catalog-top,70px) + 32px);z-index:7;pointer-events:none;padding:7px 10px;border-radius:9px;background:#172b34e5;color:#fff;font-size:13px}
 @media(pointer:coarse),(max-width:850px){body.prank-active #rightHud{--hud-bottom:calc(max(12px,env(safe-area-inset-bottom)) + 105px)}}
@@ -852,7 +854,7 @@ body.playing:is(.placing-held,.bulk-selecting) #rightHud{--hud-top:var(--safe-ui
   <button id="settings" title="Configurações" aria-label="Configurações" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#263943"/><circle cx="16" cy="12" r="2" fill="#263943"/><circle cx="10" cy="18" r="2" fill="#263943"/></svg><span class="setting-label">Filtros</span></button>
   <button id="fullScreen" aria-label="Tela cheia" aria-pressed="false" title="Tela cheia">⛶</button>
 </div>
-<div id="rightHud"><div id="carryActions"><div id="carryTools"><button id="deleteAction" hidden type="button" aria-label="Excluir objeto carregado" title="Excluir objeto"><span aria-hidden="true">×</span></button><button id="editObjectAction" hidden type="button" aria-label="Editar objeto" title="Editar objeto"><span aria-hidden="true">✎</span></button><button id="wardrobeAction" hidden type="button" aria-label="Vestir personagem" title="Guarda-roupa"><span aria-hidden="true">♧</span></button><button id="editSignAction" hidden type="button" aria-label="Editar texto da placa" title="Editar texto"><span aria-hidden="true">✎</span></button><button id="rotateAction" hidden type="button" aria-label="Girar móvel 90 graus" title="Girar 90°"><span aria-hidden="true">↻</span></button></div><button id="petAction" hidden type="button" aria-label="Pegar" title="Pegar (E)"></button><span id="carryNotice" role="status" hidden></span></div><div id="bulkHud" hidden><header><strong id="bulkCount">0 selecionados</strong><button id="bulkCancel" type="button" title="Cancelar seleção" aria-label="Cancelar seleção">×</button></header><p id="bulkHint">Mire numa peça para selecionar.</p><button id="bulkToggle" type="button">Selecionar</button><button id="bulkConnected" type="button">Conectados</button><button id="bulkOpenEditor" type="button" class="profile-primary">Editar selecionados</button></div><div id="prankHud" hidden><div class="prank-heading"><strong id="prankName"></strong><button id="prankClose" aria-label="Guardar ferramenta" type="button">×</button></div><label id="prankColorRow" hidden>Cor <input id="prankColor" type="hidden" data-game-color value="#ff3f74"></label><button id="prankUse" type="button">Usar <small>E</small></button><button id="prankCleanLot" type="button" hidden>Limpar meu terreno</button><p id="prankStatus" aria-live="polite"></p></div></div>
+<div id="rightHud"><div id="carryActions"><div id="carryTools"><button id="deleteAction" hidden type="button" aria-label="Excluir objeto carregado" title="Excluir objeto"><span aria-hidden="true">×</span></button><button id="editObjectAction" hidden type="button" aria-label="Editar objeto" title="Editar objeto"><span aria-hidden="true">✎</span></button><button id="wardrobeAction" hidden type="button" aria-label="Vestir personagem" title="Guarda-roupa"><span aria-hidden="true">♧</span></button><button id="editSignAction" hidden type="button" aria-label="Editar texto da placa" title="Editar texto"><span aria-hidden="true">✎</span></button><button id="rotateAction" hidden type="button" aria-label="Girar móvel 90 graus" title="Girar 90°"><span aria-hidden="true">↻</span></button></div><button id="petAction" hidden type="button" aria-label="Pegar" title="Pegar (E)"></button><span id="carryNotice" role="status" hidden></span></div><div id="bulkHud" hidden><header><strong id="bulkCount">0 selecionados</strong><button id="bulkCancel" type="button" title="Cancelar seleção" aria-label="Cancelar seleção">×</button></header><p id="bulkHint">Mire numa peça para selecionar.</p><button id="bulkToggle" type="button">Selecionar</button><button id="bulkConnected" type="button">Conectados</button><button id="bulkOpenEditor" type="button" class="profile-primary">Editar selecionados</button></div><button id="bedAction" type="button" hidden>Deitar</button><div id="prankHud" hidden><div class="prank-heading"><strong id="prankName"></strong><button id="prankClose" aria-label="Guardar ferramenta" type="button">×</button></div><label id="prankColorRow" hidden>Cor <input id="prankColor" type="hidden" data-game-color value="#ff3f74"></label><button id="prankUse" type="button">Usar <small>E</small></button><button id="prankCleanLot" type="button" hidden>Limpar meu terreno</button><p id="prankStatus" aria-live="polite"></p></div></div>
 <div id="prankFlash" hidden aria-hidden="true"></div><div id="prankToast" hidden role="status"></div>
 <button id="variantSwitch" aria-pressed="true" title="Alternar cobertura da sala">⇄ <span id="variantLabel">Cobertura: Solário</span></button>
 <div id="fullscreenTip" role="status" hidden><span>Este navegador não liberou a tela cheia.</span><button id="fullscreenHow" type="button">Como ativar</button><button id="fullscreenTipClose" type="button" aria-label="Fechar aviso">×</button></div>
@@ -1126,7 +1128,7 @@ body.playing:is(.placing-held,.bulk-selecting) #rightHud{--hud-top:var(--safe-ui
  }
 })();
 </script><script type="importmap">{"imports":{"three":"./vendor/three.module.js?v=__BUILD_ID__"}}</script><script type="module">
-import {WALL_STYLES,GATE_STYLES,SIGN_STYLES,normalizeFacade,isLegacyEntryGate,frontage} from './facade.js?v=__BUILD_ID__';import {createFacade} from './facade-render.js?v=__BUILD_ID__';import {installColorPickers} from './color-picker.js?v=__BUILD_ID__';import {dirtyGridCells,reconcileRecords,navigationPath} from './navigation-grid.js?v=__BUILD_ID__';import {uiIcon,catalogIcon} from './ui-icons.js?v=__BUILD_ID__';import {thirdPersonOrbit} from './camera-orbit.js?v=__BUILD_ID__';import {bikePedalPhase,bikePedalTargets,walkAnimation,BIKE_CRANK,BIKE_SEAT,BIKE_HANDLE,BIKE_RIDER_SCALE} from './bike-rig.js?v=__BUILD_ID__';import {drawMinimap} from './minimap.js?v=__BUILD_ID__';import {streetSurfaces,containsPoint,ROAD_TOP,SIDEWALK_TOP} from './road-surfaces.js?v=__BUILD_ID__';import {createFrameGuard} from './frame-guard.js?v=__BUILD_ID__';let characterModulePromise,characterModuleValue;function characterModule(){return characterModulePromise||=(import('./character-models.js?v=__BUILD_ID__').then(module=>characterModuleValue=module).catch(error=>{characterModulePromise=null;throw error}))}import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseStructuralSnap,modularPosition,furnitureGridPosition,slabFootprintSupport,modularWidth,modularTypes,splitStructuralBlock,BUILD_UNIT,FENCE_UNIT,fenceTypes,linearTypes,roofTypes,openingTypes,structuralOverlap,roofEdgeContact,chooseRoofEdgeSnap,roofWallAim,roofRayTime,gridTypes,rectangularTypes,floorTypes,gridOrigin,solidWallRecord,subtractFloor,splitFloorBlock,clipGridRect,trimFloorAtObstacle,footprintBounds,FLOOR_CLEARANCE,FLOOR_SURFACE_THICKNESS,stairTypes,slabLinearCandidates,bulkCategory,sameBulkLayer,connectedBuildRecords} from './construction-snap.js?v=__BUILD_ID__';import {stairGeometry,stairPort,stairSnapCandidates,stairWallCandidates,stairSideSnapCandidates,STAIR_RUN_METRES} from './stairs.js?v=__BUILD_ID__';import {roofPrism} from './roof-geometry.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleFootprint,vehicleOverlaps,vehicleOverlapsRect,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {createJoystickTaps} from './touch-controls.js?v=__BUILD_ID__';import {copyPhotoFrame,photoFile,fileSharingAvailable} from './photo-capture.js?v=__BUILD_ID__';import {createAnimalModel,releaseAnimalModel,animateAnimalRig,resetAnimalJoints} from './animal-models.js?v=__BUILD_ID__';import {animalPause,chooseAnimalGoal,animalPace} from './animal-wander.js?v=__BUILD_ID__';import {settleSleepingModel} from './sleep-pose.js?v=__BUILD_ID__';import {chooseHomeRest,publicCandidates,RECONNECT_GRACE_MS,positionLease,recentPosition,mergePositionLease,chooseResumeSpawn,ownOverview} from './resting.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import {PRANK_TOOLS,PrankStore,isTrap} from './pranks.js?v=__BUILD_ID__';import {PrankRenderer} from './prank-render.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
+import {WALL_STYLES,GATE_STYLES,SIGN_STYLES,normalizeFacade,isLegacyEntryGate,frontage} from './facade.js?v=__BUILD_ID__';import {createFacade} from './facade-render.js?v=__BUILD_ID__';import {installColorPickers} from './color-picker.js?v=__BUILD_ID__';import {dirtyGridCells,reconcileRecords,navigationPath} from './navigation-grid.js?v=__BUILD_ID__';import {uiIcon,catalogIcon} from './ui-icons.js?v=__BUILD_ID__';import {thirdPersonOrbit} from './camera-orbit.js?v=__BUILD_ID__';import {bikePedalPhase,bikePedalTargets,walkAnimation,BIKE_CRANK,BIKE_SEAT,BIKE_HANDLE,BIKE_RIDER_SCALE} from './bike-rig.js?v=__BUILD_ID__';import {drawMinimap} from './minimap.js?v=__BUILD_ID__';import {streetSurfaces,containsPoint,ROAD_TOP,SIDEWALK_TOP} from './road-surfaces.js?v=__BUILD_ID__';import {createFrameGuard} from './frame-guard.js?v=__BUILD_ID__';let characterModulePromise,characterModuleValue;function characterModule(){return characterModulePromise||=(import('./character-models.js?v=__BUILD_ID__').then(module=>characterModuleValue=module).catch(error=>{characterModulePromise=null;throw error}))}import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseStructuralSnap,modularPosition,furnitureGridPosition,slabFootprintSupport,modularWidth,modularTypes,splitStructuralBlock,BUILD_UNIT,FENCE_UNIT,fenceTypes,linearTypes,roofTypes,openingTypes,structuralOverlap,roofEdgeContact,chooseRoofEdgeSnap,roofWallAim,roofRayTime,gridTypes,rectangularTypes,floorTypes,gridOrigin,solidWallRecord,subtractFloor,splitFloorBlock,clipGridRect,trimFloorAtObstacle,footprintBounds,FLOOR_CLEARANCE,FLOOR_SURFACE_THICKNESS,stairTypes,slabLinearCandidates,bulkCategory,sameBulkLayer,connectedBuildRecords} from './construction-snap.js?v=__BUILD_ID__';import {stairGeometry,stairPort,stairSnapCandidates,stairWallCandidates,stairSideSnapCandidates,STAIR_RUN_METRES} from './stairs.js?v=__BUILD_ID__';import {aimWallCabinet} from './cabinet-placement.js?v=__BUILD_ID__';import {roofPrism} from './roof-geometry.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleFootprint,vehicleOverlaps,vehicleOverlapsRect,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {createJoystickTaps} from './touch-controls.js?v=__BUILD_ID__';import {copyPhotoFrame,photoFile,fileSharingAvailable} from './photo-capture.js?v=__BUILD_ID__';import {createAnimalModel,releaseAnimalModel,animateAnimalRig,resetAnimalJoints} from './animal-models.js?v=__BUILD_ID__';import {animalPause,chooseAnimalGoal,animalPace} from './animal-wander.js?v=__BUILD_ID__';import {settleSleepingModel} from './sleep-pose.js?v=__BUILD_ID__';import {bedRest,bedWakeCandidates,inside as insideRestPlot,chooseHomeRest,publicCandidates,RECONNECT_GRACE_MS,positionLease,recentPosition,mergePositionLease,chooseResumeSpawn,ownOverview} from './resting.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import {PRANK_TOOLS,PrankStore,isTrap} from './pranks.js?v=__BUILD_ID__';import {PrankRenderer} from './prank-render.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
 import {drawPiece} from './models/index.js?v=__BUILD_ID__';
 import {createStaticBatches} from './static-batches.js?v=__BUILD_ID__';
 import {insertedWindowTypes,windowHostTypes,windowSupports,windowsOverlap,aimWindow,wallWindowCuts,wallRectangles,clipRectangle} from './window-inserts.js?v=__BUILD_ID__';
@@ -1921,6 +1923,7 @@ roof.visible=false;
 let grounded=true,crouched=false,touchCrouch=false,touchRun=false;const LOW_BODY=.86,LOW_EYE=.75;
 let slideMotion=null,swimBoost=0;
 var ride=null;
+let localBedRest=null;
 let mode='orbit',yaw=0,pitch=0,drag=false,cameraPointer=null,last=[0,0],keys={},joystick={x:0,y:0},movePointer=null,walkLevel=0,onStair=false,feetY=0,jumpY=0,jumpV=0;
 const pad=$('move'),knob=$('joystickKnob');let stickOrigin=null,runPointer=null;const joystickTaps=createJoystickTaps();
 function ownsLot(id){return !village?.player||village.lots.get(id)?.owner===village.player.id}
@@ -1944,7 +1947,7 @@ $('closeConfig').onclick=()=>config.close();
 $('done').onclick=()=>{cameraPerspective=$('cameraPerspective').value;try{localStorage.setItem('vilacraft-perspective',cameraPerspective)}catch{}const room=$('room').value;if(originalFilterAllowed()){appliedRoof=$('roof').checked;appliedWalls=+$('walls').value;applyWalls()}furnitureVisible=$('furnitureToggle').checked;updateVisibility();config.close();if(restoreRequested){if(mode==='walk')walk(walkLevel===1?X(306):0,walkLevel===1?Z(378):8,walkLevel);else reset(mode)}if(room!=='')locateRoom(+room);restoreRequested=false};
 config.addEventListener('click',e=>{if(e.target===config)config.close()});
 config.addEventListener('close',()=>{keys={};resetJoystick();cameraPointer=null;drag=false});
-function setMode(next){if(next!=='walk')clearBulkSelection();if(next!=='walk')clearPrankTool();if(selfie)closeSelfie();if(next!=='walk'&&ride)stopRide();if(next!=='walk'&&mode==='walk'&&village?.player&&$('startMenu').hidden){lastActivePose={x:cam.position.x,y:feetY+jumpY,z:cam.position.z,yaw,moving:false,running:false,carry:null};sendActivePose(lastActivePose)}if(next!=='walk'){slideMotion=null;swimBoost=0;}if(editorReady&&next!=='walk'){setBuilder(false);clearBuildSelection();}if(next!==mode){roofByMode[mode]=appliedRoof;appliedRoof=roofByMode[next]}mode=next;drag=false;keys={};touchCrouch=false;touchRun=false;$('run').setAttribute('aria-pressed','false');crouched=false;pad.classList.remove('crouched');document.body.classList.toggle('playing',next==='walk');
+function setMode(next){if(next!=='walk'&&localBedRest)clearLocalBedRest();if(next!=='walk')clearBulkSelection();if(next!=='walk')clearPrankTool();if(selfie)closeSelfie();if(next!=='walk'&&ride)stopRide();if(next!=='walk'&&mode==='walk'&&village?.player&&$('startMenu').hidden){lastActivePose={x:cam.position.x,y:feetY+jumpY,z:cam.position.z,yaw,moving:false,running:false,carry:null};sendActivePose(lastActivePose)}if(next!=='walk'){slideMotion=null;swimBoost=0;}if(editorReady&&next!=='walk'){setBuilder(false);clearBuildSelection();}if(next!==mode){roofByMode[mode]=appliedRoof;appliedRoof=roofByMode[next]}mode=next;drag=false;keys={};touchCrouch=false;touchRun=false;$('run').setAttribute('aria-pressed','false');crouched=false;pad.classList.remove('crouched');document.body.classList.toggle('playing',next==='walk');
 for(const [id,value] of [['orbit','orbit'],['top','top'],['walk','walk']])$(id).setAttribute('aria-pressed',String(next===value));
 orbit.enabled=next!=='walk';orbit.enableRotate=next==='orbit';
 orbit.mouseButtons.LEFT=next==='top'?T.MOUSE.PAN:T.MOUSE.ROTATE;
@@ -2007,7 +2010,7 @@ function applyWalls(){
   for(const child of g.children)if(child.isMesh)cutWallPiece(child,limit);
  }
 }
-function walk(x=0,z=8,level=selectedLevel()){if(ride)stopRide();slideMotion=null;swimBoost=0;setMode('walk');document.activeElement?.blur();walkLevel=level;onStair=false;jumpY=0;jumpV=0;grounded=true;
+function walk(x=0,z=8,level=selectedLevel()){if(localBedRest)clearLocalBedRest();if(ride)stopRide();slideMotion=null;swimBoost=0;setMode('walk');document.activeElement?.blur();walkLevel=level;onStair=false;jumpY=0;jumpV=0;grounded=true;
  if(restrictedPosition(x,z)){const l=lotAt(x,z);z=l.t-.6;level=0}if(!originalHouse)level=0;if(level===1&&(!inHouse(x,z,1)||isUpperHole(x/scale+375,z/scale+510))){x=X(306);z=Z(378)}
  if(furnitureBlocked(x,z,playerGround(level,x,z))){
   outer:for(let rad=.4;rad<=4;rad+=.4)for(let angle=0;angle<Math.PI*2;angle+=Math.PI/8){
@@ -2116,13 +2119,14 @@ inputSurface.addEventListener('pointermove',e=>{
 });
 const JUMP_SPEED=5.45,GRAVITY=13;
 function jump(){
+ if(localBedRest){toggleLocalBedRest();return}
  if(ride){ride.brakeUntil=performance.now()+350;return}
  if(mode!=='walk'||config.open)return;
  if(swimmingAt(cam.position.x,cam.position.z,feetY+jumpY)){swimBoost=.65;jumpV=Math.max(jumpV,2.5);grounded=false;return}
  if(grounded||slideMotion){slideMotion=null;jumpV=JUMP_SPEED;grounded=false}
 } $('run').onpointerdown=e=>{e.preventDefault();if(mode!=='walk'||config.open||runPointer!==null||ride||!gameOnline())return;runPointer=e.pointerId;$('run').setPointerCapture(e.pointerId);touchRun=true;$('run').setAttribute('aria-pressed','true')};
 for(const event of ['pointerup','pointercancel','lostpointercapture'])$('run').addEventListener(event,e=>{if(e.pointerId===runPointer)releaseRun()});
-$('jump').onpointerdown=e=>{e.preventDefault();jump()};onkeydown=e=>{if(!gameOnline()||$('worldMapDialog').open||selfie||$('wardrobeDialog').open)return;if(!$('plotDialog').open&&!$('villageDialog').open&&!config.open&&!$('mapDialog').open&&!$('signDialog').open&&!$('deleteDialog').open&&!$('objectDetails').open&&!$('bulkEditDialog').open&&!$('vehicleDialog').open&&!$('fullscreenHelp').open&&mode==='walk'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){if(e.key==='Control'){e.preventDefault();keys.control=true;return}if(e.code==='Escape'&&prankSelected){e.preventDefault();clearPrankTool();return}if(e.code==='Escape'&&bulkSelection){e.preventDefault();clearBulkSelection();return}if(e.code==='Escape'&&buildDraft){e.preventDefault();clearBuildSelection();return}if(e.code==='KeyR'&&buildDraft){e.preventDefault();if(!e.repeat)rotateDraft();return}if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)vehicleAction();return}if(ride&&e.code==='KeyE')return;if(e.code==='KeyE'){e.preventDefault();if(prankSelected){if(!e.repeat)beginPrankUse();return}if(!e.repeat){if(buildDraft)confirmBuild();else togglePetAction()}return}if(e.code==='Space'){e.preventDefault();keys.space=true;if(!e.repeat)jump();return}keys[e.key.toLowerCase()]=true;if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()}};onkeyup=e=>{keys[e.key.toLowerCase()]=false;if(e.code==='KeyE')endPrankUse();if(e.code==='Space')keys.space=false};function restrictedPosition(x,z){return !!(village?.player&&village.lots.get(lotAt(x,z)?.id)?.visitable===false)}
+$('jump').onpointerdown=e=>{e.preventDefault();jump()};onkeydown=e=>{if(!gameOnline()||$('worldMapDialog').open||selfie||$('wardrobeDialog').open)return;if(!$('plotDialog').open&&!$('villageDialog').open&&!config.open&&!$('mapDialog').open&&!$('signDialog').open&&!$('deleteDialog').open&&!$('objectDetails').open&&!$('bulkEditDialog').open&&!$('vehicleDialog').open&&!$('fullscreenHelp').open&&mode==='walk'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){if(localBedRest){if(!e.repeat&&(e.code==='KeyE'||e.code==='Space'))toggleLocalBedRest();e.preventDefault();return}if(e.key==='Control'){e.preventDefault();keys.control=true;return}if(e.code==='Escape'&&prankSelected){e.preventDefault();clearPrankTool();return}if(e.code==='Escape'&&bulkSelection){e.preventDefault();clearBulkSelection();return}if(e.code==='Escape'&&buildDraft){e.preventDefault();clearBuildSelection();return}if(e.code==='KeyR'&&buildDraft){e.preventDefault();if(!e.repeat)rotateDraft();return}if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)vehicleAction();return}if(ride&&e.code==='KeyE')return;if(e.code==='KeyE'){e.preventDefault();if(prankSelected){if(!e.repeat)beginPrankUse();return}if(!e.repeat){if(buildDraft)confirmBuild();else if(!toggleLocalBedRest())togglePetAction()}return}if(e.code==='Space'){e.preventDefault();keys.space=true;if(!e.repeat)jump();return}keys[e.key.toLowerCase()]=true;if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()}};onkeyup=e=>{keys[e.key.toLowerCase()]=false;if(e.code==='KeyE')endPrankUse();if(e.code==='Space')keys.space=false};function restrictedPosition(x,z){return !!(village?.player&&village.lots.get(lotAt(x,z)?.id)?.visitable===false)}
 function wallBlocked(x,z,y,body=PLAYER_BODY,ignoreVisitPermission=false){if(!ignoreVisitPermission&&restrictedPosition(x,z))return true;if(furnitureBlocked(x,z,y,body)||stairRailBlocked(x,z,y,body)||originalDoorBlocked(x,z,y,body))return true;return solids.some(s=>{if(s.passable||!originalHouse&&!s.public)return false;if(s.variant==='solarium'&&!solariumMode)return false;if(y>=s.y+(s.height||2.65)||y+body<=s.y)return false;let dx=s.x2-s.x1,dz=s.z2-s.z1,t=Math.max(0,Math.min(1,((x-s.x1)*dx+(z-s.z1)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-s.x1-t*dx,z-s.z1-t*dz)<(s.radius||.22)})}
 // The stair is geometry, not a movement mode. Feet use the nearest real
 // support below them, whether it is a tread, slab, furniture or sloped roof.
@@ -3043,9 +3047,9 @@ function findACDrop(item){
 function findFurnitureDrop(item){
  lastDropCandidate=null;if(item.wallMounted){const p=findACDrop(item);lastDropCandidate=p;return p}
  // Existing objects retain their stored orientation; only Girar changes it.
- if(item.custom&&(item.structure||catalog[item.buildType].aquatic)){
+ if(item.custom&&(item.structure||item.buildType==='wallcabinet'||catalog[item.buildType].aquatic)){
   const d={type:item.buildType,w:item.size.x,h:item.size.y,d:item.size.z,angle:item.holdingYaw};
-  const p=aimBuildRecord(d);if(!p)return null;const {snapped,...position}=p;Object.assign(d,position);const aligned=snapped?null:smartBuildSnap(d,item);if(aligned)Object.assign(d,aligned);else if(!snapped&&!roofTypes.has(d.type)&&!insertedWindowTypes.has(d.type))Object.assign(d,gridBuildPosition(d));lastDropCandidate={x:d.x,y:d.y,z:d.z,yaw:d.angle,w:d.w,d:d.d,h:d.h};
+  const p=aimBuildRecord(d);if(!p)return null;const {snapped,...position}=p;Object.assign(d,position);const aligned=snapped?null:smartBuildSnap(d,item);if(aligned)Object.assign(d,aligned);else if(!snapped&&d.type!=='wallcabinet'&&!roofTypes.has(d.type)&&!insertedWindowTypes.has(d.type))Object.assign(d,gridBuildPosition(d));lastDropCandidate={x:d.x,y:d.y,z:d.z,yaw:d.angle,w:d.w,d:d.d,h:d.h};
   if(!buildPlacementValid(d,item))return null;
   return {x:d.x,y:d.y,z:d.z,yaw:d.angle,w:d.w,d:d.d,h:d.h,level:d.y+(isLevelFloor(d.type)?d.h:0)>=LEVEL_HEIGHT-.05?1:inHouse(d.x,d.z,0)?0:2,sol:false,stacked:false};
  }
@@ -3072,7 +3076,7 @@ function findFurnitureDrop(item){
  }
  if(!stack){
   const lot=lotAt(x,z);
-  if(lot){const p=furnitureGridPosition({x,z,w:item.size.x,d:item.size.z,angle:item.holdingYaw||0},gridOrigin(lot));x=p.x;z=p.z}
+  if(lot){const p=furnitureGridPosition({type:item.buildType,x,z,w:item.size.x,d:item.size.z,angle:item.holdingYaw||0},gridOrigin(lot));x=p.x;z=p.z}
   const support=buildSurface(x,z,foot+.12);
   lastDropCandidate={x,y,z};
   if(Math.abs(support-y)>.09)return null;
@@ -3661,6 +3665,7 @@ const catalog={
  fridge:{name:'Geladeira',cat:'cozinha',icon:'▯',dims:[.73,1.83,.73],color:0xe3e7e9},
  stove:{name:'Fogão',cat:'cozinha',icon:'▤',dims:[.6,.88,.65],color:0x9ea5a8},
  counter:{name:'Bancada simples',cat:'cozinha',icon:'▰',dims:[1.7,.9,.62],color:0xa38b72},
+ wallcabinet:{name:'Armário aéreo',cat:'cozinha',icon:'▰',dims:[.9,.65,.34],color:0xa38b72},
  countermodule:{name:'Bancada modular',cat:'cozinha',icon:'▰',dims:[1,.90,.62],color:0xa38b72},
  kitchensink:{name:'Bancada com pia',cat:'cozinha',icon:'◉',dims:[2,1.12,.62],color:0xa38b72},
  kitchensinkdouble:{name:'Bancada com pia dupla',cat:'cozinha',icon:'◉',dims:[2,1.12,.62],color:0xa38b72},
@@ -4236,7 +4241,7 @@ function gridBuildPosition(d){
  const l=lotAt(d.x,d.z);if(!l)return d;
  if(!gridTypes.has(d.type)){
   const p=furnitureGridPosition(d,gridOrigin(l));
-  if(!isBuiltPool(d.type)&&!catalog[d.type]?.aquatic){
+  if(!isBuiltPool(d.type)&&!catalog[d.type]?.aquatic&&d.type!=='wallcabinet'){
    const support=buildSurface(p.x,p.z,d.y+.08);
    if(Math.abs(support-d.y)<=.09)p.y=Math.round(support*1000)/1000;
   }
@@ -4317,7 +4322,7 @@ function startBuild(type,template=null,editSource=null){
  $('modularLength').hidden=isLevelFloor(type)||!(modularTypes.has(type)||rectangularTypes.has(type));$('modularDepthRow').hidden=isLevelFloor(type)||!rectangularTypes.has(type);$('buildScaleRow').hidden=gridTypes.has(type)||insertedWindowTypes.has(type);updateModularLength();
  buildScaleBase={w:buildDraft.w,h:buildDraft.h,d:buildDraft.d};const limits=scaleRange(buildScaleBase);Object.assign($('buildScale'),{min:Math.min(100,Math.ceil(limits.min/10)*10),max:Math.max(100,Math.floor(limits.max/10)*10),value:100});$('buildScaleValue').textContent='100%';
  ghostBuild=makeBuildModel(buildDraft,true);scene.add(ghostBuild.group);
- $('buildObjectName').textContent=(editSource?'Editando · ':'')+c.name+(gridTypes.has(type)&&!rectangularTypes.has(type)?' · '+Number(buildDraft.w.toFixed(2)).toLocaleString('pt-BR')+' m':'');$('placementHud').hidden=false;$('buildRotate').hidden=insertedWindowTypes.has(type);$('buildDetails').hidden=c.cat==='walls'||c.cat==='fences';updateBuildAim();document.activeElement?.blur();if(c.sign&&!template)openSignEditor('draft');
+ $('buildObjectName').textContent=(editSource?'Editando · ':'')+c.name+(gridTypes.has(type)&&!rectangularTypes.has(type)?' · '+Number(buildDraft.w.toFixed(2)).toLocaleString('pt-BR')+' m':'');$('placementHud').hidden=false;$('buildRotate').hidden=type==='wallcabinet'||insertedWindowTypes.has(type);$('buildDetails').hidden=c.cat==='walls'||c.cat==='fences';updateBuildAim();document.activeElement?.blur();if(c.sign&&!template)openSignEditor('draft');
 }
 $('editObjectAction').onclick=()=>{const i=carryTarget()?.item;if(!i?.custom||village?.player&&!canEditItem(i))return;propertyEditItem=i;cam.getWorldDirection(rayDir);itemRay.set(cam.position,rayDir);const hit=itemRay.intersectBox(boundsOfItem(i),itemHit);propertyEditPoint=hit?{x:hit.x,z:hit.z}:null;openObjectDetails(serializeBuild(i),true)};
 $('buildScale').oninput=()=>{if(!buildDraft||!buildScaleBase||insertedWindowTypes.has(buildDraft.type))return;const percent=Number($('buildScale').value);$('buildScaleValue').textContent=percent+'%';Object.assign(buildDraft,scaledDimensions(buildScaleBase,percent));buildNominalWidth=buildGhostWidth=buildDraft.w;buildNominalDepth=buildGhostDepth=buildDraft.d;buildGhostHeight=buildDraft.h;clearGhost();ghostBuild=makeBuildModel(buildDraft,true);scene.add(ghostBuild.group);updateBuildAim()};
@@ -4663,7 +4668,7 @@ function buildPlacementValidAtAngle(d,ignore=null,flatSurfaces=null,explain=fals
  const l=lotAt(d.x,d.z),e=rotatedExtent(d.w,d.d,d.angle),hw=e.x/2,hd=e.z/2;
  if(!l||!fitsLot(d.x,d.z,hw,hd))return fail('A peça está fora dos limites do terreno.');
  if(d.y<-.02||d.y>10)return fail('Altura de construção inválida.');
- if(poolBlocksHeight(d.x,d.z,d.y))return fail('A peça está sobre a piscina.');
+ if(d.type!=='wallcabinet'&&poolBlocksHeight(d.x,d.z,d.y))return fail('A peça está sobre a piscina.');
  const proxy={...ignore,buildType:d.type,size:{x:d.w,y:d.h,z:d.d},yaw:d.angle,holdingYaw:d.angle};
  const elevated=!!catalog[d.type]?.elevated;
  if(!carryWallClear(cam.position.x,cam.position.z,cam.position.y,d.x,d.z,d.y+Math.min(.5,d.h/2)))return fail('Há uma parede entre você e o encaixe.');
@@ -4675,14 +4680,15 @@ function buildPlacementValidAtAngle(d,ignore=null,flatSurfaces=null,explain=fals
   if(top===null||Math.abs(top-d.y)>.016)return fail('Falta apoio na laje ou no piso superior.');
  }
  const drop=validateItemDrop(proxy,d.x,d.z,d.y,0,null,linear?d:null,explain);if(explain?!!drop:!drop)return drop;
+
  // Furniture collisions were checked against the full footprint above.
  // The walking headroom buffer can reach into a neighboring countertop.
- const oneCell=fitsFurnitureCell(proxy,e);
+ const wallCabinet=d.type==='wallcabinet',oneCell=fitsFurnitureCell(proxy,e);
  let supports=0;
  for(const dx of [-hw+.02,hw-.02])for(const dz of [-hd+.02,hd-.02]){
   const x=d.x+dx,z=d.z+dz;if(poolBlocksHeight(x,z,d.y))return fail('Uma parte da peça está sobre a piscina.');
-  if(upperLinear||Math.abs(buildSurface(x,z,d.y+.04)-d.y)<.09)supports++;
-  if(linear?structureBands(x,z).some(b=>b.bottom<d.y+d.h-.025&&b.top>d.y+.025):(oneCell?structuralCeiling(x,z,d.y,0):overhead(x,z,d.y))<d.y+d.h-.02)return fail('A altura da peça interfere em uma laje ou cobertura.');
+  if(wallCabinet||upperLinear||Math.abs(buildSurface(x,z,d.y+.04)-d.y)<.09)supports++;
+  if(linear?structureBands(x,z).some(b=>b.bottom<d.y+d.h-.025&&b.top>d.y+.025):(oneCell||wallCabinet?structuralCeiling(x,z,d.y,0):overhead(x,z,d.y))<d.y+d.h-.02)return fail('A altura da peça interfere em uma laje ou cobertura.');
  }
  if(!(elevated?supports>=2:supports===4))return fail('A base da peça precisa estar apoiada no mesmo nível.');
  return explain?'':true;
@@ -4701,7 +4707,7 @@ function updateBuildAim(){
  const d=buildDraft;d.w=buildNominalWidth;d.d=buildNominalDepth;if(stairTypes.has(d.type))d.h=buildScaleBase.h;const hit=aimBuildRecord(d);let snapped=false;
  if(hit){
   const {snapped:directSnap,...position}=hit;Object.assign(d,position);const aligned=directSnap?null:smartBuildSnap(d);if(aligned){Object.assign(d,aligned);snapped=true}else snapped=!!directSnap;
-  if(!snapped&&!roofTypes.has(d.type)&&!insertedWindowTypes.has(d.type))Object.assign(d,gridBuildPosition(d));
+  if(!snapped&&d.type!=='wallcabinet'&&!roofTypes.has(d.type)&&!insertedWindowTypes.has(d.type))Object.assign(d,gridBuildPosition(d));
   if(Math.abs(buildGhostWidth-d.w)>1e-6||Math.abs(buildGhostDepth-d.d)>1e-6||Math.abs(buildGhostHeight-d.h)>1e-6){clearGhost();ghostBuild=makeBuildModel(d,true);scene.add(ghostBuild.group);buildGhostWidth=d.w;buildGhostDepth=d.d;buildGhostHeight=d.h}
   updateModularLength();if(fenceTypes.has(d.type))$('buildObjectName').textContent=catalog[d.type].name+' · '+Number(d.w.toFixed(2)).toLocaleString('pt-BR')+' m';ghostBuild.group.visible=true;ghostBuild.group.userData.hasPreviewPosition=true;ghostBuild.group.position.set(d.x,d.y,d.z);ghostBuild.group.rotation.y=d.angle;
   buildValid=buildPlacementValid(d);
@@ -4714,7 +4720,7 @@ function updateBuildAim(){
   const count=movableItems.filter(i=>i.custom&&!i.editorRemoved&&(!village?.player||lotAt(i.animal?i.home.x:i.group.position.x,i.animal?i.home.z:i.group.position.z)?.id===lot.id)).length;
   if(count>=limit)capacityMessage='Terreno no limite de '+limit.toLocaleString('pt-BR')+' objetos. Remova peças para adicionar mais.';
  }
- const message=capacityMessage||(insertedWindowTypes.has(d.type)?windowBuildMessage(d,hit,buildValid) :buildValid?(snapped?'Encaixado automaticamente · E para colocar':catalog[d.type].elevated?'Encaixado · E para colocar':isBuiltPool(d.type)?'Piscina no nível do solo · E para colocar':isLevelFloor(d.type)?'Piso encaixado na superfície · E para colocar':'Posição livre · E para colocar'):catalog[d.type].aquatic?'Mire na água de uma piscina com espaço para o animal.':hit?catalog[d.type].elevated?'Encaixe ocupado. Mire em outra borda ou gire.':isLevelFloor(d.type)?'O piso precisa de uma superfície plana sob toda a peça.':(buildPlacementValidAtAngle(d,null,null,true)||'Sem espaço aqui. Mire em outro ponto.'):catalog[d.type].elevated?'Mire no topo de uma parede ou na borda de outro telhado.':isLevelFloor(d.type)?'Mire no chão ou em uma laje plana.':stairTypes.has(d.type)?'Mire na borda da laje para encaixar a escada, ou no chão.':'Mire no chão próximo para posicionar.');
+ const message=capacityMessage||(insertedWindowTypes.has(d.type)?windowBuildMessage(d,hit,buildValid) :buildValid?(snapped?'Encaixado automaticamente · E para colocar':catalog[d.type].elevated?'Encaixado · E para colocar':isBuiltPool(d.type)?'Piscina no nível do solo · E para colocar':isLevelFloor(d.type)?'Piso encaixado na superfície · E para colocar':'Posição livre · E para colocar'):catalog[d.type].aquatic?'Mire na água de uma piscina com espaço para o animal.':hit?catalog[d.type].elevated?'Encaixe ocupado. Mire em outra borda ou gire.':isLevelFloor(d.type)?'O piso precisa de uma superfície plana sob toda a peça.':(buildPlacementValidAtAngle(d,null,null,true)||'Sem espaço aqui. Mire em outro ponto.'):d.type==='wallcabinet'?'Mire na parede acima da bancada.':catalog[d.type].elevated?'Mire no topo de uma parede ou na borda de outro telhado.':isLevelFloor(d.type)?'Mire no chão ou em uma laje plana.':stairTypes.has(d.type)?'Mire na borda da laje para encaixar a escada, ou no chão.':'Mire no chão próximo para posicionar.');
  if($('buildStatus').textContent!==message)buildStatus(message);
  const confirm=$('buildConfirm'),label='Colocar '+catalog[d.type].name+(buildValid?'':' · '+message);
  if(confirm.getAttribute('aria-label')!==label){confirm.setAttribute('aria-label',label);confirm.title=label+' (E)';}
@@ -4722,6 +4728,7 @@ function updateBuildAim(){
 function aimBuildRecord(d){
  cam.updateMatrixWorld();cam.getWorldDirection(placementDirection);
  const direction=placementDirection,foot=feetY+jumpY,reach=Math.max(10,Math.min(16,Math.hypot(d.w,d.d)+8));let hit=null,invalidStair=null;
+ if(d.type==='wallcabinet')return aimWallCabinet(d,cam.position,direction,Math.min(reach,6),roofSupports());
  if(insertedWindowTypes.has(d.type))return aimInsertedWindow(d,direction,reach);
  if(catalog[d.type]?.elevated)return roofSnap(d,cam.position,direction,reach,heldItem);
  if(isLevelFloor(d.type))return aimFloor(d,cam.position,direction,reach,heldItem);
@@ -4808,7 +4815,7 @@ function aimBuildRecord(d){
  }
  return position;
 }
-function rotateDraft(){if(!buildDraft||insertedWindowTypes.has(buildDraft.type))return;buildManualRotation=true;buildDraft.angle=(buildDraft.angle+Math.PI/2)%(Math.PI*2);updateBuildAim();document.activeElement?.blur()}
+function rotateDraft(){if(!buildDraft||buildDraft.type==='wallcabinet'||insertedWindowTypes.has(buildDraft.type))return;buildManualRotation=true;buildDraft.angle=(buildDraft.angle+Math.PI/2)%(Math.PI*2);updateBuildAim();document.activeElement?.blur()}
 function confirmBuild(){
  if(!gameOnline())return;
  if(!buildDraft||mode!=='walk'||config.open||$('objectDetails').open)return;updateBuildAim();if(!buildValid)return;
@@ -6087,11 +6094,86 @@ function resumeGame(){
  if(spawn)placeSpawn(spawn);else spawnAtHome();
 }
 function spawnAtHome(){
- const spawn=village.player?homeRest(village.player).spawn:null;
+ const plan=village.player?homeRest(village.player):null,spawn=plan?.spawn;
  if(!spawn){walk((condo.l+condo.r)/2,(condo.streetT+condo.streetB)/2,0);return}
  placeSpawn(spawn);
+ if(plan.sleep?.bedId)enterLocalBedRest(plan.sleep,spawn);
+}
+function bedWakePosition(bed,plot){
+ for(const {x,z,limit,yaw} of bedWakeCandidates(bed)){
+  if(!insideRestPlot(plot,x,z))continue;
+  const y=restSafe(x,z,limit);
+  if(y!==null)return {x,y,z,yaw};
+ }
+ return null;
+}
+function bedWithinReach(){
+ if(!gameOnline()||mode!=='walk'||!$('startMenu').hidden||ride||heldItem||heldPet||builderOpen||buildDraft||bulkSelection||prankSelected||selfie||document.querySelector('dialog[open]'))return null;
+ const plot=lotAt(cam.position.x,cam.position.z);
+ if(!plot||restrictedPosition(cam.position.x,cam.position.z))return null;
+ const beds=homeBeds(plot).filter(b=>Math.abs(b.y-feetY)<.7&&Math.hypot(b.x-cam.position.x,b.z-cam.position.z)<1.8&&carryWallClear(cam.position.x,cam.position.z,cam.position.y,b.x,b.z,b.y+b.mattress));
+ beds.sort((a,b)=>Math.hypot(a.x-cam.position.x,a.z-cam.position.z)-Math.hypot(b.x-cam.position.x,b.z-cam.position.z));
+ return beds[0]?{bed:beds[0],plot}:null;
+}
+let nextBedCheck=0;
+function updateBedAction(force=false){
+ const now=performance.now();
+ if(!force&&now<nextBedCheck)return;
+ nextBedCheck=now+180;
+ const button=$('bedAction');
+ button.hidden=!localBedRest&&!bedWithinReach();
+ const label=localBedRest?'Levantar':'Deitar';
+ if(button.textContent!==label)button.textContent=label;
+}
+function enterLocalBedRest(sleep,wake){
+ if(!sleep?.bedId)return;
+ localBedRest={sleep,wake,avatar:null};keys={};resetJoystick();
+ document.body.classList.add('bed-resting');updateBedAction(true);
+}
+function clearLocalBedRest(){
+ if(localBedRest?.avatar){
+  localBedRest.avatar.body.rotation.set(0,0,0);
+  localBedRest.avatar.body.scale.setScalar(1);
+ }
+ localBedRest=null;document.body.classList.remove('bed-resting');$('bedAction').hidden=true;
+}
+function toggleLocalBedRest(){
+ if(localBedRest){
+  const {wake}=localBedRest;
+  const safe=chooseResumeSpawn(wake,resumeSafe);
+  if(safe)placeSpawn(safe);
+  else{clearLocalBedRest();walk((condo.l+condo.r)/2,(condo.streetT+condo.streetB)/2,0)}
+  return true;
+ }
+ const target=bedWithinReach();
+ if(!target)return false;
+ const wake=bedWakePosition(target.bed,target.plot);
+ if(!wake)return false;
+ enterLocalBedRest(bedRest(target.bed),wake);
+ return true;
+}
+$('bedAction').onclick=toggleLocalBedRest;
+function renderLocalBedRest(){
+ const {sleep}=localBedRest,backX=Math.sin(sleep.yaw),backZ=Math.cos(sleep.yaw);
+ thirdCamera.aspect=cam.aspect;thirdCamera.fov=cam.fov;thirdCamera.updateProjectionMatrix();
+ if(cameraPerspective==='third'&&thirdAvatar?.modern){
+  const avatar=thirdAvatar;
+  if(localBedRest.avatar!==avatar){
+   avatar.root.position.set(sleep.x,0,sleep.z);avatar.root.rotation.y=sleep.yaw;
+   settleSleepingModel(avatar.root,avatar.body,avatar.modern,sleep);localBedRest.avatar=avatar;
+  }
+  const target=new T.Vector3(sleep.x+backX*.72,sleep.surfaceY+.20,sleep.z+backZ*.72);
+  const orbit=thirdPersonOrbit(target,sleep.yaw+Math.PI/3,-.55,2.3,({x,y,z})=>wallBlocked(x,z,y-.06,.12)||structuralCeiling(x,z,sleep.surfaceY,0)<y+.05,0);
+  thirdCamera.position.set(orbit.x,orbit.y,orbit.z);thirdCamera.lookAt(target);
+  avatar.root.visible=true;r.render(scene,thirdCamera);avatar.root.visible=false;
+ }else{
+  thirdCamera.position.set(sleep.x+backX*1.34*sleep.scale,sleep.surfaceY+.27,sleep.z+backZ*1.34*sleep.scale);
+  thirdCamera.rotation.order='YXZ';thirdCamera.rotation.set(1.08,sleep.yaw,0);
+  r.render(scene,thirdCamera);
+ }
 }
 function placeSpawn(spawn){
+ if(localBedRest)clearLocalBedRest();
  // Use the actual supporting slab, including custom upper floors.
  if(ride)stopRide();slideMotion=null;swimBoost=0;setMode('walk');document.activeElement?.blur();
  feetY=spawn.y;walkLevel=levelAt(feetY);onStair=stairAt(spawn.x,spawn.z,feetY);jumpY=jumpV=0;grounded=!swimmingAt(spawn.x,spawn.z,feetY);
@@ -6215,7 +6297,7 @@ function tickVillage(dt){
  poseClock+=dt;
  if(poseClock>=.1&&$('startMenu').hidden) {
   poseClock=0;
-  if(mode==='walk')lastActivePose={x:cam.position.x,y:feetY+jumpY,z:cam.position.z,yaw:ride?.yaw??yaw,moving:ride?Math.abs(ride.speed)>.025:walkingMotion.moving,running:!ride&&walkingMotion.running,carry:currentCarryPose(),vehicle:ride?.kind||'',photo:selfie?selfiePose:0};
+  if(mode==='walk')lastActivePose={x:cam.position.x,y:feetY+jumpY,z:cam.position.z,yaw:ride?.yaw??yaw,moving:!localBedRest&&(ride?Math.abs(ride.speed)>.025:walkingMotion.moving),running:!localBedRest&&!ride&&walkingMotion.running,carry:currentCarryPose(),vehicle:ride?.kind||'',photo:selfie?selfiePose:0};
   if(lastActivePose)sendActivePose(lastActivePose);
  }
 }
@@ -6393,7 +6475,7 @@ function gameFrame(dt){
  }
  const viewingPhoto=$('photoPreview').open;
  frameGuard.run('doors',animateDoors,dt);
- if(mode==='walk'){
+ if(mode==='walk'&&!localBedRest){
   const startX=cam.position.x,startZ=cam.position.z;
   updateSprayAim(dt);
   if(!ride)updateCrouch();const paused=$('worldMapDialog').open||$('wardrobeDialog').open||!!selfie||$('plotDialog').open||$('villageDialog').open||config.open||$('mapDialog').open||$('signDialog').open||$('deleteDialog').open||$('objectDetails').open||$('bulkEditDialog').open||$('vehicleDialog').open||$('fullscreenHelp').open||builderOpen;const input=controlInput(paused?{}:keys,yaw,pitch,dt,onStair,paused?{x:0,y:0}:joystick);yaw=input.heading;pitch=input.vertical;cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0);
@@ -6404,9 +6486,9 @@ function gameFrame(dt){
   }
   if(!ride){walkingMotion=walkAnimation(cam.position.x-startX,cam.position.z-startZ,yaw,dt);updateSwimButton()}
   if(!ride)cam.position.y=T.MathUtils.lerp(cam.position.y,feetY+playerEyeHeight()+jumpY,Math.min(1,dt*22));if(!ride)cam.position.y=Math.min(cam.position.y,overhead(cam.position.x,cam.position.z,feetY+jumpY)-.07)
- }else orbit.update();if(!ride)updateRide(dt,mode!=='walk'||!$('startMenu').hidden||builderOpen||!!buildDraft||config.open||$('vehicleDialog').open||$('plotDialog').open||$('villageDialog').open);texture('water').offset.x+=dt*.012;
+ }else if(mode!=='walk')orbit.update();if(!ride&&!localBedRest)updateRide(dt,mode!=='walk'||!$('startMenu').hidden||builderOpen||!!buildDraft||config.open||$('vehicleDialog').open||$('plotDialog').open||$('villageDialog').open);texture('water').offset.x+=dt*.012;
  frameGuard.run('pets',animatePets,dt);frameGuard.run('added animals',animateAddedAnimals,dt);frameGuard.run('NPCs',animatePeople,dt);
- frameGuard.run('actor sync',syncActors,dt);frameGuard.run('remote carry',syncRemoteCarry,dt);frameGuard.run('drop marker',updateDropMarker,dt);if(mode==='walk'&&buildDraft){aimTime+=dt;if(aimTime>=.085){aimTime=0;frameGuard.run('build preview',updateBuildAim)}}frameGuard.run('multiplayer',tickVillage,dt);frameGuard.run('pranks',updatePranks);frameGuard.run('distance LOD',updateDistanceLOD,dt);frameGuard.run('map',updateMinimap,dt);if(viewingPhoto)return;frameGuard.run('static batches',()=>staticBatches.flush());if(selfie){if(thirdAvatar)thirdAvatar.root.visible=false;updateSelfieCamera();if(selfie.modern){if(ride?.kind==='bike')animateBikeRider(selfie,ride.pedalPhase,dt,selfiePose);else{selfie.modern.play('Idle');selfie.modern.update(dt);selfie.modern.pose(selfiePose)}}if(photoRequested)photoArea.visible=false;r.render(scene,photoCamera);if(photoRequested)capturePhotoFrame()}else if(mode==='walk'&&cameraPerspective==='third')renderThirdPerson(dt);else{if(thirdAvatar)thirdAvatar.root.visible=false;r.render(scene,cam)}
+ frameGuard.run('actor sync',syncActors,dt);frameGuard.run('remote carry',syncRemoteCarry,dt);frameGuard.run('drop marker',updateDropMarker,dt);frameGuard.run('bed action',updateBedAction);if(mode==='walk'&&buildDraft){aimTime+=dt;if(aimTime>=.085){aimTime=0;frameGuard.run('build preview',updateBuildAim)}}frameGuard.run('multiplayer',tickVillage,dt);frameGuard.run('pranks',updatePranks);frameGuard.run('distance LOD',updateDistanceLOD,dt);frameGuard.run('map',updateMinimap,dt);if(viewingPhoto)return;frameGuard.run('static batches',()=>staticBatches.flush());if(localBedRest)renderLocalBedRest();else if(selfie){if(thirdAvatar)thirdAvatar.root.visible=false;updateSelfieCamera();if(selfie.modern){if(ride?.kind==='bike')animateBikeRider(selfie,ride.pedalPhase,dt,selfiePose);else{selfie.modern.play('Idle');selfie.modern.update(dt);selfie.modern.pose(selfiePose)}}if(photoRequested)photoArea.visible=false;r.render(scene,photoCamera);if(photoRequested)capturePhotoFrame()}else if(mode==='walk'&&cameraPerspective==='third')renderThirdPerson(dt);else{if(thirdAvatar)thirdAvatar.root.visible=false;r.render(scene,cam)}
 }
 function resizeGameViewport(){
  const el=$('view'),w=Math.max(1,el.clientWidth||innerWidth),h=Math.max(1,el.clientHeight||innerHeight);

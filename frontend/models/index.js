@@ -54,6 +54,7 @@ export const pieceModels={
  bed:piece4,
  single:piece4,
  wardrobe:piece5,
+ wallcabinet:piece5,
  night:piece5,
  fridge:piece6,
  stove:piece7,

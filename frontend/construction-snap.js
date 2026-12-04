@@ -88,6 +88,10 @@ export function modularPosition(d,origin={x:0,z:0}){
 // Free-standing objects reserve complete metre cells, independent of their
 // visual size. Rotation swaps the reserved axes without shrinking the object.
 export function furnitureGridPosition(d,origin={x:0,z:0}){
+ if(['table','chair','planter'].includes(d.type)){
+  const snap=(value,start)=>start+Math.round((value-start)*20)/20;
+  return {...d,x:snap(d.x,origin.x),z:snap(d.z,origin.z)};
+ }
  const e=extent(d),snap=(v,o,span)=>o+Math.round((v-o-span/2)/BUILD_UNIT)*BUILD_UNIT+span/2;
  const cells=v=>Math.max(1,Math.ceil((v-.000001)/BUILD_UNIT))*BUILD_UNIT;
  return {...d,x:snap(d.x,origin.x,cells(e.x*2)),z:snap(d.z,origin.z,cells(e.z*2))};

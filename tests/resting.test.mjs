@@ -1,3 +1,4 @@
+import vm from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {bedRest,bedWakeCandidates,chooseHomeRest,publicCandidates,inside,RECONNECT_GRACE_MS,positionLease,recentPosition,mergePositionLease,chooseResumeSpawn,ownOverview} from '../frontend/resting.js';
@@ -133,4 +134,26 @@ test('only sent poses extend the local grace period',()=>{
   c.socket.readyState=0;assert.equal(c.send({x:3}),false);
   assert.deepEqual(messages,[{x:1}]);
  }finally{if(last===undefined)delete globalThis.WebSocket;else globalThis.WebSocket=last}
+});
+
+test('home spawn lies down in the selected bed and offers waking at its clear side',()=>{
+ const html=readFileSync(new URL('../frontend/index.html',import.meta.url),'utf8');
+ const start=html.indexOf('function spawnAtHome()'),end=html.indexOf('function placeSpawn(spawn)',start);
+ const plan=chooseHomeRest({plot,beds:[bed],safe:(x,z)=>inside(plot,x,z)?bed.y:null});
+ const button={},classes=new Set(),spawns=[];
+ const context=vm.createContext({
+  $:()=>button,localBedRest:null,keys:{},resetJoystick(){},performance:{now:()=>0},
+  document:{body:{classList:{add:name=>classes.add(name),remove:name=>classes.delete(name)}}},
+  village:{player:{}},homeRest:()=>plan,chooseResumeSpawn,resumeSafe:()=>bed.y,
+  placeSpawn(spawn){spawns.push(spawn);context.clearLocalBedRest()}
+ });
+ vm.runInContext(html.slice(start,end),context);
+ context.spawnAtHome();
+ assert.equal(context.localBedRest.sleep.bedId,bed.id);
+ assert.equal(button.textContent,'Levantar');
+ assert.ok(classes.has('bed-resting'));
+ assert.equal(button.onclick(),true);
+ assert.equal(context.localBedRest,null);
+ assert.equal(spawns.length,2);
+ assert.deepEqual({...spawns[1]},plan.spawn);
 });

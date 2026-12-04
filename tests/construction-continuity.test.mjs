@@ -187,3 +187,23 @@ test('one-cell counter fits against both walls and a neighboring counter with sh
  c.movableItems.push(item({...counter,x:1.40}));
  assert.equal(c.buildPlacementValid(counter),false);
 });
+
+test('an upper cabinet mounts facing the player above a counter and preserves overhead clearance',async()=>{
+ const {aimWallCabinet}=await import('../frontend/cabinet-placement.js');
+ const wallFace={a:-2,b:0,c:2,d:0,bottom:0,y:2.65,thickness:.18};
+ const cabinet={type:'wallcabinet',w:.9,h:.65,d:.34};
+ const origin={x:0,y:1.61,z:2};
+ const attached=aimWallCabinet(cabinet,origin,{x:0,y:0,z:-1},6,[wallFace]);
+ assert.ok(attached.snapped);
+ near(attached.y,1.3);near(attached.z,.272);near(attached.angle,0);
+ const opposite=aimWallCabinet(cabinet,{...origin,z:-2},{x:0,y:0,z:1},6,[wallFace]);
+ near(opposite.z,-.272);near(Math.abs(opposite.angle),Math.PI);
+ assert.equal(aimWallCabinet(cabinet,origin,{x:1,y:0,z:0},6,[wallFace]),null);
+ const c=scene([{type:'countermodule',x:0,y:0,z:.39,w:1,h:.9,d:.62,angle:0}]);
+ c.catalog.wallcabinet={cat:'cozinha'};c.catalog.countermodule={cat:'cozinha'};
+ c.structuralCeiling=()=>2.6;
+ assert.equal(c.buildPlacementValid({...cabinet,...attached}),true);
+ c.structuralCeiling=()=>1.8;
+ assert.equal(c.buildPlacementValid({...cabinet,...attached}),false);
+ assert.match(readFileSync(new URL('../backend/catalog.go',import.meta.url),'utf8'),/"wallcabinet":\s+true/);
+});

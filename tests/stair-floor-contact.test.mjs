@@ -198,11 +198,11 @@ test('outer slab edge supports wall across bare slab and raised finish without a
  assert.equal(snap.slabFootprintSupport(choices[0],[surfaces[0]]),null);
 });
 
-test('free furniture uses one metre cells for new items and pickup placement, including rotated modular kitchen pieces',()=>{
+test('modular kitchen pieces keep metre cells while planters use fine placement',()=>{
  const lot={l:-10,r:10,t:-10,b:10};
  const grid=d=>snap.furnitureGridPosition(d,snap.gridOrigin(lot));
  const plant={type:'planter',w:.45,h:.85,d:.45,angle:0,x:.22,z:.34,y:0};
- near(grid(plant).x,.5);near(grid(plant).z,.5);near(grid({...plant,x:1.22}).x,1.5);
+ near(grid(plant).x,.2);near(grid(plant).z,.35);near(grid({...plant,x:1.22}).x,1.2);
  const sink={type:'kitchensink',w:2,h:1.12,d:.62,angle:0,x:.97,z:.23,y:0};
  const counter={type:'countermodule',w:1,h:.9,d:.62,angle:0,x:2.42,z:.3,y:0};
  near(grid(sink).x,1);near(grid(counter).x,2.5);
@@ -213,15 +213,15 @@ test('free furniture uses one metre cells for new items and pickup placement, in
  Object.assign(c,{heldItem:null,buildSurface:()=>2.865,isBuiltPool:()=>false,cam:{position:new T.Vector3(0,4.4,2.5),getWorldDirection(v){return v.set(0,0,-1)}},feetY:2.865,walkLevel:2,yaw:0,rayDir:new T.Vector3(),lastDropCandidate:null,carryWallClear:()=>true,levelAt:()=>2});
  vm.runInContext(cut('gridBuildPosition','smartBuildSnap')+cut('findFurnitureDrop','settleStacks'),c);
  const p=c.gridBuildPosition({...plant,x:.22,z:1.34,y:2.83});
- near(p.x,.5);near(p.z,1.5);near(p.y,2.865);
+ near(p.x,.2);near(p.z,1.35);near(p.y,2.865);
  const item={custom:true,structure:false,held:true,holdingYaw:0,buildType:'planter',size:{x:.45,y:.85,z:.45},lastPosition:{x:0,z:0}};
- const drop=c.findFurnitureDrop(item);assert.ok(drop);near(drop.x,.5);near(drop.z,1.5);near(drop.y,2.865);
+ const drop=c.findFurnitureDrop(item);assert.ok(drop);near(drop.x,0);near(drop.z,1.35);near(drop.y,2.865);
  // An upper slab is a floor, not an arbitrary stackable tabletop.
  c.add({...slab,x:.5,z:1.5,y:2.685}).structure=true;
  c.cam.position.set(.22,4.385,2.7);
  c.cam.getWorldDirection=v=>v.set(0,-1,-.8).normalize();
  assert.equal(c.findFurnitureDrop(item)?.stacked,false);
- c.buildSurface=(x,z)=>x>.5?0:2.865;
+ c.buildSurface=(x,z)=>x>.3?0:2.865;
  assert.equal(c.findFurnitureDrop(item),null,'cannot drop across a void after grid snap');
 });
 
