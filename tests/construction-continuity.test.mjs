@@ -128,7 +128,7 @@ test('pitched roofs are watertight triangular prisms with matching collision pro
   assert.equal(strips.length,24);near(strips[0].min[0],-w/2);near(strips.at(-1).max[0],w/2);
   for(let i=0;i<strips.length;i++){const s=strips[i];assert.equal(s.min[1],0);assert.ok(s.max[1]>0&&s.max[1]<=h+EPS);if(i)near(s.min[0],strips[i-1].max[0])}
  }
- assert.match(html,/g\.userData\.roofGeometry=geometry/);
+ assert.match(readFileSync(new URL('../frontend/models/pitched-roof.js',import.meta.url),'utf8'),/g\.userData\.roofGeometry=geometry/);
  assert.match(html,/g\.userData\.roofGeometry\?\.dispose\(\)/);
 });
 

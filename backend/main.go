@@ -34,7 +34,11 @@ func fail(w http.ResponseWriter, status int, msg string) {
 	reply(w, status, map[string]string{"error": msg})
 }
 func read(w http.ResponseWriter, r *http.Request, dst any) bool {
-	r.Body = http.MaxBytesReader(w, r.Body, 512<<10)
+	return readLimited(w, r, dst, 512<<10)
+}
+
+func readLimited(w http.ResponseWriter, r *http.Request, dst any, limit int64) bool {
+	r.Body = http.MaxBytesReader(w, r.Body, limit)
 	dec := json.NewDecoder(r.Body)
 	if err := dec.Decode(dst); err != nil {
 		fail(w, 400, "Dados inválidos.")
@@ -125,13 +129,6 @@ func (a *app) handler(dir string) http.Handler {
 		w.Header().Set("Cache-Control", liveCacheControl)
 		http.ServeFile(w, r, filepath.Join(dir, "atualizar.html"))
 	})
-	files := http.FileServer(http.Dir(dir))
-	mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Installed clients must always check the current worker and manifest.
-		if strings.HasSuffix(r.URL.Path, ".js") || strings.HasSuffix(r.URL.Path, ".html") || strings.HasSuffix(r.URL.Path, ".css") || r.URL.Path == "/manifest.webmanifest" {
-			w.Header().Set("Cache-Control", liveCacheControl)
-		}
-		files.ServeHTTP(w, r)
-	}))
+	mux.Handle("/", staticFiles(dir))
 	return mux
 }

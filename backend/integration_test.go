@@ -22,6 +22,7 @@ import (
 )
 
 func TestSharedWorldIntegration(t *testing.T) {
+	t.Setenv("MAX_OBJECTS_PER_LOT", "3000")
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {
 		t.Skip("requires dedicated TEST_DATABASE_URL")
@@ -574,4 +575,54 @@ func TestSharedWorldIntegration(t *testing.T) {
 		ws.Close()
 	}
 
+	// Dense 1 m construction must round-trip through the actual save route,
+	// including a snapshot larger than the old 512 KiB request body cap.
+	bounds, ok := lotBounds("N3")
+	if !ok {
+		t.Fatal("missing construction lot")
+	}
+	many := make([]object, maxLotObjects)
+	for i := range many {
+		many[i] = object{
+			ID: fmt.Sprintf("module-%04d-%s", i, strings.Repeat("x", 80)),
+			Type: "floor", X: bounds.L + .6 + float64(i%23),
+			Z: bounds.T + .6 + float64((i/23)%32), Y: float64(i/(23*32))*2.5,
+			W: 1, H: .05, D: 1, Color: 0xd3c9ba,
+		}
+	}
+	rev := findLot(alice, "N3")["revision"]
+	dense := map[string]any{"revision": rev, "objects": many, "original": []any{}}
+	encoded, err := json.Marshal(dense)
+	if err != nil || len(encoded) <= 512<<10 || len(encoded) > maxLotSaveBytes {
+		t.Fatalf("expected a large but permitted snapshot: %d bytes, %v", len(encoded), err)
+	}
+	saved := call(alice, "PUT", "lots/N3", dense, 200)
+	denseReloaded := findLot(alice, "N3")
+	if denseReloaded["revision"] != saved["revision"] || len(denseReloaded["objects"].([]any)) != maxLotObjects {
+		t.Fatal("large construction was truncated on reload")
+	}
+	extra := many[0]
+	extra.ID = "one-over-limit"
+	dense["objects"] = append(many, extra)
+	dense["revision"] = saved["revision"]
+	call(alice, "PUT", "lots/N3", dense, 400)
+	if len(findLot(alice, "N3")["objects"].([]any)) != maxLotObjects {
+		t.Fatal("rejected oversized construction altered saved objects")
+	}
+	// A smaller runtime limit must be reported, never discard existing
+	// pieces, allow a non-growing save and reject any subsequent increase.
+	t.Setenv("MAX_OBJECTS_PER_LOT", "1000")
+	worldWithLimit := call(alice, "GET", "world", nil, 200)
+	if worldWithLimit["limits"].(map[string]any)["maxObjectsPerLot"] != float64(1000) {
+		t.Fatal("world did not report the configured per-lot limit")
+	}
+	dense["objects"] = many[:len(many)-1]
+	dense["revision"] = saved["revision"]
+	reduced := call(alice, "PUT", "lots/N3", dense, 200)
+	dense["objects"] = many
+	dense["revision"] = reduced["revision"]
+	call(alice, "PUT", "lots/N3", dense, 400)
+	if len(findLot(alice, "N3")["objects"].([]any)) != maxLotObjects-1 {
+		t.Fatal("over-limit terrain could not remove a piece safely")
+	}
 }

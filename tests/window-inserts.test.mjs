@@ -1,3 +1,4 @@
+import {drawPiece} from '../frontend/models/index.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -15,7 +16,7 @@ const modelSource=cut('makeBuildModel','const buildGlass=');
 function renderContext(){
  const material=color=>new T.MeshStandardMaterial({color});
  const c={...windows,T,catalog:Object.fromEntries(['wall','shortwall','brickwall','windowinsert','widewindowinsert'].map(type=>[type,{cat:insertedWindowTypes.has(type)?'windows':'walls'}])),isLevelFloor:()=>false,unitCube:new T.BoxGeometry(1,1,1),buildMaterial:material,buildGlass:new T.MeshStandardMaterial({transparent:true,opacity:.4})};
- vm.createContext(c);vm.runInContext(modelSource,c);return c;
+ c.drawPiece=drawPiece;vm.createContext(c);vm.runInContext(modelSource,c);return c;
 }
 test('avulsa snaps to the aimed module, follows wall rotation and actual storey height',()=>{
  for(const angle of [0,Math.PI/2,Math.PI,3*Math.PI/2]){

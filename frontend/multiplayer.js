@@ -32,8 +32,10 @@ export class VillageClient {
   enter() {
     return this.enqueue(async () => {
       const world = await this.request('world');
-      const oldPlayer = this.player, oldLots = this.lots;
+      const oldPlayer = this.player, oldLots = this.lots, oldLimit = this.maxObjectsPerLot;
       this.player = world.player;
+      const limit = world.limits?.maxObjectsPerLot;
+      this.maxObjectsPerLot = Number.isInteger(limit) && limit >= 1 ? limit : undefined;
       this.lots = new Map(world.lots.map(lot => [lot.id, lot]));
       // The rendered map and its revisions must advance together. Never accept
       // a newer base while an item is being carried or a placement is active.
@@ -41,6 +43,7 @@ export class VillageClient {
       try { applied = this.onWorld(world); } catch (error) {
         this.player = oldPlayer;
         this.lots = oldLots;
+        this.maxObjectsPerLot = oldLimit;
         this.refreshNeeded = true;
         this.generation++;
         throw error;
@@ -48,6 +51,7 @@ export class VillageClient {
       if (applied === false) {
         this.player = oldPlayer;
         this.lots = oldLots;
+        this.maxObjectsPerLot = oldLimit;
         return null;
       }
       this.generation++;

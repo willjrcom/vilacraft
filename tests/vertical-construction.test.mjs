@@ -1,3 +1,4 @@
+import {drawPiece} from '../frontend/models/index.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -50,7 +51,7 @@ test('stairs snap exactly to slab edges at actual heights, from different direct
 test('real stair meshes allow walking up and down without jumping, with a landing and rail collisions',()=>{
  const c={T,stairGeometry,isLevelFloor:type=>snap.floorTypes.has(type),FLOOR_SURFACE_THICKNESS:snap.FLOOR_SURFACE_THICKNESS,unitCube:new T.BoxGeometry(1,1,1),catalog:Object.fromEntries([...snap.stairTypes].map(type=>[type,{cat:'stairs'}])),buildMaterial:color=>new T.MeshStandardMaterial({color}),buildGlass:new T.MeshStandardMaterial({transparent:true}),rotatedExtent:extent,doorCollisionParts:()=>false,
   activeItemCollision:()=>true,itemNearPoint:()=>true,PLAYER_BODY:1.38,STEP_HEIGHT:.255,condo:{l:-20,r:20,t:-20,b:20},playerGround:()=>0,swimmingAt:()=>null,crouched:false,LOW_BODY:1,CROUCH_BODY:1.1,bodyHeightAt:()=>1.52,stairHeadroom:()=>Infinity,structureBands:()=>[],levelAt:()=>0,stairAt:()=>false};
- vm.createContext(c);vm.runInContext(cut('makeBuildModel','cleanFacades') .split('const buildGlass=')[0]+cut('itemParts','markPetBounds')+cut('navigationStep','updateWalkLocation'),c);
+ c.drawPiece=drawPiece;vm.createContext(c);vm.runInContext(cut('makeBuildModel','cleanFacades') .split('const buildGlass=')[0]+cut('itemParts','markPetBounds')+cut('navigationStep','updateWalkLocation'),c);
  c.wallBlocked=c.furnitureBlocked;c.surfaceSupport=(x,z,limit)=>c.furnitureSupport(x,z,0,limit);
  for(const type of snap.stairTypes){
   const rec={...d,type,w:type==='stairsl'?3:1,d:type==='stairsl'?3:STAIR_RUN_METRES},model=c.makeBuildModel(rec);

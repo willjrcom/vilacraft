@@ -35,6 +35,52 @@ No Dokploy, configure a aplicação Docker com `ghcr.io/willjrcom/vilacraft:late
 porta interna 80 e `DATABASE_URL` no ambiente do container. O GitHub Actions executa
 os testes (incluindo integração com PostgreSQL descartável e 40 WebSockets), publica a imagem e chama `DOKPLOY_WEBHOOK_PROD` somente após o build.
 
+### Limite de construção por terreno
+
+No **Environment** da aplicação VilaCraft no Dokploy, defina
+`MAX_OBJECTS_PER_LOT=3000` (padrão: 3000; valores aceitos: 1 a 10000).
+Salve e faça um redeploy/recrie o container para aplicar. Cada terreno tem
+seu próprio limite de objetos personalizados (inclui paredes, pisos, móveis
+e animais; não é uma cota compartilhada pela vila). Uma peça modular salva
+como um objeto conta uma vez. O jogo lê a capacidade do servidor e avisa quando
+ela é alcançada. Reduzir o limite não trunca construções existentes: é possível
+editar ou remover objetos, mas não aumentar a quantidade acima da cota.
+O limite independente de 24 animais por terreno permanece.
+
+### Carregamento, consumo de dados e catálogo versionado
+
+A abertura mostra os bytes recebidos conforme as métricas de rede do navegador
+(estimativa, não medição da operadora), além do progresso dos modelos 3D.
+O HTML inicial, o estado da vila e os recursos grandes usam compressão gzip.
+
+O build Docker gera **`/asset-versions.json`**, com a identidade SHA-256
+abreviada de cada arquivo e uma versão por tipo de objeto do catálogo.
+Os modelos de peças são módulos em `frontend/models/`: diferentes tipos
+com geometria em comum podem compartilhar a implementação. O catálogo, o
+código do jogo, o CSS, os módulos, os modelos GLB e as imagens são arquivos
+independentes. Um import map liga cada dependência à sua URL com hash.
+Alterar somente um modelo não altera a URL da engine nem de outros modelos.
+
+A navegação, o manifesto de versões, o service worker e as APIs privadas
+continuam online e sem cache permanente. Recursos públicos com o hash correto
+recebem `Cache-Control: public, max-age=31536000, immutable`; arquivos sem hash
+são revalidados com ETag. URLs de versões antigas ausentes no servidor não
+recebem o conteúdo atual sob um hash antigo. Não há instalação offline nem
+cache de dados privados; o navegador pode descartar seu cache por falta de
+espaço.
+
+Para gerar localmente a mesma estrutura que o Docker utiliza:
+
+```sh
+node scripts/build-frontend.mjs frontend /tmp/vilacraft-frontend
+```
+
+O arquivo `asset-versions.json` resultante permite comparar dois builds e
+identificar as peças alteradas. O servidor continua a fornecer o estado e
+as permissões dos terrenos separadamente. Carregar recursos estáticos por
+versão não é o mesmo que enviar o mundo por regiões: essa última otimização
+exigiria sincronização incremental de terrenos e prevenção de conflitos.
+
 ## Primeira etapa multiplayer
 
 - Cadastro por apelido e senha (bcrypt), sessões HTTP-only e cookies same-site. Menu de conta separado em Meu perfil, Meus amigos (moradores da vila, online/offline) e Minha vila. O nome de exibição pode ser alterado sem mudar o login. Permite retornar ao menu principal ou sair da conta.

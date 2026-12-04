@@ -77,3 +77,5 @@ Publicar somente quando Will autorizar expressamente o próximo push.
 - [x] Paredes e cercas em lajes: encaixe fixo de 1 m por borda, sem passos intermediários; folga única calculada pela geometria da escada e grade independente do acabamento.
 
 - [x] Janela com parede e demais módulos lineares: altura do encaixe recalculada no ponto da grade; motivo real de bloqueio exibido no painel.
+
+- [x] Capacidade de construção ampliada para 3.000 objetos por terreno, com salvamento de até 4 MiB e validação consistente entre cliente e servidor.

@@ -19,7 +19,7 @@ export function loadCharacterModels(outfit=null){
  const ids=characterFilesForOutfit(outfit);
  return Promise.all(ids.map(id=>{
   if(models[id])return models[id];
-  if(!pending.has(id))pending.set(id,loader.loadAsync('./assets/characters/'+FILES[id]+'.glb').then(model=>models[id]=model).finally(()=>pending.delete(id)));
+  if(!pending.has(id)){const path='./assets/characters/'+FILES[id]+'.glb',url=globalThis.vilaAssetURL?.(path)||path;pending.set(id,loader.loadAsync(url,e=>globalThis.vilaAssetProgress?.(url,e.loaded,e.lengthComputable?e.total:0)).then(model=>models[id]=model).finally(()=>{pending.delete(id);globalThis.vilaAssetProgress?.(url,null)}));}
   return pending.get(id);
  })).then(()=>models);
 }

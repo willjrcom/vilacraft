@@ -35,20 +35,22 @@ test('obsolete warm messages cannot download or write any resources',async()=>{
  assert.doesNotMatch(html,/PREPARE_OFFLINE|offlineStart|Jogar localmente/);
  assert.doesNotMatch(source,/caches\.open|cache\.addAll|cache\.match/);
 });
-test('online navigation and scripts always use network even with an obsolete cache; invite query survives',async()=>{
+test('online navigation bypasses the HTTP cache; public assets use server-managed revalidation; invite query survives',async()=>{
  const w=worker();w.storage.set('vilacraft-shell-v7-old',new Map([['/',new Response('old')]]));w.release('release2');
  const nav=await w.fire('fetch',{request:w.request('/?vila=invite','navigate')});
  assert.match(await nav.text(),/release2/);
- for(const path of ['/outfits.js?v=release2','/assets/characters/Male_Suit.glb','/manifest.webmanifest']){
-  const res=await w.fire('fetch',{request:w.request(path)});assert.equal(await res.text(),'network:'+path);
+ for(const path of ['/outfits.js?v=release2','/assets/characters/Male_Suit.glb']){
+  assert.equal(await w.fire('fetch',{request:w.request(path)}),undefined);
  }
- assert.deepEqual(w.network.map(x=>x.cache),['no-store','no-store','no-store','no-store']);
+ const manifest=await w.fire('fetch',{request:w.request('/manifest.webmanifest')});
+ assert.equal(await manifest.text(),'network:/manifest.webmanifest');
+ assert.deepEqual(w.network.map(x=>x.cache),['no-store','no-store']);
 });
-test('no offline app or asset is ever served, even if a legacy cache still exists',async()=>{
+test('worker has no offline fallback for public assets or game, even if legacy cache exists',async()=>{
  const w=worker();w.storage.set('vilacraft-shell-v7-old',new Map([['/',new Response(html)],['/outfits.js?v=release1',new Response('cached')]]));w.offline();
  const nav=await w.fire('fetch',{request:w.request('/?vila=invite','navigate')});
  assert.equal(nav.status,503);assert.match(await nav.text(),/totalmente online/);assert.doesNotMatch(await (await w.fire('fetch',{request:w.request('/','navigate')})).text(),/release1/);
- for(const path of ['/outfits.js?v=release1','/assets/characters/Male_Suit.glb'])await assert.rejects(w.fire('fetch',{request:w.request(path)}),/offline/);
+ for(const path of ['/outfits.js?v=release1','/assets/characters/Male_Suit.glb'])assert.equal(await w.fire('fetch',{request:w.request(path)}),undefined);
 });
 test('private traffic, recovery route and writes are not intercepted; activation removes all VilaCraft shell caches',async()=>{
  const w=worker();await w.fire('install');w.storage.set('vilacraft-shell-v4-old',new Map());w.storage.set('vilacraft-shell-v7-release1',new Map());w.storage.set('other-app',new Map());

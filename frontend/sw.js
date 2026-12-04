@@ -17,9 +17,11 @@ self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
  if(request.method!=='GET'||url.origin!==self.location.origin)return;
  const navigation=request.mode==='navigate'&&(url.pathname==='/'||url.pathname==='/index.html');
- // Private APIs and the installation recovery route remain network requests.
- const asset=url.pathname.startsWith('/assets/')||url.pathname==='/manifest.webmanifest'||(!url.pathname.startsWith('/api/')&&/\.(js|css)$/.test(url.pathname));
- if(!navigation&&!asset)return;
+ // Versioned public resources use the browser HTTP cache, independently
+ // of the online shell; direct requests expose their transfer sizes.
+ // Only navigation, the worker and manifest bypass the HTTP cache entirely.
+ const shell=url.pathname==='/sw.js'||url.pathname==='/manifest.webmanifest';
+ if(!navigation&&!shell)return;
  event.respondWith(fetch(request,{cache:'no-store'}).catch(error=>{
   if(navigation)return connectionRequired();
   throw error;

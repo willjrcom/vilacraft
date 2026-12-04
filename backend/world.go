@@ -4,12 +4,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/jackc/pgx/v5"
 	"math"
 	"net/http"
+	"os"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 type player struct {
@@ -80,7 +83,7 @@ func (a *app) world(w http.ResponseWriter, r *http.Request, p player) {
 		fail(w, 503, "Dados sociais indisponíveis.")
 		return
 	}
-	reply(w, 200, map[string]any{"friends": friends, "visitors": visitors, "archivedConstruction": archived, "player": p, "lots": list, "permissions": permissions, "position": position, "members": members})
+	replyWorld(w, r, map[string]any{"limits": map[string]int{"maxObjectsPerLot": configuredLotLimit()}, "friends": friends, "visitors": visitors, "archivedConstruction": archived, "player": p, "lots": list, "permissions": permissions, "position": position, "members": members})
 }
 
 // Shift the construction without changing its relative layout or dimensions.
@@ -435,6 +438,19 @@ func validObject(o object, b box) bool {
 	hd := (math.Abs(math.Sin(o.Angle))*o.W + math.Abs(math.Cos(o.Angle))*o.D) / 2
 	return o.X-hw >= b.L+.079 && o.X+hw <= b.R-.079 && o.Z-hd >= b.T+.079 && o.Z+hd <= b.B-.079
 }
+// Full lot snapshots can exceed the ordinary 512 KiB request limit.
+const maxLotObjects = 3000
+const maxLotSaveBytes = 16 << 20
+
+// This runtime setting applies independently to each lot, not the whole village.
+func configuredLotLimit() int {
+	n, err := strconv.Atoi(strings.TrimSpace(os.Getenv("MAX_OBJECTS_PER_LOT")))
+	if err != nil || n < 1 || n > 10000 {
+		return maxLotObjects
+	}
+	return n
+}
+
 func (a *app) saveLot(w http.ResponseWriter, r *http.Request, p player) {
 	id := r.PathValue("lot")
 	if p.OriginalVilla && id == "N3" && !p.HouseAccess {
@@ -451,13 +467,27 @@ func (a *app) saveLot(w http.ResponseWriter, r *http.Request, p player) {
 		Objects  json.RawMessage
 		Original json.RawMessage
 	}
-	if !read(w, r, &in) {
+	if !readLimited(w, r, &in, maxLotSaveBytes) {
 		return
 	}
 	var objects []object
-	if json.Unmarshal(in.Objects, &objects) != nil || objects == nil || len(objects) > 512 {
+	if json.Unmarshal(in.Objects, &objects) != nil || objects == nil {
 		fail(w, 400, "Lista de objetos inválida.")
 		return
+	}
+	if limit := configuredLotLimit(); len(objects) > limit {
+		// Lowering the configured limit must not erase or lock existing builds.
+		// Only non-growing edits to an already oversized lot are accepted.
+		var previousCount int
+		err := a.db.QueryRow(r.Context(), `SELECT jsonb_array_length(l.objects) FROM lots l WHERE l.condo_id=$1 AND l.lot_id=$2 AND l.revision=$3 AND (l.owner_id=$4 OR EXISTS(SELECT 1 FROM editors e WHERE e.condo_id=l.condo_id AND e.lot_id=l.lot_id AND e.player_id=$4))`, p.Condo, id, in.Revision, p.ID).Scan(&previousCount)
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			fail(w, 503, "Não foi possível verificar o limite do terreno.")
+			return
+		}
+		if errors.Is(err, pgx.ErrNoRows) || len(objects) > previousCount {
+			fail(w, 400, fmt.Sprintf("Limite de %d objetos por terreno atingido. Remova peças para continuar.", limit))
+			return
+		}
 	}
 	seen := map[string]bool{}
 	animals := 0
