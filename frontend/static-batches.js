@@ -4,6 +4,7 @@
 export function createStaticBatches(T,{cellSize=16,levelHeight=3,geometryKey=mesh=>mesh.geometry.uuid}={}){
  const tracked=new Map(),regions=new Map(),dirty=new Set();
  const local=new T.Matrix4(),transform=new T.Matrix4();
+ const rayBounds=new T.Box3(),regionBounds=new T.Box3();
  const opaque=mesh=>{
   const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];
   return mesh.isMesh&&!mesh.isSkinnedMesh&&!mesh.isBatchedMesh&&mesh.visible&&mesh.geometry&&
@@ -20,7 +21,7 @@ export function createStaticBatches(T,{cellSize=16,levelHeight=3,geometryKey=mes
   let region=regions.get(key);
   if(!region){
    const root=new T.Group();root.name='static-render-batch';parent.add(root);
-   region={key,root,entries:new Set(),meshes:new Map()};regions.set(key,region);
+   region={key,root,entries:new Set(),meshes:new Map(),bounds:new T.Box3()};regions.set(key,region);
   }
   return region;
  }
@@ -91,6 +92,8 @@ export function createStaticBatches(T,{cellSize=16,levelHeight=3,geometryKey=mes
    }
    mesh.count=count;mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.computeBoundingBox();
   }
+  region.bounds.makeEmpty();
+  for(const {mesh} of region.meshes.values())region.bounds.union(mesh.boundingBox);
   if(!region.entries.size){
    for(const batch of region.meshes.values())disposeBatch(batch);
    region.meshes.clear();region.root.removeFromParent();regions.delete(region.key);
@@ -99,13 +102,17 @@ export function createStaticBatches(T,{cellSize=16,levelHeight=3,geometryKey=mes
  function flush(){for(const region of dirty){rebuild(region);dirty.delete(region)}}
  function raycastRoots(ray,range){
   flush();const roots=[];
-  for(const {root,meshes} of regions.values()){
+  for(const {root,meshes,bounds:localBounds} of regions.values()){
    let visible=true;for(let node=root;node;node=node.parent)if(!node.visible){visible=false;break}
    if(!visible)continue;
-   root.updateWorldMatrix(true,true);
+   if(localBounds.isEmpty())continue;
+   root.updateWorldMatrix(true,false);
+   regionBounds.copy(localBounds).applyMatrix4(root.matrixWorld);
+   if(regionBounds.distanceToPoint(ray.origin)>range||(!regionBounds.containsPoint(ray.origin)&&!ray.intersectsBox(regionBounds)))continue;
    // Instanced meshes own accurate bounds after every region rebuild.
    for(const {mesh} of meshes.values()){
-    const bounds=mesh.boundingBox.clone().applyMatrix4(mesh.matrixWorld);
+    mesh.updateWorldMatrix(false,false);
+    const bounds=rayBounds.copy(mesh.boundingBox).applyMatrix4(mesh.matrixWorld);
     if(bounds.distanceToPoint(ray.origin)>range)continue;
     if(bounds.containsPoint(ray.origin)||ray.intersectsBox(bounds))roots.push(mesh);
    }
