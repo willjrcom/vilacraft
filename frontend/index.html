@@ -2977,20 +2977,32 @@ function carryFurnitureFrame(){
  heldItem.group.visible=!!p;if(!p)return;heldItem.lastPreviewPosition={...p};
  heldItem.group.scale.set(Number.isFinite(p.w)?p.w/heldItem.size.x:1,Number.isFinite(p.h)?p.h/heldItem.size.y:1,Number.isFinite(p.d)?p.d/heldItem.size.z:1);heldItem.group.position.set(p.x,p.y,p.z);heldItem.group.rotation.y=Number.isFinite(p.yaw)?p.yaw:heldItem.holdingYaw;
 }
-function fitsFurnitureCell(item,e){
- return !item.wallMounted&&['sala','quarto','cozinha','banheiro','externo'].includes(catalog[item.buildType]?.cat)&&Math.max(e.x,e.z)<=BUILD_UNIT+.000001;
+function isFreestandingFurniture(item){
+ const model=catalog[item.buildType];
+ return item.buildType!=='wallcabinet'&&!item.structure&&!item.wallMounted&&!item.animal&&!model?.mount&&
+  (['sala','quarto','cozinha','banheiro','externo','leisure','lighting'].includes(model?.cat)||!item.buildType&&!!item.label);
 }
-function rectangleHitsWall(x,z,y,item,ignore=null,construction=null,wallTolerance=0){
- const e=itemExtent(item),hw=e.x/2,hd=e.z/2,h=item.size.y;
+function fitsFurnitureCell(item,e){
+ return isFreestandingFurniture(item)&&Math.max(e.x,e.z)<=BUILD_UNIT+.000001;
+}
+function sharesWallEdge(wall,x,z,hw,hd){
+ const alongX=Math.abs(Math.cos(wall.angle))>.99;
+ if(!alongX&&Math.abs(Math.sin(wall.angle))<=.99)return false;
+ const separation=alongX?Math.abs(z-wall.z)-hd:Math.abs(x-wall.x)-hw;
+ return separation>=-.000001&&wall.d/2-separation<=.10+.000001;
+}
+function rectangleHitsWall(x,z,y,item,ignore=null,construction=null){
+ const e=itemExtent(item),hw=e.x/2,hd=e.z/2,h=item.size.y,furniture=isFreestandingFurniture(item);
  for(const s of solids){if(!originalHouse&&!s.public)continue;
   if(s===ignore)continue;
   if(construction&&roofTypes.has(construction.type)&&s.y<y-.07&&s.y+(s.height||2.65)<=y+.07)continue;
   if(s.variant==='solarium'&&!solariumMode||s.y>=y+h-.035||s.y+(s.height||2.65)<=y+.035)continue;
-  if(construction||wallTolerance){
+  if(construction||furniture){
    const wall=solidWallRecord(s);
    if(wall){
     const piece=construction||{x,y,z,w:item.size.x,h,d:item.size.z,angle:(item.held?item.holdingYaw:item.yaw)||0};
-    if(structuralOverlap(piece,wall,construction ? .004 : wallTolerance))return true;
+    if(furniture&&sharesWallEdge(wall,x,z,hw,hd))continue;
+    if(structuralOverlap(piece,wall,construction ? .004 : .015))return true;
     continue;
    }
   }
@@ -3020,9 +3032,8 @@ function validateItemDrop(item,x,z,y,level,ignore=null,construction=null,explain
  const roofSupportsForJoint=placingRoof?movableItems.filter(i=>i.custom&&itemEnabled(i)&&stackableWallTypes.has(i.buildType)).map(structuralRecord):[];
  const playerDx=Math.max(0,Math.abs(x-cam.position.x)-hw),playerDz=Math.max(0,Math.abs(z-cam.position.z)-hd);
  if(!placingRoof&&Math.hypot(playerDx,playerDz)<.22&&y<feetY+jumpY+EYE_HEIGHT&&y+item.size.y>feetY+jumpY)return fail('Afaste o personagem da posição de encaixe.');
- const oneCell=fitsFurnitureCell(item,e);
- const wallTolerance=oneCell ? .10 : 0;
- if(rectangleHitsWall(x,z,y,item,ignore,construction,wallTolerance))return fail('A peça sobrepõe uma parede ou o limite do terreno.');
+ const furniture=isFreestandingFurniture(item),oneCell=fitsFurnitureCell(item,e);
+ if(rectangleHitsWall(x,z,y,item,ignore,construction))return fail('A peça sobrepõe uma parede ou o limite do terreno.');
  for(const other of movableItems){
   if(other===item||other.animal||!itemEnabled(other))continue;
   if(placingRoof&&(!other.custom||!roofTypes.has(other.buildType)&&!stackableWallTypes.has(other.buildType)))continue;
@@ -3038,20 +3049,13 @@ function validateItemDrop(item,x,z,y,level,ignore=null,construction=null,explain
    if(structuralOverlap(trimPartitionEnds(construction,[collision]),collision))return fail(explain?('Encaixe ocupado: '+(catalog[other.buildType]?.name||other.label||'estrutura')+'.'):'');
    continue;
   }
-  const otherCategory=catalog[other.buildType]?.cat;
-  // A divider on the cell boundary can share the edge of a compact shower
-  // regardless of whether the shower or the wall was placed first.
-  const p=other.group.position,otherExtent=itemExtent(other);
-  const wallBesideShower=construction&&stackableWallTypes.has(construction.type)&&other.buildType==='shower'&&
-   fitsFurnitureCell(other,otherExtent)&&(hw>=hd?Math.abs(z-p.z)>=otherExtent.z/2:Math.abs(x-p.x)>=otherExtent.x/2);
-  const showerBesideWall=oneCell&&item.buildType==='shower'&&other.custom&&stackableWallTypes.has(other.buildType)&&
-   (Math.abs(Math.cos(other.yaw))>.99?Math.abs(z-p.z)>=hd:Math.abs(x-p.x)>=hw);
-  let clearance=.015;
-  if(wallBesideShower||showerBesideWall)clearance=.10;
-  else if(oneCell&&!other.group.userData?.doorRig){
-   if(otherCategory==='walls'&&item.buildType!=='shower')clearance=.10;
-   else if(!other.structure)clearance=.05;
+  if(furniture&&other.custom&&modularTypes.has(other.buildType)&&sharesWallEdge(other.joinedPanel||structuralRecord(other),x,z,hw,hd))continue;
+  const otherFurniture=isFreestandingFurniture(other);
+  if(construction&&modularTypes.has(construction.type)&&otherFurniture){
+   const p=other.group.position,q=itemExtent(other);
+   if(sharesWallEdge(construction,p.x,p.z,q.x/2,q.z/2))continue;
   }
+  const clearance=oneCell&&otherFurniture ? .05 : .015;
   if(itemParts(other,(l,r,b,t,n,f)=>x-hw<r-clearance&&x+hw>l+clearance&&z-hd<f-clearance&&z+hd>n+clearance&&y<t-.015&&y+item.size.y>b+.015))return fail(explain?('Encaixe ocupado: '+(catalog[other.buildType]?.name||other.label||'objeto')+'.'):'');
  }
  return explain?'':true;

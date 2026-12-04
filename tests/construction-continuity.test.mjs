@@ -27,7 +27,7 @@ function scene(records=[],{camera={x:0,y:1.52,z:4},obstructed=false,fixedWalls=[
   itemParts:(i,fn)=>{const e=extent(i.size.x,i.size.z,i.yaw),p=i.group.position;return fn(p.x-e.x/2,p.x+e.x/2,p.y,p.y+i.size.y,p.z-e.z/2,p.z+e.z/2)},
   MAX_OBJECTS:300,MAX_ANIMALS:20
  };
- const code=cut('fitsFurnitureCell','rectangleHitsWall')+cut('validateItemDrop','findACDrop')+cut('snapCategory','clearBuildSelection')+cut('roofSupports','poolPlacementValid')+cut('fitsLot','updateBuildAim');
+ const code=cut('isFreestandingFurniture','rectangleHitsWall')+cut('validateItemDrop','findACDrop')+cut('snapCategory','clearBuildSelection')+cut('roofSupports','poolPlacementValid')+cut('fitsLot','updateBuildAim');
  vm.createContext(ctx);vm.runInContext(code,ctx);if(fixedWalls.length)vm.runInContext(cut('rectangleHitsWall','validateItemDrop'),ctx);
  return ctx;
 }
@@ -324,5 +324,29 @@ test('resizing a roof keeps the near corner fixed from either side and at quarte
    near(after[side<0?'t':'b'],edges[side<0?'t':'b']);
    near(result.y,roof.y);
   }
+ }
+});
+
+test('wall-edge clearance applies to large and small furniture, in either placement order',()=>{
+ const edge={...wall,x:1,z:0,w:3};
+ const fixed={x1:-.5,x2:2.5,z1:0,z2:0,y:0,height:2.65,thickness:.18,public:true};
+ for(const [type,cat,w,h,d] of [
+  ['bed','quarto',1.6,.75,2],
+  ['fridge','cozinha',.85,1.85,.9],
+  ['sofa','sala',2.1,.9,.9],
+  ['bathvanity','banheiro',1.2,.85,.55],
+  ['floorlamp','lighting',.42,1.7,.42]
+ ]){
+  const furniture={type,x:1,y:0,z:d/2+.01,w,h,d,angle:0};
+  const configure=(records,options)=>{
+   const c=scene(records,options);
+   c.catalog[type]={cat};c.overhead=c.structuralCeiling=()=>Infinity;
+   return c;
+  };
+  assert.equal(configure([edge]).buildPlacementValid(furniture),true,type);
+  assert.equal(configure([furniture]).buildPlacementValid(edge),true,type);
+  assert.equal(configure([],{fixedWalls:[fixed]}).buildPlacementValid(furniture),true,type);
+  assert.equal(configure([edge]).buildPlacementValid({...furniture,z:d/2-.05}),false,type);
+  assert.equal(configure([furniture]).buildPlacementValid({...edge,z:.06}),false,type);
  }
 });
