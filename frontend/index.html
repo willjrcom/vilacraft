@@ -489,8 +489,23 @@ body.placing-held #rotateAction,body.placing-held #deleteAction{position:static;
 #prankColorRow{display:flex;align-items:center;justify-content:space-between;font-size:12px}#prankColor{width:46px;height:27px;border:0;background:transparent;padding:0}
 #prankUse,#prankCleanLot{padding:6px;min-height:32px;font-size:12px;touch-action:none}#prankUse{background:#58c78b;color:#132f21;font-weight:700}#prankUse.pressed{background:#9ae9b8}#prankUse small{opacity:.75;margin-left:4px}#prankStatus{font-size:11px;line-height:1.25;color:#c5dbd7;margin:0}
 body.prank-active #worldMapBtn,body.prank-active #carryActions{display:none!important}
-#prankUse.spray-aim{position:relative;overflow:visible}
-#prankUse.spray-aim::after{content:"";position:absolute;left:50%;top:50%;width:36px;height:36px;border-radius:50%;border:2px solid #e4f4ed;background:#17362a66;pointer-events:none;transform:translate(calc(-50% + var(--aim-x,0px)),calc(-50% + var(--aim-y,0px)))}
+#prankUse .spray-directions{display:none}
+#prankUse.spray-control{
+ position:fixed;right:calc(max(12px,env(safe-area-inset-right)) + clamp(64px,9vw,112px));
+ bottom:max(34px,calc(env(safe-area-inset-bottom) + 24px),16dvh);z-index:7;
+ width:clamp(82px,21dvh,110px);aspect-ratio:1;border-radius:50%;padding:0;
+ background:#253e49ad;border:2px solid #b8d5d7ad;box-shadow:0 4px 16px #14272b45;
+ color:#e0f3ef;cursor:grab;user-select:none;
+}
+#prankUse.spray-control .prank-use-label{display:none}
+#prankUse.spray-control .spray-directions{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.82}
+#prankUse.spray-control::after{
+ content:"";position:absolute;left:50%;top:50%;width:42%;aspect-ratio:1;border-radius:50%;
+ background:#bde6cb;border:2px solid #e4f4ed;box-shadow:0 2px 7px #12282c70;pointer-events:none;
+ transform:translate(calc(-50% + var(--aim-x,0px)),calc(-50% + var(--aim-y,0px)));
+}
+#prankUse.spray-control.pressed{background:#365e60d9;cursor:grabbing}
+#prankUse.spray-control:not(.spray-aim)::after{transform:translate(-50%,-50%);transition:transform .12s ease-out}
 #bedAction{position:fixed;left:50%;top:calc(50% + 32px);transform:translateX(-50%);z-index:7;min-height:44px;padding:8px 20px;border:1px solid #657c87a0;border-radius:12px;background:#253e49f2;color:#e4f4ed;font-weight:700}#bedAction[hidden]{display:none}
 body.bed-resting :is(#carryActions,#move,#jump,#run,#buildBtn,#worldMapBtn,#selfieBtn){display:none!important}
 #prankFlash{position:fixed;inset:0;z-index:3;pointer-events:none}
@@ -854,7 +869,7 @@ body.playing:is(.placing-held,.bulk-selecting) #rightHud{--hud-top:var(--safe-ui
   <button id="settings" title="Configurações" aria-label="Configurações" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#263943"/><circle cx="16" cy="12" r="2" fill="#263943"/><circle cx="10" cy="18" r="2" fill="#263943"/></svg><span class="setting-label">Filtros</span></button>
   <button id="fullScreen" aria-label="Tela cheia" aria-pressed="false" title="Tela cheia">⛶</button>
 </div>
-<div id="rightHud"><div id="carryActions"><div id="carryTools"><button id="deleteAction" hidden type="button" aria-label="Excluir objeto carregado" title="Excluir objeto"><span aria-hidden="true">×</span></button><button id="editObjectAction" hidden type="button" aria-label="Editar objeto" title="Editar objeto"><span aria-hidden="true">✎</span></button><button id="wardrobeAction" hidden type="button" aria-label="Vestir personagem" title="Guarda-roupa"><span aria-hidden="true">♧</span></button><button id="editSignAction" hidden type="button" aria-label="Editar texto da placa" title="Editar texto"><span aria-hidden="true">✎</span></button><button id="rotateAction" hidden type="button" aria-label="Girar móvel 90 graus" title="Girar 90°"><span aria-hidden="true">↻</span></button></div><button id="petAction" hidden type="button" aria-label="Pegar" title="Pegar (E)"></button><span id="carryNotice" role="status" hidden></span></div><div id="bulkHud" hidden><header><strong id="bulkCount">0 selecionados</strong><button id="bulkCancel" type="button" title="Cancelar seleção" aria-label="Cancelar seleção">×</button></header><p id="bulkHint">Mire numa peça para selecionar.</p><button id="bulkToggle" type="button">Selecionar</button><button id="bulkConnected" type="button">Conectados</button><button id="bulkOpenEditor" type="button" class="profile-primary">Editar selecionados</button></div><div id="prankHud" hidden><div class="prank-heading"><strong id="prankName"></strong><button id="prankClose" aria-label="Guardar ferramenta" type="button">×</button></div><label id="prankColorRow" hidden>Cor <input id="prankColor" type="hidden" data-game-color value="#ff3f74"></label><button id="prankUse" type="button">Usar <small>E</small></button><button id="prankCleanLot" type="button" hidden>Limpar meu terreno</button><p id="prankStatus" aria-live="polite"></p></div></div>
+<div id="rightHud"><div id="carryActions"><div id="carryTools"><button id="deleteAction" hidden type="button" aria-label="Excluir objeto carregado" title="Excluir objeto"><span aria-hidden="true">×</span></button><button id="editObjectAction" hidden type="button" aria-label="Editar objeto" title="Editar objeto"><span aria-hidden="true">✎</span></button><button id="wardrobeAction" hidden type="button" aria-label="Vestir personagem" title="Guarda-roupa"><span aria-hidden="true">♧</span></button><button id="editSignAction" hidden type="button" aria-label="Editar texto da placa" title="Editar texto"><span aria-hidden="true">✎</span></button><button id="rotateAction" hidden type="button" aria-label="Girar móvel 90 graus" title="Girar 90°"><span aria-hidden="true">↻</span></button></div><button id="petAction" hidden type="button" aria-label="Pegar" title="Pegar (E)"></button><span id="carryNotice" role="status" hidden></span></div><div id="bulkHud" hidden><header><strong id="bulkCount">0 selecionados</strong><button id="bulkCancel" type="button" title="Cancelar seleção" aria-label="Cancelar seleção">×</button></header><p id="bulkHint">Mire numa peça para selecionar.</p><button id="bulkToggle" type="button">Selecionar</button><button id="bulkConnected" type="button">Conectados</button><button id="bulkOpenEditor" type="button" class="profile-primary">Editar selecionados</button></div><div id="prankHud" hidden><div class="prank-heading"><strong id="prankName"></strong><button id="prankClose" aria-label="Guardar ferramenta" type="button">×</button></div><label id="prankColorRow" hidden>Cor <input id="prankColor" type="hidden" data-game-color value="#ff3f74"></label><button id="prankUse" type="button"><span class="prank-use-label">Usar <small>E</small></span><svg class="spray-directions" aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m43 16 7-7 7 7M84 43l7 7-7 7M57 84l-7 7-7-7M16 57l-7-7 7-7"/></svg></button><button id="prankCleanLot" type="button" hidden>Limpar meu terreno</button><p id="prankStatus" aria-live="polite"></p></div></div>
 <div id="prankFlash" hidden aria-hidden="true"></div><div id="prankToast" hidden role="status"></div>
 <button id="variantSwitch" aria-pressed="true" title="Alternar cobertura da sala">⇄ <span id="variantLabel">Cobertura: Solário</span></button>
 <div id="fullscreenTip" role="status" hidden><span>Este navegador não liberou a tela cheia.</span><button id="fullscreenHow" type="button">Como ativar</button><button id="fullscreenTipClose" type="button" aria-label="Fechar aviso">×</button></div>
@@ -5234,6 +5249,9 @@ function selectPrank(kind){
  if(!PRANK_TOOLS[kind]||mode!=='walk'||ride)return;
  setBuilder(false);clearBuildSelection();if(heldItem||heldPet)returnCarried();
  prankSelected=kind;document.body.classList.add('prank-active');
+ const use=$('prankUse'),spray=kind==='spray';
+ use.classList.toggle('spray-control',spray);
+ if(spray)use.setAttribute('aria-label','Pintar. Segure e arraste para mirar. Atalho E.');else use.removeAttribute('aria-label');
  $('prankHud').hidden=false;$('prankName').textContent=PRANK_TOOLS[kind].icon+' '+PRANK_TOOLS[kind].name;
  $('prankColorRow').hidden=kind!=='spray';$('prankCleanLot').hidden=kind!=='clean'||!prankOwnLot();
  $('prankStatus').textContent=PRANK_TOOLS[kind].hint;
@@ -5348,7 +5366,7 @@ $('prankUse').onpointerdown=e=>{
  if(prankPointer!==null||e.button!==0||!prankCanUse())return;
  const button=e.currentTarget;
  prankPointer=e.pointerId;button.setPointerCapture(e.pointerId);
- if(prankSelected==='spray'&&e.pointerType!=='mouse'){
+ if(prankSelected==='spray'){
   sprayAim={startX:e.clientX,startY:e.clientY,x:0,y:0};
   button.style.setProperty('--aim-x','0px');button.style.setProperty('--aim-y','0px');
   button.classList.add('spray-aim');
@@ -5360,8 +5378,8 @@ $('prankUse').onpointermove=e=>{
  const dx=e.clientX-sprayAim.startX,dy=e.clientY-sprayAim.startY,distance=Math.hypot(dx,dy);
  const amount=Math.min(1,Math.max(0,(distance-5)/31)),factor=distance?amount/distance:0;
  sprayAim.x=dx*factor;sprayAim.y=dy*factor;
- e.currentTarget.style.setProperty('--aim-x',sprayAim.x*36+'px');
- e.currentTarget.style.setProperty('--aim-y',sprayAim.y*36+'px');
+ e.currentTarget.style.setProperty('--aim-x',sprayAim.x*23+'px');
+ e.currentTarget.style.setProperty('--aim-y',sprayAim.y*23+'px');
 };
 for(const type of ['pointerup','pointercancel','lostpointercapture'])$('prankUse').addEventListener(type,e=>{if(e.pointerId===prankPointer)endPrankUse()});
 $('prankUse').onclick=e=>{if(e.detail===0){beginPrankUse();endPrankUse()}};

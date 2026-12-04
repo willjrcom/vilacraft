@@ -82,6 +82,13 @@ test('dragging the held spray button aims while painting and release stops both'
  assert.ok(context.yaw<0&&context.pitch<0);
  assert.equal(context.prankPressed,true);
  handlers.pointercancel(touch);
+ const mouse={...touch,pointerId:2,pointerType:'mouse'};
+ button.onpointerdown(mouse);
+ button.onpointermove({...mouse,clientX:46});
+ const beforeMouse=context.yaw;
+ vm.runInContext('updateSprayAim(.05)',context);
+ assert.ok(context.yaw<beforeMouse);
+ handlers.pointerup(mouse);
  const yaw=context.yaw;
  vm.runInContext('updateSprayAim(.05)',context);
  assert.equal(context.yaw,yaw);

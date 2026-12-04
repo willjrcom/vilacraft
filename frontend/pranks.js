@@ -1,6 +1,6 @@
 // These tools are reusable, never inventory items, and never saved into a lot.
 export const PRANK_TOOLS=Object.freeze({
- spray:{name:'Spray',icon:'🎨',hint:'Segure Usar para pintar. No celular, arraste o botão para mirar.',range:4,repeat:true,ttl:600000},
+ spray:{name:'Spray',icon:'🎨',hint:'Segure a bolinha para pintar e arraste para mirar. Atalho E.',range:4,repeat:true,ttl:600000},
  clean:{name:'Esponja',icon:'🧽',hint:'Mire numa marca para limpar. Segure para continuar.',range:4,repeat:true},
  balloon:{name:'Balão de água',icon:'🎈',hint:'Mire e arremesse um balão.',range:10,ttl:2000},
  paper:{name:'Papel higiênico',icon:'🧻',hint:'Mire numa árvore, parede ou móvel.',range:4,ttl:300000},
