@@ -161,3 +161,23 @@ test('aimed wall section takes precedence over a nearby roof and uses exact metr
  const top=c.roofSnap(small,{x:1.8,y:5,z:0},{x:0,y:-1,z:0},10);
  assert.ok(top?.snapped);near(top.x,1.75);near(top.y,2.65);
 });
+
+test('one-cell counter fits against both walls and a neighboring counter with shallow overlap',()=>{
+ const counter={type:'countermodule',x:.5,y:0,z:.31,w:1,h:.9,d:.62,angle:0};
+ const left={...wall,x:0,z:1,w:4,angle:Math.PI/2};
+ const back={...wall,x:1,z:0,w:4};
+ const fixedBack={x1:-1,x2:3,z1:0,z2:0,y:0,height:2.65,thickness:.18,public:true};
+ const neighbor={...counter,x:1.47};
+ const c=scene([left,neighbor],{fixedWalls:[fixedBack]});
+ Object.assign(c.catalog.wall,{cat:'walls'});
+ c.catalog.countermodule={cat:'cozinha'};
+ c.overhead=()=>10;
+ assert.equal(c.buildPlacementValid(counter),true);
+ assert.equal(c.buildPlacementValid({...counter,x:.45}),false);
+ assert.equal(c.buildPlacementValid({...counter,z:.25}),false);
+ assert.equal(c.buildPlacementValid({...counter,w:1.04}),false);
+ c.movableItems.push(item(back));
+ assert.equal(c.buildPlacementValid(counter),true);
+ c.movableItems.push(item({...counter,x:1.40}));
+ assert.equal(c.buildPlacementValid(counter),false);
+});

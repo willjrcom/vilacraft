@@ -806,7 +806,7 @@ body.playing:is(.placing-held,.bulk-selecting) #rightHud{--hud-top:var(--safe-ui
    <div class="start-art"><img src="./assets/vilacraft-share-v2.jpg" width="1200" height="630" alt="VilaCraft — Sua vila, suas regras"></div>
    <div class="start-utilitybar">
     <div class="start-utilities"><button id="appUpdate" hidden>Atualizar VilaCraft</button><button id="appRetry" hidden>Tentar novamente</button><button id="installApp" hidden>Instalar VilaCraft</button></div>
-    <div id="appBuildVersion">Build 1.1.53</div>
+    <div id="appBuildVersion">Build 1.1.54</div>
    </div>
   </aside>
   <div class="start-access">
@@ -2960,12 +2960,19 @@ function carryFurnitureFrame(){
  heldItem.group.visible=!!p;if(!p)return;heldItem.lastPreviewPosition={...p};
  heldItem.group.scale.set(Number.isFinite(p.w)?p.w/heldItem.size.x:1,Number.isFinite(p.h)?p.h/heldItem.size.y:1,Number.isFinite(p.d)?p.d/heldItem.size.z:1);heldItem.group.position.set(p.x,p.y,p.z);heldItem.group.rotation.y=Number.isFinite(p.yaw)?p.yaw:heldItem.holdingYaw;
 }
-function rectangleHitsWall(x,z,y,item,ignore=null,construction=null){
+function rectangleHitsWall(x,z,y,item,ignore=null,construction=null,wallTolerance=0){
  const e=itemExtent(item),hw=e.x/2,hd=e.z/2,h=item.size.y;
  for(const s of solids){if(!originalHouse&&!s.public)continue;
   if(s===ignore)continue;
   if(s.variant==='solarium'&&!solariumMode||s.y>=y+h-.035||s.y+(s.height||2.65)<=y+.035)continue;
-  if(construction){const wall=solidWallRecord(s);if(wall){if(structuralOverlap(construction,wall,.004))return true;continue}}
+  if(construction||wallTolerance){
+   const wall=solidWallRecord(s);
+   if(wall){
+    const piece=construction||{x,y,z,w:item.size.x,h,d:item.size.z,angle:(item.held?item.holdingYaw:item.yaw)||0};
+    if(structuralOverlap(piece,wall,construction ? .004 : wallTolerance))return true;
+    continue;
+   }
+  }
   if(x+hw+.10<Math.min(s.x1,s.x2)||x-hw-.10>Math.max(s.x1,s.x2)||z+hd+.10<Math.min(s.z1,s.z2)||z-hd-.10>Math.max(s.z1,s.z2))continue;
   const dx=s.x2-s.x1,dz=s.z2-s.z1,steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.12));
   for(let i=0;i<=steps;i++){const t=i/steps;
@@ -2990,7 +2997,10 @@ function validateItemDrop(item,x,z,y,level,ignore=null,construction=null,explain
  }
  const playerDx=Math.max(0,Math.abs(x-cam.position.x)-hw),playerDz=Math.max(0,Math.abs(z-cam.position.z)-hd);
  if(Math.hypot(playerDx,playerDz)<.22&&y<feetY+jumpY+EYE_HEIGHT&&y+item.size.y>feetY+jumpY)return fail('Afaste o personagem da posição de encaixe.');
- if(rectangleHitsWall(x,z,y,item,ignore,construction))return fail('A peça sobrepõe uma parede ou o limite do terreno.');
+ const category=catalog[item.buildType]?.cat;
+ const oneCell=!item.wallMounted&&['sala','quarto','cozinha','banheiro','externo'].includes(category)&&Math.max(e.x,e.z)<=BUILD_UNIT+.000001;
+ const wallTolerance=oneCell ? .10 : 0;
+ if(rectangleHitsWall(x,z,y,item,ignore,construction,wallTolerance))return fail('A peça sobrepõe uma parede ou o limite do terreno.');
  for(const other of movableItems){
   if(other===item||other.animal||!itemEnabled(other))continue;
   if(construction&&linearTypes.has(construction.type)&&other.custom&&isLevelFloor(other.buildType)&&other.group.position.y+other.size.y<=y+.09)continue;
@@ -2999,7 +3009,11 @@ function validateItemDrop(item,x,z,y,level,ignore=null,construction=null,explain
    if(structuralOverlap(construction,structuralRecord(other)))return fail(explain?('Encaixe ocupado: '+(catalog[other.buildType]?.name||other.label||'estrutura')+'.'):'');
    continue;
   }
-  if(itemParts(other,(l,r,b,t,n,f)=>x-hw<r-.015&&x+hw>l+.015&&z-hd<f-.015&&z+hd>n+.015&&y<t-.015&&y+item.size.y>b+.015))return fail(explain?('Encaixe ocupado: '+(catalog[other.buildType]?.name||other.label||'objeto')+'.'):'');
+  const otherCategory=catalog[other.buildType]?.cat;
+  const clearance=oneCell&&!other.group?.userData?.doorRig
+   ?(otherCategory==='walls' ? .10 : other.structure ? .015 : .05)
+   :.015;
+  if(itemParts(other,(l,r,b,t,n,f)=>x-hw<r-clearance&&x+hw>l+clearance&&z-hd<f-clearance&&z+hd>n+clearance&&y<t-.015&&y+item.size.y>b+.015))return fail(explain?('Encaixe ocupado: '+(catalog[other.buildType]?.name||other.label||'objeto')+'.'):'');
  }
  return explain?'':true;
 }
@@ -3092,9 +3106,9 @@ function releaseFurniture(){
  if(rec&&Number.isFinite(pos.w)&&(Math.abs(pos.w-rec.w)>.001||Math.abs(pos.d-rec.d)>.001||Number.isFinite(pos.h)&&Math.abs(pos.h-rec.h)>.001)){const resized={...rec,x:pos.x,y:pos.y,z:pos.z,w:pos.w,d:pos.d??rec.d,h:pos.h??rec.h,angle:pos.yaw};removeBuildItem(item);addBuildItem(resized)}else positionItem(item,pos);
  heldItem=null;settleStacks();if(editorReady)relocateAquaticAnimals();layoutSave();refreshPetMaps();if(editorReady)refreshMapUI();return true;
 }
-function resetFurnitureLayout(){
- if(editorReady){builderResetFurniture();return}
- if(!confirm('Restaurar todos os móveis para as posições originais neste aparelho?'))return;
+async function resetFurnitureLayout(){
+ if(editorReady)return builderResetFurniture();
+ if(!await confirmAction('Restaurar móveis?','Os móveis voltarão às posições originais neste aparelho.'))return;
  if(heldItem){heldItem=null}
  for(const item of movableItems)positionItem(item,item.origin);
  try{localStorage.removeItem(layoutKey)}catch(e){}
@@ -4167,8 +4181,9 @@ function newMap(duplicate){
  editorPersist();const previous=currentMap(),id=genId(),m=duplicate?{...copyData(previous),id,name:(previous.name+' · cópia').slice(0,60)}:{id,name:'Novo mapa',objects:[],original:[],variant:true,lot:'N4'};
  mapStore.maps.push(m);switchMap(id);$('mapStatus').textContent='Mapa criado. O anterior foi preservado.';
 }
-function builderResetFurniture(){
- if(!confirm('Restaurar os móveis originais e remover os objetos adicionados neste mapa?'))return;
+async function builderResetFurniture(){
+ const mapId=currentMap().id;
+ if(!await confirmAction('Restaurar mapa?','Os móveis voltarão às posições originais e os objetos adicionados neste mapa serão removidos.')||currentMap().id!==mapId)return;
  recordChange();applyEditorData({...currentMap(),original:[],objects:movableItems.filter(i=>i.fixedEntry).map(serializeBuild)});finishChange('Mapa restaurado.');config.close();
 }
 let capacityNoticeTimer;
@@ -4284,8 +4299,8 @@ function clearBuildSelection(preserveBulk=false){
 }
 function startBuild(type,template=null,editSource=null){
  const c=catalog[type];if(!c||windowWallLocked(editSource))return;
- if(!editSource&&!village?.player&&!isLevelFloor(type)&&movableItems.filter(i=>i.custom).length>=MAX_OBJECTS){alert('Limite de '+MAX_OBJECTS+' objetos adicionados.');return}
- if(!editSource&&!village?.player&&c.animal&&movableItems.filter(i=>i.animal).length>=MAX_ANIMALS){alert('Limite de '+MAX_ANIMALS+' novos animais por mapa para manter o desempenho.');return}
+ if(!editSource&&!village?.player&&!isLevelFloor(type)&&movableItems.filter(i=>i.custom).length>=MAX_OBJECTS){showCapacityNotice('Limite de '+MAX_OBJECTS+' objetos adicionados.');return}
+ if(!editSource&&!village?.player&&c.animal&&movableItems.filter(i=>i.animal).length>=MAX_ANIMALS){showCapacityNotice('Limite de '+MAX_ANIMALS+' novos animais por mapa para manter o desempenho.');return}
  setBuilder(false);clearBuildSelection();buildManualRotation=!!template;
  if(!furnitureVisible){furnitureVisible=true;updateVisibility()}
  buildDraft={id:genId(),type,x:cam.position.x,z:cam.position.z,y:feetY,w:c.dims[0],h:c.dims[1],d:c.dims[2],angle:Math.round(yaw/(Math.PI/2))*Math.PI/2,color:c.color};
@@ -4583,7 +4598,7 @@ function fitsLot(x,z,hw,hd){const l=lotAt(x,z);return !!l&&x-hw>=l.l+.08&&x+hw<=
 function stairPlacementValid(d,ignore=null){
  const e=rotatedExtent(d.w,d.d,d.angle),lot=lotAt(d.x,d.z);
  if(!lot||!fitsLot(d.x,d.z,e.x/2,e.z/2)||d.y<-.02||d.y>10)return false;
- const proxy=ignore?{...ignore,size:{x:d.w,y:d.h,z:d.d},yaw:d.angle,holdingYaw:d.angle}:{size:{x:d.w,y:d.h,z:d.d},yaw:d.angle,held:false};
+ const proxy={...ignore,buildType:d.type,size:{x:d.w,y:d.h,z:d.d},yaw:d.angle,holdingYaw:d.angle};
  if(!validateItemDrop(proxy,d.x,d.z,d.y,0,null,d))return false;
  const lower=stairPort(d,'lower'),width=stairGeometry(d).width;
  for(const span of [-width/2+.04,0,width/2-.04]){
@@ -4645,7 +4660,7 @@ function buildPlacementValidAtAngle(d,ignore=null,flatSurfaces=null,explain=fals
  if(!l||!fitsLot(d.x,d.z,hw,hd))return fail('A peça está fora dos limites do terreno.');
  if(d.y<-.02||d.y>10)return fail('Altura de construção inválida.');
  if(poolBlocksHeight(d.x,d.z,d.y))return fail('A peça está sobre a piscina.');
- const proxy=ignore?{...ignore,size:{x:d.w,y:d.h,z:d.d},yaw:d.angle,holdingYaw:d.angle}:{size:{x:d.w,y:d.h,z:d.d},yaw:d.angle,held:false};
+ const proxy={...ignore,buildType:d.type,size:{x:d.w,y:d.h,z:d.d},yaw:d.angle,holdingYaw:d.angle};
  const elevated=!!catalog[d.type]?.elevated;
  if(!carryWallClear(cam.position.x,cam.position.z,cam.position.y,d.x,d.z,d.y+Math.min(.5,d.h/2)))return fail('Há uma parede entre você e o encaixe.');
  const linear=linearTypes.has(d.type),upperLinear=linear&&d.y>.30;
@@ -4812,7 +4827,7 @@ $('manageMaps').onclick=openMaps;$('mapsClose').onclick=$('mapsDone').onclick=()
 $('mapSelect').onchange=()=>switchMap($('mapSelect').value);
 $('mapRename').onclick=()=>{const name=$('mapName').value.trim().slice(0,60);if(name){currentMap().name=name;saveStore();refreshMapUI();$('mapStatus').textContent='Nome salvo.'}};
 $('mapNew').onclick=()=>newMap(false);$('mapCopy').onclick=()=>newMap(true);
-$('mapRemove').onclick=()=>{if(mapStore.maps.length<=1||!confirm('Excluir este mapa local? Exporte uma cópia se quiser guardá-lo.'))return;const id=currentMap().id;try{removeHistory(localStorage,historyScope(null,id))}catch{}mapStore.maps=mapStore.maps.filter(m=>m.id!==id);mapStore.active=mapStore.maps[0].id;undoStack=[];redoStack=[];applyEditorData(currentMap());restoreLocalHistory();saveStore();$('mapStatus').textContent='Mapa excluído.'};
+$('mapRemove').onclick=async()=>{const id=currentMap().id;if(mapStore.maps.length<=1||!await confirmAction('Excluir mapa local?','Exporte uma cópia antes de excluir se quiser guardar este mapa.')||currentMap().id!==id||mapStore.maps.length<=1)return;try{removeHistory(localStorage,historyScope(null,id))}catch{}mapStore.maps=mapStore.maps.filter(m=>m.id!==id);mapStore.active=mapStore.maps[0].id;undoStack=[];redoStack=[];applyEditorData(currentMap());restoreLocalHistory();saveStore();$('mapStatus').textContent='Mapa excluído.'};
 function exportJson(data,name){
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name.replace(/[^a-zA-Z0-9À-ÿ_-]+/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('mapStatus').textContent='Arquivo exportado. Envie-o para outra pessoa importar.';
 }
