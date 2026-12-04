@@ -207,3 +207,35 @@ test('an upper cabinet mounts facing the player above a counter and preserves ov
  assert.equal(c.buildPlacementValid({...cabinet,...attached}),false);
  assert.match(readFileSync(new URL('../backend/catalog.go',import.meta.url),'utf8'),/"wallcabinet":\s+true/);
 });
+
+test('walls stack without flooring and a roof lip retracts when the facade continues',()=>{
+ const lower={...wall,id:'lower',z:0};
+ const upper={...lower,id:'upper',y:lower.y+lower.h};
+ const roof={...tile,type:'cover',id:'roof',z:1.5,y:2.65,h:.18};
+ const base=snap.footprintBounds(roof);
+ near(base.t,0);
+ const exposed=snap.wallPanelEdges(roof,[lower]);
+ near(snap.footprintBounds(exposed).t,-.09);
+ const hidden=snap.wallPanelEdges(roof,[upper,lower]);
+ near(snap.footprintBounds(hidden).t,.09);
+ near(snap.footprintBounds(hidden).b,base.b);
+ const c=scene([lower,roof],{camera:{x:0,y:1.52,z:4}});
+ c.floorTargets=()=>[];
+ assert.equal(c.buildPlacementValid(upper),true);
+ assert.equal(c.buildPlacementValid({...upper,z:.25}),false);
+ assert.equal(c.buildPlacementValid({...upper,x:1.1}),false);
+ assert.equal(scene([lower,upper]).buildPlacementValid(roof),true);
+ const high={...roof,y:2.76};
+ near(snap.wallPanelEdges(high,[lower]).y,2.65);
+});
+test('floor reaches the inside wall face and the missing exterior corner quadrant is filled once',()=>{
+ const first={...wall,id:'a',x:-.5,z:0,w:1};
+ const second={...wall,id:'b',x:0,z:.5,w:1,angle:Math.PI/2};
+ const fills=snap.wallCornerFills(first,[first,second]);
+ assert.equal(fills.length,1);
+ near(fills[0].x,.545);near(fills[0].z,-.045);
+ assert.equal(snap.wallCornerFills(second,[first,second]).length,0);
+ const floor={type:'tilefloor',x:-.5,z:.57,y:0,w:1,h:.05,d:1,angle:0};
+ const bounds=snap.footprintBounds(snap.wallPanelEdges(floor,[first,second]));
+ near(bounds.t,.09);near(bounds.r,-.09);
+});

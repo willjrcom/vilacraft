@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import * as T from '../frontend/vendor/three.module.js?v=__BUILD_ID__';
+import * as snap from '../frontend/construction-snap.js';
 import * as windows from '../frontend/window-inserts.js';
 const {insertedWindowTypes,windowSupports,windowsOverlap,aimWindow,wallWindowCuts,wallRectangles}=windows;
 const html=readFileSync(new URL('../frontend/index.html',import.meta.url),'utf8');
@@ -15,7 +16,7 @@ const cut=(a,b)=>html.slice(html.indexOf('function '+a+'('),html.indexOf(b,html.
 const modelSource=cut('makeBuildModel','const buildGlass=');
 function renderContext(){
  const material=color=>new T.MeshStandardMaterial({color});
- const c={...windows,T,catalog:Object.fromEntries(['wall','shortwall','brickwall','windowinsert','widewindowinsert'].map(type=>[type,{cat:insertedWindowTypes.has(type)?'windows':'walls'}])),isLevelFloor:()=>false,unitCube:new T.BoxGeometry(1,1,1),buildMaterial:material,buildGlass:new T.MeshStandardMaterial({transparent:true,opacity:.4})};
+ const c={...snap,...windows,T,catalog:Object.fromEntries(['wall','shortwall','brickwall','windowinsert','widewindowinsert'].map(type=>[type,{cat:insertedWindowTypes.has(type)?'windows':'walls'}])),isLevelFloor:()=>false,unitCube:new T.BoxGeometry(1,1,1),buildMaterial:material,buildGlass:new T.MeshStandardMaterial({transparent:true,opacity:.4})};
  c.drawPiece=drawPiece;c.staticBatches={untrack(){}};c.trackStaticItem=()=>{};vm.createContext(c);vm.runInContext(modelSource,c);return c;
 }
 test('avulsa snaps to the aimed module, follows wall rotation and actual storey height',()=>{

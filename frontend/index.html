@@ -810,7 +810,7 @@ body.playing:is(.placing-held,.bulk-selecting) #rightHud{--hud-top:var(--safe-ui
    <div class="start-art"><img src="./assets/vilacraft-share-v2.jpg" width="1200" height="630" alt="VilaCraft — Sua vila, suas regras"></div>
    <div class="start-utilitybar">
     <div class="start-utilities"><button id="appUpdate" hidden>Atualizar VilaCraft</button><button id="appRetry" hidden>Tentar novamente</button><button id="installApp" hidden>Instalar VilaCraft</button></div>
-    <div id="appBuildVersion">Build 1.1.54</div>
+    <div id="appBuildVersion">Build 1.1.55</div>
    </div>
   </aside>
   <div class="start-access">
@@ -1128,7 +1128,7 @@ body.playing:is(.placing-held,.bulk-selecting) #rightHud{--hud-top:var(--safe-ui
  }
 })();
 </script><script type="importmap">{"imports":{"three":"./vendor/three.module.js?v=__BUILD_ID__"}}</script><script type="module">
-import {WALL_STYLES,GATE_STYLES,SIGN_STYLES,normalizeFacade,isLegacyEntryGate,frontage} from './facade.js?v=__BUILD_ID__';import {createFacade} from './facade-render.js?v=__BUILD_ID__';import {installColorPickers} from './color-picker.js?v=__BUILD_ID__';import {dirtyGridCells,reconcileRecords,navigationPath} from './navigation-grid.js?v=__BUILD_ID__';import {uiIcon,catalogIcon} from './ui-icons.js?v=__BUILD_ID__';import {thirdPersonOrbit} from './camera-orbit.js?v=__BUILD_ID__';import {bikePedalPhase,bikePedalTargets,walkAnimation,BIKE_CRANK,BIKE_SEAT,BIKE_HANDLE,BIKE_RIDER_SCALE} from './bike-rig.js?v=__BUILD_ID__';import {drawMinimap} from './minimap.js?v=__BUILD_ID__';import {streetSurfaces,containsPoint,ROAD_TOP,SIDEWALK_TOP} from './road-surfaces.js?v=__BUILD_ID__';import {createFrameGuard} from './frame-guard.js?v=__BUILD_ID__';let characterModulePromise,characterModuleValue;function characterModule(){return characterModulePromise||=(import('./character-models.js?v=__BUILD_ID__').then(module=>characterModuleValue=module).catch(error=>{characterModulePromise=null;throw error}))}import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseStructuralSnap,modularPosition,furnitureGridPosition,slabFootprintSupport,modularWidth,modularTypes,splitStructuralBlock,BUILD_UNIT,FENCE_UNIT,fenceTypes,linearTypes,roofTypes,openingTypes,structuralOverlap,roofEdgeContact,chooseRoofEdgeSnap,roofWallAim,roofRayTime,gridTypes,rectangularTypes,floorTypes,gridOrigin,solidWallRecord,subtractFloor,splitFloorBlock,clipGridRect,trimFloorAtObstacle,footprintBounds,FLOOR_CLEARANCE,FLOOR_SURFACE_THICKNESS,stairTypes,slabLinearCandidates,bulkCategory,sameBulkLayer,connectedBuildRecords} from './construction-snap.js?v=__BUILD_ID__';import {stairGeometry,stairPort,stairSnapCandidates,stairWallCandidates,stairSideSnapCandidates,STAIR_RUN_METRES} from './stairs.js?v=__BUILD_ID__';import {aimWallCabinet} from './cabinet-placement.js?v=__BUILD_ID__';import {roofPrism} from './roof-geometry.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleFootprint,vehicleOverlaps,vehicleOverlapsRect,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {createJoystickTaps} from './touch-controls.js?v=__BUILD_ID__';import {copyPhotoFrame,photoFile,fileSharingAvailable} from './photo-capture.js?v=__BUILD_ID__';import {createAnimalModel,releaseAnimalModel,animateAnimalRig,resetAnimalJoints} from './animal-models.js?v=__BUILD_ID__';import {animalPause,chooseAnimalGoal,animalPace} from './animal-wander.js?v=__BUILD_ID__';import {settleSleepingModel} from './sleep-pose.js?v=__BUILD_ID__';import {bedRest,bedWakeCandidates,inside as insideRestPlot,chooseHomeRest,publicCandidates,RECONNECT_GRACE_MS,positionLease,recentPosition,mergePositionLease,chooseResumeSpawn,ownOverview} from './resting.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import {PRANK_TOOLS,PrankStore,isTrap} from './pranks.js?v=__BUILD_ID__';import {PrankRenderer} from './prank-render.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
+import {WALL_STYLES,GATE_STYLES,SIGN_STYLES,normalizeFacade,isLegacyEntryGate,frontage} from './facade.js?v=__BUILD_ID__';import {createFacade} from './facade-render.js?v=__BUILD_ID__';import {installColorPickers} from './color-picker.js?v=__BUILD_ID__';import {dirtyGridCells,reconcileRecords,navigationPath} from './navigation-grid.js?v=__BUILD_ID__';import {uiIcon,catalogIcon} from './ui-icons.js?v=__BUILD_ID__';import {thirdPersonOrbit} from './camera-orbit.js?v=__BUILD_ID__';import {bikePedalPhase,bikePedalTargets,walkAnimation,BIKE_CRANK,BIKE_SEAT,BIKE_HANDLE,BIKE_RIDER_SCALE} from './bike-rig.js?v=__BUILD_ID__';import {drawMinimap} from './minimap.js?v=__BUILD_ID__';import {streetSurfaces,containsPoint,ROAD_TOP,SIDEWALK_TOP} from './road-surfaces.js?v=__BUILD_ID__';import {createFrameGuard} from './frame-guard.js?v=__BUILD_ID__';let characterModulePromise,characterModuleValue;function characterModule(){return characterModulePromise||=(import('./character-models.js?v=__BUILD_ID__').then(module=>characterModuleValue=module).catch(error=>{characterModulePromise=null;throw error}))}import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {stackableWallTypes,wallTopSupports,wallPanelEdges,wallCornerFills,chooseSnap,chooseStructuralSnap,modularPosition,furnitureGridPosition,slabFootprintSupport,modularWidth,modularTypes,splitStructuralBlock,BUILD_UNIT,FENCE_UNIT,fenceTypes,linearTypes,roofTypes,openingTypes,structuralOverlap,roofEdgeContact,chooseRoofEdgeSnap,roofWallAim,roofRayTime,gridTypes,rectangularTypes,floorTypes,gridOrigin,solidWallRecord,subtractFloor,splitFloorBlock,clipGridRect,trimFloorAtObstacle,footprintBounds,FLOOR_CLEARANCE,FLOOR_SURFACE_THICKNESS,stairTypes,slabLinearCandidates,bulkCategory,sameBulkLayer,connectedBuildRecords} from './construction-snap.js?v=__BUILD_ID__';import {stairGeometry,stairPort,stairSnapCandidates,stairWallCandidates,stairSideSnapCandidates,STAIR_RUN_METRES} from './stairs.js?v=__BUILD_ID__';import {aimWallCabinet} from './cabinet-placement.js?v=__BUILD_ID__';import {roofPrism} from './roof-geometry.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleFootprint,vehicleOverlaps,vehicleOverlapsRect,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {createJoystickTaps} from './touch-controls.js?v=__BUILD_ID__';import {copyPhotoFrame,photoFile,fileSharingAvailable} from './photo-capture.js?v=__BUILD_ID__';import {createAnimalModel,releaseAnimalModel,animateAnimalRig,resetAnimalJoints} from './animal-models.js?v=__BUILD_ID__';import {animalPause,chooseAnimalGoal,animalPace} from './animal-wander.js?v=__BUILD_ID__';import {settleSleepingModel} from './sleep-pose.js?v=__BUILD_ID__';import {bedRest,bedWakeCandidates,inside as insideRestPlot,chooseHomeRest,publicCandidates,RECONNECT_GRACE_MS,positionLease,recentPosition,mergePositionLease,chooseResumeSpawn,ownOverview} from './resting.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import {PRANK_TOOLS,PrankStore,isTrap} from './pranks.js?v=__BUILD_ID__';import {PrankRenderer} from './prank-render.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
 import {drawPiece} from './models/index.js?v=__BUILD_ID__';
 import {createStaticBatches} from './static-batches.js?v=__BUILD_ID__';
 import {insertedWindowTypes,windowHostTypes,windowSupports,windowsOverlap,aimWindow,wallWindowCuts,wallRectangles,clipRectangle} from './window-inserts.js?v=__BUILD_ID__';
@@ -1775,7 +1775,7 @@ function enableCarriedPreview(item){
  let overlay=null;if(item.windowInsert){for(const entry of meshes){entry.visible=entry.mesh.visible;entry.mesh.visible=false}overlay=new T.Mesh(unitCube,material);overlay.scale.set(item.size.x,item.size.y,item.size.z*1.10);overlay.position.y=item.size.y/2;item.group.add(overlay)}
  item.carryPreview={material,meshes,overlay};
 }
-function positionItem(item,pos){if(item.custom)staticBatches.untrack(item);const priorWindowPosition=item.custom&&(insertedWindowTypes.has(item.buildType)||windowHostTypes.has(item.buildType))?serializeBuild(item):null;markPetDirty(item);restoreCarriedPreview(item);resetCartoonDefeat(item);
+function positionItem(item,pos){if(item.custom)staticBatches.untrack(item);const priorWindowPosition=item.custom&&(joinAwareType(item.buildType))?serializeBuild(item):null;markPetDirty(item);restoreCarriedPreview(item);resetCartoonDefeat(item);
  item.yaw=Number.isFinite(pos.yaw)?pos.yaw:0;
  item.level=pos.level;item.sol=item.custom?false:!!pos.sol;item.stacked=!!pos.stacked;item.held=false;
  (item.custom?buildParent(pos.x,pos.z):itemParent(item.level,item.sol)).add(item.group);item.group.position.set(pos.x,pos.y,pos.z);item.group.scale.set(1,1,1);item.group.rotation.set(0,item.yaw,0);
@@ -3015,7 +3015,10 @@ function validateItemDrop(item,x,z,y,level,ignore=null,construction=null,explain
   if(construction&&linearTypes.has(construction.type)&&other.custom&&isLevelFloor(other.buildType)&&other.group.position.y+other.size.y<=y+.09)continue;
   if(construction&&stairTypes.has(construction.type)&&other.custom&&flatBuildSurface(other.buildType))continue;
   if(construction&&other.custom&&(linearTypes.has(other.buildType)||roofTypes.has(other.buildType))){
-   if(structuralOverlap(construction,structuralRecord(other)))return fail(explain?('Encaixe ocupado: '+(catalog[other.buildType]?.name||other.label||'estrutura')+'.'):'');
+   const otherRecord=structuralRecord(other);
+   const effective=roofTypes.has(other.buildType)&&stackableWallTypes.has(construction.type)
+    ?wallPanelEdges(other.joinedPanel||otherRecord,[construction]):other.joinedPanel||otherRecord;
+   if(structuralOverlap(construction,effective))return fail(explain?('Encaixe ocupado: '+(catalog[other.buildType]?.name||other.label||'estrutura')+'.'):'');
    continue;
   }
   const otherCategory=catalog[other.buildType]?.cat;
@@ -3645,7 +3648,7 @@ const staticBatches=createStaticBatches(T,{levelHeight:LEVEL_HEIGHT,geometryKey(
  // The cube is shared by all other compatible static models.
  const data=item.group.userData,geo=mesh.geometry;
  return [data.roofGeometry,data.grassGeometry,data.slideGeometry].includes(geo)
-  ?JSON.stringify([item.buildType,item.size.x,item.size.y,item.size.z]):geo.uuid;
+  ?JSON.stringify([item.buildType,item.joinedPanel?.w??item.size.x,item.size.y,item.joinedPanel?.d??item.size.z]):geo.uuid;
 }});
 function trackStaticItem(item){
  if(!item.custom)return;const p=item.group.position,lot=lotAt(p.x,p.z);
@@ -3822,7 +3825,7 @@ function flatBuildSurface(type){return isLevelFloor(type)||['cover','raisedfloor
 function floorTargets(ignore=null){
  const result=[];
  for(const i of movableItems)if(i!==ignore&&i!==buildEditSource&&i.custom&&itemEnabled(i)&&flatBuildSurface(i.buildType)){
-  const p=i.group.position,e=itemExtent(i);
+  const p=i.joinedPanel||i.group.position,e=i.joinedPanel?rotatedExtent(p.w,p.d,p.angle):itemExtent(i);
   result.push({l:p.x-e.x/2,r:p.x+e.x/2,t:p.z-e.z/2,b:p.z+e.z/2,top:p.y+i.size.y,covering:isLevelFloor(i.buildType),item:i});
  }
  if(originalHouse)for(const s of structuralSurfaces){
@@ -3997,34 +4000,58 @@ function serializeBuild(i){const p=i.held?(i.lastPosition||i.origin):i.animal?i.
 // Wall openings follow the saved window position. Holding a window preserves
 // its original opening until it is placed elsewhere or deleted.
 let windowSyncBatch=0;
+function joinAwareType(type){return insertedWindowTypes.has(type)||stackableWallTypes.has(type)||roofTypes.has(type)||isLevelFloor(type)||type==='raisedfloor'}
 const windowDirtyLots=new Set();
 function queueWindowSync(...positions){
  for(const p of positions){const lot=p&&lotAt(p.x,p.z);if(lot)windowDirtyLots.add(lot.id)}
  if(!windowSyncBatch)syncWindowWalls();
 }
+function jointWallIndex(records){
+ const cells=new Map(),cellSize=4;
+ function keys(rec){
+  const b=footprintBounds(rec),keys=[];
+  for(let x=Math.floor((b.l-.20)/cellSize);x<=Math.floor((b.r+.20)/cellSize);x++)
+   for(let z=Math.floor((b.t-.20)/cellSize);z<=Math.floor((b.b+.20)/cellSize);z++)keys.push(x+':'+z);
+  return keys;
+ }
+ for(const rec of records)for(const key of keys(rec)){
+  if(!cells.has(key))cells.set(key,[]);
+  cells.get(key).push(rec);
+ }
+ return rec=>[...new Set(keys(rec).flatMap(key=>cells.get(key)||[]))];
+}
 function syncWindowWalls(){
  if(windowSyncBatch||!windowDirtyLots.size)return;
- const byLot=new Map([...windowDirtyLots].map(id=>[id,{walls:[],windows:[]}]));
+ const byLot=new Map([...windowDirtyLots].map(id=>[id,{walls:[],windows:[],panels:[]}]));
  windowDirtyLots.clear();
  for(const item of movableItems){
-  if(!item.custom||item.editorRemoved||(!windowHostTypes.has(item.buildType)&&!insertedWindowTypes.has(item.buildType)))continue;
-  const rec=serializeBuild(item),lot=byLot.get(lotAt(rec.x,rec.z)?.id);
+  if(!item.custom||item.editorRemoved||!joinAwareType(item.buildType))continue;
+  const saved=serializeBuild(item),rec=item.held&&item.lastPosition?{...saved,...item.lastPosition,angle:item.lastPosition.yaw}:saved,lot=byLot.get(lotAt(rec.x,rec.z)?.id);
   if(!lot)continue;
-  if(insertedWindowTypes.has(rec.type))lot.windows.push(rec);else lot.walls.push({item,rec});
+  if(insertedWindowTypes.has(rec.type))lot.windows.push(rec);
+  else (stackableWallTypes.has(rec.type)?lot.walls:lot.panels).push({item,rec});
  }
- for(const {walls,windows} of byLot.values()){
-  const records=walls.map(w=>w.rec),attached=new Map();
+ for(const {walls,windows,panels} of byLot.values()){
+  const records=walls.map(w=>w.rec),nearWalls=jointWallIndex(records),attached=new Map();
   for(const w of windows)for(const host of windowSupports(w,records)){if(!attached.has(host.id))attached.set(host.id,[]);attached.get(host.id).push(w)}
-  for(const {item,rec} of walls){
-   const cuts=wallWindowCuts(rec,attached.get(item.id)||[]),signature=cuts.length?JSON.stringify(cuts):'';
+  for(const {item,rec} of [...walls,...panels]){
+   if(item.held||item.remoteHeld)continue;
+   const neighbors=nearWalls(rec),cuts=wallWindowCuts(rec,attached.get(item.id)||[]),corners=wallCornerFills(rec,neighbors);
+   const panel=stackableWallTypes.has(rec.type)?rec:wallPanelEdges(rec,neighbors);
+   const signature=cuts.length||corners.length||panel!==rec?JSON.stringify([cuts,corners,panel===rec?null:panel]):'';
    item.windowAttached=attached.has(item.id);
    if(signature===(item.windowCutSignature||''))continue;
-   // Keep references, scene parent and obstacle IDs unchanged. Replace only
-   // affected wall meshes and their matching collision parts.
-   markPetDirty(item);staticBatches.untrack(item);const model=makeBuildModel(rec,false,cuts);
-   disposeBuildGeometry(item.group);item.group.traverse(m=>{if(m.isInstancedMesh)m.dispose()});
-   item.group.clear();for(const child of [...model.group.children])item.group.add(child);
-   item.parts=model.parts;item.windowCutSignature=signature;trackStaticItem(item);markPetDirty(item);
+   markPetDirty(item);staticBatches.untrack(item);const model=makeBuildModel(panel,false,cuts);
+   disposeBuildGeometry(item.group);item.group.traverse(m=>{if(m.isInstancedMesh)m.dispose()});item.group.clear();
+   for(const key of ['roofGeometry','grassGeometry']){delete item.group.userData[key];if(model.group.userData[key])item.group.userData[key]=model.group.userData[key]}
+   const dx=panel.x-rec.x,dz=panel.z-rec.z,c=Math.cos(rec.angle),a=Math.sin(rec.angle),offset=new T.Vector3(dx*c-dz*a,panel.y-rec.y,dx*a+dz*c);
+   for(const child of [...model.group.children]){child.position.add(offset);item.group.add(child)}
+   for(const part of model.parts){part.min.add(offset);part.max.add(offset)}
+   for(const {x,z,w,d,b,t} of corners){
+    const mesh=new T.Mesh(unitCube,buildMaterial(rec.color,rec.finish));mesh.position.set(x,(b+t)/2,z);mesh.scale.set(w,t-b,d);mesh.castShadow=mesh.receiveShadow=true;item.group.add(mesh);
+    model.parts.push({min:new T.Vector3(x-w/2,b,z-d/2),max:new T.Vector3(x+w/2,t,z+d/2)});
+   }
+   item.joinedPanel=panel===rec?null:panel;item.parts=model.parts;item.windowCutSignature=signature;trackStaticItem(item);markPetDirty(item);
   }
  }
 }
@@ -4134,9 +4161,9 @@ function addBuildItem(rec){
  const item={id:rec.id,label:catalog[rec.type].name,custom:true,structure:!!catalog[rec.type].structure,buildType:rec.type,buildColor:rec.color,buildFinish:normalizeFinish(rec.finish),group:model.group,size,parts:model.parts,level,sol:false,yaw:rec.angle,origin:{x:rec.x,y:rec.y,z:rec.z,level,sol:false,yaw:rec.angle},baseObstacle:{w:rec.w,d:rec.d},held:false};
  if(catalog[rec.type].sign)item.signText=cleanSignText(rec.text);if(insertedWindowTypes.has(rec.type))item.windowInsert=true;
  item.obstacle={x:rec.x,y:rec.y,z:rec.z,w:rec.w,d:rec.d,h:rec.h,item};movableItems.push(item);furnitureObstacles.push(item.obstacle);
- buildParent(rec.x,rec.z).add(item.group);item.group.position.set(rec.x,rec.y,rec.z);item.group.rotation.y=rec.angle;if(catalog[rec.type].animal){item.animal=true;item.animalModel=model;item.home=item.group.position.clone();item.animalPhase=Math.random()*6;item.animalWait=0}syncItemObstacle(item);setFixedGate(item);trackStaticItem(item);markPetDirty(item);if(isBuiltPool(rec.type))refreshPoolMask();if(insertedWindowTypes.has(rec.type)||windowHostTypes.has(rec.type))queueWindowSync(rec);return item;
+ buildParent(rec.x,rec.z).add(item.group);item.group.position.set(rec.x,rec.y,rec.z);item.group.rotation.y=rec.angle;if(catalog[rec.type].animal){item.animal=true;item.animalModel=model;item.home=item.group.position.clone();item.animalPhase=Math.random()*6;item.animalWait=0}syncItemObstacle(item);setFixedGate(item);trackStaticItem(item);markPetDirty(item);if(isBuiltPool(rec.type))refreshPoolMask();if(joinAwareType(rec.type))queueWindowSync(rec);return item;
 }
-function removeBuildItem(i){const priorWindowPosition=i.custom&&(insertedWindowTypes.has(i.buildType)||windowHostTypes.has(i.buildType))?serializeBuild(i):null;markPetDirty(i);restoreCarriedPreview(i);resetCartoonDefeat(i);
+function removeBuildItem(i){const priorWindowPosition=i.custom&&(joinAwareType(i.buildType))?serializeBuild(i):null;markPetDirty(i);restoreCarriedPreview(i);resetCartoonDefeat(i);
  if(!i.custom){i.editorRemoved=true;i.group.visible=false;return}
  staticBatches.untrack(i);i.group.removeFromParent();disposeBuildGeometry(i.group);i.group.traverse(m=>{if(m.isInstancedMesh)m.dispose()});const m=movableItems.indexOf(i);if(m>=0)movableItems.splice(m,1);const n=furnitureObstacles.indexOf(i.obstacle);if(n>=0)furnitureObstacles.splice(n,1);if(isBuiltPool(i.buildType))refreshPoolMask();if(priorWindowPosition)queueWindowSync(priorWindowPosition);
 }
@@ -4495,7 +4522,7 @@ function roofSupports(minHeight=1.9){
  }return list;
 }
 function roofNeighbors(ignore=null){
- return movableItems.filter(i=>i!==ignore&&i!==buildEditSource&&i.custom&&itemEnabled(i)&&roofTypes.has(i.buildType)).map(structuralRecord);
+ return movableItems.filter(i=>i!==ignore&&i!==buildEditSource&&i.custom&&itemEnabled(i)&&roofTypes.has(i.buildType)).map(i=>i.joinedPanel||structuralRecord(i));
 }
 function roofSnap(d,origin,dir,reach,ignore=null){
  const neighbors=roofNeighbors(ignore).filter(n=>Math.hypot(n.x-origin.x,n.z-origin.z)<=reach+Math.max(n.w,n.d));
@@ -4535,9 +4562,11 @@ function roofSnap(d,origin,dir,reach,ignore=null){
  if(candidates.length){const {rank,...pos}=candidates[0];return {...pos,snapped:true}}return null;
 }
 function roofPlacementValid(d,ignore=null){
+ const walls=movableItems.filter(i=>i!==ignore&&i.custom&&itemEnabled(i)&&stackableWallTypes.has(i.buildType)).map(structuralRecord);
+ d=wallPanelEdges(d,walls);
  const e=rotatedExtent(d.w,d.d,d.angle),hw=e.x/2,hd=e.z/2,l=lotAt(d.x,d.z);
  if(!l||d.x-hw<l.l+.08||d.x+hw>l.r-.08||d.z-hd<l.t+.08||d.z+hd>l.b-.08||d.y<0||d.y>10)return false;
- const proxy=ignore||{size:{x:d.w,y:d.h,z:d.d},yaw:d.angle,held:false};
+ const proxy={...ignore,size:{x:d.w,y:d.h,z:d.d},yaw:d.angle,holdingYaw:d.angle};
  if(!validateItemDrop(proxy,d.x,d.z,d.y,0,null,d))return false;
  for(const dx of [-hw+.08,0,hw-.08])for(const dz of [-hd+.08,0,hd-.08]){
   if(structureBands(d.x+dx,d.z+dz).some(b=>b.bottom<d.y+d.h-.025&&b.top>d.y+.025))return false;
@@ -4545,7 +4574,7 @@ function roofPlacementValid(d,ignore=null){
  if(roofNeighbors(ignore).some(n=>lotAt(n.x,n.z)?.id===l.id&&roofEdgeContact(d,n)))return true;
  return roofSupports().some(w=>{
   if(Math.abs(w.y-d.y)>.07)return false;
-  const dx=w.c-w.a,dz=w.d-w.b,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.12));for(let k=0;k<=n;k++){const x=w.a+dx*k/n,z=w.b+dz*k/n;if(Math.abs(x-d.x)<=hw+.09&&Math.abs(z-d.z)<=hd+.09)return true}return false;
+  const dx=w.c-w.a,dz=w.d-w.b,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.12));for(let k=0;k<=n;k++){const x=w.a+dx*k/n,z=w.b+dz*k/n;if(Math.abs(x-d.x)<=hw+w.thickness/2+.006&&Math.abs(z-d.z)<=hd+w.thickness/2+.006)return true}return false;
  });
 }
 function poolPlacementValid(d,ignore=null){
@@ -4678,7 +4707,7 @@ function buildPlacementValidAtAngle(d,ignore=null,flatSurfaces=null,explain=fals
  // are collision geometry, never supports for a new wall or railing.
  if(upperLinear){
   const top=slabFootprintSupport(d,flatSurfaces||floorTargets(ignore));
-  if(top===null||Math.abs(top-d.y)>.016)return fail('Falta apoio na laje ou no piso superior.');
+  if((top===null||Math.abs(top-d.y)>.016)&&!wallTopSupports(d,movableItems.filter(i=>i!==ignore&&i!==buildEditSource&&i.custom&&itemEnabled(i)&&stackableWallTypes.has(i.buildType)).map(structuralRecord)))return fail('Falta apoio na parede, na laje ou no piso superior.');
  }
  const drop=validateItemDrop(proxy,d.x,d.z,d.y,0,null,linear?d:null,explain);if(explain?!!drop:!drop)return drop;
 
@@ -4709,8 +4738,9 @@ function updateBuildAim(){
  if(hit){
   const {snapped:directSnap,...position}=hit;Object.assign(d,position);const aligned=directSnap?null:smartBuildSnap(d);if(aligned){Object.assign(d,aligned);snapped=true}else snapped=!!directSnap;
   if(!snapped&&d.type!=='wallcabinet'&&!roofTypes.has(d.type)&&!insertedWindowTypes.has(d.type))Object.assign(d,gridBuildPosition(d));
-  if(Math.abs(buildGhostWidth-d.w)>1e-6||Math.abs(buildGhostDepth-d.d)>1e-6||Math.abs(buildGhostHeight-d.h)>1e-6){clearGhost();ghostBuild=makeBuildModel(d,true);scene.add(ghostBuild.group);buildGhostWidth=d.w;buildGhostDepth=d.d;buildGhostHeight=d.h}
-  updateModularLength();if(fenceTypes.has(d.type))$('buildObjectName').textContent=catalog[d.type].name+' · '+Number(d.w.toFixed(2)).toLocaleString('pt-BR')+' m';ghostBuild.group.visible=true;ghostBuild.group.userData.hasPreviewPosition=true;ghostBuild.group.position.set(d.x,d.y,d.z);ghostBuild.group.rotation.y=d.angle;
+  const visual=roofTypes.has(d.type)||isLevelFloor(d.type)||d.type==='raisedfloor'?wallPanelEdges(d,movableItems.filter(i=>i.custom&&itemEnabled(i)&&stackableWallTypes.has(i.buildType)).map(structuralRecord)):d;
+  if(Math.abs(buildGhostWidth-visual.w)>1e-6||Math.abs(buildGhostDepth-visual.d)>1e-6||Math.abs(buildGhostHeight-visual.h)>1e-6){clearGhost();ghostBuild=makeBuildModel(visual,true);scene.add(ghostBuild.group);buildGhostWidth=visual.w;buildGhostDepth=visual.d;buildGhostHeight=visual.h}
+  updateModularLength();if(fenceTypes.has(d.type))$('buildObjectName').textContent=catalog[d.type].name+' · '+Number(d.w.toFixed(2)).toLocaleString('pt-BR')+' m';ghostBuild.group.visible=true;ghostBuild.group.userData.hasPreviewPosition=true;ghostBuild.group.position.set(visual.x,visual.y,visual.z);ghostBuild.group.rotation.y=d.angle;
   buildValid=buildPlacementValid(d);
  }else{d.w=buildGhostWidth;d.d=buildGhostDepth;d.h=buildGhostHeight;ghostBuild.group.visible=!!ghostBuild.group.userData.hasPreviewPosition;buildValid=false}
  ghostBuild.previewMat.color.setHex(buildValid?0x73d9a1:0xf2766c);
@@ -4776,6 +4806,19 @@ function aimBuildRecord(d){
   for(const zone of aquaticZones()){const t=(zone.y-cam.position.y)/direction.y;if(t<.1||t>bestT)continue;const x=cam.position.x+direction.x*t,z=cam.position.z+direction.z*t;
    if(x>=zone.l&&x<=zone.r&&z>=zone.t&&z<=zone.b){best={x,z,y:zone.y-d.h*.42};bestT=t}}
   return best;
+ }
+ if(stackableWallTypes.has(d.type)){
+  const walls=movableItems.filter(i=>i!==heldItem&&i!==buildEditSource&&i.custom&&itemEnabled(i)&&stackableWallTypes.has(i.buildType)).map(structuralRecord);
+  const aimed=walls.map(w=>({w,t:roofRayTime(cam.position,direction,w,reach)}))
+   .filter(({w,t})=>t!==null&&cam.position.y+t*direction.y>=w.y+w.h-.42).sort((a,b)=>a.t-b.t);
+  for(const {w,t} of aimed){
+   const ux=Math.cos(w.angle),uz=-Math.sin(w.angle);
+   const along=(cam.position.x+direction.x*t-w.x)*ux+(cam.position.z+direction.z*t-w.z)*uz;
+   const max=Math.max(0,(w.w-d.w)/2),offset=Math.max(-max,Math.min(max,Math.round((along+(w.w-d.w)/2)/BUILD_UNIT)*BUILD_UNIT-(w.w-d.w)/2));
+   const angle=Math.cos(w.angle-d.angle)<0?w.angle+Math.PI:w.angle;
+   const candidate={...d,x:w.x+ux*offset,z:w.z+uz*offset,y:w.y+w.h,angle};
+   if(buildPlacementValid(candidate,heldItem))return {...candidate,snapped:true};
+  }
  }
  // Upper walls/railings target the actual slab surface. Each edge candidate
  // is inset by half the object's thickness, rather than balanced on the void.

@@ -106,7 +106,7 @@ test('editor integrates batch lifecycle before original mesh operations and scen
  const html=readFileSync(new URL('../frontend/index.html',import.meta.url),'utf8');
  assert.match(html,/function positionItem\(item,pos\)\{if\(item.custom\)staticBatches.untrack\(item\)/);
  assert.match(html,/staticBatches.untrack\(item\);heldItem=item/);
- assert.match(html,/staticBatches.untrack\(item\);const model=makeBuildModel\(rec,false,cuts\)/);
+ assert.match(html,/staticBatches.untrack\(item\);const model=makeBuildModel\(panel,false,cuts\)/);
  assert.match(html,/staticBatches.untrack\(i\);i.group.removeFromParent\(\)/);
  assert.match(html,/staticBatches.untrack\(item\);const mesh=cloneCarryModel/);
  assert.match(html,/staticBatches.raycastRoots\(ray,range\)/);

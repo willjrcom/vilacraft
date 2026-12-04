@@ -450,3 +450,82 @@ export function connectedBuildRecords(seed,records){
  }
  return result;
 }
+
+// Continuous wall bearing can span any number of touching modules.
+export const stackableWallTypes=new Set(['wall','shortwall','brickwall','glasswall']);
+export function wallTopSupports(d,walls){
+ if(!stackableWallTypes.has(d.type))return false;
+ const u=axis(d.angle),v=axis(d.angle-Math.PI/2),spans=[];
+ for(const w of walls){
+  if(!stackableWallTypes.has(w.type)||Math.abs(w.y+w.h-d.y)>.012||Math.abs(Math.sin(w.angle-d.angle))>.01)continue;
+  const delta={x:w.x-d.x,z:w.z-d.z};
+  if(Math.abs(dot(delta,v))+d.d/2>w.d/2+.006)continue;
+  const center=dot(delta,u);spans.push([center-w.w/2,center+w.w/2]);
+ }
+ let covered=-d.w/2;
+ for(const [lo,hi] of spans.sort((a,b)=>a[0]-b[0])){
+  if(lo>covered+.006)break;
+  covered=Math.max(covered,hi);
+  if(covered>=d.w/2-.006)return true;
+ }
+ return false;
+}
+
+// The saved footprint remains on the modular grid. Only the effective edge
+// changes when a wall continues through the level of the horizontal panel.
+export function wallPanelEdges(rec,walls){
+ const bounds=footprintBounds(rec),b={...bounds},roof=roofTypes.has(rec.type);
+ let y=rec.y,closest=.18;
+ for(const wall of walls){
+  if(!stackableWallTypes.has(wall.type))continue;
+  const alongX=Math.abs(Math.cos(wall.angle))>.99,alongZ=Math.abs(Math.sin(wall.angle))>.99;
+  if(!alongX&&!alongZ)continue;
+  const cross=alongX?'z':'x',along=alongX?'x':'z',lo=alongX?'t':'l',hi=alongX?'b':'r';
+  const [a0,a1]=alongX?[bounds.l,bounds.r]:[bounds.t,bounds.b];
+  if(Math.min(a1,wall[along]+wall.w/2)-Math.max(a0,wall[along]-wall.w/2)<.015)continue;
+  const edge=wall[cross],half=wall.d/2,side=rec[cross]>=edge?1:-1,key=side>0?lo:hi;
+  if(Math.abs(bounds[key]-edge)>half+.065)continue;
+  const top=wall.y+wall.h;
+  if(roof&&Math.abs(top-rec.y)<closest){closest=Math.abs(top-rec.y);y=top}
+  if(roof&&Math.abs(top-rec.y)<.18){
+   const outer=edge-side*half;
+   if(side>0)b[key]=Math.min(b[key],outer);else b[key]=Math.max(b[key],outer);
+  }
+ }
+ // Clipping has precedence over the exposed roof lip, independent of load order.
+ for(const wall of walls){
+  if(!stackableWallTypes.has(wall.type)||wall.y>y+rec.h-.005||wall.y+wall.h<(roof?y:y+rec.h)-.012)continue;
+  if(roof&&wall.y+wall.h<=y+.016)continue;
+  const alongX=Math.abs(Math.cos(wall.angle))>.99,alongZ=Math.abs(Math.sin(wall.angle))>.99;
+  if(!alongX&&!alongZ)continue;
+  const cross=alongX?'z':'x',along=alongX?'x':'z',lo=alongX?'t':'l',hi=alongX?'b':'r';
+  const [a0,a1]=alongX?[bounds.l,bounds.r]:[bounds.t,bounds.b];
+  if(Math.min(a1,wall[along]+wall.w/2)-Math.max(a0,wall[along]-wall.w/2)<.015)continue;
+  const edge=wall[cross],half=wall.d/2,side=rec[cross]>=edge?1:-1,key=side>0?lo:hi;
+  if(Math.abs(bounds[key]-edge)>half+.065)continue;
+  const inside=edge+side*half;
+  if(side>0)b[key]=Math.max(b[key],inside);else b[key]=Math.min(b[key],inside);
+ }
+ if(b.r-b.l<.10||b.b-b.t<.10)return rec;
+ if(y===rec.y&&Object.keys(b).every(key=>Math.abs(b[key]-bounds[key])<.00001))return rec;
+ const swap=Math.abs(Math.sin(rec.angle))>.5,x=b.r-b.l,z=b.b-b.t;
+ return {...rec,x:(b.l+b.r)/2,y,z:(b.t+b.b)/2,w:swap?z:x,d:swap?x:z};
+}
+
+export function wallCornerFills(wall,neighbors){
+ if(!stackableWallTypes.has(wall.type))return [];
+ const out=[],u=axis(wall.angle),normal=axis(wall.angle-Math.PI/2);
+ for(const other of neighbors){
+  if(String(wall.id)>=String(other.id)||!stackableWallTypes.has(other.type)||Math.abs(Math.cos(other.angle-wall.angle))>.01)continue;
+  const b=Math.max(wall.y,other.y)-wall.y,t=Math.min(wall.y+wall.h,other.y+other.h)-wall.y;
+  if(t-b<.015)continue;
+  const v=axis(other.angle);
+  for(const a of [-1,1])for(const sign of [-1,1]){
+   const end=add(wall,u,a*wall.w/2),joint=add(other,v,sign*other.w/2);
+   if(Math.hypot(end.x-joint.x,end.z-joint.z)>.006)continue;
+   const x=a*(wall.w/2+other.d/4),z=sign*dot(v,normal)*wall.d/4;
+   out.push({x,z,w:other.d/2,d:wall.d/2,b,t});
+  }
+ }
+ return out;
+}
