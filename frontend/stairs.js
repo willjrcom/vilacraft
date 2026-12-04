@@ -31,6 +31,17 @@ export function stairPort(rec,end){
  const p=end==='upper'?(turn?{x:w/2,z:d/2-width/2,dx:1,dz:0}:{x:0,z:d/2,dx:0,dz:1}):(turn?{x:-w/2+width/2,z:-d/2,dx:0,dz:-1}:{x:0,z:-d/2,dx:0,dz:-1}),v=rotate(p.x,p.z,rec.angle),dir=rotate(p.dx,p.dz,rec.angle);
  return {x:rec.x+v.x,z:rec.z+v.z,y:rec.y+(end==='upper'?rec.h:0),dx:dir.x,dz:dir.z};
 }
+export function stairFootCell(point,origin){
+ return {x:origin.x+Math.floor(point.x-origin.x)+.5,z:origin.z+Math.floor(point.z-origin.z)+.5};
+}
+export function stairFootCenter(rec){
+ const port=stairPort(rec,'lower');
+ return {x:port.x-port.dx*.5,z:port.z-port.dz*.5};
+}
+export function stairAtFootCell(rec,cell,y){
+ const foot=stairFootCenter(rec);
+ return {...rec,x:rec.x+cell.x-foot.x,z:rec.z+cell.z-foot.z,y,snapped:true};
+}
 // Prefer a directly aimed slab edge, automatic orientation, and a supported
 // lower landing. This also permits joining stairs to an intermediate terrace.
 export const STAIR_RUN_METRES=5;

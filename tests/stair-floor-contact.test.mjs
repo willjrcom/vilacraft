@@ -299,3 +299,28 @@ test('a straight stair shares the grid cell with the edge wall when a full-width
  assert.ok(c.stairPlacementValid(fitted));
  assert.deepEqual(stairs.stairSideSnapCandidates([{...candidate,x:.2}],[wallSegment],[],()=>0,{requireLanding:false,fitWidth:true}),[]);
 });
+
+test('a downward aim anchors the first stair step to the selected cell even when a distant landing is valid',()=>{
+ const c=context(),origin=new T.Vector3(1.15,1.52,-1.4),target=new T.Vector3(1.31,0,.27);
+ const direction=target.clone().sub(origin).normalize();
+ const distant={...stair,x:4.5,z:2.5};
+ let blocked=false;
+ Object.assign(c,{
+  cam:{position:origin,updateMatrixWorld(){},getWorldDirection(v){return v.copy(direction)}},
+  placementDirection:new T.Vector3(),heldItem:null,buildManualRotation:false,roofSupports:()=>[],
+  floorTargets:()=>[],stairSnapCandidates:()=>[distant],buildPlacementValid:rec=>!blocked||rec.x===distant.x
+ });
+ vm.runInContext(cut('aimBuildRecord','rotateDraft'),c);
+ for(const angle of [0,Math.PI/2,Math.PI,Math.PI*1.5]){
+  for(const type of ['buildstairs','stairsl']){
+   const draft={...stair,type,angle};
+   if(type==='stairsl'){draft.w=3;draft.d=3}
+   for(const reject of [false,true]){
+    blocked=reject;
+    const chosen=c.aimBuildRecord(draft),foot=stairs.stairFootCenter(chosen);
+    near(foot.x,1.5);near(foot.z,.5);near(chosen.angle,angle);
+    assert.equal(c.buildPlacementValid(chosen),!blocked);
+   }
+  }
+ }
+});

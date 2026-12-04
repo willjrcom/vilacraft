@@ -1129,7 +1129,7 @@ body.playing:is(.placing-held,.bulk-selecting) #rightHud{--hud-top:var(--safe-ui
  }
 })();
 </script><script type="importmap">{"imports":{"three":"./vendor/three.module.js?v=__BUILD_ID__"}}</script><script type="module">
-import {WALL_STYLES,GATE_STYLES,SIGN_STYLES,normalizeFacade,isLegacyEntryGate,frontage} from './facade.js?v=__BUILD_ID__';import {createFacade} from './facade-render.js?v=__BUILD_ID__';import {installColorPickers} from './color-picker.js?v=__BUILD_ID__';import {dirtyGridCells,reconcileRecords,navigationPath} from './navigation-grid.js?v=__BUILD_ID__';import {uiIcon,catalogIcon} from './ui-icons.js?v=__BUILD_ID__';import {thirdPersonOrbit} from './camera-orbit.js?v=__BUILD_ID__';import {bikePedalPhase,bikePedalTargets,walkAnimation,BIKE_CRANK,BIKE_SEAT,BIKE_HANDLE,BIKE_RIDER_SCALE} from './bike-rig.js?v=__BUILD_ID__';import {drawMinimap} from './minimap.js?v=__BUILD_ID__';import {streetSurfaces,containsPoint,ROAD_TOP,SIDEWALK_TOP} from './road-surfaces.js?v=__BUILD_ID__';import {createFrameGuard} from './frame-guard.js?v=__BUILD_ID__';let characterModulePromise,characterModuleValue;function characterModule(){return characterModulePromise||=(import('./character-models.js?v=__BUILD_ID__').then(module=>characterModuleValue=module).catch(error=>{characterModulePromise=null;throw error}))}import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {stackableWallTypes,wallTopSupports,resizeRoofFromNearEdge,wallPanelEdges,wallCornerFills,trimPartitionEnds,chooseSnap,chooseStructuralSnap,modularPosition,furnitureGridPosition,slabFootprintSupport,modularWidth,modularTypes,splitStructuralBlock,BUILD_UNIT,FENCE_UNIT,fenceTypes,linearTypes,roofTypes,openingTypes,structuralOverlap,roofEdgeContact,chooseRoofEdgeSnap,roofWallAim,roofRayTime,gridTypes,rectangularTypes,floorTypes,gridOrigin,solidWallRecord,subtractFloor,splitFloorBlock,clipGridRect,trimFloorAtObstacle,footprintBounds,FLOOR_CLEARANCE,FLOOR_SURFACE_THICKNESS,stairTypes,slabLinearCandidates,bulkCategory,sameBulkLayer,connectedBuildRecords} from './construction-snap.js?v=__BUILD_ID__';import {stairGeometry,stairPort,stairSnapCandidates,stairWallCandidates,stairSideSnapCandidates,STAIR_RUN_METRES} from './stairs.js?v=__BUILD_ID__';import {aimWallCabinet} from './cabinet-placement.js?v=__BUILD_ID__';import {roofPrism} from './roof-geometry.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleFootprint,vehicleOverlaps,vehicleOverlapsRect,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {createJoystickTaps} from './touch-controls.js?v=__BUILD_ID__';import {copyPhotoFrame,photoFile,fileSharingAvailable} from './photo-capture.js?v=__BUILD_ID__';import {createAnimalModel,releaseAnimalModel,animateAnimalRig,resetAnimalJoints} from './animal-models.js?v=__BUILD_ID__';import {animalPause,chooseAnimalGoal,animalPace} from './animal-wander.js?v=__BUILD_ID__';import {settleSleepingModel} from './sleep-pose.js?v=__BUILD_ID__';import {bedRest,bedWakeCandidates,inside as insideRestPlot,chooseHomeRest,publicCandidates,RECONNECT_GRACE_MS,positionLease,recentPosition,mergePositionLease,chooseResumeSpawn,ownOverview} from './resting.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import {PRANK_TOOLS,PrankStore,isTrap} from './pranks.js?v=__BUILD_ID__';import {PrankRenderer} from './prank-render.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
+import {WALL_STYLES,GATE_STYLES,SIGN_STYLES,normalizeFacade,isLegacyEntryGate,frontage} from './facade.js?v=__BUILD_ID__';import {createFacade} from './facade-render.js?v=__BUILD_ID__';import {installColorPickers} from './color-picker.js?v=__BUILD_ID__';import {dirtyGridCells,reconcileRecords,navigationPath} from './navigation-grid.js?v=__BUILD_ID__';import {uiIcon,catalogIcon} from './ui-icons.js?v=__BUILD_ID__';import {thirdPersonOrbit} from './camera-orbit.js?v=__BUILD_ID__';import {bikePedalPhase,bikePedalTargets,walkAnimation,BIKE_CRANK,BIKE_SEAT,BIKE_HANDLE,BIKE_RIDER_SCALE} from './bike-rig.js?v=__BUILD_ID__';import {drawMinimap} from './minimap.js?v=__BUILD_ID__';import {streetSurfaces,containsPoint,ROAD_TOP,SIDEWALK_TOP} from './road-surfaces.js?v=__BUILD_ID__';import {createFrameGuard} from './frame-guard.js?v=__BUILD_ID__';let characterModulePromise,characterModuleValue;function characterModule(){return characterModulePromise||=(import('./character-models.js?v=__BUILD_ID__').then(module=>characterModuleValue=module).catch(error=>{characterModulePromise=null;throw error}))}import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {stackableWallTypes,wallTopSupports,resizeRoofFromNearEdge,wallPanelEdges,wallCornerFills,trimPartitionEnds,chooseSnap,chooseStructuralSnap,modularPosition,furnitureGridPosition,slabFootprintSupport,modularWidth,modularTypes,splitStructuralBlock,BUILD_UNIT,FENCE_UNIT,fenceTypes,linearTypes,roofTypes,openingTypes,structuralOverlap,roofEdgeContact,chooseRoofEdgeSnap,roofWallAim,roofRayTime,gridTypes,rectangularTypes,floorTypes,gridOrigin,solidWallRecord,subtractFloor,splitFloorBlock,clipGridRect,trimFloorAtObstacle,footprintBounds,FLOOR_CLEARANCE,FLOOR_SURFACE_THICKNESS,stairTypes,slabLinearCandidates,bulkCategory,sameBulkLayer,connectedBuildRecords} from './construction-snap.js?v=__BUILD_ID__';import {stairFootCell,stairFootCenter,stairAtFootCell,stairGeometry,stairPort,stairSnapCandidates,stairWallCandidates,stairSideSnapCandidates,STAIR_RUN_METRES} from './stairs.js?v=__BUILD_ID__';import {aimWallCabinet} from './cabinet-placement.js?v=__BUILD_ID__';import {roofPrism} from './roof-geometry.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleFootprint,vehicleOverlaps,vehicleOverlapsRect,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {createJoystickTaps} from './touch-controls.js?v=__BUILD_ID__';import {copyPhotoFrame,photoFile,fileSharingAvailable} from './photo-capture.js?v=__BUILD_ID__';import {createAnimalModel,releaseAnimalModel,animateAnimalRig,resetAnimalJoints} from './animal-models.js?v=__BUILD_ID__';import {animalPause,chooseAnimalGoal,animalPace} from './animal-wander.js?v=__BUILD_ID__';import {settleSleepingModel} from './sleep-pose.js?v=__BUILD_ID__';import {bedRest,bedWakeCandidates,inside as insideRestPlot,chooseHomeRest,publicCandidates,RECONNECT_GRACE_MS,positionLease,recentPosition,mergePositionLease,chooseResumeSpawn,ownOverview} from './resting.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import {PRANK_TOOLS,PrankStore,isTrap} from './pranks.js?v=__BUILD_ID__';import {PrankRenderer} from './prank-render.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
 import {drawPiece} from './models/index.js?v=__BUILD_ID__';
 import {createStaticBatches} from './static-batches.js?v=__BUILD_ID__';
 import {insertedWindowTypes,windowHostTypes,windowSupports,windowsOverlap,aimWindow,wallWindowCuts,wallRectangles,clipRectangle} from './window-inserts.js?v=__BUILD_ID__';
@@ -4864,6 +4864,9 @@ function aimBuildRecord(d){
   const baseAt=(x,z,limit)=>Math.round(buildSurface(x,z,limit)*1000)/1000,autoRotate=heldItem?!heldItem.rotationLocked:!buildManualRotation;
   const nearbyWalls=roofSupports().filter(w=>Math.hypot((w.a+w.c)/2-cam.position.x,(w.b+w.d)/2-cam.position.z)<=reach+Math.hypot(w.c-w.a,w.d-w.b)/2+Math.hypot(d.w,d.d));
   const walls=nearbyWalls.map(w=>({w,hit:roofWallAim(w,cam.position,direction,reach)})).filter(v=>v.hit).sort((a,b)=>a.hit.t-b.hit.t);
+  const floorHit=floorAimHit(cam.position,direction,reach,foot);
+  const floorLot=floorHit&&lotAt(floorHit.x,floorHit.z);
+  const target=floorLot&&(!walls.length||floorHit.t<walls[0].hit.t)?{...floorHit,origin:gridOrigin(floorLot)}:null;
   const wallHits=walls.slice(0,1).map(({hit})=>({x:cam.position.x+direction.x*hit.t,z:cam.position.z+direction.z*hit.t}));
   const surfaces=floorTargets(heldItem),candidates=stairSnapCandidates(d,surfaces,cam.position,direction,reach,baseAt,{autoRotate,resize:true,wallHits});
   // First try the slab-aligned flight against the actual wall face. A wall's
@@ -4872,7 +4875,22 @@ function aimBuildRecord(d){
   const sideWalls=walls.length?[walls[0].w]:nearbyWalls;
   const sideChoices=stairSideSnapCandidates(candidates.slice(0,12),sideWalls,surfaces,baseAt);
   const fitted=stairSideSnapCandidates(candidates.slice(0,12),sideWalls,surfaces,baseAt,{fitWidth:true});
-  for(const candidate of [...sideChoices,...wallChoices,...candidates,...fitted])if(buildPlacementValid(candidate,heldItem))return {...candidate,snapped:true};
+  const landingChoices=[...sideChoices,...wallChoices,...candidates,...fitted];
+  if(target){
+   const cell=stairFootCell(target,target.origin);
+   const grounded=stairAtFootCell(d,cell,Math.round(target.y*1000)/1000);
+   const inCell=candidate=>{
+    const start=stairFootCell(stairFootCenter(candidate),target.origin);
+    return start.x===cell.x&&start.z===cell.z&&Math.abs(candidate.y-grounded.y)<=.08;
+   };
+   const contacts=[
+    ...stairSideSnapCandidates([grounded],roofSupports(.25),[],baseAt,{requireLanding:false}),
+    ...stairSideSnapCandidates([grounded],roofSupports(.25),[],baseAt,{requireLanding:false,fitWidth:true})
+   ];
+   const choices=[...landingChoices.filter(inCell),grounded,...contacts.filter(inCell)];
+   return {...(choices.find(candidate=>buildPlacementValid(candidate,heldItem))||grounded),snapped:true};
+  }
+  for(const candidate of landingChoices)if(buildPlacementValid(candidate,heldItem))return {...candidate,snapped:true};
   if(wallChoices.length||candidates.length)invalidStair={...(wallChoices[0]||candidates[0]),snapped:true};
   if(invalidStair&&direction.y>=-.005)return invalidStair;
  }
@@ -4931,14 +4949,7 @@ function aimBuildRecord(d){
   for(const c of candidates)if(buildPlacementValid(c,heldItem,surfaces))return {...c,snapped:true};
   if(candidates.length)return {...candidates[0],snapped:true};
  }
- // The crosshair ray targets the first physical floor or slab below the camera.
- if(direction.y<-.045){
-  for(let t=.22;t<=reach;t+=.10){
-   const x=cam.position.x+direction.x*t,z=cam.position.z+direction.z*t,y=cam.position.y+direction.y*t;
-   const support=buildSurface(x,z,Math.max(foot,y)+.08);
-   if(y<=support+.035&&support<=foot+.20){hit={x,z,y:support};break}
-  }
- }
+ hit=floorAimHit(cam.position,direction,reach,foot);
  // Shallow downward aim can extend beyond the ray's ground intersection.
  // Keep a ground-aligned preview at the edge of the reach instead of hiding it.
  if(!hit&&direction.y<-.005){const x=cam.position.x+direction.x*reach,z=cam.position.z+direction.z*reach,y=buildSurface(x,z,foot+.08);if(y<=foot+.2)hit={x,z,y}}
@@ -4957,6 +4968,20 @@ function aimBuildRecord(d){
   if(invalidStair)return invalidStair;
  }
  return position;
+}
+// Use the actual plane intersection rather than a sample beyond the targeted cell.
+function floorAimHit(origin,direction,reach,foot){
+ if(direction.y>=-.045)return null;
+ for(let t=.22;t<=reach;t+=.10){
+  const x=origin.x+direction.x*t,z=origin.z+direction.z*t,y=origin.y+direction.y*t;
+  const support=buildSurface(x,z,Math.max(foot,y)+.08);
+  if(y>support+.035||support>foot+.20)continue;
+  const exact=(support-origin.y)/direction.y;
+  if(exact<.12||exact>reach)continue;
+  const px=origin.x+direction.x*exact,pz=origin.z+direction.z*exact;
+  if(Math.abs(buildSurface(px,pz,support+.04)-support)<.015)return {x:px,z:pz,y:support,t:exact};
+ }
+ return null;
 }
 function rotateDraft(){if(!buildDraft||buildDraft.type==='wallcabinet'||catalog[buildDraft.type].mount==='wall'||insertedWindowTypes.has(buildDraft.type))return;roofResizeAnchor=null;buildManualRotation=true;buildDraft.angle=(buildDraft.angle+Math.PI/2)%(Math.PI*2);updateBuildAim();document.activeElement?.blur()}
 function confirmBuild(){
