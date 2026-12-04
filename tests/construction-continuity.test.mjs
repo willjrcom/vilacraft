@@ -282,3 +282,20 @@ test('a floor below a roof does not block it, while an overlapping roof still do
  c.movableItems.push(item({...slab,x:.1}));
  assert.equal(c.buildPlacementValid(slab),false);
 });
+
+test('box and boundary wall share a cell in either placement order without allowing a crossing',()=>{
+ const box={type:'shower',x:.5,y:0,z:.5,w:.9,h:2.05,d:.9,angle:0};
+ const edge={...wall,x:.5,z:0,w:1};
+ const configure=records=>{
+  const c=scene(records);c.catalog.shower={cat:'banheiro'};c.catalog.wall.cat='walls';
+  c.structuralCeiling=()=>Infinity;
+  return c;
+ };
+ const afterWall=configure([edge]);
+ assert.equal(afterWall.buildPlacementValid(box),true);
+ assert.equal(afterWall.buildPlacementValid({...box,z:.43}),false);
+ const afterBox=configure([box]);
+ assert.equal(afterBox.buildPlacementValid(edge),true);
+ assert.equal(afterBox.buildPlacementValid({...edge,z:.07}),false);
+ assert.equal(afterBox.buildPlacementValid({...edge,x:0,z:.5,angle:Math.PI/2}),true);
+});

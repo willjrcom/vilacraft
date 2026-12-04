@@ -3034,9 +3034,19 @@ function validateItemDrop(item,x,z,y,level,ignore=null,construction=null,explain
    continue;
   }
   const otherCategory=catalog[other.buildType]?.cat;
-  const clearance=oneCell&&!other.group?.userData?.doorRig
-   ?(otherCategory==='walls' ? .10 : other.structure ? .015 : .05)
-   :.015;
+  // A divider on the cell boundary can share the edge of a compact shower
+  // regardless of whether the shower or the wall was placed first.
+  const p=other.group.position,otherExtent=itemExtent(other);
+  const wallBesideShower=construction&&stackableWallTypes.has(construction.type)&&other.buildType==='shower'&&
+   fitsFurnitureCell(other,otherExtent)&&(hw>=hd?Math.abs(z-p.z)>=otherExtent.z/2:Math.abs(x-p.x)>=otherExtent.x/2);
+  const showerBesideWall=oneCell&&item.buildType==='shower'&&other.custom&&stackableWallTypes.has(other.buildType)&&
+   (Math.abs(Math.cos(other.yaw))>.99?Math.abs(z-p.z)>=hd:Math.abs(x-p.x)>=hw);
+  let clearance=.015;
+  if(wallBesideShower||showerBesideWall)clearance=.10;
+  else if(oneCell&&!other.group.userData?.doorRig){
+   if(otherCategory==='walls'&&item.buildType!=='shower')clearance=.10;
+   else if(!other.structure)clearance=.05;
+  }
   if(itemParts(other,(l,r,b,t,n,f)=>x-hw<r-clearance&&x+hw>l+clearance&&z-hd<f-clearance&&z+hd>n+clearance&&y<t-.015&&y+item.size.y>b+.015))return fail(explain?('Encaixe ocupado: '+(catalog[other.buildType]?.name||other.label||'objeto')+'.'):'');
  }
  return explain?'':true;
