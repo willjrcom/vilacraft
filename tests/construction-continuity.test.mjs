@@ -390,3 +390,20 @@ test('saved glass and metal guardrails survive client map sanitation at catalog 
  }
  assert.equal(c.cleanBuild({...wall,id:'wall',d:.09,color:0}),null);
 });
+
+test('glass guardrail fills the slab gap beside a perpendicular sliding door and wall',()=>{
+ const slab={l:0,r:3,t:0,b:4,top:2.65};
+ const left={id:'left',type:'glassrail',x:1.5,z:.045,y:2.65,w:1,d:.09,h:1.05,angle:0};
+ const door={...wall,id:'door',type:'sliding',x:2.94,z:1,y:2.65,w:2,angle:Math.PI/2};
+ const right={...door,id:'right',type:'brickwall',z:2.5,w:1};
+ const c=scene([left,door,right]);
+ c.catalog.glassrail={cat:'fences'};
+ c.floorTargets=()=>[slab];
+ const aim={x:2.52,y:4.4,z:.04};
+ const candidates=snap.slabLinearCandidates({...left,id:'new'},[slab],aim,{x:0,y:-1,z:0},6,{autoRotate:false,neighbors:[left,door,right]});
+ const fitted=candidates.find(p=>Math.abs(snap.footprintBounds(p).r-2.85)<.00001&&p.z<.1);
+ assert.ok(fitted);
+ near(snap.footprintBounds(fitted).l,2);
+ assert.equal(c.buildPlacementValid(fitted),true);
+ assert.equal(c.buildPlacementValid({...fitted,x:2.94}),false);
+});

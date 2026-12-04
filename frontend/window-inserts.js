@@ -79,7 +79,7 @@ export function frameWallCuts(wall,frames){
   if(cut.r-cut.l<=1e-6||cut.t-cut.b<=1e-6)continue;
   // Integrated windows remain whole wall modules. Give their frames
   // clearance at a shared end, without replacing a whole solid wall.
-  if(frame.type==='window'||frame.type==='widewindow'){
+  if(fenceTypes.has(wall.type)||frame.type==='window'||frame.type==='widewindow'){
    const edge=Math.abs(cut.l+wall.w/2)<1e-6||Math.abs(cut.r-wall.w/2)<1e-6;
    if(!edge||cut.r-cut.l>wall.w-.015||cut.r-cut.l>.22)continue;
   }

@@ -349,7 +349,7 @@ function fitSlabLinearEnds(piece,neighbors){
  const u=axis(piece.angle),v=axis(piece.angle-Math.PI/2);
  let lo=-piece.w/2,hi=piece.w/2;
  for(const n of neighbors){
-  if(!modularTypes.has(n.type)&&!fenceTypes.has(n.type))continue;
+  if(!modularTypes.has(n.type)&&!fenceTypes.has(n.type)&&!(rail(piece.type)&&openingTypes.has(n.type)))continue;
   if(!rail(piece.type)&&!rail(n.type)&&!(modularTypes.has(piece.type)&&modularTypes.has(n.type)))continue;
   if(Math.abs(Math.cos(n.angle-piece.angle))>.01||Math.min(piece.y+piece.h,n.y+n.h)-Math.max(piece.y,n.y)<.015)continue;
   const delta={x:n.x-piece.x,z:n.z-piece.z},along=dot(delta,u),across=dot(delta,v);
