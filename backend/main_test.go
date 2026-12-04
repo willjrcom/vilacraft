@@ -80,3 +80,27 @@ func TestStairsCatalog(t *testing.T) {
 		}
 	}
 }
+
+func TestGuardrailDepth(t *testing.T) {
+	b, ok := lotBounds("N4")
+	if !ok {
+		t.Fatal("missing test lot")
+	}
+	for _, tc := range []struct {
+		kind  string
+		depth float64
+	}{{"glassrail", .09}, {"metalrail", .10}} {
+		o := object{ID: "rail", Type: tc.kind, X: (b.L + b.R) / 2, Z: (b.T + b.B) / 2, W: 1, D: tc.depth, H: 1.05, Y: 2.65}
+		if !validObject(o, b) {
+			t.Fatalf("catalog guardrail rejected: %s", tc.kind)
+		}
+		o.D -= .01
+		if validObject(o, b) {
+			t.Fatalf("undersized guardrail accepted: %s", tc.kind)
+		}
+		o.Type, o.D = "wall", tc.depth
+		if validObject(o, b) {
+			t.Fatal("ordinary wall accepted guardrail depth")
+		}
+	}
+}

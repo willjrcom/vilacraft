@@ -413,17 +413,24 @@ func finishable(kind string) bool {
 		return false
 	}
 	switch kind {
-	case "grassfloor", "pool", "poolsmall", "spa", "shower", "glasswall", "glassroof", "doorglass", "doorfrench", "sliding", "gatemetal", "gatedouble", "window", "widewindow":
+	case "grassfloor", "pool", "poolsmall", "spa", "shower", "glasswall", "glassroof", "glassrail", "doorglass", "doorfrench", "sliding", "gatemetal", "gatedouble", "window", "widewindow":
 		return false
 	}
 	return true
 }
 
 func validObject(o object, b box) bool {
+	minDepth := .15
+	switch o.Type {
+	case "glassrail":
+		minDepth = .09
+	case "metalrail":
+		minDepth = .10
+	}
 	if !finishes[o.Finish] || (o.Finish != "" && !finishable(o.Type)) {
 		return false
 	}
-	if len(o.ID) == 0 || len(o.ID) > 99 || !catalogTypes[o.Type] || o.W < .15 || o.W > 12 || o.D < .15 || o.D > 12 || o.H < .05 || o.H > 5 || o.Y < minimumHeight(o) || o.Y > 10 || o.Color < 0 || o.Color > 0xffffff || len([]rune(o.Text)) > 96 {
+	if len(o.ID) == 0 || len(o.ID) > 99 || !catalogTypes[o.Type] || o.W < .15 || o.W > 12 || o.D < minDepth || o.D > 12 || o.H < .05 || o.H > 5 || o.Y < minimumHeight(o) || o.Y > 10 || o.Color < 0 || o.Color > 0xffffff || len([]rune(o.Text)) > 96 {
 		return false
 	}
 	for _, v := range []float64{o.X, o.Y, o.Z, o.W, o.H, o.D, o.Angle} {
