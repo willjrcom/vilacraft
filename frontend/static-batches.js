@@ -90,7 +90,12 @@ export function createStaticBatches(T,{cellSize=16,levelHeight=3,geometryKey=mes
      for(let n=0;n<part.count;n++){part.mesh.getMatrixAt(n,local);transform.multiplyMatrices(part.matrix,local);mesh.setMatrixAt(index++,transform)}
     }else mesh.setMatrixAt(index++,part.matrix);
    }
-   mesh.count=count;mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.computeBoundingBox();
+   mesh.count=count;mesh.instanceMatrix.needsUpdate=true;
+   // Compute instance bounds once; the enclosing box sphere is conservative
+   // for frustum culling and avoids a second traversal of all instances.
+   mesh.computeBoundingBox();
+   if(!mesh.boundingSphere)mesh.boundingSphere=new T.Sphere();
+   mesh.boundingBox.getBoundingSphere(mesh.boundingSphere);
   }
   region.bounds.makeEmpty();
   for(const {mesh} of region.meshes.values())region.bounds.union(mesh.boundingBox);
