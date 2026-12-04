@@ -202,8 +202,8 @@ func TestSharedWorldIntegration(t *testing.T) {
 	call(alice, "POST", "lots/claim", map[string]string{"lot": "N3"}, 200)
 	call(bob, "POST", "lots/claim", map[string]string{"lot": "N3"}, 409)
 	call(bob, "POST", "lots/claim", map[string]string{"lot": "N4"}, 200)
-	object := map[string]any{"id": "chair-1", "type": "chair", "x": 0, "y": 0, "z": 0, "w": .5, "h": .9, "d": .5, "angle": 0, "color": 1, "finish": "oak"}
-	state := map[string]any{"revision": 0, "objects": []any{object}, "original": []any{}}
+	chairObject := map[string]any{"id": "chair-1", "type": "chair", "x": 0, "y": 0, "z": 0, "w": .5, "h": .9, "d": .5, "angle": 0, "color": 1, "finish": "oak"}
+	state := map[string]any{"revision": 0, "objects": []any{chairObject}, "original": []any{}}
 	call(bob, "PUT", "lots/N3", state, 409)
 	call(alice, "PUT", "lots/N3", state, 200)
 	call(alice, "PUT", "lots/N3", state, 409)
@@ -225,7 +225,7 @@ func TestSharedWorldIntegration(t *testing.T) {
 	call(bob, "PUT", "lots/N3", state, 200)
 	call(alice, "POST", "editors", map[string]any{"username": "bob", "allow": false}, 200)
 	state["revision"] = 2
-	bad := map[string]any{"revision": 2, "objects": []any{object, object}, "original": []any{}}
+	bad := map[string]any{"revision": 2, "objects": []any{chairObject, chairObject}, "original": []any{}}
 	call(alice, "PUT", "lots/N3", bad, 400)
 	bad["objects"] = []any{}
 	bad["original"] = []any{map[string]any{"id": "unknown", "x": 0, "y": 0, "z": 0}}
