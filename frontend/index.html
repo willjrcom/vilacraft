@@ -4305,7 +4305,7 @@ function showCatalog(open,section='furniture'){
 function renderCatalog(){
  const cat=$('buildCategory').value,root=$('buildCatalog');root.replaceChildren();
  if(catalogSection==='pranks'){for(const [kind,tool] of Object.entries(PRANK_TOOLS)){const b=document.createElement('button'),label=document.createElement('span');b.type='button';label.className='catalog-label';label.textContent=tool.name;b.append(uiIcon('pranks'),label);b.onclick=()=>selectPrank(kind);root.append(b)}return}
- for(const [key,v] of Object.entries(catalog))if(!['gatehousemetal','gatehousewood','shortwall'].includes(key)&&(catalogSection==='entrygates'?false:catalogSection==='furniture'?['sala','quarto','cozinha','banheiro','externo'].includes(v.cat)&&(cat==='all'||v.cat===cat):v.cat===catalogSection||catalogSection==='lighting'&&key==='gardenlight')){
+ for(const [key,v] of Object.entries(catalog))if(!['gatehousemetal','gatehousewood','shortwall','blackdog','blackcat'].includes(key)&&(catalogSection==='entrygates'?false:catalogSection==='furniture'?['sala','quarto','cozinha','banheiro','externo'].includes(v.cat)&&(cat==='all'||v.cat===cat):v.cat===catalogSection||catalogSection==='lighting'&&key==='gardenlight')){
   const b=document.createElement('button'),label=document.createElement('span');b.type='button';label.className='catalog-label';label.textContent=v.name;b.append(catalogIcon(key,catalogSection),label);b.onclick=()=>startBuild(key);root.append(b);
  }
 }
