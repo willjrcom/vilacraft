@@ -239,3 +239,19 @@ test('floor reaches the inside wall face and the missing exterior corner quadran
  const bounds=snap.footprintBounds(snap.wallPanelEdges(floor,[first,second]));
  near(bounds.t,.09);near(bounds.r,-.09);
 });
+
+test('ceiling fixtures attach beneath a flat slab and do not snap in open air',()=>{
+ const c=scene([{...tile,type:'cover',x:0,z:0,y:2.65,h:.18}]);
+ vm.runInContext(cut('aimCeilingLight','aimBuildRecord'),c);
+ const origin={x:0,y:1.52,z:0},up={x:0,y:1,z:0};
+ const d={type:'pendantlamp',w:.42,h:.62,d:.42};
+ const hit=c.aimCeilingLight(d,origin,up,6);
+ assert.equal(hit.snapped,true);
+ near(hit.y+d.h,2.642);
+ assert.equal(c.aimCeilingLight(d,origin,{x:0,y:-1,z:0},6),null);
+ assert.equal(c.aimCeilingLight(d,{...origin,x:5},up,6),null);
+ const server=readFileSync(new URL('../backend/catalog.go',import.meta.url),'utf8');
+ for(const type of ['ceilinglamp','pendantlamp','ceilingspot','walllamp','floorlamp']){
+  assert.match(server,new RegExp('"'+type+'":\\s+true'));
+ }
+});

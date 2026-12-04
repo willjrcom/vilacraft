@@ -1,3 +1,4 @@
+import lightFixture from './light-fixture.js?v=__BUILD_ID__';
 // Geometry variants that share a definition reuse a single resource.
 import piece0 from './sofa.js?v=__BUILD_ID__';
 import piece1 from './chair.js?v=__BUILD_ID__';
@@ -130,6 +131,11 @@ export const pieceModels={
  umbrella:piece40,
  grill:piece41,
  gardenlight:piece42,
+ ceilinglamp:lightFixture,
+ pendantlamp:lightFixture,
+ ceilingspot:lightFixture,
+ walllamp:lightFixture,
+ floorlamp:lightFixture,
  planterbox:piece43,
  tree:piece44,
  default:piece45,

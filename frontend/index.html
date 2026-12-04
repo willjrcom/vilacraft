@@ -894,6 +894,7 @@ body.playing:is(.placing-held,.bulk-selecting) #rightHud{--hud-top:var(--safe-ui
  <button class="menu-entry" data-section="floors"><span>▧</span> Pisos e decks <span aria-hidden="true">›</span></button>
  <button class="menu-entry" data-section="stairs"><span>▤</span> Escadas <span aria-hidden="true">›</span></button>
  <button class="menu-entry" data-section="pools"><span>🌊</span> Piscinas <span aria-hidden="true">›</span></button>
+ <button class="menu-entry" data-section="lighting"><span>💡</span> Iluminação <span aria-hidden="true">›</span></button>
  <button class="menu-entry" data-section="leisure"><span>🏖</span> Lazer e jardim <span aria-hidden="true">›</span></button>
  <button class="menu-entry" data-section="pranks"><span>🎉</span> Diversão e pegadinhas <span aria-hidden="true">›</span></button>
  <button class="menu-entry" data-section="animals"><span>🐾</span> Animais <span aria-hidden="true">›</span></button>
@@ -1168,7 +1169,7 @@ function texture(kind){
  const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,r.capabilities.getMaxAnisotropy());return textures[kind]=t;
 }
 function material(color,kind){const key=color+'-'+kind;if(!materials[key])materials[key]=new T.MeshStandardMaterial({color:kind?0xffffff:color,map:kind?texture(kind):null,roughness:kind==='water'?.24:.84,metalness:0});return materials[key]}
-const finishTextures=new Map(),finishMaterials=new Map();
+const finishTextures=new Map(),finishMaterials=new Map(),lightDiffuserMaterials=new Map();
 function finishTexture(kind){
  if(finishTextures.has(kind))return finishTextures.get(kind);
  const c=document.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d');let state=18271;
@@ -1381,11 +1382,20 @@ const villageLights=Array.from({length:3},()=>{const l=new T.PointLight(0xffd4a0
 function updateStreetLights(){
  const night=lightMode==='night',dusk=lightMode==='sunset',enabled=(night||dusk)&&mode!=='top';
  streetLampMaterial.emissiveIntensity=enabled?(night?1.8:.6):0;lampGlow.visible=enabled;lampGlowMaterial.opacity=night?.38:.15;
- const count=enabled&&mode==='walk'?(graphicsQuality==='high'?3:graphicsQuality==='medium'?2:0):0;
- const nearby=count?streetLamps.map(l=>({l,d:(l.x-cam.position.x)**2+(l.z-cam.position.z)**2})).filter(v=>v.d<22**2).sort((a,b)=>a.d-b.d):[];
+ const count=mode==='walk'?(graphicsQuality==='high'?3:graphicsQuality==='medium'?2:1):0;
+ const nearby=enabled&&count?streetLamps.map(l=>({x:l.x,y:3.68,z:l.z,d:(l.x-cam.position.x)**2+(l.z-cam.position.z)**2,color:0xffd4a0,power:night?25:8})).filter(v=>v.d<22**2):[];
+ if(count)for(const item of movableItems){
+  const lamp=catalog[item.buildType]?.lamp;
+  if(!lamp||!itemEnabled(item)||!itemFilterVisible(item))continue;
+  const p=item.group.position,d=(p.x-cam.position.x)**2+(p.z-cam.position.z)**2;
+  if(d>12**2)continue;
+  const [vertical,front,color,power]=lamp,offset=item.size.z*front;
+  nearby.push({x:p.x+Math.sin(item.yaw)*offset,y:p.y+vertical*item.size.y,z:p.z+Math.cos(item.yaw)*offset,d,color,power});
+ }
+ nearby.sort((a,b)=>a.d-b.d);
  for(let i=0;i<villageLights.length;i++){
-  const light=villageLights[i],entry=i<count?nearby[i]:null;light.visible=i<count;light.intensity=entry?(night?25:8):0;
-  if(entry)light.position.set(entry.l.x,3.68,entry.l.z);
+  const light=villageLights[i],entry=i<count?nearby[i]:null;light.visible=i<count;light.intensity=entry?.power??0;
+  if(entry){light.color.setHex(entry.color);light.position.set(entry.x,entry.y,entry.z)}
  }
 }
 const gateSignCanvas=document.createElement('canvas');gateSignCanvas.width=512;gateSignCanvas.height=112;
@@ -3051,7 +3061,7 @@ function findACDrop(item){
 function findFurnitureDrop(item){
  lastDropCandidate=null;if(item.wallMounted){const p=findACDrop(item);lastDropCandidate=p;return p}
  // Existing objects retain their stored orientation; only Girar changes it.
- if(item.custom&&(item.structure||item.buildType==='wallcabinet'||catalog[item.buildType].aquatic)){
+ if(item.custom&&(item.structure||item.buildType==='wallcabinet'||catalog[item.buildType].mount||catalog[item.buildType].aquatic)){
   const d={type:item.buildType,w:item.size.x,h:item.size.y,d:item.size.z,angle:item.holdingYaw};
   const p=aimBuildRecord(d);if(!p)return null;const {snapped,...position}=p;Object.assign(d,position);const aligned=snapped?null:smartBuildSnap(d,item);if(aligned)Object.assign(d,aligned);else if(!snapped&&d.type!=='wallcabinet'&&!roofTypes.has(d.type)&&!insertedWindowTypes.has(d.type))Object.assign(d,gridBuildPosition(d));lastDropCandidate={x:d.x,y:d.y,z:d.z,yaw:d.angle,w:d.w,d:d.d,h:d.h};
   if(!buildPlacementValid(d,item))return null;
@@ -3743,7 +3753,12 @@ const catalog={
  picnic:{name:'Mesa de piquenique',cat:'leisure',icon:'▦',dims:[1.8,.78,1.6],color:0xa77c52},
  umbrella:{name:'Guarda-sol',cat:'leisure',icon:'⛱',dims:[2.2,2.35,2.2],color:0xe2c6a0},
  grill:{name:'Churrasqueira',cat:'leisure',icon:'♨',dims:[.85,1.8,.72],color:0x9f7a62},
- gardenlight:{name:'Poste de jardim',cat:'leisure',icon:'☀',dims:[.34,2.1,.34],color:0x485258},
+ gardenlight:{name:'Poste de jardim',cat:'leisure',icon:'☀',dims:[.34,2.1,.34],color:0x485258,lamp:[.9,0,0xffd4a0,21]},
+ ceilinglamp:{name:'Plafon',cat:'lighting',icon:'💡',dims:[.48,.12,.48],color:0xe9e4d8,mount:'ceiling',lamp:[.05,0,0xffefd0,27]},
+ pendantlamp:{name:'Pendente',cat:'lighting',icon:'💡',dims:[.42,.62,.42],color:0x525b60,mount:'ceiling',lamp:[-.045,0,0xffd4a0,23]},
+ ceilingspot:{name:'Spot de teto',cat:'lighting',icon:'💡',dims:[.20,.18,.20],color:0x434850,mount:'ceiling',lamp:[-.10,0,0xfff0d8,15]},
+ walllamp:{name:'Arandela',cat:'lighting',icon:'💡',dims:[.28,.34,.24],color:0x9a714e,mount:'wall',lamp:[.16,.50,0xffd19a,16]},
+ floorlamp:{name:'Luminária de piso',cat:'lighting',icon:'💡',dims:[.42,1.70,.42],color:0x705746,lamp:[.73,0,0xffd19a,18]},
  planterbox:{name:'Jardineira',cat:'leisure',icon:'🪴',dims:[1.25,.65,.48],color:0xb08c67},
  tree:{name:'Árvore ornamental',cat:'leisure',icon:'🌳',dims:[1.65,2.8,1.65],color:0x62924e},
  outdoorsofa:{name:'Sofá externo',cat:'leisure',icon:'🛋',dims:[1.85,.92,.78],color:0xc9bca5},
@@ -3939,6 +3954,10 @@ function animateDoors(dt){
   doorPose(rig,Math.abs(progress-target)<.012?target:progress,rig.direction);
  }
 }
+function lightDiffuserMaterial(color){
+ if(!lightDiffuserMaterials.has(color))lightDiffuserMaterials.set(color,new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.6,roughness:.55}));
+ return lightDiffuserMaterials.get(color);
+}
 function makeBuildModel(rec,ghost=false,cuts=[]){
  if(catalog[rec.type].animal)return makeAnimalBuild(rec,ghost);
  const g=new T.Group(),parts=[],batches=new Map(),{w,h,d,color,type}=rec,wood=0x96714f,white=0xf2efe7,dark=0x39444a,metal=0x9eacb0;
@@ -3947,7 +3966,8 @@ function makeBuildModel(rec,ghost=false,cuts=[]){
  // Keep the recorded top and the supporting slab's geometry untouched.
  const skin=isLevelFloor(type)?Math.min(h,FLOOR_SURFACE_THICKNESS):h,skinBase=h-skin;
  function part(x,y,z,a,b,c,col=color,physical=true,glass=false){
-  const mat=previewMat||(glass?(catalog[type].cat==='pools'?buildWater:buildGlass):buildMaterial(col,col===color?rec.finish:undefined));
+  const diffuser=catalog[type].lamp&&[0xffe4ab,0xfff2d6,0xf4dc9e].includes(col);
+  const mat=previewMat||(glass?(catalog[type].cat==='pools'?buildWater:buildGlass):diffuser?lightDiffuserMaterial(col):buildMaterial(col,col===color?rec.finish:undefined));
   if(!batches.has(mat))batches.set(mat,{glass,transforms:[]});batches.get(mat).transforms.push([x*w,skinBase+(y+b/2)*skin,z*d,a*w,b*skin,c*d]);
   if(physical)parts.push({min:new T.Vector3((x-a/2)*w,skinBase+y*skin,(z-c/2)*d),max:new T.Vector3((x+a/2)*w,skinBase+(y+b)*skin,(z+c/2)*d)});
  }
@@ -4235,7 +4255,7 @@ function setBuilder(open){
  if(open){showCatalog(false);refreshMapUI()}
  document.activeElement?.blur();
 }
-const sectionTitles={entrygates:'Fachada do terreno',furniture:'Móveis',walls:'Paredes',fences:'Cercas',doors:'Portas',windows:'Janelas',gates:'Portões e portinholas',floors:'Pisos e decks',stairs:'Escadas',roofs:'Telhados',pools:'Piscinas',leisure:'Lazer e jardim',animals:'Animais',signs:'Placas',pranks:'Diversão e pegadinhas'};
+const sectionTitles={entrygates:'Fachada do terreno',furniture:'Móveis',walls:'Paredes',fences:'Cercas',doors:'Portas',windows:'Janelas',gates:'Portões e portinholas',floors:'Pisos e decks',stairs:'Escadas',roofs:'Telhados',pools:'Piscinas',leisure:'Lazer e jardim',lighting:'Iluminação',animals:'Animais',signs:'Placas',pranks:'Diversão e pegadinhas'};
 let catalogSection='furniture';
 function showCatalog(open,section='furniture'){
  catalogSection=section;$('buildHome').hidden=open;$('furnitureList').hidden=!open;$('catalogTitle').textContent=open?sectionTitles[section]:'Adicionar';
@@ -4245,7 +4265,7 @@ function showCatalog(open,section='furniture'){
 function renderCatalog(){
  const cat=$('buildCategory').value,root=$('buildCatalog');root.replaceChildren();
  if(catalogSection==='pranks'){for(const [kind,tool] of Object.entries(PRANK_TOOLS)){const b=document.createElement('button'),label=document.createElement('span');b.type='button';label.className='catalog-label';label.textContent=tool.name;b.append(uiIcon('pranks'),label);b.onclick=()=>selectPrank(kind);root.append(b)}return}
- for(const [key,v] of Object.entries(catalog))if(!['gatehousemetal','gatehousewood'].includes(key)&&(catalogSection==='entrygates'?false:catalogSection==='furniture'?['sala','quarto','cozinha','banheiro','externo'].includes(v.cat)&&(cat==='all'||v.cat===cat):v.cat===catalogSection)){
+ for(const [key,v] of Object.entries(catalog))if(!['gatehousemetal','gatehousewood'].includes(key)&&(catalogSection==='entrygates'?false:catalogSection==='furniture'?['sala','quarto','cozinha','banheiro','externo'].includes(v.cat)&&(cat==='all'||v.cat===cat):v.cat===catalogSection||catalogSection==='lighting'&&key==='gardenlight')){
   const b=document.createElement('button'),label=document.createElement('span');b.type='button';label.className='catalog-label';label.textContent=v.name;b.append(catalogIcon(key,catalogSection),label);b.onclick=()=>startBuild(key);root.append(b);
  }
 }
@@ -4350,7 +4370,7 @@ function startBuild(type,template=null,editSource=null){
  $('modularLength').hidden=isLevelFloor(type)||!(modularTypes.has(type)||rectangularTypes.has(type));$('modularDepthRow').hidden=isLevelFloor(type)||!rectangularTypes.has(type);$('buildScaleRow').hidden=gridTypes.has(type)||insertedWindowTypes.has(type);updateModularLength();
  buildScaleBase={w:buildDraft.w,h:buildDraft.h,d:buildDraft.d};const limits=scaleRange(buildScaleBase);Object.assign($('buildScale'),{min:Math.min(100,Math.ceil(limits.min/10)*10),max:Math.max(100,Math.floor(limits.max/10)*10),value:100});$('buildScaleValue').textContent='100%';
  ghostBuild=makeBuildModel(buildDraft,true);scene.add(ghostBuild.group);
- $('buildObjectName').textContent=(editSource?'Editando · ':'')+c.name+(gridTypes.has(type)&&!rectangularTypes.has(type)?' · '+Number(buildDraft.w.toFixed(2)).toLocaleString('pt-BR')+' m':'');$('placementHud').hidden=false;$('buildRotate').hidden=type==='wallcabinet'||insertedWindowTypes.has(type);$('buildDetails').hidden=c.cat==='fences'||c.cat==='walls'&&!canFinish(type);updateBuildAim();document.activeElement?.blur();if(c.sign&&!template)openSignEditor('draft');
+ $('buildObjectName').textContent=(editSource?'Editando · ':'')+c.name+(gridTypes.has(type)&&!rectangularTypes.has(type)?' · '+Number(buildDraft.w.toFixed(2)).toLocaleString('pt-BR')+' m':'');$('placementHud').hidden=false;$('buildRotate').hidden=type==='wallcabinet'||c.mount==='wall'||insertedWindowTypes.has(type);$('buildDetails').hidden=c.cat==='fences'||c.cat==='walls'&&!canFinish(type);updateBuildAim();document.activeElement?.blur();if(c.sign&&!template)openSignEditor('draft');
 }
 $('editObjectAction').onclick=()=>{const i=carryTarget()?.item;if(!i?.custom||village?.player&&!canEditItem(i))return;propertyEditItem=i;cam.getWorldDirection(rayDir);itemRay.set(cam.position,rayDir);const hit=itemRay.intersectBox(boundsOfItem(i),itemHit);propertyEditPoint=hit?{x:hit.x,z:hit.z}:null;openObjectDetails(serializeBuild(i),true)};
 $('buildScale').oninput=()=>{if(!buildDraft||!buildScaleBase||insertedWindowTypes.has(buildDraft.type))return;const percent=Number($('buildScale').value);$('buildScaleValue').textContent=percent+'%';Object.assign(buildDraft,scaledDimensions(buildScaleBase,percent));buildNominalWidth=buildGhostWidth=buildDraft.w;buildNominalDepth=buildGhostDepth=buildDraft.d;buildGhostHeight=buildDraft.h;clearGhost();ghostBuild=makeBuildModel(buildDraft,true);scene.add(ghostBuild.group);updateBuildAim()};
@@ -4713,12 +4733,12 @@ function buildPlacementValidAtAngle(d,ignore=null,flatSurfaces=null,explain=fals
 
  // Furniture collisions were checked against the full footprint above.
  // The walking headroom buffer can reach into a neighboring countertop.
- const wallCabinet=d.type==='wallcabinet',oneCell=fitsFurnitureCell(proxy,e);
+ const mounted=d.type==='wallcabinet'||catalog[d.type]?.mount,oneCell=fitsFurnitureCell(proxy,e);
  let supports=0;
  for(const dx of [-hw+.02,hw-.02])for(const dz of [-hd+.02,hd-.02]){
   const x=d.x+dx,z=d.z+dz;if(poolBlocksHeight(x,z,d.y))return fail('Uma parte da peça está sobre a piscina.');
-  if(wallCabinet||upperLinear||Math.abs(buildSurface(x,z,d.y+.04)-d.y)<.09)supports++;
-  if(linear?structureBands(x,z).some(b=>b.bottom<d.y+d.h-.025&&b.top>d.y+.025):(oneCell||wallCabinet?structuralCeiling(x,z,d.y,0):overhead(x,z,d.y))<d.y+d.h-.02)return fail('A altura da peça interfere em uma laje ou cobertura.');
+  if(mounted||upperLinear||Math.abs(buildSurface(x,z,d.y+.04)-d.y)<.09)supports++;
+  if(linear?structureBands(x,z).some(b=>b.bottom<d.y+d.h-.025&&b.top>d.y+.025):(oneCell||mounted?structuralCeiling(x,z,d.y,0):overhead(x,z,d.y))<d.y+d.h-.02)return fail('A altura da peça interfere em uma laje ou cobertura.');
  }
  if(!(elevated?supports>=2:supports===4))return fail('A base da peça precisa estar apoiada no mesmo nível.');
  return explain?'':true;
@@ -4751,15 +4771,37 @@ function updateBuildAim(){
   const count=movableItems.filter(i=>i.custom&&!i.editorRemoved&&(!village?.player||lotAt(i.animal?i.home.x:i.group.position.x,i.animal?i.home.z:i.group.position.z)?.id===lot.id)).length;
   if(count>=limit)capacityMessage='Terreno no limite de '+limit.toLocaleString('pt-BR')+' objetos. Remova peças para adicionar mais.';
  }
- const message=capacityMessage||(insertedWindowTypes.has(d.type)?windowBuildMessage(d,hit,buildValid) :buildValid?(snapped?'Encaixado automaticamente · E para colocar':catalog[d.type].elevated?'Encaixado · E para colocar':isBuiltPool(d.type)?'Piscina no nível do solo · E para colocar':isLevelFloor(d.type)?'Piso encaixado na superfície · E para colocar':'Posição livre · E para colocar'):catalog[d.type].aquatic?'Mire na água de uma piscina com espaço para o animal.':hit?catalog[d.type].elevated?'Encaixe ocupado. Mire em outra borda ou gire.':isLevelFloor(d.type)?'O piso precisa de uma superfície plana sob toda a peça.':(buildPlacementValidAtAngle(d,null,null,true)||'Sem espaço aqui. Mire em outro ponto.'):d.type==='wallcabinet'?'Mire na parede acima da bancada.':catalog[d.type].elevated?'Mire no topo de uma parede ou na borda de outro telhado.':isLevelFloor(d.type)?'Mire no chão ou em uma laje plana.':stairTypes.has(d.type)?'Mire na borda da laje para encaixar a escada, ou no chão.':'Mire no chão próximo para posicionar.');
+ const message=capacityMessage||(insertedWindowTypes.has(d.type)?windowBuildMessage(d,hit,buildValid) :buildValid?(snapped?'Encaixado automaticamente · E para colocar':catalog[d.type].elevated?'Encaixado · E para colocar':isBuiltPool(d.type)?'Piscina no nível do solo · E para colocar':isLevelFloor(d.type)?'Piso encaixado na superfície · E para colocar':'Posição livre · E para colocar'):catalog[d.type].aquatic?'Mire na água de uma piscina com espaço para o animal.':hit?catalog[d.type].elevated?'Encaixe ocupado. Mire em outra borda ou gire.':isLevelFloor(d.type)?'O piso precisa de uma superfície plana sob toda a peça.':(buildPlacementValidAtAngle(d,null,null,true)||'Sem espaço aqui. Mire em outro ponto.'):d.type==='wallcabinet'?'Mire na parede acima da bancada.':catalog[d.type].mount==='wall'?'Mire na parede.':catalog[d.type].mount==='ceiling'?'Mire na parte de baixo do teto.':catalog[d.type].elevated?'Mire no topo de uma parede ou na borda de outro telhado.':isLevelFloor(d.type)?'Mire no chão ou em uma laje plana.':stairTypes.has(d.type)?'Mire na borda da laje para encaixar a escada, ou no chão.':'Mire no chão próximo para posicionar.');
  if($('buildStatus').textContent!==message)buildStatus(message);
  const confirm=$('buildConfirm'),label='Colocar '+catalog[d.type].name+(buildValid?'':' · '+message);
  if(confirm.getAttribute('aria-label')!==label){confirm.setAttribute('aria-label',label);confirm.title=label+' (E)';}
 }
+function aimCeilingLight(d,origin,direction,reach){
+ if(direction.y<=.02)return null;
+ let best=null,nearest=reach;
+ const consider=(bottom,inside)=>{
+  const t=(bottom-origin.y)/direction.y;
+  if(t<.12||t>nearest)return;
+  const x=origin.x+direction.x*t,z=origin.z+direction.z*t;
+  if(inside(x,z)){nearest=t;best={x,z,y:bottom-d.h-.008,snapped:true}}
+ };
+ for(const item of movableItems){
+  if(!item.custom||!itemEnabled(item)||!['cover','raisedfloor','roofmetal','glassroof','roofpergola'].includes(item.buildType))continue;
+  itemParts(item,(l,r,b,t,n,f)=>{consider(b,(x,z)=>x>=l&&x<=r&&z>=n&&z<=f);return false});
+ }
+ if(originalHouse)for(let t=.12;t<nearest;t+=.08){
+  const x=origin.x+direction.x*t,z=origin.z+direction.z*t,y=origin.y+direction.y*t;
+  for(const b of structureBands(x,z))if(b.kind!=='stair'&&b.flat!==false&&Math.abs(b.bottom-y)<.12)
+   consider(b.bottom,(cx,cz)=>structureBands(cx,cz).some(band=>Math.abs(band.bottom-b.bottom)<.015));
+ }
+ return best;
+}
 function aimBuildRecord(d){
  cam.updateMatrixWorld();cam.getWorldDirection(placementDirection);
  const direction=placementDirection,foot=feetY+jumpY,reach=Math.max(10,Math.min(16,Math.hypot(d.w,d.d)+8));let hit=null,invalidStair=null;
- if(d.type==='wallcabinet')return aimWallCabinet(d,cam.position,direction,Math.min(reach,6),roofSupports());
+ const mount=catalog[d.type]?.mount;
+ if(d.type==='wallcabinet'||mount==='wall')return aimWallCabinet(d,cam.position,direction,Math.min(reach,6),roofSupports(),{minHeight:mount==='wall' ? .75 : 1.15});
+ if(mount==='ceiling')return aimCeilingLight(d,cam.position,direction,Math.min(reach,6));
  if(insertedWindowTypes.has(d.type))return aimInsertedWindow(d,direction,reach);
  if(catalog[d.type]?.elevated)return roofSnap(d,cam.position,direction,reach,heldItem);
  if(isLevelFloor(d.type))return aimFloor(d,cam.position,direction,reach,heldItem);
@@ -4859,7 +4901,7 @@ function aimBuildRecord(d){
  }
  return position;
 }
-function rotateDraft(){if(!buildDraft||buildDraft.type==='wallcabinet'||insertedWindowTypes.has(buildDraft.type))return;buildManualRotation=true;buildDraft.angle=(buildDraft.angle+Math.PI/2)%(Math.PI*2);updateBuildAim();document.activeElement?.blur()}
+function rotateDraft(){if(!buildDraft||buildDraft.type==='wallcabinet'||catalog[buildDraft.type].mount==='wall'||insertedWindowTypes.has(buildDraft.type))return;buildManualRotation=true;buildDraft.angle=(buildDraft.angle+Math.PI/2)%(Math.PI*2);updateBuildAim();document.activeElement?.blur()}
 function confirmBuild(){
  if(!gameOnline())return;
  if(!buildDraft||mode!=='walk'||config.open||$('objectDetails').open)return;updateBuildAim();if(!buildValid)return;
