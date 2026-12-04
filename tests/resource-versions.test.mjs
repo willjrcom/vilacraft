@@ -24,7 +24,7 @@ test('a single model change updates only its own resource and shared variants',(
   assert.equal(one.files['/game.js'].url,two.files['/game.js'].url);
   assert.equal(one.objects.wall.version,two.objects.wall.version);
   assert.equal(one.objects.gable.version,two.objects.gable.version);
-  const shell=join(copy,'index.html');writeFileSync(shell,readFileSync(shell,'utf8').replace('Build 1.1.52','Build 1.1.53'));
+  const shell=join(copy,'index.html');writeFileSync(shell,readFileSync(shell,'utf8').replace(/Build 1\.1\.\d+/,'Build 9.9.99'));
   const three=buildFrontend(copy,join(dir,'three'),{compress:false});
   assert.deepEqual(changed(two.files,three.files),[]);
   assert.deepEqual(changed(two.objects,three.objects),[]);

@@ -806,7 +806,7 @@ body.playing:is(.placing-held,.bulk-selecting) #rightHud{--hud-top:var(--safe-ui
    <div class="start-art"><img src="./assets/vilacraft-share-v2.jpg" width="1200" height="630" alt="VilaCraft — Sua vila, suas regras"></div>
    <div class="start-utilitybar">
     <div class="start-utilities"><button id="appUpdate" hidden>Atualizar VilaCraft</button><button id="appRetry" hidden>Tentar novamente</button><button id="installApp" hidden>Instalar VilaCraft</button></div>
-    <div id="appBuildVersion">Build 1.1.52</div>
+    <div id="appBuildVersion">Build 1.1.53</div>
    </div>
   </aside>
   <div class="start-access">
@@ -1126,6 +1126,7 @@ body.playing:is(.placing-held,.bulk-selecting) #rightHud{--hud-top:var(--safe-ui
 </script><script type="importmap">{"imports":{"three":"./vendor/three.module.js?v=__BUILD_ID__"}}</script><script type="module">
 import {WALL_STYLES,GATE_STYLES,SIGN_STYLES,normalizeFacade,isLegacyEntryGate,frontage} from './facade.js?v=__BUILD_ID__';import {createFacade} from './facade-render.js?v=__BUILD_ID__';import {installColorPickers} from './color-picker.js?v=__BUILD_ID__';import {dirtyGridCells,reconcileRecords,navigationPath} from './navigation-grid.js?v=__BUILD_ID__';import {uiIcon,catalogIcon} from './ui-icons.js?v=__BUILD_ID__';import {thirdPersonOrbit} from './camera-orbit.js?v=__BUILD_ID__';import {bikePedalPhase,bikePedalTargets,walkAnimation,BIKE_CRANK,BIKE_SEAT,BIKE_HANDLE,BIKE_RIDER_SCALE} from './bike-rig.js?v=__BUILD_ID__';import {drawMinimap} from './minimap.js?v=__BUILD_ID__';import {streetSurfaces,containsPoint,ROAD_TOP,SIDEWALK_TOP} from './road-surfaces.js?v=__BUILD_ID__';import {createFrameGuard} from './frame-guard.js?v=__BUILD_ID__';let characterModulePromise,characterModuleValue;function characterModule(){return characterModulePromise||=(import('./character-models.js?v=__BUILD_ID__').then(module=>characterModuleValue=module).catch(error=>{characterModulePromise=null;throw error}))}import {historyScope,loadHistory,saveHistory,removeHistory,migrateStoredHistory,snapshotShape,sharedEntryShape,forgetLot,protectBeforeEdit,rebaseHistory} from './editor-history.js?v=__BUILD_ID__';import {chooseSnap,chooseStructuralSnap,modularPosition,furnitureGridPosition,slabFootprintSupport,modularWidth,modularTypes,splitStructuralBlock,BUILD_UNIT,FENCE_UNIT,fenceTypes,linearTypes,roofTypes,openingTypes,structuralOverlap,roofEdgeContact,chooseRoofEdgeSnap,roofWallAim,roofRayTime,gridTypes,rectangularTypes,floorTypes,gridOrigin,solidWallRecord,subtractFloor,splitFloorBlock,clipGridRect,trimFloorAtObstacle,footprintBounds,FLOOR_CLEARANCE,FLOOR_SURFACE_THICKNESS,stairTypes,slabLinearCandidates,bulkCategory,sameBulkLayer,connectedBuildRecords} from './construction-snap.js?v=__BUILD_ID__';import {stairGeometry,stairPort,stairSnapCandidates,stairWallCandidates,stairSideSnapCandidates,STAIR_RUN_METRES} from './stairs.js?v=__BUILD_ID__';import {roofPrism} from './roof-geometry.js?v=__BUILD_ID__';import {VIEW_DISTANCE,lotVisible} from './scene-distance.js?v=__BUILD_ID__';import {VEHICLES,roadPoint,canDriveAt,vehicleFootprint,vehicleOverlaps,vehicleOverlapsRect,vehicleStep} from './vehicles.js?v=__BUILD_ID__';import {FINISHES,normalizeFinish,canFinish} from './finishes.js?v=__BUILD_ID__';import {drawPlotMap} from './plot-map.js?v=__BUILD_ID__';import {LOT_EDGES,ROWS,CONDO,ROADS,createLots,migrateLegacySnapshot} from './village-layout.js?v=__BUILD_ID__';import {VillageClient} from './multiplayer.js?v=__BUILD_ID__';import {createJoystickTaps} from './touch-controls.js?v=__BUILD_ID__';import {copyPhotoFrame,photoFile,fileSharingAvailable} from './photo-capture.js?v=__BUILD_ID__';import {createAnimalModel,releaseAnimalModel,animateAnimalRig,resetAnimalJoints} from './animal-models.js?v=__BUILD_ID__';import {animalPause,chooseAnimalGoal,animalPace} from './animal-wander.js?v=__BUILD_ID__';import {settleSleepingModel} from './sleep-pose.js?v=__BUILD_ID__';import {chooseHomeRest,publicCandidates,RECONNECT_GRACE_MS,positionLease,recentPosition,mergePositionLease,chooseResumeSpawn,ownOverview} from './resting.js?v=__BUILD_ID__';import {validateCredentials} from './auth-form.js?v=__BUILD_ID__';import {scaleRange,scaledDimensions} from './object-scale.js?v=__BUILD_ID__';import {OUTFITS,DEFAULT_OUTFIT,DEFAULT_SHIRT,normalizeOutfit,wardrobePresets} from './outfits.js?v=__BUILD_ID__';import {PRANK_TOOLS,PrankStore,isTrap} from './pranks.js?v=__BUILD_ID__';import {PrankRenderer} from './prank-render.js?v=__BUILD_ID__';import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js?v=__BUILD_ID__';
 import {drawPiece} from './models/index.js?v=__BUILD_ID__';
+import {createStaticBatches} from './static-batches.js?v=__BUILD_ID__';
 import {insertedWindowTypes,windowHostTypes,windowSupports,windowsOverlap,aimWindow,wallWindowCuts,wallRectangles,clipRectangle} from './window-inserts.js?v=__BUILD_ID__';
 window.setVilaStartState('loading','Preparando o cenário 3D…');
 await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -1769,11 +1770,11 @@ function enableCarriedPreview(item){
  let overlay=null;if(item.windowInsert){for(const entry of meshes){entry.visible=entry.mesh.visible;entry.mesh.visible=false}overlay=new T.Mesh(unitCube,material);overlay.scale.set(item.size.x,item.size.y,item.size.z*1.10);overlay.position.y=item.size.y/2;item.group.add(overlay)}
  item.carryPreview={material,meshes,overlay};
 }
-function positionItem(item,pos){const priorWindowPosition=item.custom&&(insertedWindowTypes.has(item.buildType)||windowHostTypes.has(item.buildType))?serializeBuild(item):null;markPetDirty(item);restoreCarriedPreview(item);resetCartoonDefeat(item);
+function positionItem(item,pos){if(item.custom)staticBatches.untrack(item);const priorWindowPosition=item.custom&&(insertedWindowTypes.has(item.buildType)||windowHostTypes.has(item.buildType))?serializeBuild(item):null;markPetDirty(item);restoreCarriedPreview(item);resetCartoonDefeat(item);
  item.yaw=Number.isFinite(pos.yaw)?pos.yaw:0;
  item.level=pos.level;item.sol=item.custom?false:!!pos.sol;item.stacked=!!pos.stacked;item.held=false;
  (item.custom?buildParent(pos.x,pos.z):itemParent(item.level,item.sol)).add(item.group);item.group.position.set(pos.x,pos.y,pos.z);item.group.scale.set(1,1,1);item.group.rotation.set(0,item.yaw,0);
- item.group.visible=!item.editorRemoved&&!item.remoteHeld&&item!==buildEditSource&&itemFilterVisible(item);if(item.animal){item.home=item.group.position.clone();item.animalGoal=null;item.animalWait=0;item.animalBehavior='idle';resetAnimalJoints(item.animalModel);item.animalModel.rig.rotation.y=0}syncItemObstacle(item);markPetDirty(item);if(item.custom&&isBuiltPool(item.buildType))refreshPoolMask();if(priorWindowPosition)queueWindowSync(priorWindowPosition,pos);
+ item.group.visible=!item.editorRemoved&&!item.remoteHeld&&item!==buildEditSource&&itemFilterVisible(item);if(item.animal){item.home=item.group.position.clone();item.animalGoal=null;item.animalWait=0;item.animalBehavior='idle';resetAnimalJoints(item.animalModel);item.animalModel.rig.rotation.y=0}syncItemObstacle(item);markPetDirty(item);if(item.custom&&isBuiltPool(item.buildType))refreshPoolMask();trackStaticItem(item);if(priorWindowPosition)queueWindowSync(priorWindowPosition,pos);
 }
 function layoutSave(){
  if(editorReady){editorPersist();return}
@@ -1963,7 +1964,7 @@ const {x,z,width,depth}=ownOverview(villageLots,village?.lots||new Map(),village
  orbit.update();orbit.enableDamping=damping;updateVisibility()}
 reset();$('reset').onclick=()=>{restoreRequested=!restoreRequested;$('reset').textContent=restoreRequested?'✓ Restaurar ao concluir':'Restaurar câmera'};
 $('orbit').onclick=()=>reset('orbit');$('top').onclick=()=>reset('top');
-function updateVisibility(){for(const g of furnishings)g.visible=furnitureVisible||!originalFilterAllowed();for(const item of movableItems)item.group.visible=!item.editorRemoved&&!item.remoteHeld&&item!==buildEditSource&&itemFilterVisible(item)&&(!item.custom||mode==='walk'||$('floor').value==='all'||($('floor').value==='1')===(item.level===1));for(const m of doorLintels)m.visible=mode!=='top'&&!m.userData.wallCutHidden;let v=$('floor').value;
+function updateVisibility(){for(const g of furnishings)g.visible=furnitureVisible||!originalFilterAllowed();for(const item of movableItems)setItemVisibility(item,!item.editorRemoved&&!item.remoteHeld&&item!==buildEditSource&&itemFilterVisible(item)&&(!item.custom||mode==='walk'||$('floor').value==='all'||($('floor').value==='1')===(item.level===1)));for(const m of doorLintels)m.visible=mode!=='top'&&!m.userData.wallCutHidden;let v=$('floor').value;
  levels.forEach((g,i)=>g.visible=(mode==='walk'||v==='all'||+v===i));outside.visible=true;condominium.visible=true;
  const landscapeVisible=mode!=='top';scenery.visible=landscapeVisible;scene.background=landscapeVisible?(lightMode==='night'?nightSky:lightMode==='sunset'?sunsetSky:landscapeSky):siteBackdrop;scene.fog=mode==='walk'?landFog:null;
  stairs.visible=mode==='walk'||v!=='1';
@@ -2948,7 +2949,7 @@ function refreshPetMaps(full=false){
 function pickupFurniture(item){if(item.fixedEntry)return;if(windowWallLocked(item))return;markPetDirty(item);resetCartoonDefeat(item);
  const pos=item.group.position;item.lastPosition={x:pos.x,y:pos.y,z:pos.z,level:item.level,sol:item.sol,stacked:!!item.stacked,yaw:item.yaw,mounted:item.wallMounted};
  item.rotationLocked=true;item.holdingYaw=Number.isFinite(item.yaw)?item.yaw:0;
- heldItem=item;item.held=true;carryMessageUntil=0;scene.add(item.group);if(item.group.userData.doorRig){const rig=item.group.userData.doorRig;rig.open=false;doorPose(rig,0,1)}
+ if(item.custom)staticBatches.untrack(item);heldItem=item;item.held=true;carryMessageUntil=0;scene.add(item.group);if(item.group.userData.doorRig){const rig=item.group.userData.doorRig;rig.open=false;doorPose(rig,0,1)}
  enableCarriedPreview(item);item.lastPreviewPosition={x:pos.x,y:pos.y,z:pos.z,yaw:item.yaw};item.group.scale.setScalar(1);item.group.visible=true;if(item.custom&&isBuiltPool(item.buildType))refreshPoolMask();refreshPetMaps();
 }
 function carryFurnitureFrame(){
@@ -3079,7 +3080,7 @@ function settleStacks(){
     return false;
    });
   }
-  if(top<p.y-.025){markPetDirty(item);p.y=top;item.stacked=top>base+.025;syncItemObstacle(item);markPetDirty(item)}
+  if(top<p.y-.025){markPetDirty(item);if(item.custom)staticBatches.untrack(item);p.y=top;item.stacked=top>base+.025;syncItemObstacle(item);trackStaticItem(item);markPetDirty(item)}
  }
 }
 function releaseFurniture(){
@@ -3616,6 +3617,20 @@ function updateDistanceLOD(dt){
  for(const p of remotePlayers.values())p.root.visible=!walking||Math.hypot(p.root.position.x-x,p.root.position.z-z)<far+8;
 }
 const unitCube=new T.BoxGeometry(1,1,1);
+const staticBatches=createStaticBatches(T,{levelHeight:LEVEL_HEIGHT,geometryKey(mesh,item){
+ // These procedural shapes depend only on the type and exact dimensions.
+ // The cube is shared by all other compatible static models.
+ const data=item.group.userData,geo=mesh.geometry;
+ return [data.roofGeometry,data.grassGeometry,data.slideGeometry].includes(geo)
+  ?JSON.stringify([item.buildType,item.size.x,item.size.y,item.size.z]):geo.uuid;
+}});
+function trackStaticItem(item){
+ if(!item.custom)return;const p=item.group.position,lot=lotAt(p.x,p.z);
+ staticBatches.track(item,lot?{x:lot.l,z:lot.t}:undefined);
+}
+function setItemVisibility(item,visible){
+ if(item.custom)staticBatches.setVisible(item,visible);else item.group.visible=visible;
+}
 const catalog={
  sofa:{name:'Sofá',cat:'sala',icon:'🛋️',dims:[2.1,.9,.9],color:0xc5b6a1},
  chair:{name:'Cadeira',cat:'sala',icon:'🪑',dims:[.50,.9,.52],color:0x956f4f},
@@ -3935,7 +3950,7 @@ function syncFacades(entries={}){
   if(prior){for(const solid of prior.solids){const index=solids.indexOf(solid);if(index>=0)solids.splice(index,1)}prior.dispose()}
   const model=createFacade(lot,config,special);model.signature=signature;facadeRoot.add(model.root);solids.push(...model.solids);facadeModels.set(lot.id,model);
  }
- for(const item of movableItems)if(item.custom){setFixedGate(item);item.group.visible=!item.editorRemoved&&!item.remoteHeld&&itemFilterVisible(item)}
+ for(const item of movableItems)if(item.custom){setFixedGate(item);setItemVisibility(item,!item.editorRemoved&&!item.remoteHeld&&itemFilterVisible(item))}
 }
 function setFixedGate(item){if(!['gatehousemetal','gatehousewood'].includes(item.buildType))return;const rec=serializeBuild(item),lot=lotAt(rec.x,rec.z);item.fixedEntry=!!lot&&isLegacyEntryGate(rec,lot,lot.id==='N3'&&originalHouse);item.facadeDormant=item.fixedEntry&&facadeSettings.get(lot.id)?.gate!=='legacy'}
 
@@ -3982,10 +3997,10 @@ function syncWindowWalls(){
    if(signature===(item.windowCutSignature||''))continue;
    // Keep references, scene parent and obstacle IDs unchanged. Replace only
    // affected wall meshes and their matching collision parts.
-   markPetDirty(item);const model=makeBuildModel(rec,false,cuts);
+   markPetDirty(item);staticBatches.untrack(item);const model=makeBuildModel(rec,false,cuts);
    disposeBuildGeometry(item.group);item.group.traverse(m=>{if(m.isInstancedMesh)m.dispose()});
    item.group.clear();for(const child of [...model.group.children])item.group.add(child);
-   item.parts=model.parts;item.windowCutSignature=signature;markPetDirty(item);
+   item.parts=model.parts;item.windowCutSignature=signature;trackStaticItem(item);markPetDirty(item);
   }
  }
 }
@@ -4095,11 +4110,11 @@ function addBuildItem(rec){
  const item={id:rec.id,label:catalog[rec.type].name,custom:true,structure:!!catalog[rec.type].structure,buildType:rec.type,buildColor:rec.color,buildFinish:normalizeFinish(rec.finish),group:model.group,size,parts:model.parts,level,sol:false,yaw:rec.angle,origin:{x:rec.x,y:rec.y,z:rec.z,level,sol:false,yaw:rec.angle},baseObstacle:{w:rec.w,d:rec.d},held:false};
  if(catalog[rec.type].sign)item.signText=cleanSignText(rec.text);if(insertedWindowTypes.has(rec.type))item.windowInsert=true;
  item.obstacle={x:rec.x,y:rec.y,z:rec.z,w:rec.w,d:rec.d,h:rec.h,item};movableItems.push(item);furnitureObstacles.push(item.obstacle);
- buildParent(rec.x,rec.z).add(item.group);item.group.position.set(rec.x,rec.y,rec.z);item.group.rotation.y=rec.angle;if(catalog[rec.type].animal){item.animal=true;item.animalModel=model;item.home=item.group.position.clone();item.animalPhase=Math.random()*6;item.animalWait=0}syncItemObstacle(item);setFixedGate(item);markPetDirty(item);if(isBuiltPool(rec.type))refreshPoolMask();if(insertedWindowTypes.has(rec.type)||windowHostTypes.has(rec.type))queueWindowSync(rec);return item;
+ buildParent(rec.x,rec.z).add(item.group);item.group.position.set(rec.x,rec.y,rec.z);item.group.rotation.y=rec.angle;if(catalog[rec.type].animal){item.animal=true;item.animalModel=model;item.home=item.group.position.clone();item.animalPhase=Math.random()*6;item.animalWait=0}syncItemObstacle(item);setFixedGate(item);trackStaticItem(item);markPetDirty(item);if(isBuiltPool(rec.type))refreshPoolMask();if(insertedWindowTypes.has(rec.type)||windowHostTypes.has(rec.type))queueWindowSync(rec);return item;
 }
 function removeBuildItem(i){const priorWindowPosition=i.custom&&(insertedWindowTypes.has(i.buildType)||windowHostTypes.has(i.buildType))?serializeBuild(i):null;markPetDirty(i);restoreCarriedPreview(i);resetCartoonDefeat(i);
  if(!i.custom){i.editorRemoved=true;i.group.visible=false;return}
- i.group.removeFromParent();disposeBuildGeometry(i.group);i.group.traverse(m=>{if(m.isInstancedMesh)m.dispose()});const m=movableItems.indexOf(i);if(m>=0)movableItems.splice(m,1);const n=furnitureObstacles.indexOf(i.obstacle);if(n>=0)furnitureObstacles.splice(n,1);if(isBuiltPool(i.buildType))refreshPoolMask();if(priorWindowPosition)queueWindowSync(priorWindowPosition);
+ staticBatches.untrack(i);i.group.removeFromParent();disposeBuildGeometry(i.group);i.group.traverse(m=>{if(m.isInstancedMesh)m.dispose()});const m=movableItems.indexOf(i);if(m>=0)movableItems.splice(m,1);const n=furnitureObstacles.indexOf(i.obstacle);if(n>=0)furnitureObstacles.splice(n,1);if(isBuiltPool(i.buildType))refreshPoolMask();if(priorWindowPosition)queueWindowSync(priorWindowPosition);
 }
 function buildRecordKey(rec){return (lotAt(rec.x,rec.z)?.id||'')+':'+rec.id}
 function applyEditorData(data,incremental=false){
@@ -4264,7 +4279,7 @@ function setBuildCancel(){
 }
 function clearBuildSelection(preserveBulk=false){
  if(!preserveBulk)clearBulkSelection();
- if(buildEditSource){buildEditSource.held=false;buildEditSource.group.visible=itemFilterVisible(buildEditSource);const pool=isBuiltPool(buildEditSource.buildType);buildEditSource=null;if(pool)refreshPoolMask()}
+ if(buildEditSource){buildEditSource.held=false;setItemVisibility(buildEditSource,itemFilterVisible(buildEditSource));trackStaticItem(buildEditSource);const pool=isBuiltPool(buildEditSource.buildType);buildEditSource=null;if(pool)refreshPoolMask()}
  clearGhost();buildDraft=null;buildValid=false;$('modularLength').hidden=true;$('modularDepthRow').hidden=true;$('placementHud').hidden=true;$('buildRotate').hidden=true;setBuildCancel();
 }
 function startBuild(type,template=null,editSource=null){
@@ -4275,7 +4290,7 @@ function startBuild(type,template=null,editSource=null){
  if(!furnitureVisible){furnitureVisible=true;updateVisibility()}
  buildDraft={id:genId(),type,x:cam.position.x,z:cam.position.z,y:feetY,w:c.dims[0],h:c.dims[1],d:c.dims[2],angle:Math.round(yaw/(Math.PI/2))*Math.PI/2,color:c.color};
  if(template)Object.assign(buildDraft,{w:template.w,h:template.h,d:template.d,color:template.color,finish:normalizeFinish(template.finish),angle:template.angle,...(c.sign?{text:template.text}: {})});
- if(editSource){buildEditSource=editSource;editSource.lastPosition={...editSource.group.position,level:editSource.level,sol:editSource.sol,stacked:!!editSource.stacked,yaw:editSource.yaw};editSource.held=true;editSource.group.visible=false;buildDraft.id=editSource.id;if(isBuiltPool(editSource.buildType))refreshPoolMask()}
+ if(editSource){buildEditSource=editSource;editSource.lastPosition={...editSource.group.position,level:editSource.level,sol:editSource.sol,stacked:!!editSource.stacked,yaw:editSource.yaw};editSource.held=true;setItemVisibility(editSource,false);buildDraft.id=editSource.id;if(isBuiltPool(editSource.buildType))refreshPoolMask()}
  $('buildBack').hidden=!!editSource;$('buildSignEdit').hidden=!c.sign;if(c.sign&&!template)buildDraft.text='Minha casa';if(!template&&stairTypes.has(type))buildDraft.angle+=Math.PI;
  if(!template&&fenceTypes.has(type))buildDraft.w=FENCE_UNIT;
  else if(!template&&gridTypes.has(type)&&type!=='column')buildDraft.w=modularWidth(buildDraft.w);
@@ -5069,7 +5084,7 @@ function prankTarget(kind){
  const range=PRANK_TOOLS[kind].range,throwable=['balloon','egg','water'].includes(kind),groundOnly=isTrap(kind)||kind==='fireworks';
  cam.updateMatrixWorld();const direction=new T.Vector3();cam.getWorldDirection(direction);
  prankRay.set(cam.position,direction);prankRay.far=range;
- const ray=prankRay.ray,roots=[];for(const model of facadeModels.values())if(model.root.visible)roots.push(model.root);
+ const ray=prankRay.ray,roots=staticBatches.raycastRoots(ray,range);for(const model of facadeModels.values())if(model.root.visible)roots.push(model.root);
  if(originalHouse&&houseRoot.visible)roots.push(...levels.filter(g=>g.visible),...([outside,roof].filter(g=>g.visible)));
  for(const item of movableItems){const p=item.group.position;if(item.custom&&itemEnabled(item)&&item.group.visible&&Math.hypot(p.x-cam.position.x,p.z-cam.position.z)<range+Math.max(item.size.x,item.size.z)/2+1)roots.push(item.group)}
  // Aiming at a temporary prop also works with the sponge.
@@ -5190,7 +5205,7 @@ function currentCarryPose(){
 function cloneCarryModel(node){const data=node.userData;let copy;try{node.userData={};copy=node.clone(false)}finally{node.userData=data}for(const child of node.children)copy.add(cloneCarryModel(child));return copy}
 function clearRemoteCarry(id){
  const c=remoteCarries.get(id);if(!c)return;
- c.mesh.removeFromParent();c.item.remoteHeld=false;c.item.group.visible=!c.item.editorRemoved&&itemFilterVisible(c.item);remoteCarries.delete(id);
+ c.mesh.removeFromParent();c.item.remoteHeld=false;setItemVisibility(c.item,!c.item.editorRemoved&&itemFilterVisible(c.item)&&(!c.item.custom||mode==='walk'||$('floor').value==='all'||($('floor').value==='1')===(c.item.level===1)));if(movableItems.includes(c.item)&&!c.item.held)trackStaticItem(c.item);remoteCarries.delete(id);
 }
 function syncRemoteCarry(dt){
  for(const [id,c] of remoteCarries){const p=remotePlayers.get(id);if(!p?.carry||p.carry.id!==c.item.id||!movableItems.includes(c.item)||heldItem===c.item)clearRemoteCarry(id)}
@@ -5200,7 +5215,7 @@ function syncRemoteCarry(dt){
   if(!c){
    const item=movableItems.find(i=>i.id===carry.id&&!i.fixedEntry&&!i.editorRemoved&&!i.held&&!i.remoteHeld&&(i.custom?lotAt((i.animal?i.home:i.group.position).x,(i.animal?i.home:i.group.position).z)?.id===carry.lot:originalHouse&&carry.lot==='N3'));
    if(!item)continue;
-   const mesh=cloneCarryModel(item.group);mesh.visible=true;mesh.scale.setScalar(Math.min(1,.85/Math.max(item.size.x,item.size.y,item.size.z)));mesh.position.set(carry.x,carry.y,carry.z);mesh.rotation.y=carry.yaw;remoteRoot.add(mesh);item.remoteHeld=true;item.group.visible=false;c={mesh,item};remoteCarries.set(id,c)
+   if(item.custom)staticBatches.untrack(item);const mesh=cloneCarryModel(item.group);mesh.visible=true;mesh.scale.setScalar(Math.min(1,.85/Math.max(item.size.x,item.size.y,item.size.z)));mesh.position.set(carry.x,carry.y,carry.z);mesh.rotation.y=carry.yaw;remoteRoot.add(mesh);item.remoteHeld=true;item.group.visible=false;c={mesh,item};remoteCarries.set(id,c)
   }
   c.item.group.visible=false;c.mesh.visible=mode!=='top';c.mesh.position.lerp(new T.Vector3(carry.x,carry.y,carry.z),Math.min(1,dt*12));c.mesh.rotation.y+=Math.atan2(Math.sin(carry.yaw-c.mesh.rotation.y),Math.cos(carry.yaw-c.mesh.rotation.y))*Math.min(1,dt*12);
  }
@@ -5523,7 +5538,7 @@ function renderVillaPreview(){
   try{
    const model=facadeModels.get(id);set(model?.root,false);set(buildChunks.get(id),true);if(special)set(houseRoot,true);
    for(const item of movableItems)if(item.fixedEntry&&lotAt(item.group.position.x,item.group.position.z)?.id===id)set(item.group,config.gate==='legacy');
-   facadeRoot.add(villaPreviewModel.root);r.render(scene,camera);crop.copy();
+   facadeRoot.add(villaPreviewModel.root);staticBatches.flush();r.render(scene,camera);crop.copy();
   }finally{villaPreviewModel.root.removeFromParent();for(const [node,visible] of hidden)node.visible=visible}
  });
 }
@@ -6338,7 +6353,7 @@ function gameFrame(dt){
   if(!ride)cam.position.y=T.MathUtils.lerp(cam.position.y,feetY+playerEyeHeight()+jumpY,Math.min(1,dt*22));if(!ride)cam.position.y=Math.min(cam.position.y,overhead(cam.position.x,cam.position.z,feetY+jumpY)-.07)
  }else orbit.update();if(!ride)updateRide(dt,mode!=='walk'||!$('startMenu').hidden||builderOpen||!!buildDraft||config.open||$('vehicleDialog').open||$('plotDialog').open||$('villageDialog').open);texture('water').offset.x+=dt*.012;
  frameGuard.run('pets',animatePets,dt);frameGuard.run('added animals',animateAddedAnimals,dt);frameGuard.run('NPCs',animatePeople,dt);
- frameGuard.run('actor sync',syncActors,dt);frameGuard.run('remote carry',syncRemoteCarry,dt);frameGuard.run('drop marker',updateDropMarker,dt);if(mode==='walk'&&buildDraft){aimTime+=dt;if(aimTime>=.085){aimTime=0;frameGuard.run('build preview',updateBuildAim)}}frameGuard.run('multiplayer',tickVillage,dt);frameGuard.run('pranks',updatePranks);frameGuard.run('distance LOD',updateDistanceLOD,dt);frameGuard.run('map',updateMinimap,dt);if(viewingPhoto)return;if(selfie){if(thirdAvatar)thirdAvatar.root.visible=false;updateSelfieCamera();if(selfie.modern){if(ride?.kind==='bike')animateBikeRider(selfie,ride.pedalPhase,dt,selfiePose);else{selfie.modern.play('Idle');selfie.modern.update(dt);selfie.modern.pose(selfiePose)}}if(photoRequested)photoArea.visible=false;r.render(scene,photoCamera);if(photoRequested)capturePhotoFrame()}else if(mode==='walk'&&cameraPerspective==='third')renderThirdPerson(dt);else{if(thirdAvatar)thirdAvatar.root.visible=false;r.render(scene,cam)}
+ frameGuard.run('actor sync',syncActors,dt);frameGuard.run('remote carry',syncRemoteCarry,dt);frameGuard.run('drop marker',updateDropMarker,dt);if(mode==='walk'&&buildDraft){aimTime+=dt;if(aimTime>=.085){aimTime=0;frameGuard.run('build preview',updateBuildAim)}}frameGuard.run('multiplayer',tickVillage,dt);frameGuard.run('pranks',updatePranks);frameGuard.run('distance LOD',updateDistanceLOD,dt);frameGuard.run('map',updateMinimap,dt);if(viewingPhoto)return;frameGuard.run('static batches',()=>staticBatches.flush());if(selfie){if(thirdAvatar)thirdAvatar.root.visible=false;updateSelfieCamera();if(selfie.modern){if(ride?.kind==='bike')animateBikeRider(selfie,ride.pedalPhase,dt,selfiePose);else{selfie.modern.play('Idle');selfie.modern.update(dt);selfie.modern.pose(selfiePose)}}if(photoRequested)photoArea.visible=false;r.render(scene,photoCamera);if(photoRequested)capturePhotoFrame()}else if(mode==='walk'&&cameraPerspective==='third')renderThirdPerson(dt);else{if(thirdAvatar)thirdAvatar.root.visible=false;r.render(scene,cam)}
 }
 function resizeGameViewport(){
  const el=$('view'),w=Math.max(1,el.clientWidth||innerWidth),h=Math.max(1,el.clientHeight||innerHeight);

@@ -1,0 +1,121 @@
+// Static render batches are intentionally separate from the saved objects and
+// their collision parts. Editing an individual item never rewrites its neighbors.
+// Keep small spatial buckets so edits and frustum culling remain local.
+export function createStaticBatches(T,{cellSize=16,levelHeight=3,geometryKey=mesh=>mesh.geometry.uuid}={}){
+ const tracked=new Map(),regions=new Map(),dirty=new Set();
+ const local=new T.Matrix4(),transform=new T.Matrix4();
+ const opaque=mesh=>{
+  const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];
+  return mesh.isMesh&&!mesh.isSkinnedMesh&&!mesh.isBatchedMesh&&mesh.visible&&mesh.geometry&&
+   (!mesh.isInstancedMesh||mesh.count>0)&&!mesh.morphTargetInfluences&&!mesh.instanceColor&&!mesh.customDepthMaterial&&!mesh.customDistanceMaterial&&
+   materials.length>0&&materials.every(m=>m&&!m.transparent&&m.opacity===1&&m.depthWrite);
+ };
+ const keyFor=(item,mesh)=>JSON.stringify([
+  geometryKey(mesh,item),Array.isArray(mesh.material)?mesh.material.map(m=>m.uuid):mesh.material.uuid,
+  mesh.castShadow,mesh.receiveShadow,mesh.renderOrder,mesh.layers.mask,mesh.frustumCulled
+ ]);
+ function regionFor(parent,item,origin){
+  const p=item.group.position;
+  const key=[parent.uuid,Math.floor((p.x-origin.x)/cellSize),Math.floor(p.y/levelHeight),Math.floor((p.z-origin.z)/cellSize)].join(':');
+  let region=regions.get(key);
+  if(!region){
+   const root=new T.Group();root.name='static-render-batch';parent.add(root);
+   region={key,root,entries:new Set(),meshes:new Map()};regions.set(key,region);
+  }
+  return region;
+ }
+ function mark(region){dirty.add(region)}
+ function track(item,origin={x:0,z:0}){
+  if(tracked.has(item)||item.held||item.remoteHeld||item.animal||item.group.userData.doorRig||item.group.userData.signFace||!item.group.parent)return;
+  // Only direct, static mesh children. Animated rigs and transparent glass/water
+  // retain their original draw order and independent behavior.
+  const meshes=item.group.children.filter(opaque);
+  if(!meshes.length)return;
+  const parent=item.group.parent,region=regionFor(parent,item,origin);
+  const entry={item,region,parent,meshes,visible:item.group.visible};
+  tracked.set(item,entry);region.entries.add(entry);
+  for(const mesh of meshes)item.group.remove(mesh);
+  // Avoid traversing thousands of empty item groups on every render. Their
+  // logical transforms remain on the item and are restored on demand.
+  if(!item.group.children.length)item.group.removeFromParent();
+  mark(region);
+ }
+ function untrack(item){
+  const entry=tracked.get(item);if(!entry)return;
+  // Restore exact source meshes before preview, cloning, disposal or rebuilding.
+  if(!item.group.parent)entry.parent.add(item.group);
+  for(const mesh of entry.meshes)item.group.add(mesh);
+  tracked.delete(item);entry.region.entries.delete(entry);mark(entry.region);
+ }
+ function setVisible(item,visible){
+  item.group.visible=visible;
+  const entry=tracked.get(item);
+  if(entry&&entry.visible!==visible){entry.visible=visible;mark(entry.region)}
+ }
+ function disposeBatch(batch){
+  batch.mesh.removeFromParent();batch.mesh.dispose();batch.mesh.geometry.dispose();
+ }
+ function rebuild(region){
+  const buckets=new Map();
+  for(const {item,meshes,visible} of region.entries){
+   if(!visible)continue;
+   item.group.updateMatrix();
+   for(const mesh of meshes){
+    mesh.updateMatrix();
+    const key=keyFor(item,mesh);
+    let bucket=buckets.get(key);
+    if(!bucket){bucket={source:mesh,parts:[],count:0};buckets.set(key,bucket)}
+    const count=mesh.isInstancedMesh?mesh.count:1;
+    bucket.parts.push({matrix:item.group.matrix.clone().multiply(mesh.matrix),mesh,count});bucket.count+=count;
+   }
+  }
+  for(const [key,prior] of region.meshes)if(!buckets.has(key)){disposeBatch(prior);region.meshes.delete(key)}
+  for(const [key,{source,parts,count}] of buckets){
+   if(!count)continue;
+   let batch=region.meshes.get(key);
+   if(!batch||batch.capacity<count){
+    if(batch)disposeBatch(batch);
+    // Own the combined geometry, independent of individual item lifetimes.
+    // A removed pitched roof or grass tile can safely dispose its source.
+    const capacity=2**Math.ceil(Math.log2(count)),mesh=new T.InstancedMesh(source.geometry.clone(),source.material,capacity);
+    mesh.name='static-instances';mesh.castShadow=source.castShadow;mesh.receiveShadow=source.receiveShadow;
+    mesh.renderOrder=source.renderOrder;mesh.layers.mask=source.layers.mask;mesh.frustumCulled=source.frustumCulled;
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);region.root.add(mesh);
+    batch={mesh,capacity};region.meshes.set(key,batch);
+   }
+   const mesh=batch.mesh;let index=0;
+   for(const part of parts){
+    if(part.mesh.isInstancedMesh){
+     for(let n=0;n<part.count;n++){part.mesh.getMatrixAt(n,local);transform.multiplyMatrices(part.matrix,local);mesh.setMatrixAt(index++,transform)}
+    }else mesh.setMatrixAt(index++,part.matrix);
+   }
+   mesh.count=count;mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.computeBoundingBox();
+  }
+  if(!region.entries.size){
+   for(const batch of region.meshes.values())disposeBatch(batch);
+   region.meshes.clear();region.root.removeFromParent();regions.delete(region.key);
+  }
+ }
+ function flush(){for(const region of dirty){rebuild(region);dirty.delete(region)}}
+ function raycastRoots(ray,range){
+  flush();const roots=[];
+  for(const {root,meshes} of regions.values()){
+   let visible=true;for(let node=root;node;node=node.parent)if(!node.visible){visible=false;break}
+   if(!visible)continue;
+   root.updateWorldMatrix(true,true);
+   // Instanced meshes own accurate bounds after every region rebuild.
+   for(const {mesh} of meshes.values()){
+    const bounds=mesh.boundingBox.clone().applyMatrix4(mesh.matrixWorld);
+    if(bounds.distanceToPoint(ray.origin)>range)continue;
+    if(bounds.containsPoint(ray.origin)||ray.intersectsBox(bounds))roots.push(mesh);
+   }
+  }
+  return roots;
+ }
+ function stats(){
+  let instances=0,batches=0;
+  for(const region of regions.values())for(const {mesh} of region.meshes.values()){batches++;instances+=mesh.count}
+  return {items:tracked.size,regions:regions.size,batches,instances,pending:dirty.size};
+ }
+ return {track,untrack,setVisible,flush,raycastRoots,stats};
+}

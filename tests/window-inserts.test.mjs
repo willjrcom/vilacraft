@@ -16,7 +16,7 @@ const modelSource=cut('makeBuildModel','const buildGlass=');
 function renderContext(){
  const material=color=>new T.MeshStandardMaterial({color});
  const c={...windows,T,catalog:Object.fromEntries(['wall','shortwall','brickwall','windowinsert','widewindowinsert'].map(type=>[type,{cat:insertedWindowTypes.has(type)?'windows':'walls'}])),isLevelFloor:()=>false,unitCube:new T.BoxGeometry(1,1,1),buildMaterial:material,buildGlass:new T.MeshStandardMaterial({transparent:true,opacity:.4})};
- c.drawPiece=drawPiece;vm.createContext(c);vm.runInContext(modelSource,c);return c;
+ c.drawPiece=drawPiece;c.staticBatches={untrack(){}};c.trackStaticItem=()=>{};vm.createContext(c);vm.runInContext(modelSource,c);return c;
 }
 test('avulsa snaps to the aimed module, follows wall rotation and actual storey height',()=>{
  for(const angle of [0,Math.PI/2,Math.PI,3*Math.PI/2]){
@@ -170,4 +170,28 @@ test('successive windows on a brick wall or adjacent one-metre modules stay inde
   assert.equal(c.movableItems.filter(i=>i.buildType==='windowinsert').length,6);
   assert.ok(c.movableItems.filter(i=>i.buildType==='brickwall').every(i=>i.windowAttached));
  }
+});
+
+test('batched wall render geometry opens and restores window holes without altering neighboring records',async()=>{
+ const {createStaticBatches}=await import('../frontend/static-batches.js');
+ const c=renderContext(),scene=new T.Scene(),batcher=createStaticBatches(T),cache=new Map();
+ c.buildMaterial=color=>{if(!cache.has(color))cache.set(color,new T.MeshStandardMaterial({color}));return cache.get(color)};
+ const make=rec=>{
+  const m=c.makeBuildModel(rec),item={id:rec.id,rec,custom:true,buildType:rec.type,group:m.group,parts:m.parts};
+  item.group.position.set(rec.x,rec.y,rec.z);item.group.rotation.y=rec.angle;scene.add(item.group);c.movableItems.push(item);batcher.track(item);return item;
+ };
+ Object.assign(c,{movableItems:[],lotAt:()=>({id:'mine'}),markPetDirty:()=>{},disposeBuildGeometry:()=>{},serializeBuild:i=>i.rec,staticBatches:batcher,trackStaticItem:i=>batcher.track(i)});
+ vm.runInContext(html.slice(html.indexOf('let windowSyncBatch=0;'),html.indexOf('function currentWindowWalls')),c);
+ const a=make(wall),neighbor=make({...wall,id:'neighbor',x:1}),otherParts=neighbor.parts;
+ const rayHits=x=>{
+  const raycaster=new T.Raycaster(new T.Vector3(x,1.5,4),new T.Vector3(0,0,-1),0,10);
+  return raycaster.intersectObjects(batcher.raycastRoots(raycaster.ray,10)).length;
+ };
+ batcher.flush();assert.equal(batcher.stats().batches,1);assert.ok(rayHits(.15));
+ const w=make(win);c.queueWindowSync(win);batcher.flush();
+ assert.equal(rayHits(.15),0,'opaque wall and batch must have a matching hole through the glass');
+ assert.ok(rayHits(1));assert.equal(neighbor.parts,otherParts);
+ batcher.untrack(w);w.group.removeFromParent();c.movableItems.splice(c.movableItems.indexOf(w),1);c.queueWindowSync(w.rec);
+ batcher.flush();assert.ok(rayHits(.15));assert.equal(batcher.stats().instances,2);
+ assert.equal(a.parts.length,1);assert.equal(neighbor.parts,otherParts);
 });
