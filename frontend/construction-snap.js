@@ -288,6 +288,12 @@ export function roofRayTime(origin,dir,n,reach){
 }
 // Aim at the common underside plane (including empty areas), or at the side
 // of a roof. Each candidate is flush with a real existing edge at that height.
+export function resizeRoofFromNearEdge(roof,w,d,origin,direction){
+ const u=axis(roof.angle),v=axis(roof.angle-Math.PI/2),relative={x:origin.x-roof.x,z:origin.z-roof.z};
+ const near=axis=>Math.sign(dot(relative,axis))||-Math.sign(dot(direction,axis))||-1;
+ const center=add(add(roof,u,-near(u)*(w-roof.w)/2),v,-near(v)*(d-roof.d)/2);
+ return {x:center.x,z:center.z,y:roof.y,w,d,angle:roof.angle,snapped:true};
+}
 export function roofEdgeCandidates(d,neighbors,origin,dir,reach,{autoRotate=true}={}){
  const out=[],seen=new Set();
  for(const n of neighbors){

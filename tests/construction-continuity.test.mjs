@@ -311,3 +311,18 @@ test('a roof can continue across a supporting wall without competing with the ex
  assert.equal(c.buildPlacementValid(newSlab),true);
  assert.equal(c.buildPlacementValid({...newSlab,z:.25}),false);
 });
+
+test('resizing a roof keeps the near corner fixed from either side and at quarter turns',()=>{
+ const roof={...tile,type:'cover',x:4,z:6,w:1,d:1};
+ for(const angle of [0,Math.PI/2,Math.PI,-Math.PI/2]){
+  const original={...roof,angle};
+  const edges=snap.footprintBounds(original);
+  for(const side of [-1,1]){
+   const result=snap.resizeRoofFromNearEdge(original,7,5,{x:4+side*3,z:6+side*3},{x:-side,z:-side});
+   const after=snap.footprintBounds(result);
+   near(after[side<0?'l':'r'],edges[side<0?'l':'r']);
+   near(after[side<0?'t':'b'],edges[side<0?'t':'b']);
+   near(result.y,roof.y);
+  }
+ }
+});
