@@ -473,7 +473,7 @@ export function wallTopSupports(d,walls){
 
 // The saved footprint remains on the modular grid. Only the effective edge
 // changes when a wall continues through the level of the horizontal panel.
-export function wallPanelEdges(rec,walls){
+export function wallPanelEdges(rec,walls,adjacent=[]){
  const bounds=footprintBounds(rec),b={...bounds},roof=roofTypes.has(rec.type);
  let y=rec.y,closest=.18;
  for(const wall of walls){
@@ -490,6 +490,19 @@ export function wallPanelEdges(rec,walls){
   if(roof&&Math.abs(top-rec.y)<.18){
    const outer=edge-side*half;
    if(side>0)b[key]=Math.min(b[key],outer);else b[key]=Math.max(b[key],outer);
+  }
+ }
+ // A roof lip can cover a wall, but it stops where the next roof begins.
+ if(roof)for(const next of adjacent){
+  if(next===rec||rec.id&&next.id===rec.id||Math.abs(next.y-y)>.07)continue;
+  const n=footprintBounds(next);
+  if(Math.min(bounds.b,n.b)-Math.max(bounds.t,n.t)>.015){
+   if(n.r<=bounds.l+.004)b.l=Math.max(b.l,Math.min(bounds.l,n.r));
+   if(n.l>=bounds.r-.004)b.r=Math.min(b.r,Math.max(bounds.r,n.l));
+  }
+  if(Math.min(bounds.r,n.r)-Math.max(bounds.l,n.l)>.015){
+   if(n.b<=bounds.t+.004)b.t=Math.max(b.t,Math.min(bounds.t,n.b));
+   if(n.t>=bounds.b-.004)b.b=Math.min(b.b,Math.max(bounds.b,n.t));
   }
  }
  // Clipping has precedence over the exposed roof lip, independent of load order.

@@ -491,7 +491,7 @@ body.placing-held #rotateAction,body.placing-held #deleteAction{position:static;
 body.prank-active #worldMapBtn,body.prank-active #carryActions{display:none!important}
 #prankUse.spray-aim{position:relative;overflow:visible}
 #prankUse.spray-aim::after{content:"";position:absolute;left:50%;top:50%;width:36px;height:36px;border-radius:50%;border:2px solid #e4f4ed;background:#17362a66;pointer-events:none;transform:translate(calc(-50% + var(--aim-x,0px)),calc(-50% + var(--aim-y,0px)))}
-#bedAction{pointer-events:auto;min-height:44px;padding:8px 15px;background:#bde6cb;color:#173a2c;font-weight:700}
+#bedAction{position:fixed;left:50%;top:calc(50% + 32px);transform:translateX(-50%);z-index:7;min-height:44px;padding:8px 20px;border:1px solid #657c87a0;border-radius:12px;background:#253e49f2;color:#e4f4ed;font-weight:700}#bedAction[hidden]{display:none}
 body.bed-resting :is(#carryActions,#move,#jump,#run,#buildBtn,#worldMapBtn,#selfieBtn){display:none!important}
 #prankFlash{position:fixed;inset:0;z-index:3;pointer-events:none}
 #prankToast{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(var(--catalog-top,70px) + 32px);z-index:7;pointer-events:none;padding:7px 10px;border-radius:9px;background:#172b34e5;color:#fff;font-size:13px}
@@ -854,7 +854,7 @@ body.playing:is(.placing-held,.bulk-selecting) #rightHud{--hud-top:var(--safe-ui
   <button id="settings" title="Configurações" aria-label="Configurações" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#263943"/><circle cx="16" cy="12" r="2" fill="#263943"/><circle cx="10" cy="18" r="2" fill="#263943"/></svg><span class="setting-label">Filtros</span></button>
   <button id="fullScreen" aria-label="Tela cheia" aria-pressed="false" title="Tela cheia">⛶</button>
 </div>
-<div id="rightHud"><div id="carryActions"><div id="carryTools"><button id="deleteAction" hidden type="button" aria-label="Excluir objeto carregado" title="Excluir objeto"><span aria-hidden="true">×</span></button><button id="editObjectAction" hidden type="button" aria-label="Editar objeto" title="Editar objeto"><span aria-hidden="true">✎</span></button><button id="wardrobeAction" hidden type="button" aria-label="Vestir personagem" title="Guarda-roupa"><span aria-hidden="true">♧</span></button><button id="editSignAction" hidden type="button" aria-label="Editar texto da placa" title="Editar texto"><span aria-hidden="true">✎</span></button><button id="rotateAction" hidden type="button" aria-label="Girar móvel 90 graus" title="Girar 90°"><span aria-hidden="true">↻</span></button></div><button id="petAction" hidden type="button" aria-label="Pegar" title="Pegar (E)"></button><span id="carryNotice" role="status" hidden></span></div><div id="bulkHud" hidden><header><strong id="bulkCount">0 selecionados</strong><button id="bulkCancel" type="button" title="Cancelar seleção" aria-label="Cancelar seleção">×</button></header><p id="bulkHint">Mire numa peça para selecionar.</p><button id="bulkToggle" type="button">Selecionar</button><button id="bulkConnected" type="button">Conectados</button><button id="bulkOpenEditor" type="button" class="profile-primary">Editar selecionados</button></div><button id="bedAction" type="button" hidden>Deitar</button><div id="prankHud" hidden><div class="prank-heading"><strong id="prankName"></strong><button id="prankClose" aria-label="Guardar ferramenta" type="button">×</button></div><label id="prankColorRow" hidden>Cor <input id="prankColor" type="hidden" data-game-color value="#ff3f74"></label><button id="prankUse" type="button">Usar <small>E</small></button><button id="prankCleanLot" type="button" hidden>Limpar meu terreno</button><p id="prankStatus" aria-live="polite"></p></div></div>
+<div id="rightHud"><div id="carryActions"><div id="carryTools"><button id="deleteAction" hidden type="button" aria-label="Excluir objeto carregado" title="Excluir objeto"><span aria-hidden="true">×</span></button><button id="editObjectAction" hidden type="button" aria-label="Editar objeto" title="Editar objeto"><span aria-hidden="true">✎</span></button><button id="wardrobeAction" hidden type="button" aria-label="Vestir personagem" title="Guarda-roupa"><span aria-hidden="true">♧</span></button><button id="editSignAction" hidden type="button" aria-label="Editar texto da placa" title="Editar texto"><span aria-hidden="true">✎</span></button><button id="rotateAction" hidden type="button" aria-label="Girar móvel 90 graus" title="Girar 90°"><span aria-hidden="true">↻</span></button></div><button id="petAction" hidden type="button" aria-label="Pegar" title="Pegar (E)"></button><span id="carryNotice" role="status" hidden></span></div><div id="bulkHud" hidden><header><strong id="bulkCount">0 selecionados</strong><button id="bulkCancel" type="button" title="Cancelar seleção" aria-label="Cancelar seleção">×</button></header><p id="bulkHint">Mire numa peça para selecionar.</p><button id="bulkToggle" type="button">Selecionar</button><button id="bulkConnected" type="button">Conectados</button><button id="bulkOpenEditor" type="button" class="profile-primary">Editar selecionados</button></div><div id="prankHud" hidden><div class="prank-heading"><strong id="prankName"></strong><button id="prankClose" aria-label="Guardar ferramenta" type="button">×</button></div><label id="prankColorRow" hidden>Cor <input id="prankColor" type="hidden" data-game-color value="#ff3f74"></label><button id="prankUse" type="button">Usar <small>E</small></button><button id="prankCleanLot" type="button" hidden>Limpar meu terreno</button><p id="prankStatus" aria-live="polite"></p></div></div>
 <div id="prankFlash" hidden aria-hidden="true"></div><div id="prankToast" hidden role="status"></div>
 <button id="variantSwitch" aria-pressed="true" title="Alternar cobertura da sala">⇄ <span id="variantLabel">Cobertura: Solário</span></button>
 <div id="fullscreenTip" role="status" hidden><span>Este navegador não liberou a tela cheia.</span><button id="fullscreenHow" type="button">Como ativar</button><button id="fullscreenTipClose" type="button" aria-label="Fechar aviso">×</button></div>
@@ -877,7 +877,7 @@ body.playing:is(.placing-held,.bulk-selecting) #rightHud{--hud-top:var(--safe-ui
   <button id="manageMaps" type="button">Meus mapas</button></div><div class="config-footer"><button id="done">Concluir</button></div>
 </dialog>
 <div id="info">Modelo preliminar • térreo estimado<br>Arraste para girar; botão direito para deslocar; rolagem para zoom.</div><div id="move" role="group" aria-label="Joystick flutuante de movimento"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#3b5568" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M42 19l8-8 8 8M81 42l8 8-8 8M42 81l8 8 8-8M19 42l-8 8 8 8"/></g></svg><div class="joystick-knob" id="joystickKnob"></div></div>
-<button id="jump" aria-label="Pular"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V4m-6 6 6-6 6 6M6 22h12"/></svg><span id="jumpText">PULAR</span></button><button id="run" aria-label="Correr" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4" r="2"/><path d="m5 10 5-3 4 4 5 1M13 10l-4 5 5 3 1 4M9 15l-4 5H2"/></svg>CORRER</button>
+<button id="bedAction" type="button" hidden>Deitar</button><button id="jump" aria-label="Pular"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V4m-6 6 6-6 6 6M6 22h12"/></svg><span id="jumpText">PULAR</span></button><button id="run" aria-label="Correr" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4" r="2"/><path d="m5 10 5-3 4 4 5 1M13 10l-4 5 5 3 1 4M9 15l-4 5H2"/></svg>CORRER</button>
 <button id="vehicleBtn" hidden type="button">🚲 Veículos</button><div id="driveHud" hidden></div><dialog id="vehicleDialog" aria-labelledby="vehicleTitle"><div class="dialog-head"><h2 id="vehicleTitle">Passear pela vila</h2><button id="vehicleClose" type="button" aria-label="Fechar">×</button></div><p>Escolha um veículo temporário. Use W/S para acelerar e ré, A/D para virar; no celular use o joystick. Espaço freia.</p><div style="display:grid;gap:9px"><button id="rentBike" type="button">🚲 Bicicleta</button><button id="rentCar" type="button">🚗 Carro</button></div><p id="vehicleError" role="alert"></p></dialog>
 <button id="buildBtn" type="button" aria-label="Menu de itens" title="Menu de itens" aria-expanded="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg></button>
 <aside id="builder" hidden aria-label="Menu de itens">
@@ -2984,6 +2984,7 @@ function rectangleHitsWall(x,z,y,item,ignore=null,construction=null,wallToleranc
  const e=itemExtent(item),hw=e.x/2,hd=e.z/2,h=item.size.y;
  for(const s of solids){if(!originalHouse&&!s.public)continue;
   if(s===ignore)continue;
+  if(construction&&roofTypes.has(construction.type)&&s.y<y-.07&&s.y+(s.height||2.65)<=y+.07)continue;
   if(s.variant==='solarium'&&!solariumMode||s.y>=y+h-.035||s.y+(s.height||2.65)<=y+.035)continue;
   if(construction||wallTolerance){
    const wall=solidWallRecord(s);
@@ -3016,6 +3017,7 @@ function validateItemDrop(item,x,z,y,level,ignore=null,construction=null,explain
   }
  }
  const placingRoof=!!construction&&roofTypes.has(construction.type);
+ const roofSupportsForJoint=placingRoof?movableItems.filter(i=>i.custom&&itemEnabled(i)&&stackableWallTypes.has(i.buildType)).map(structuralRecord):[];
  const playerDx=Math.max(0,Math.abs(x-cam.position.x)-hw),playerDz=Math.max(0,Math.abs(z-cam.position.z)-hd);
  if(!placingRoof&&Math.hypot(playerDx,playerDz)<.22&&y<feetY+jumpY+EYE_HEIGHT&&y+item.size.y>feetY+jumpY)return fail('Afaste o personagem da posição de encaixe.');
  const oneCell=fitsFurnitureCell(item,e);
@@ -3028,9 +3030,12 @@ function validateItemDrop(item,x,z,y,level,ignore=null,construction=null,explain
   if(construction&&stairTypes.has(construction.type)&&other.custom&&flatBuildSurface(other.buildType))continue;
   if(construction&&other.custom&&(linearTypes.has(other.buildType)||roofTypes.has(other.buildType))){
    const otherRecord=structuralRecord(other);
+   if(placingRoof&&stackableWallTypes.has(other.buildType)&&otherRecord.y<y-.07&&otherRecord.y+otherRecord.h<=y+.07)continue;
    const effective=roofTypes.has(other.buildType)&&stackableWallTypes.has(construction.type)
     ?wallPanelEdges(other.joinedPanel||otherRecord,[construction]):other.joinedPanel||otherRecord;
-   if(structuralOverlap(trimPartitionEnds(construction,[effective]),effective))return fail(explain?('Encaixe ocupado: '+(catalog[other.buildType]?.name||other.label||'estrutura')+'.'):'');
+   const collision=placingRoof&&roofTypes.has(other.buildType)&&other.joinedPanel
+    ?wallPanelEdges(otherRecord,roofSupportsForJoint,[construction]):effective;
+   if(structuralOverlap(trimPartitionEnds(construction,[collision]),collision))return fail(explain?('Encaixe ocupado: '+(catalog[other.buildType]?.name||other.label||'estrutura')+'.'):'');
    continue;
   }
   const otherCategory=catalog[other.buildType]?.cat;
@@ -4065,11 +4070,12 @@ function syncWindowWalls(){
  }
  for(const {walls,windows,panels} of byLot.values()){
   const records=walls.map(w=>w.rec),nearWalls=jointWallIndex(records),attached=new Map();
+  const nearRoofs=jointWallIndex(panels.filter(p=>roofTypes.has(p.rec.type)).map(p=>p.rec));
   for(const w of windows)for(const host of windowSupports(w,records)){if(!attached.has(host.id))attached.set(host.id,[]);attached.get(host.id).push(w)}
   for(const {item,rec} of [...walls,...panels]){
    if(item.held||item.remoteHeld)continue;
    const neighbors=nearWalls(rec),corners=wallCornerFills(rec,neighbors);
-   const panel=stackableWallTypes.has(rec.type)?trimPartitionEnds(rec,neighbors):wallPanelEdges(rec,neighbors);
+   const panel=stackableWallTypes.has(rec.type)?trimPartitionEnds(rec,neighbors):wallPanelEdges(rec,neighbors,roofTypes.has(rec.type)?nearRoofs(rec):[]);
    const cuts=wallWindowCuts(panel,attached.get(item.id)||[]);
    const signature=cuts.length||corners.length||panel!==rec?JSON.stringify([cuts,corners,panel===rec?null:panel]):'';
    item.windowAttached=attached.has(item.id);
@@ -4554,11 +4560,11 @@ function roofSupports(minHeight=1.9){
   const p=i.group.position,e=itemExtent(i),alongX=e.x>=e.z;list.push({a:p.x-(alongX?e.x/2:0),b:p.z-(alongX?0:e.z/2),c:p.x+(alongX?e.x/2:0),d:p.z+(alongX?0:e.z/2),y:p.y+i.size.y,bottom:p.y,thickness:alongX?e.z:e.x});
  }return list;
 }
-function roofNeighbors(ignore=null){
- return movableItems.filter(i=>i!==ignore&&i!==buildEditSource&&i.custom&&itemEnabled(i)&&roofTypes.has(i.buildType)).map(i=>i.joinedPanel||structuralRecord(i));
+function roofNeighbors(ignore=null,canonical=false){
+ return movableItems.filter(i=>i!==ignore&&i!==buildEditSource&&i.custom&&itemEnabled(i)&&roofTypes.has(i.buildType)).map(i=>!canonical&&i.joinedPanel||structuralRecord(i));
 }
 function roofSnap(d,origin,dir,reach,ignore=null){
- const neighbors=roofNeighbors(ignore).filter(n=>Math.hypot(n.x-origin.x,n.z-origin.z)<=reach+Math.max(n.w,n.d));
+ const neighbors=roofNeighbors(ignore,true).filter(n=>Math.hypot(n.x-origin.x,n.z-origin.z)<=reach+Math.max(n.w,n.d));
  const options={autoRotate:ignore?!ignore.rotationLocked:!buildManualRotation};
  const walls=roofSupports(),hits=walls.map(w=>({w,hit:roofWallAim(w,origin,dir,reach)})).filter(r=>r.hit).sort((a,b)=>a.hit.t-b.hit.t);
  const first=hits[0],roofTime=Math.min(Infinity,...neighbors.map(n=>roofRayTime(origin,dir,n,reach)??Infinity));
@@ -4575,6 +4581,8 @@ function roofSnap(d,origin,dir,reach,ignore=null){
  if(first&&first.hit.t<=roofTime+.04){
   const choices=wallCandidates(first.w,first.hit.along,first.hit.t);
   for(const {rank,...pos} of choices)if(buildPlacementValid({...d,...pos},ignore))return {...pos,snapped:true};
+  const edge=chooseRoofEdgeSnap(d,neighbors,origin,dir,reach,r=>buildPlacementValid(r,ignore),options);
+  if(edge&&Math.hypot(edge.x-choices[0].x,edge.z-choices[0].z)<=.5)return {...edge,snapped:true};
   // Occupied target: do not jump to a distant roof automatically.
   const {rank,...pos}=choices[0];return {...pos,snapped:true};
  }
@@ -4596,7 +4604,8 @@ function roofSnap(d,origin,dir,reach,ignore=null){
 }
 function roofPlacementValid(d,ignore=null){
  const walls=movableItems.filter(i=>i!==ignore&&i.custom&&itemEnabled(i)&&stackableWallTypes.has(i.buildType)).map(structuralRecord);
- d=wallPanelEdges(d,walls);
+ const adjacent=roofNeighbors(ignore,true);
+ d=wallPanelEdges(d,walls,adjacent);
  const e=rotatedExtent(d.w,d.d,d.angle),hw=e.x/2,hd=e.z/2,l=lotAt(d.x,d.z);
  if(!l||d.x-hw<l.l+.08||d.x+hw>l.r-.08||d.z-hd<l.t+.08||d.z+hd>l.b-.08||d.y<0||d.y>10)return false;
  const proxy={...ignore,size:{x:d.w,y:d.h,z:d.d},yaw:d.angle,holdingYaw:d.angle};
@@ -4773,7 +4782,7 @@ function updateBuildAim(){
   if(!snapped&&d.type!=='wallcabinet'&&!roofTypes.has(d.type)&&!insertedWindowTypes.has(d.type))Object.assign(d,gridBuildPosition(d));
   const wall=stackableWallTypes.has(d.type),horizontal=roofTypes.has(d.type)||isLevelFloor(d.type)||d.type==='raisedfloor';
   const neighbors=wall||horizontal?movableItems.filter(i=>i!==buildEditSource&&i.custom&&itemEnabled(i)&&stackableWallTypes.has(i.buildType)).map(structuralRecord):[];
-  const visual=wall?trimPartitionEnds(d,neighbors):horizontal?wallPanelEdges(d,neighbors):d;
+  const visual=wall?trimPartitionEnds(d,neighbors):horizontal?wallPanelEdges(d,neighbors,roofTypes.has(d.type)?roofNeighbors(null,true):[]):d;
   if(Math.abs(buildGhostWidth-visual.w)>1e-6||Math.abs(buildGhostDepth-visual.d)>1e-6||Math.abs(buildGhostHeight-visual.h)>1e-6){clearGhost();ghostBuild=makeBuildModel(visual,true);scene.add(ghostBuild.group);buildGhostWidth=visual.w;buildGhostDepth=visual.d;buildGhostHeight=visual.h}
   updateModularLength();if(fenceTypes.has(d.type))$('buildObjectName').textContent=catalog[d.type].name+' · '+Number(d.w.toFixed(2)).toLocaleString('pt-BR')+' m';ghostBuild.group.visible=true;ghostBuild.group.userData.hasPreviewPosition=true;ghostBuild.group.position.set(visual.x,visual.y,visual.z);ghostBuild.group.rotation.y=d.angle;
   buildValid=buildPlacementValid(d);

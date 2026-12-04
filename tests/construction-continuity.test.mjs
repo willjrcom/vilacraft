@@ -299,3 +299,15 @@ test('box and boundary wall share a cell in either placement order without allow
  assert.equal(afterBox.buildPlacementValid({...edge,z:.07}),false);
  assert.equal(afterBox.buildPlacementValid({...edge,x:0,z:.5,angle:Math.PI/2}),true);
 });
+
+test('a roof can continue across a supporting wall without competing with the existing lip',()=>{
+ const wallBelow={...wall,id:'support',x:0,z:0,y:.04};
+ const newSlab={...tile,id:'new',type:'cover',w:1,d:1,h:.18,y:2.65,z:.5};
+ const saved={...newSlab,id:'saved',z:-.5};
+ const c=scene([wallBelow,saved]);
+ c.movableItems[1].joinedPanel=snap.wallPanelEdges(saved,[wallBelow]);
+ near(snap.footprintBounds(c.movableItems[1].joinedPanel).b,.09);
+ near(snap.footprintBounds(snap.wallPanelEdges(saved,[wallBelow],[newSlab])).b,0);
+ assert.equal(c.buildPlacementValid(newSlab),true);
+ assert.equal(c.buildPlacementValid({...newSlab,z:.25}),false);
+});
