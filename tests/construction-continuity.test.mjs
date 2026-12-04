@@ -255,3 +255,30 @@ test('ceiling fixtures attach beneath a flat slab and do not snap in open air',(
   assert.match(server,new RegExp('"'+type+'":\\s+true'));
  }
 });
+
+test('a partition stops at the inside face across a seam between exterior wall blocks',()=>{
+ const exterior={...wall,id:'front-a',w:1,x:-.5,z:0};
+ const next={...exterior,id:'front-b',x:.5};
+ const inside={...wall,id:'partition',w:1,x:0,z:.5,angle:Math.PI/2};
+ const records=[exterior,next,inside];
+ const trimmed=snap.trimPartitionEnds(inside,records);
+ near(snap.footprintBounds(trimmed).t,.09);
+ near(snap.footprintBounds(trimmed).b,1);
+ assert.equal(snap.trimPartitionEnds(exterior,records),exterior);
+ assert.equal(snap.trimPartitionEnds(next,records),next);
+ assert.deepEqual(records.flatMap(record=>snap.wallCornerFills(record,records)),[]);
+ assert.equal(snap.trimPartitionEnds(inside,[exterior,inside]),inside,'an isolated L corner remains a corner');
+ const wide={...exterior,x:0,w:3};
+ near(snap.footprintBounds(snap.trimPartitionEnds({...inside,z:.46},[wide])).t,.09);
+});
+
+test('a floor below a roof does not block it, while an overlapping roof still does',()=>{
+ const exterior={...wall,x:0,z:-1.5};
+ const slab={...tile,type:'cover',y:2.65,h:.18};
+ const finish={...slab,type:'tilefloor',y:2.64,h:.06};
+ const c=scene([exterior,finish],{camera:{x:3,y:1.52,z:3}});
+ c.structureBands=()=>[{kind:'slab',bottom:2.60,top:2.68}];
+ assert.equal(c.buildPlacementValid(slab),true);
+ c.movableItems.push(item({...slab,x:.1}));
+ assert.equal(c.buildPlacementValid(slab),false);
+});

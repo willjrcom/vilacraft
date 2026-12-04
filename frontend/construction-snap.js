@@ -512,6 +512,39 @@ export function wallPanelEdges(rec,walls){
  return {...rec,x:(b.l+b.r)/2,y,z:(b.t+b.b)/2,w:swap?z:x,d:swap?x:z};
 }
 
+function wallContinuesPast(wall,point,side,neighbors){
+ const u=axis(wall.angle),v=axis(wall.angle-Math.PI/2);
+ return neighbors.some(other=>{
+  if(other===wall||!stackableWallTypes.has(other.type)||Math.abs(Math.sin(other.angle-wall.angle))>.01||Math.min(wall.y+wall.h,other.y+other.h)-Math.max(wall.y,other.y)<.015)return false;
+  const delta={x:other.x-point.x,z:other.z-point.z},along=side*dot(delta,u);
+  return Math.abs(dot(delta,v))<.012&&along-other.w/2<.012&&along+other.w/2>.035;
+ });
+}
+
+// At a T joint, shorten only the terminating wall. Two terminating ends
+// still use the ordinary closed exterior corner.
+export function trimPartitionEnds(wall,neighbors){
+ if(!stackableWallTypes.has(wall.type))return wall;
+ const u=axis(wall.angle),v=axis(wall.angle-Math.PI/2),limits=[-wall.w/2,wall.w/2];
+ for(const host of neighbors){
+  if(host===wall||!stackableWallTypes.has(host.type)||Math.abs(Math.cos(host.angle-wall.angle))>.01)continue;
+  if(host.y>wall.y+.016||host.y+host.h<wall.y+wall.h-.016)continue;
+  const delta={x:host.x-wall.x,z:host.z-wall.z},at=dot(delta,u),along=dot(delta,v);
+  if(Math.abs(along)>host.w/2+.012)continue;
+  const joint=add(wall,u,at),hostAxis=axis(host.angle);
+  const hostEnd=dot({x:joint.x-host.x,z:joint.z-host.z},hostAxis);
+  if(Math.abs(hostEnd)>host.w/2-.012&&!wallContinuesPast(host,joint,Math.sign(hostEnd),neighbors))continue;
+  for(const side of [-1,1]){
+   const end=side*wall.w/2,face=at-side*host.d/2;
+   if(Math.abs(end-at)>host.d/2+.035||(end-face)*side<=.0001)continue;
+   if(wallContinuesPast(wall,joint,side,neighbors))continue;
+   if(side<0)limits[0]=Math.max(limits[0],face);else limits[1]=Math.min(limits[1],face);
+  }
+ }
+ const w=limits[1]-limits[0];
+ return w<.10||Math.abs(w-wall.w)<.0001?wall:{...wall,...add(wall,u,(limits[0]+limits[1])/2),w};
+}
+
 export function wallCornerFills(wall,neighbors){
  if(!stackableWallTypes.has(wall.type))return [];
  const out=[],u=axis(wall.angle),normal=axis(wall.angle-Math.PI/2);
@@ -523,6 +556,7 @@ export function wallCornerFills(wall,neighbors){
   for(const a of [-1,1])for(const sign of [-1,1]){
    const end=add(wall,u,a*wall.w/2),joint=add(other,v,sign*other.w/2);
    if(Math.hypot(end.x-joint.x,end.z-joint.z)>.006)continue;
+   if(wallContinuesPast(wall,end,a,neighbors)||wallContinuesPast(other,joint,sign,neighbors))continue;
    const x=a*(wall.w/2+other.d/4),z=sign*dot(v,normal)*wall.d/4;
    out.push({x,z,w:other.d/2,d:wall.d/2,b,t});
   }
