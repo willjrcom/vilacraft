@@ -1,3 +1,4 @@
+import vm from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -57,4 +58,33 @@ test('realtime prank uses its own transport, never a lot save',()=>{
   assert.equal(c.sendPrank(action()),true);assert.deepEqual(sent,[{type:'prank',action:action()}]);
   c.socket.bufferedAmount=9000;assert.equal(c.sendPrank(action()),false);
  }finally{globalThis.WebSocket=prev}
+});
+
+test('dragging the held spray button aims while painting and release stops both',()=>{
+ const html=readFileSync(new URL('../frontend/index.html',import.meta.url),'utf8');
+ const start=html.indexOf('function beginPrankUse()'),end=html.indexOf("$('prankUse').onclick=",start);
+ const handlers={},classes=new Set();
+ let captured=null,stamps=0;
+ const button={
+  setPointerCapture:id=>{captured=id},hasPointerCapture:id=>captured===id,releasePointerCapture:()=>{captured=null},
+  classList:{add:label=>classes.add(label),toggle:(label,on)=>on?classes.add(label):classes.delete(label),remove:(...labels)=>labels.forEach(label=>classes.delete(label))},
+  style:{setProperty(){}},addEventListener:(name,fn)=>{handlers[name]=fn}
+ };
+ const context=vm.createContext({$:()=>button,PRANK_TOOLS,prankSelected:'spray',prankPressed:false,prankCanUse:()=>true,
+  yaw:0,pitch:0,unlockPrankAudio(){},usePrank(){stamps++},clearPrankTool(){}});
+ vm.runInContext(html.slice(start,end),context);
+ const touch={currentTarget:button,pointerId:1,pointerType:'touch',button:0,clientX:10,clientY:10,preventDefault(){},stopPropagation(){}};
+ button.onpointerdown(touch);
+ assert.equal(stamps,1);
+ assert.ok(classes.has('spray-aim'));
+ button.onpointermove({...touch,clientX:46,clientY:30});
+ vm.runInContext('updateSprayAim(.05)',context);
+ assert.ok(context.yaw<0&&context.pitch<0);
+ assert.equal(context.prankPressed,true);
+ handlers.pointercancel(touch);
+ const yaw=context.yaw;
+ vm.runInContext('updateSprayAim(.05)',context);
+ assert.equal(context.yaw,yaw);
+ assert.equal(context.prankPressed,false);
+ assert.equal(captured,null);
 });

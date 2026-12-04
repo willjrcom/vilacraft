@@ -489,6 +489,8 @@ body.placing-held #rotateAction,body.placing-held #deleteAction{position:static;
 #prankColorRow{display:flex;align-items:center;justify-content:space-between;font-size:12px}#prankColor{width:46px;height:27px;border:0;background:transparent;padding:0}
 #prankUse,#prankCleanLot{padding:6px;min-height:32px;font-size:12px;touch-action:none}#prankUse{background:#58c78b;color:#132f21;font-weight:700}#prankUse.pressed{background:#9ae9b8}#prankUse small{opacity:.75;margin-left:4px}#prankStatus{font-size:11px;line-height:1.25;color:#c5dbd7;margin:0}
 body.prank-active #worldMapBtn,body.prank-active #carryActions{display:none!important}
+#prankUse.spray-aim{position:relative;overflow:visible}
+#prankUse.spray-aim::after{content:"";position:absolute;left:50%;top:50%;width:36px;height:36px;border-radius:50%;border:2px solid #e4f4ed;background:#17362a66;pointer-events:none;transform:translate(calc(-50% + var(--aim-x,0px)),calc(-50% + var(--aim-y,0px)))}
 #prankFlash{position:fixed;inset:0;z-index:3;pointer-events:none}
 #prankToast{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(var(--catalog-top,70px) + 32px);z-index:7;pointer-events:none;padding:7px 10px;border-radius:9px;background:#172b34e5;color:#fff;font-size:13px}
 @media(pointer:coarse),(max-width:850px){body.prank-active #rightHud{--hud-bottom:calc(max(12px,env(safe-area-inset-bottom)) + 105px)}}
@@ -5044,14 +5046,14 @@ var prankSelected=null,prankPressed=false,prankLastSend=-1000,prankLastTrigger=-
 const prankStore=new PrankStore(),prankRenderer=new PrankRenderer(scene),prankRay=new T.Raycaster();
 function prankOwnLot(){if(village?.player){const own=[...village.lots.values()].find(l=>l.owner===village.player.id);return lotById.get(own?.id)}return lotById.get($('buildLot').value)||lotById.get('N3')}
 function clearPrankTool(){
- if(!prankSelected)return;prankSelected=null;prankPressed=false;
+ if(!prankSelected)return;endPrankUse();prankSelected=null;
  $('prankHud').hidden=true;document.body.classList.remove('prank-active');$('prankUse').classList.remove('pressed');
 }
 function prankCanUse(){return !!prankSelected&&mode==='walk'&&!ride&&!selfie&&!builderOpen&&$('startMenu').hidden&&!document.querySelector('dialog[open]')}
 function selectPrank(kind){
  if(!PRANK_TOOLS[kind]||mode!=='walk'||ride)return;
  setBuilder(false);clearBuildSelection();if(heldItem||heldPet)returnCarried();
- prankSelected=kind;prankPressed=false;document.body.classList.add('prank-active');
+ prankSelected=kind;document.body.classList.add('prank-active');
  $('prankHud').hidden=false;$('prankName').textContent=PRANK_TOOLS[kind].icon+' '+PRANK_TOOLS[kind].name;
  $('prankColorRow').hidden=kind!=='spray';$('prankCleanLot').hidden=kind!=='clean'||!prankOwnLot();
  $('prankStatus').textContent=PRANK_TOOLS[kind].hint;
@@ -5148,16 +5150,46 @@ function usePrank(){
  if(sendPrankAction({kind,...point,color:parseInt($('prankColor').value.slice(1),16)}))$('prankStatus').textContent=PRANK_TOOLS[kind].hint;
 }
 function beginPrankUse(){if(!prankCanUse())return;unlockPrankAudio();prankPressed=!!PRANK_TOOLS[prankSelected].repeat;$('prankUse').classList.toggle('pressed',prankPressed);usePrank()}
-function endPrankUse(){prankPressed=false;$('prankUse').classList.remove('pressed')}
+let prankPointer=null,sprayAim=null;
+function endPrankUse(){
+ const button=$('prankUse'),pointer=prankPointer;
+ prankPointer=null;sprayAim=null;prankPressed=false;
+ button.classList.remove('pressed','spray-aim');
+ if(pointer!==null&&button.hasPointerCapture(pointer))button.releasePointerCapture(pointer);
+}
+function updateSprayAim(dt){
+ if(!sprayAim||!prankCanUse())return;
+ yaw-=sprayAim.x*dt*1.9;
+ pitch=Math.max(-1.4,Math.min(1.4,pitch-sprayAim.y*dt*1.9));
+}
 $('prankClose').onclick=clearPrankTool;
-$('prankUse').onpointerdown=e=>{e.preventDefault();e.stopPropagation();$('prankUse').setPointerCapture(e.pointerId);beginPrankUse()};
-for(const type of ['pointerup','pointercancel','lostpointercapture'])$('prankUse').addEventListener(type,endPrankUse);
+$('prankUse').onpointerdown=e=>{
+ e.preventDefault();e.stopPropagation();
+ if(prankPointer!==null||e.button!==0||!prankCanUse())return;
+ const button=e.currentTarget;
+ prankPointer=e.pointerId;button.setPointerCapture(e.pointerId);
+ if(prankSelected==='spray'&&e.pointerType!=='mouse'){
+  sprayAim={startX:e.clientX,startY:e.clientY,x:0,y:0};
+  button.style.setProperty('--aim-x','0px');button.style.setProperty('--aim-y','0px');
+  button.classList.add('spray-aim');
+ }
+ beginPrankUse();
+};
+$('prankUse').onpointermove=e=>{
+ if(e.pointerId!==prankPointer||!sprayAim)return;
+ const dx=e.clientX-sprayAim.startX,dy=e.clientY-sprayAim.startY,distance=Math.hypot(dx,dy);
+ const amount=Math.min(1,Math.max(0,(distance-5)/31)),factor=distance?amount/distance:0;
+ sprayAim.x=dx*factor;sprayAim.y=dy*factor;
+ e.currentTarget.style.setProperty('--aim-x',sprayAim.x*36+'px');
+ e.currentTarget.style.setProperty('--aim-y',sprayAim.y*36+'px');
+};
+for(const type of ['pointerup','pointercancel','lostpointercapture'])$('prankUse').addEventListener(type,e=>{if(e.pointerId===prankPointer)endPrankUse()});
 $('prankUse').onclick=e=>{if(e.detail===0){beginPrankUse();endPrankUse()}};
 $('prankCleanLot').onclick=()=>{
  if(prankSelected!=='clean'||!prankOwnLot())return;
  if(sendPrankAction({kind:'cleanlot',...prankPosition(),color:0,nx:0,ny:1,nz:0,surface:true}))$('prankStatus').textContent='Limpeza solicitada.';
 };
-window.addEventListener('blur',endPrankUse);document.addEventListener('pointerdown',unlockPrankAudio,{once:true});
+window.addEventListener('blur',endPrankUse);document.addEventListener('visibilitychange',()=>{if(document.hidden)endPrankUse()});document.addEventListener('pointerdown',unlockPrankAudio,{once:true});
 function updatePranks(){
  prankSyncScope();const now=performance.now();prankStore.prune(now);prankRenderer.sync(prankStore.events,now,cam.position);
  if(prankSelected){
@@ -6358,6 +6390,7 @@ function gameFrame(dt){
  frameGuard.run('doors',animateDoors,dt);
  if(mode==='walk'){
   const startX=cam.position.x,startZ=cam.position.z;
+  updateSprayAim(dt);
   if(!ride)updateCrouch();const paused=$('worldMapDialog').open||$('wardrobeDialog').open||!!selfie||$('plotDialog').open||$('villageDialog').open||config.open||$('mapDialog').open||$('signDialog').open||$('deleteDialog').open||$('objectDetails').open||$('bulkEditDialog').open||$('vehicleDialog').open||$('fullscreenHelp').open||builderOpen;const input=controlInput(paused?{}:keys,yaw,pitch,dt,onStair,paused?{x:0,y:0}:joystick);yaw=input.heading;pitch=input.vertical;cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0);
   if(performance.now()<prankSlipUntil&&!ride){input.dx*=.22;input.dz*=.22;cam.rotation.z=Math.sin(performance.now()*.012)*.10}
   if(ride)updateRide(dt,paused);else if(!paused){
