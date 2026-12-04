@@ -13,4 +13,4 @@ export const FINISHES=Object.freeze({
 });
 export const validFinish=value=>typeof value==='string'&&Object.hasOwn(FINISHES,value);
 export const normalizeFinish=value=>validFinish(value)?value:'';
-export const canFinish=type=>!['grassfloor','pool','poolsmall','spa','shower','glasswall','glassroof','doorglass','doorfrench','sliding','gatemetal','gatedouble','window','widewindow'].includes(type);
+export const canFinish=type=>!['grassfloor','pool','poolsmall','spa','shower','glasswall','glassroof','glassrail','doorglass','doorfrench','sliding','gatemetal','gatedouble','window','widewindow'].includes(type);

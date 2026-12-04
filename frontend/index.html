@@ -3723,6 +3723,8 @@ const catalog={
  fence:{name:'Cerca de jardim',cat:'fences',icon:'▥',dims:[1,1.10,.15],color:0xd3b58c,structure:true},
  fencewood:{name:'Cerca de madeira',cat:'fences',icon:'▥',dims:[1,1.15,.16],color:0xa77849,structure:true},
  fencewhite:{name:'Cerca branca',cat:'fences',icon:'▥',dims:[1,1.12,.16],color:0xf0eee5,structure:true},
+ glassrail:{name:'Guarda-corpo de vidro',cat:'fences',icon:'▯',dims:[1,1.05,.09],color:0xa6cbd4,structure:true},
+ metalrail:{name:'Guarda-corpo metálico',cat:'fences',icon:'▥',dims:[1,1.05,.10],color:0x46545a,structure:true},
  fencemetal:{name:'Cerca de metal',cat:'fences',icon:'▥',dims:[1,1.55,.16],color:0x46545a,structure:true},
  fenceranch:{name:'Cerca rural',cat:'fences',icon:'☰',dims:[1,1.20,.16],color:0x90643f,structure:true},
  column:{name:'Pilar',cat:'walls',icon:'▏',dims:[.30,2.65,.30],color:0xc3b7a7,structure:true},
@@ -4284,7 +4286,7 @@ function showCatalog(open,section='furniture'){
 function renderCatalog(){
  const cat=$('buildCategory').value,root=$('buildCatalog');root.replaceChildren();
  if(catalogSection==='pranks'){for(const [kind,tool] of Object.entries(PRANK_TOOLS)){const b=document.createElement('button'),label=document.createElement('span');b.type='button';label.className='catalog-label';label.textContent=tool.name;b.append(uiIcon('pranks'),label);b.onclick=()=>selectPrank(kind);root.append(b)}return}
- for(const [key,v] of Object.entries(catalog))if(!['gatehousemetal','gatehousewood'].includes(key)&&(catalogSection==='entrygates'?false:catalogSection==='furniture'?['sala','quarto','cozinha','banheiro','externo'].includes(v.cat)&&(cat==='all'||v.cat===cat):v.cat===catalogSection||catalogSection==='lighting'&&key==='gardenlight')){
+ for(const [key,v] of Object.entries(catalog))if(!['gatehousemetal','gatehousewood','shortwall'].includes(key)&&(catalogSection==='entrygates'?false:catalogSection==='furniture'?['sala','quarto','cozinha','banheiro','externo'].includes(v.cat)&&(cat==='all'||v.cat===cat):v.cat===catalogSection||catalogSection==='lighting'&&key==='gardenlight')){
   const b=document.createElement('button'),label=document.createElement('span');b.type='button';label.className='catalog-label';label.textContent=v.name;b.append(catalogIcon(key,catalogSection),label);b.onclick=()=>startBuild(key);root.append(b);
  }
 }

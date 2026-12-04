@@ -1,3 +1,4 @@
+import guardrail from './guardrail.js?v=__BUILD_ID__';
 import lightFixture from './light-fixture.js?v=__BUILD_ID__';
 // Geometry variants that share a definition reuse a single resource.
 import piece0 from './sofa.js?v=__BUILD_ID__';
@@ -85,6 +86,8 @@ export const pieceModels={
  fencewood:piece22,
  fencewhite:piece22,
  fencemetal:piece22,
+ glassrail:guardrail,
+ metalrail:guardrail,
  fenceranch:piece22,
  sliding:piece23,
  doorwood:piece23,

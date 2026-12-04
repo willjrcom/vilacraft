@@ -40,6 +40,8 @@ var catalogTypes = map[string]bool{
 	"fencewood":   true,
 	"fencewhite":  true,
 	"fencemetal":  true,
+	"glassrail":   true,
+	"metalrail":   true,
 	"fenceranch":  true,
 	"column":      true,
 	"sliding":     true,

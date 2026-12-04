@@ -62,7 +62,7 @@ export const FLOOR_SURFACE_THICKNESS=.025;
 const EPS=1e-6;
 export function modularWidth(width){return Math.max(BUILD_UNIT,Math.min(12,Math.round(width/BUILD_UNIT)*BUILD_UNIT))}
 export const FENCE_UNIT=1;
-export const fenceTypes=new Set(['fence','fencewood','fencewhite','fencemetal','fenceranch']);
+export const fenceTypes=new Set(['fence','fencewood','fencewhite','fencemetal','fenceranch','glassrail','metalrail']);
 export const modularTypes=new Set(['wall','shortwall','brickwall','lowwall','glasswall','partition']);
 export const openingTypes=new Set(['door','doorwood','doorwhite','doordark','doorglass','doordouble','doorfrench','doorbarn','sliding','window','widewindow','gatewood','gatemetal','doorsaloon','gatedouble','gatehousemetal','gatehousewood']);
 export const linearTypes=new Set([...modularTypes,...fenceTypes,...openingTypes,'column']);
