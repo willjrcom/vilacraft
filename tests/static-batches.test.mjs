@@ -155,3 +155,21 @@ test('raycast rejects distant regions before updating individual mesh transforms
  assert.equal(roots(s,16,.5).length,0);
  assert.equal(updates,1);
 });
+
+test('removing the last item with multiple meshes in one batch preserves other batches in its region',()=>{
+ const s=scenario(),item=make(s.lot,1,1);
+ const secondMesh=item.mesh.clone();secondMesh.position.x=2;item.group.add(secondMesh);
+ const neighbor=make(s.lot,6,1,0,{shadow:false});
+ for(const entry of [item,neighbor])s.batches.track(entry);
+ s.batches.flush();
+ const unaffected=rendered(s.scene).find(mesh=>!mesh.castShadow);
+ const version=unaffected.instanceMatrix.version;
+ assert.equal(s.batches.stats().instances,3);
+ s.batches.untrack(item);
+ assert.deepEqual(item.group.children,[item.mesh,secondMesh]);
+ item.group.removeFromParent();s.batches.flush();
+ assert.deepEqual(rendered(s.scene),[unaffected]);
+ assert.equal(unaffected.instanceMatrix.version,version);
+ assert.equal(hits(s,3,1).length,0);
+ assert.ok(hits(s,6,1).length);
+});

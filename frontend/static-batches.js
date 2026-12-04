@@ -27,7 +27,7 @@ export function createStaticBatches(T,{cellSize=16,levelHeight=3,geometryKey=mes
  }
  function mark(entry){
   const {region,parts}=entry;
-  for(const {key} of parts)region.dirtyKeys.add(key);
+  for(const key of parts.keys())region.dirtyKeys.add(key);
   dirty.add(region);
  }
  function track(item,origin={x:0,z:0}){
@@ -37,9 +37,14 @@ export function createStaticBatches(T,{cellSize=16,levelHeight=3,geometryKey=mes
   const meshes=item.group.children.filter(opaque);
   if(!meshes.length)return;
   const parent=item.group.parent,region=regionFor(parent,item,origin);
-  const parts=meshes.map(mesh=>({mesh,key:keyFor(item,mesh)}));
+  const parts=new Map();
+  for(const mesh of meshes){
+   const key=keyFor(item,mesh);
+   if(!parts.has(key))parts.set(key,[]);
+   parts.get(key).push(mesh);
+  }
   const entry={item,region,parent,meshes,parts,visible:item.group.visible};
-  for(const {key} of parts){
+  for(const key of parts.keys()){
    if(!region.members.has(key))region.members.set(key,new Set());
    region.members.get(key).add(entry);
   }
@@ -56,7 +61,7 @@ export function createStaticBatches(T,{cellSize=16,levelHeight=3,geometryKey=mes
   if(!item.group.parent)entry.parent.add(item.group);
   for(const mesh of entry.meshes)item.group.add(mesh);
   tracked.delete(item);entry.region.entries.delete(entry);
-  for(const {key} of entry.parts){
+  for(const key of entry.parts.keys()){
    const members=entry.region.members.get(key);
    members.delete(entry);if(!members.size)entry.region.members.delete(key);
   }
@@ -75,9 +80,7 @@ export function createStaticBatches(T,{cellSize=16,levelHeight=3,geometryKey=mes
   for(const key of region.dirtyKeys)for(const {item,parts,visible} of region.members.get(key)||[]){
    if(!visible)continue;
    item.group.updateMatrix();
-   for(const part of parts){
-    if(part.key!==key)continue;
-    const mesh=part.mesh;
+   for(const mesh of parts.get(key)){
     mesh.updateMatrix();
     let bucket=buckets.get(key);
     if(!bucket){bucket={source:mesh,parts:[],count:0};buckets.set(key,bucket)}
