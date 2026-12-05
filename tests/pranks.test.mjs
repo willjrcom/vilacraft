@@ -60,42 +60,39 @@ test('realtime prank uses its own transport, never a lot save',()=>{
  }finally{globalThis.WebSocket=prev}
 });
 
-test('dragging the held spray button aims while painting and release stops both',()=>{
+test('spray picks a wall without painting, then paints only at pointer positions on its face',()=>{
  const html=readFileSync(new URL('../frontend/index.html',import.meta.url),'utf8');
- const start=html.indexOf('function beginPrankUse()'),end=html.indexOf("$('prankUse').onclick=",start);
- const handlers={},classes=new Set();
- let captured=null,stamps=0;
- const button={
-  setPointerCapture:id=>{captured=id},hasPointerCapture:id=>captured===id,releasePointerCapture:()=>{captured=null},
-  classList:{add:label=>classes.add(label),toggle:(label,on)=>on?classes.add(label):classes.delete(label),remove:(...labels)=>labels.forEach(label=>classes.delete(label))},
-  style:{setProperty(){}},addEventListener:(name,fn)=>{handlers[name]=fn}
+ const start=html.indexOf('let prankPointer=null'),end=html.indexOf("$('prankUse').onclick=",start);
+ const buttons=new Map(),painted=[];
+ const $=id=>{
+  if(!buttons.has(id))buttons.set(id,{value:'#ff00ff',classList:{remove(){}},setAttribute(){},addEventListener(){}});
+  return buttons.get(id);
  };
- const context=vm.createContext({$:()=>button,PRANK_TOOLS,prankSelected:'spray',prankPressed:false,prankCanUse:()=>true,
-  yaw:0,pitch:0,unlockPrankAudio(){},usePrank(){stamps++},clearPrankTool(){}});
+ const hit=x=>({x,y:1,z:x===3?.5:0,nx:0,ny:0,nz:1,surface:true,wall:{key:x===5?'disconnected':'selected'}});
+ let now=0,captured=null;
+ const context=vm.createContext({
+  $,prankSelected:'spray',prankCanUse:()=>true,prankLastSend:-1000,prankPressed:false,drag:true,cameraPointer:22,
+  document:{body:{classList:{toggle(){}}}},resetJoystick(){},performance:{now:()=>now},prankTarget:(kind,point)=>hit(point.x),
+  inputSurface:{setPointerCapture:id=>{captured=id},hasPointerCapture:id=>captured===id,releasePointerCapture:()=>{captured=null}},
+  connectedSprayWalls:()=>new Set(['selected']),sendPrankAction:action=>painted.push(action)
+ });
  vm.runInContext(html.slice(start,end),context);
- const touch={currentTarget:button,pointerId:1,pointerType:'touch',button:0,clientX:10,clientY:10,preventDefault(){},stopPropagation(){}};
- button.onpointerdown(touch);
- assert.equal(stamps,1);
- assert.ok(classes.has('spray-aim'));
- button.onpointermove({...touch,clientX:46,clientY:30});
- vm.runInContext('updateSprayAim(.05)',context);
- assert.ok(context.yaw<0&&context.pitch<0);
- assert.equal(context.prankPressed,true);
- handlers.pointercancel(touch);
- const mouse={...touch,pointerId:2,pointerType:'mouse'};
- button.onpointerdown(mouse);
- button.onpointermove({...mouse,clientX:46});
- const beforeMouse=context.yaw;
- vm.runInContext('updateSprayAim(.05)',context);
- assert.ok(context.yaw<beforeMouse);
- handlers.pointerup(mouse);
- const yaw=context.yaw;
- vm.runInContext('updateSprayAim(.05)',context);
- assert.equal(context.yaw,yaw);
- assert.equal(context.prankPressed,false);
- assert.equal(captured,null);
+ const pointer=x=>({clientX:x,clientY:2,pointerId:1,button:0,preventDefault(){}});
+ assert.equal(context.beginWallSprayPointer(pointer(1)),true);
+ assert.deepEqual(painted,[]);
+ assert.equal($('sprayWallPick').textContent,'Trocar parede');
+ context.beginWallSprayPointer(pointer(2));
+ assert.deepEqual(painted.map(p=>p.x),[2]);
+ assert.equal(context.cameraPointer,null);
+ now+=160;vm.runInContext('wallSprayPointer.x=3;paintSprayPointer()',context);
+ assert.deepEqual(painted.map(p=>p.x),[2]);
+ now+=160;vm.runInContext('wallSprayPointer.x=4;paintSprayPointer()',context);
+ assert.deepEqual(painted.map(p=>p.x),[2,4]);
+ now+=160;vm.runInContext('wallSprayPointer.x=5;paintSprayPointer()',context);
+ assert.deepEqual(painted.map(p=>p.x),[2,4]);
+ assert.ok(painted.every(mark=>!Object.hasOwn(mark,'wall')));
+ context.endPrankUse();assert.equal(captured,null);
 });
-
 test('the saved spray selection and color restore per player and room after reload',()=>{
  const html=readFileSync(new URL('../frontend/index.html',import.meta.url),'utf8'),storage=new Map();
  const start=html.indexOf('function prankPreferenceKey()'),end=html.indexOf('function clearPrankTool()',start);
