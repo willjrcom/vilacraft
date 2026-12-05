@@ -61,7 +61,7 @@ func validPrank(in prankRequest, pos pose, restricted []box) bool {
 	if in.Kind == "trigger" {
 		return len(in.EventID) > 0 && len(in.EventID) <= 80
 	}
-	if in.Kind != "clean" && in.Kind != "cleanlot" && prankDuration(in.Kind, in.Surface) == 0 {
+	if in.Kind != "clean" && in.Kind != "sprayerase" && in.Kind != "cleanlot" && prankDuration(in.Kind, in.Surface) == 0 {
 		return false
 	}
 	if !validPose(pose{X: in.X, Y: in.Y, Z: in.Z}) || forbiddenPosition(restricted, in.X, in.Z) {
@@ -92,7 +92,7 @@ func validPrank(in prankRequest, pos pose, restricted []box) bool {
 	if (prankTrap(in.Kind) || in.Kind == "fireworks") && (!in.Surface || in.NY/length < .6) {
 		return false
 	}
-	return (in.Kind != "spray" && in.Kind != "paper" && in.Kind != "clean") || in.Surface
+	return (in.Kind != "spray" && in.Kind != "paper" && in.Kind != "clean" && in.Kind != "sprayerase") || in.Surface
 }
 
 func prankTrap(kind string) bool {
@@ -179,7 +179,7 @@ func (h *hub) applyPrank(p *peer, in prankRequest, pos pose, ownerLot *box, rest
 	}
 	now := at.UnixMilli()
 	list := h.prunePranksLocked(room, now)
-	if in.Kind == "clean" || in.Kind == "cleanlot" || in.Kind == "trigger" {
+	if in.Kind == "clean" || in.Kind == "sprayerase" || in.Kind == "cleanlot" || in.Kind == "trigger" {
 		kept := make([]prankEvent, 0, len(list))
 		removed := []string{}
 		var triggered *prankEvent
@@ -193,6 +193,12 @@ func (h *hub) applyPrank(p *peer, in prankRequest, pos pose, ownerLot *box, rest
 					v := e
 					triggered = &v
 				}
+			} else if in.Kind == "sprayerase" {
+				dx, dy, dz := e.X-in.X, e.Y-in.Y, e.Z-in.Z
+				remove = e.Kind == "spray" && !forbiddenPosition(restricted, e.X, e.Z) &&
+					math.Hypot(math.Hypot(dx, dz), dy) <= .35 &&
+					e.NX*in.NX+e.NY*in.NY+e.NZ*in.NZ > .995 &&
+					math.Abs(dx*in.NX+dy*in.NY+dz*in.NZ) < .026
 			} else if prankCleanable(e.Kind) {
 				if in.Kind == "cleanlot" {
 					remove = prankInside(*ownerLot, e.X, e.Z)

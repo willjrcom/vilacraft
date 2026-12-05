@@ -493,8 +493,14 @@ body.spray-wall-mode #prankColorRow:not([hidden]){display:flex}
 #prankColorRow .game-color-swatch + span{display:none}
 #prankUse,#prankCleanLot{padding:6px;min-height:32px;font-size:12px;touch-action:none}#prankUse{background:#58c78b;color:#132f21;font-weight:700}#prankUse.pressed{background:#9ae9b8}#prankUse small{opacity:.75;margin-left:4px}#prankStatus{font-size:11px;line-height:1.25;color:#c5dbd7;margin:0}
 body.prank-active #worldMapBtn,body.prank-active #carryActions{display:none!important}
-body.spray-wall-mode #prankHud,body.spray-wall-mode #crosshair{display:none!important}
-#sprayWallControls:not([hidden]){display:flex;gap:4px;align-items:center}
+body.spray-wall-mode #prankHud,body.spray-wall-locked #crosshair{display:none!important}
+#sprayWallControls:not([hidden]){position:fixed;right:var(--action-right);bottom:var(--action-bottom);z-index:7;display:flex;gap:5px;align-items:center}
+#sprayPalette:not([hidden]){position:fixed;right:calc(max(12px,env(safe-area-inset-right)) + 203px);top:var(--safe-ui-top);z-index:13;display:flex;gap:6px;align-items:center}
+body.compact-header #sprayPalette:not([hidden]){top:var(--second-hud-row)}
+@media(pointer:coarse),(max-width:850px){#sprayPalette:not([hidden]){right:calc(max(6px,env(safe-area-inset-right)) + 177px)}}
+#sprayErase{display:grid;place-items:center;width:38px;height:38px;min-height:38px;padding:7px;border-radius:11px;background:#1a343de8}
+#sprayErase svg{width:100%;height:100%}
+#sprayErase[aria-pressed=true]{background:#bde6cb;color:#173a2c}
 #sprayWallControls[hidden]{display:none}
 #sprayWallControls button{min-height:38px;padding:5px 9px;border-radius:10px;background:#253e49e8;font-size:12px}
 #sprayWallControls button[aria-pressed=true]{background:#bde6cb;color:#173a2c}
@@ -859,10 +865,10 @@ body.playing:is(.placing-held,.bulk-selecting) #rightHud{--hud-top:var(--safe-ui
   </div>
   <select hidden id="floor" aria-label="Pavimento"><option value="all">Todos os níveis</option><option value="0">Térreo</option><option value="1">Superior</option></select>
   <button id="settings" title="Configurações" aria-label="Configurações" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#263943"/><circle cx="16" cy="12" r="2" fill="#263943"/><circle cx="10" cy="18" r="2" fill="#263943"/></svg><span class="setting-label">Config</span></button>
-  <div id="prankColorRow" hidden><input id="prankColor" type="hidden" data-game-color value="#ff3f74"></div>
-  <div id="sprayWallControls" hidden><button id="sprayWallPick" type="button" aria-pressed="false">Escolher parede</button><button id="sprayWallClose" type="button" aria-label="Guardar spray">×</button></div>
   <button id="fullScreen" aria-label="Tela cheia" aria-pressed="false" title="Tela cheia">⛶</button>
 </div>
+  <div id="sprayWallControls" hidden><button id="sprayWallPick" type="button" aria-pressed="false">Escolher parede</button><button id="sprayWallClose" type="button" aria-label="Guardar spray">×</button></div>
+<div id="sprayPalette" hidden><button id="sprayErase" type="button" aria-label="Borracha" title="Borracha" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 14 9-9a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-6 6H8zM7 10l9 8M13 19h8"/></svg></button>  <div id="prankColorRow" hidden><input id="prankColor" type="hidden" data-game-color value="#ff3f74"></div></div>
 <div id="rightHud"><div id="carryActions"><div id="carryTools"><button id="deleteAction" hidden type="button" aria-label="Excluir objeto carregado" title="Excluir objeto"><span aria-hidden="true">×</span></button><button id="editObjectAction" hidden type="button" aria-label="Editar objeto" title="Editar objeto"><span aria-hidden="true">✎</span></button><button id="wardrobeAction" hidden type="button" aria-label="Vestir personagem" title="Guarda-roupa"><span aria-hidden="true">♧</span></button><button id="editSignAction" hidden type="button" aria-label="Editar texto da placa" title="Editar texto"><span aria-hidden="true">✎</span></button><button id="rotateAction" hidden type="button" aria-label="Girar móvel 90 graus" title="Girar 90°"><span aria-hidden="true">↻</span></button></div><button id="petAction" hidden type="button" aria-label="Pegar" title="Pegar (E)"></button><span id="carryNotice" role="status" hidden></span></div><div id="bulkHud" hidden><header><strong id="bulkCount">0 selecionados</strong><button id="bulkCancel" type="button" title="Cancelar seleção" aria-label="Cancelar seleção">×</button></header><p id="bulkHint">Mire numa peça para selecionar.</p><button id="bulkToggle" type="button">Selecionar</button><button id="bulkConnected" type="button">Conectados</button><button id="bulkOpenEditor" type="button" class="profile-primary">Editar selecionados</button></div><div id="prankHud" hidden><div class="prank-heading"><strong id="prankName"></strong><button id="prankClose" aria-label="Guardar ferramenta" type="button">×</button></div><button id="prankUse" type="button">Usar <small>E</small></button><button id="prankCleanLot" type="button" hidden>Limpar meu terreno</button><p id="prankStatus" aria-live="polite"></p></div></div>
 <div id="prankFlash" hidden aria-hidden="true"></div><div id="prankToast" hidden role="status"></div>
 <button id="variantSwitch" aria-pressed="true" title="Alternar cobertura da sala">⇄ <span id="variantLabel">Cobertura: Solário</span></button>
@@ -2143,13 +2149,14 @@ inputSurface.addEventListener('pointermove',e=>{
 const JUMP_SPEED=5.45,GRAVITY=13;
 function jump(){
  if(localBedRest){toggleLocalBedRest();return}
+ if(sprayWall)return;
  if(ride){ride.brakeUntil=performance.now()+350;return}
  if(mode!=='walk'||config.open)return;
  if(swimmingAt(cam.position.x,cam.position.z,feetY+jumpY)){swimBoost=.65;jumpV=Math.max(jumpV,2.5);grounded=false;return}
  if(grounded||slideMotion){slideMotion=null;jumpV=JUMP_SPEED;grounded=false}
 } $('run').onpointerdown=e=>{e.preventDefault();if(mode!=='walk'||config.open||runPointer!==null||ride||!gameOnline())return;runPointer=e.pointerId;$('run').setPointerCapture(e.pointerId);touchRun=true;$('run').setAttribute('aria-pressed','true')};
 for(const event of ['pointerup','pointercancel','lostpointercapture'])$('run').addEventListener(event,e=>{if(e.pointerId===runPointer)releaseRun()});
-$('jump').onpointerdown=e=>{e.preventDefault();jump()};onkeydown=e=>{if(!gameOnline()||$('worldMapDialog').open||selfie||$('wardrobeDialog').open)return;if(!$('plotDialog').open&&!$('villageDialog').open&&!config.open&&!$('mapDialog').open&&!$('signDialog').open&&!$('deleteDialog').open&&!$('objectDetails').open&&!$('bulkEditDialog').open&&!$('vehicleDialog').open&&!$('fullscreenHelp').open&&mode==='walk'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){if(localBedRest){if(!e.repeat&&(e.code==='KeyE'||e.code==='Space'))toggleLocalBedRest();e.preventDefault();return}if(e.key==='Control'){e.preventDefault();keys.control=true;return}if(e.code==='Escape'&&prankSelected){e.preventDefault();storePrankTool(null);clearPrankTool();return}if(e.code==='Escape'&&bulkSelection){e.preventDefault();clearBulkSelection();return}if(e.code==='Escape'&&buildDraft){e.preventDefault();clearBuildSelection();return}if(e.code==='KeyR'&&buildDraft){e.preventDefault();if(!e.repeat)rotateDraft();return}if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)vehicleAction();return}if(ride&&e.code==='KeyE')return;if(e.code==='KeyE'){e.preventDefault();if(prankSelected){if(!e.repeat)beginPrankUse();return}if(!e.repeat){if(buildDraft)confirmBuild();else if(!toggleLocalBedRest())togglePetAction()}return}if(e.code==='Space'){e.preventDefault();keys.space=true;if(!e.repeat)jump();return}keys[e.key.toLowerCase()]=true;if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()}};onkeyup=e=>{keys[e.key.toLowerCase()]=false;if(e.code==='KeyE')endPrankUse();if(e.code==='Space')keys.space=false};function restrictedPosition(x,z){return !!(village?.player&&village.lots.get(lotAt(x,z)?.id)?.visitable===false)}
+$('jump').onpointerdown=e=>{e.preventDefault();jump()};onkeydown=e=>{if(!gameOnline()||$('worldMapDialog').open||selfie||$('wardrobeDialog').open)return;if(!$('plotDialog').open&&!$('villageDialog').open&&!config.open&&!$('mapDialog').open&&!$('signDialog').open&&!$('deleteDialog').open&&!$('objectDetails').open&&!$('bulkEditDialog').open&&!$('vehicleDialog').open&&!$('fullscreenHelp').open&&mode==='walk'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){if(localBedRest){if(!e.repeat&&(e.code==='KeyE'||e.code==='Space'))toggleLocalBedRest();e.preventDefault();return}if(e.key==='Control'){e.preventDefault();keys.control=true;return}if(e.code==='Escape'&&prankSelected){e.preventDefault();if(sprayWall)toggleSprayWall();else{storePrankTool(null);clearPrankTool()}return}if(e.code==='Escape'&&bulkSelection){e.preventDefault();clearBulkSelection();return}if(e.code==='Escape'&&buildDraft){e.preventDefault();clearBuildSelection();return}if(e.code==='KeyR'&&buildDraft){e.preventDefault();if(!e.repeat)rotateDraft();return}if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)vehicleAction();return}if(ride&&e.code==='KeyE')return;if(e.code==='KeyE'){e.preventDefault();if(prankSelected){if(!e.repeat)beginPrankUse();return}if(!e.repeat){if(buildDraft)confirmBuild();else if(!toggleLocalBedRest())togglePetAction()}return}if(e.code==='Space'){e.preventDefault();keys.space=true;if(!e.repeat)jump();return}keys[e.key.toLowerCase()]=true;if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()}};onkeyup=e=>{keys[e.key.toLowerCase()]=false;if(e.code==='KeyE')endPrankUse();if(e.code==='Space')keys.space=false};function restrictedPosition(x,z){return !!(village?.player&&village.lots.get(lotAt(x,z)?.id)?.visitable===false)}
 function wallBlocked(x,z,y,body=PLAYER_BODY,ignoreVisitPermission=false){if(!ignoreVisitPermission&&restrictedPosition(x,z))return true;if(furnitureBlocked(x,z,y,body)||stairRailBlocked(x,z,y,body)||originalDoorBlocked(x,z,y,body))return true;return solids.some(s=>{if(s.passable||!originalHouse&&!s.public)return false;if(s.variant==='solarium'&&!solariumMode)return false;if(y>=s.y+(s.height||2.65)||y+body<=s.y)return false;let dx=s.x2-s.x1,dz=s.z2-s.z1,t=Math.max(0,Math.min(1,((x-s.x1)*dx+(z-s.z1)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-s.x1-t*dx,z-s.z1-t*dz)<(s.radius||.22)})}
 // The stair is geometry, not a movement mode. Feet use the nearest real
 // support below them, whether it is a tread, slab, furniture or sloped roof.
@@ -5280,7 +5287,7 @@ function selectPrank(kind){
  if(!PRANK_TOOLS[kind]||mode!=='walk'||ride)return;
  setBuilder(false);clearBuildSelection();if(heldItem||heldPet)returnCarried();
  prankSelected=kind;storePrankTool();document.body.classList.add('prank-active');
- sprayWall=null;syncWallSprayUI(kind==='spray');
+ sprayWall=null;sprayErasing=false;syncWallSprayUI(kind==='spray');
  $('prankHud').hidden=false;$('prankName').textContent=PRANK_TOOLS[kind].icon+' '+PRANK_TOOLS[kind].name;
  $('prankColorRow').hidden=kind!=='spray';$('prankCleanLot').hidden=kind!=='clean'||!prankOwnLot();
  $('prankStatus').textContent=PRANK_TOOLS[kind].hint;
@@ -5421,20 +5428,23 @@ function usePrank(){
  if(!point){$('prankStatus').textContent=isTrap(kind)||kind==='fireworks'?'Mire no chão ou numa superfície horizontal.':'Mire numa superfície ao seu alcance.';return}
  if(sendPrankAction({kind,...point,color:parseInt($('prankColor').value.slice(1),16)}))$('prankStatus').textContent=PRANK_TOOLS[kind].hint;
 }
-function beginPrankUse(){if(!prankCanUse())return;if(prankSelected==='spray'){const b=inputSurface.getBoundingClientRect();chooseSprayWall(prankTarget('spray',{x:b.left+b.width/2,y:b.top+b.height/2}));return}unlockPrankAudio();prankPressed=!!PRANK_TOOLS[prankSelected].repeat;$('prankUse').classList.toggle('pressed',prankPressed);usePrank()}
-let prankPointer=null,sprayWall=null,wallSprayPointer=null;
+function beginPrankUse(){if(!prankCanUse())return;if(prankSelected==='spray'){toggleSprayWall();return}unlockPrankAudio();prankPressed=!!PRANK_TOOLS[prankSelected].repeat;$('prankUse').classList.toggle('pressed',prankPressed);usePrank()}
+let prankPointer=null,sprayWall=null,wallSprayPointer=null,sprayErasing=false;
 function syncWallSprayUI(active){
  document.body.classList.toggle('spray-wall-mode',active);
+ document.body.classList.toggle('spray-wall-locked',active&&!!sprayWall);
  $('sprayWallControls').hidden=!active;
+ $('sprayPalette').hidden=!active;
+ $('sprayErase').setAttribute('aria-pressed',String(sprayErasing));
  $('prankColorRow').hidden=!active;
  const button=$('sprayWallPick');
- const label=sprayWall?'Trocar parede':'Escolher parede';
+ const label=sprayWall?'Cancelar':'Escolher parede';
  if(button.textContent!==label)button.textContent=label;
  button.setAttribute('aria-pressed',String(!!sprayWall));
 }
 function chooseSprayWall(point){
  if(!point||Math.abs(point.ny)>.15)return false;
- sprayWall={...point,wallKeys:point.wall?connectedSprayWalls(point):null};syncWallSprayUI(true);return true;
+ sprayWall={...point,wallKeys:point.wall?connectedSprayWalls(point):null};drag=false;cameraPointer=null;keys={};resetJoystick();syncWallSprayUI(true);return true;
 }
 function sameSprayWall(a,b){
  if(!a||!b||a.wallKeys&&!a.wallKeys.has(b.wall?.key))return false;
@@ -5442,11 +5452,10 @@ function sameSprayWall(a,b){
   Math.abs((b.x-a.x)*a.nx+(b.y-a.y)*a.ny+(b.z-a.z)*a.nz)<.026;
 }
 function beginWallSprayPointer(e){
- if(prankSelected!=='spray'||!prankCanUse()||e.button!==0)return false;
+ if(prankSelected!=='spray'||!sprayWall||!prankCanUse()||e.button!==0)return false;
  e.preventDefault();
  if(wallSprayPointer)return true;
  const pointer={id:e.pointerId,x:e.clientX,y:e.clientY};
- if(!sprayWall){chooseSprayWall(prankTarget('spray',pointer));return true}
  wallSprayPointer=pointer;drag=false;cameraPointer=null;resetJoystick();
  inputSurface.setPointerCapture(e.pointerId);
  paintSprayPointer();
@@ -5459,7 +5468,7 @@ function paintSprayPointer(){
  if(!sameSprayWall(sprayWall,point))return;
  prankLastSend=now;
  const {wall,...mark}=point;
- sendPrankAction({kind:'spray',...mark,color:parseInt($('prankColor').value.slice(1),16)});
+ sendPrankAction({kind:sprayErasing?'sprayerase':'spray',...mark,color:parseInt($('prankColor').value.slice(1),16)});
 }
 function endPrankUse(){
  const button=$('prankUse'),pointer=prankPointer,paintPointer=wallSprayPointer;
@@ -5470,7 +5479,15 @@ function endPrankUse(){
 }
 $('prankClose').onclick=()=>{storePrankTool(null);clearPrankTool()};
 $('sprayWallClose').onclick=$('prankClose').onclick;
-$('sprayWallPick').onclick=()=>{endPrankUse();sprayWall=null;syncWallSprayUI(true)};
+function toggleSprayWall(){
+ if(prankSelected!=='spray'||!prankCanUse())return;
+ if(sprayWall){endPrankUse();sprayWall=null;syncWallSprayUI(true);return}
+ const b=inputSurface.getBoundingClientRect();
+ if(!chooseSprayWall(prankTarget('spray',{x:b.left+b.width/2,y:b.top+b.height/2})))showPrankNotice('Mire numa parede ao alcance.','#344b57');
+}
+$('sprayWallPick').onclick=toggleSprayWall;
+$('sprayErase').onclick=()=>{sprayErasing=!sprayErasing;syncWallSprayUI(true)};
+$('prankColor').addEventListener('change',()=>{if(prankSelected==='spray'){sprayErasing=false;syncWallSprayUI(true)}});
 $('prankUse').onpointerdown=e=>{
  e.preventDefault();e.stopPropagation();
  if(prankPointer!==null||e.button!==0||!prankCanUse())return;
@@ -6759,7 +6776,7 @@ function gameFrame(dt){
  frameGuard.run('doors',animateDoors,dt);
  if(mode==='walk'&&!localBedRest){
   const startX=cam.position.x,startZ=cam.position.z;
-  if(!ride)updateCrouch();const paused=$('worldMapDialog').open||$('wardrobeDialog').open||!!selfie||$('plotDialog').open||$('villageDialog').open||config.open||$('mapDialog').open||$('signDialog').open||$('deleteDialog').open||$('objectDetails').open||$('bulkEditDialog').open||$('vehicleDialog').open||$('fullscreenHelp').open||builderOpen||!!wallSprayPointer;const input=controlInput(paused?{}:keys,yaw,pitch,dt,onStair,paused?{x:0,y:0}:joystick);yaw=input.heading;pitch=input.vertical;cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0);
+  if(!ride&&!sprayWall)updateCrouch();const paused=$('worldMapDialog').open||$('wardrobeDialog').open||!!selfie||$('plotDialog').open||$('villageDialog').open||config.open||$('mapDialog').open||$('signDialog').open||$('deleteDialog').open||$('objectDetails').open||$('bulkEditDialog').open||$('vehicleDialog').open||$('fullscreenHelp').open||builderOpen||!!sprayWall;const input=controlInput(paused?{}:keys,yaw,pitch,dt,onStair,paused?{x:0,y:0}:joystick);yaw=input.heading;pitch=input.vertical;cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0);
   if(performance.now()<prankSlipUntil&&!ride){input.dx*=.22;input.dz*=.22;cam.rotation.z=Math.sin(performance.now()*.012)*.10}
   if(ride)updateRide(dt,paused);else if(!paused){
    const n=Math.max(1,Math.ceil(dt/.016)),step=dt/n;

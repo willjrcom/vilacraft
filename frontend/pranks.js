@@ -1,6 +1,6 @@
 // These tools are reusable, never inventory items, and never saved into a lot.
 export const PRANK_TOOLS=Object.freeze({
- spray:{name:'Spray',icon:'🎨',hint:'Toque para escolher uma parede. Depois, arraste sobre ela para pintar.',range:4,repeat:true,ttl:600000},
+ spray:{name:'Spray',icon:'🎨',hint:'Mire na parede e confirme. Depois, arraste sobre ela para pintar.',range:4,repeat:true,ttl:600000},
  clean:{name:'Esponja',icon:'🧽',hint:'Mire numa marca para limpar. Segure para continuar.',range:4,repeat:true},
  balloon:{name:'Balão de água',icon:'🎈',hint:'Mire e arremesse um balão.',range:10,ttl:2000},
  paper:{name:'Papel higiênico',icon:'🧻',hint:'Mire numa árvore, parede ou móvel.',range:4,ttl:300000},
@@ -44,9 +44,16 @@ export class PrankStore{
  clear(){this.events.clear()}
  local(action,position,ownLot,now=performance.now()){
   this.prune(now);
-  if(action.kind==='clean'||action.kind==='cleanlot'){
+  if(action.kind==='clean'||action.kind==='cleanlot'||action.kind==='sprayerase'){
    const ids=[];
-   for(const [id,e] of this.events)if(cleanable(e.kind)&&(action.kind==='clean'?Math.hypot(e.x-action.x,e.y-action.y,e.z-action.z)<=.75:ownLot&&e.x>=ownLot.l&&e.x<=ownLot.r&&e.z>=ownLot.t&&e.z<=ownLot.b))ids.push(id);
+   for(const [id,e] of this.events){
+    if(!cleanable(e.kind))continue;
+    const dx=e.x-action.x,dy=e.y-action.y,dz=e.z-action.z;
+    const distance=Math.hypot(dx,dy,dz);
+    if(action.kind==='sprayerase'){
+     if(e.kind==='spray'&&distance<=.35&&e.nx*action.nx+e.ny*action.ny+e.nz*action.nz>.995&&Math.abs(dx*action.nx+dy*action.ny+dz*action.nz)<.026)ids.push(id);
+    }else if(action.kind==='clean'?distance<=.75:ownLot&&e.x>=ownLot.l&&e.x<=ownLot.r&&e.z>=ownLot.t&&e.z<=ownLot.b)ids.push(id);
+   }
    this.apply({type:'prank-remove',ids},now);return null;
   }
   if(action.kind==='trigger'){

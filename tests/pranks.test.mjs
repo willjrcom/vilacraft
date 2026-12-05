@@ -73,14 +73,15 @@ test('spray picks a wall without painting, then paints only at pointer positions
  const context=vm.createContext({
   $,prankSelected:'spray',prankCanUse:()=>true,prankLastSend:-1000,prankPressed:false,drag:true,cameraPointer:22,
   document:{body:{classList:{toggle(){}}}},resetJoystick(){},performance:{now:()=>now},prankTarget:(kind,point)=>hit(point.x),
-  inputSurface:{setPointerCapture:id=>{captured=id},hasPointerCapture:id=>captured===id,releasePointerCapture:()=>{captured=null}},
+  inputSurface:{getBoundingClientRect:()=>({left:0,top:0,width:2,height:4}),setPointerCapture:id=>{captured=id},hasPointerCapture:id=>captured===id,releasePointerCapture:()=>{captured=null}},
   connectedSprayWalls:()=>new Set(['selected']),sendPrankAction:action=>painted.push(action)
  });
  vm.runInContext(html.slice(start,end),context);
  const pointer=x=>({clientX:x,clientY:2,pointerId:1,button:0,preventDefault(){}});
- assert.equal(context.beginWallSprayPointer(pointer(1)),true);
+ assert.equal(context.beginWallSprayPointer(pointer(1)),false);
+ $('sprayWallPick').onclick();
  assert.deepEqual(painted,[]);
- assert.equal($('sprayWallPick').textContent,'Trocar parede');
+ assert.equal($('sprayWallPick').textContent,'Cancelar');
  context.beginWallSprayPointer(pointer(2));
  assert.deepEqual(painted.map(p=>p.x),[2]);
  assert.equal(context.cameraPointer,null);
@@ -91,7 +92,12 @@ test('spray picks a wall without painting, then paints only at pointer positions
  now+=160;vm.runInContext('wallSprayPointer.x=5;paintSprayPointer()',context);
  assert.deepEqual(painted.map(p=>p.x),[2,4]);
  assert.ok(painted.every(mark=>!Object.hasOwn(mark,'wall')));
- context.endPrankUse();assert.equal(captured,null);
+ $('sprayErase').onclick();
+ now+=160;vm.runInContext('wallSprayPointer.x=4;paintSprayPointer()',context);
+ assert.equal(painted.at(-1).kind,'sprayerase');
+ $('sprayWallPick').onclick();
+ assert.equal(captured,null);
+ assert.equal(context.beginWallSprayPointer(pointer(2)),false);
 });
 test('the saved spray selection and color restore per player and room after reload',()=>{
  const html=readFileSync(new URL('../frontend/index.html',import.meta.url),'utf8'),storage=new Map();
@@ -111,4 +117,15 @@ test('the saved spray selection and color restore per player and room after relo
  const other=makeContext('room:b','p1');other.c.restorePrankTool();assert.deepEqual(other.selected,[]);
  after.c.storePrankTool(null);
  const closed=makeContext('room:a','p1');closed.c.restorePrankTool();assert.deepEqual(closed.selected,[]);
+});
+
+test('spray eraser removes paint on the touched face and keeps nearby props and back-face paint',()=>{
+ const store=new PrankStore();
+ const normal={nx:0,ny:0,nz:1};
+ const mark={...action('spray',1),...normal};
+ store.local(mark,pos,null,0);
+ store.local({...mark,nz:-1},pos,null,0);
+ store.local({...mark,kind:'paper'},pos,null,0);
+ store.local({...mark,kind:'sprayerase'},pos,null,1);
+ assert.deepEqual([...store.events.values()].map(e=>[e.kind,e.nz]),[['spray',-1],['paper',1]]);
 });
